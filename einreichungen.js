@@ -12,7 +12,9 @@
 // des Wettbewerbs und nüchterne Auffälligkeiten im Text (leer, sehr knapp,
 // allgemeine Wörter, kein Beispiel, kein zugeordneter Beleg). Die Einschätzung
 // „klar / teilweise klar / zu allgemein“ und die Hinweise schreibt die
-// Meisterin selbst. Keine KI, nichts verlässt die eigene Datenbank.
+// Meisterin selbst. Keine KI, nichts verlässt die eigene Datenbank – mit einer
+// Ausnahme im Pitch-Reiter: „Jury-Blick mit KI“ schickt auf Knopfdruck den
+// Pitch-Text und die Titel der Belege über den eigenen Proxy an die KI.
 //
 // Reiter „2-Minuten-Pitch“ (supabase/20261128_einreichungen_pitch.sql, Spalte
 // pitch): baut aus der eigenen Einreichung einen Pitch in fünf Teilen (Hook,
@@ -22,6 +24,9 @@
 // Probe mit Stoppuhr, Hinweisen (z. B. Zahl ohne Beleg) und Jury-Stresstest.
 // Er erfindet nichts: Bausteine kommen nur aus Einreichung und Belegen, die
 // Entwürfe nennen nur, was die App kann, Belege kommen in [Platzhalter].
+// Dazu Hilfen (Als Nächstes, Hinweise Satz für Satz, Beispiele, geführter
+// Modus), ein Bewertungsbogen je Jury, Bewertung nach der Probe und auf
+// Knopfdruck ein „Jury-Blick“ der KI.
 //
 // Braucht aus lernquiz.html: sb, ISTMEISTERIN, escHtml, zeige, ladeDashboard, MB_BEREICH.
 (function () {
@@ -772,6 +777,9 @@
       x.text = String(x.text || ''); x.bild = String(x.bild || '');
     });
     v.merksatz = String(v.merksatz || '');
+    if (!Array.isArray(v.bewertungen)) v.bewertungen = [];
+    if (v.jury && !(istObjekt(v.jury) && Array.isArray(v.jury.kriterien))) delete v.jury;
+    if (v.jury && !Array.isArray(v.jury.fragen)) v.jury.fragen = [];
     return v;
   }
   function pitchNorm(e) {
@@ -827,6 +835,347 @@
     }).join('') + '</div>';
   }
 
+  // ── Hilfen und Jury-Bewertung (Pitch) ─────────────────────────────
+  // Bewertungsbogen je Jury: Faustregeln aus Text-Signalen (z. B. kommt ein
+  // Lehrling vor, gibt es ein Vorher–Nachher, steht eine Zahl ohne
+  // Platzhalter). Kein Jury-Urteil, sondern ein Spiegel, wo Punkte fehlen.
+  // Die Kriterien sind angelehnt an das, was die Wettbewerbe öffentlich
+  // beschreiben (Staatspreis: gute Ausbildungspraxis, beschrieben und
+  // präsentiert; Mercur: Innovationsprozess von der Idee bis zur Umsetzung,
+  // Bewertung durch IWI und Jury). Die genauen Kriterien der Ausschreibung
+  // gehören ins Feld „Anforderungen“, der Bogen prüft sie zusätzlich.
+  function ohnePlatz(t) { return String(t || '').replace(/\[platzhalter[^\]]*\]/gi, ' '); }
+  function hatRx(t, rx) { return rx.test(String(t || '')); }
+  var RX = {
+    lehrling: /lehrling|auszubildend|azubi|lehre\b/i,
+    ausbilderin: /meisterin|ausbilder|ich sehe|bestätig|coach/i,
+    szene: /\d|uhr|samstag|montag|kundin|kunde|salon ist|stell dir|was wäre|\?/i,
+    alltag: /täglich|jeden tag|leerlauf|zwischen|im salon|am platz|vor dem|nach dem|bei jeder|direkt/i,
+    funktion: /farblabor|schnittwerkstatt|kompetenz|praxis-check|tagebuch|quiz|lernpfad|heute für dich|landkarte|einheit/i,
+    wandel: /jetzt|heute|seit|vorher|statt|inzwischen|nicht mehr|früher|nachher|sicherer|selbstständig|von sich aus/i,
+    branche: /andere[nr]? (betriebe|salons|lehrberuf)|branche|übertrag|innung|berufsschule|jeden lehrberuf|ausrollen/i,
+    neu: /neu|erstmals|anders als|statt|andere apps|lern-apps|blackbox|nicht nur|zählen richtige/i,
+    wirtschaft: /zeit|material|kosten|kostet|fehler|verschwend|tube|aufwand/i,
+    technik: /erkennt|wählt|zeigt|erklärbar|sagt.{0,20}warum|server|daten|offline|sprachen|vorlesen|algorithm/i,
+    stand: /im einsatz|seit|nutzen|genutzt|täglich|entwickelt in|gebaut/i,
+    bild: /farbe|tropfen|hände|spiegel|kopf|schere|stell dir|was wäre|\?/i,
+    erlebnis: /spiel|serie|ausprobier|sieht sofort|dreht|mischt|verändert|entdeck|vorlesen/i,
+    sicherraum: /fehler|ohne angst|ohne folgen|geschützt|mutig|darf|ausprobier/i,
+    gefuehl: /vorsichtig|mutig|stolz|angst|freude|sicher|zögert|traut/i,
+    behauptung: /\b(spart|senkt|steigert|verbessert|erhöht|reduziert|motiviert|effizienter|schneller|besser|weniger|mehr)\b/i
+  };
+  // Punkte 0–3 aus Signalen: n erfüllte von m, Text vorhanden
+  function stufe(text, signale) {
+    if (!String(text || '').trim()) return 0;
+    var n = signale.filter(Boolean).length;
+    return n >= signale.length ? 3 : n >= Math.ceil(signale.length / 2) ? 2 : 1;
+  }
+  function kritBeleg(c) {
+    var t = c.t.impact + ' ' + c.t.schluss, o = ohnePlatz(t);
+    if (!t.trim()) return {p: 0, grund: 'Impact und Abschluss sind leer.', tipp: 'Eine echte Beobachtung aus den Belegen in den Impact.'};
+    if (c.platz) return {p: 1, grund: 'Ein [Platzhalter] ist noch offen: Der Beleg fehlt.', tipp: 'Den Platzhalter mit einer Beobachtung, einem Zitat (mit Erlaubnis) oder einer Zahl aus den Belegen füllen.'};
+    if (hatKonkretes(o) && c.belege) return {p: 3, grund: 'Konkreter Beleg im Text, und die Einreichung hat Belege.'};
+    if (hatKonkretes(o)) return {p: 2, grund: 'Im Text steht etwas Konkretes, aber die Einreichung hat noch keine Belege.', tipp: 'Den Beleg im Reiter „Einreichung“ als Beleg ablegen, damit er geprüft werden kann.'};
+    return {p: 1, grund: 'Keine Zahl, kein Zitat, kein konkretes Beispiel im Impact.', tipp: 'Ein Vorher–Nachher, das man sich vorstellen kann.'};
+  }
+  function kritVerstaendlich(c) {
+    var lang = 0, fach = [];
+    saetzeAlle(c.alle).forEach(function (s) { if (wortZahl(s) > 25) lang++; });
+    FACHWOERTER.forEach(function (w) { if (new RegExp(w, 'i').test(c.alle) && fach.length < 3) fach.push(w.replace(/\\w\*/g, '')); });
+    var allg = allgemeineWoerter(c.alle).length, fehler = lang + (allg > 2 ? 1 : 0) + (fach.length ? 1 : 0);
+    if (!c.alle.trim()) return {p: 0, grund: 'Noch leer.'};
+    var p = fehler === 0 ? 3 : fehler === 1 ? 2 : 1;
+    var g = [];
+    if (lang) g.push(lang + (lang === 1 ? ' Satz' : ' Sätze') + ' mit mehr als 25 Wörtern');
+    if (allg > 2) g.push(allg + ' allgemeine Wörter');
+    if (fach.length) g.push('Fachwörter: ' + fach.join(', '));
+    return {p: p, grund: g.length ? g.join(', ') + '.' : 'Kurze Sätze, wenig Fachsprache.', tipp: p < 3 ? 'Lange Sätze teilen, Fachwörter in einem Halbsatz erklären oder ersetzen.' : ''};
+  }
+  function kritZeit(c) {
+    if (!c.gesamt) return {p: 0, grund: 'Noch leer.'};
+    var r = c.gesamt / c.laenge;
+    if (r > 1.1) return {p: 1, grund: 'Ca. ' + zeit(c.gesamt) + ' statt ' + zeit(c.laenge) + '.', tipp: 'Kürzen: Was kann weg, ohne dass der Kern fehlt?'};
+    if (r > 1.02 || r < 0.7) return {p: 2, grund: 'Ca. ' + zeit(c.gesamt) + ' von ' + zeit(c.laenge) + '.', tipp: r < 0.7 ? 'Es ist noch Zeit für einen Beleg.' : 'Ein paar Wörter kürzen, damit Luft für Pausen bleibt.'};
+    return {p: 3, grund: 'Ca. ' + zeit(c.gesamt) + ' von ' + zeit(c.laenge) + ', mit Luft für Pausen.'};
+  }
+  var FACHWOERTER = ['oxidant', 'erhebungswinkel', 'graduiert', 'pigment\\w*', 'entwickler', 'leitsträhne', 'effilier\\w*', 'aufhellungsstufe', 'farbtiefe', 'nuance'];
+  function saetzeAlle(t) { return String(t || '').split(/[.!?…]+\s+|\n+/).filter(function (s) { return s.trim(); }); }
+  var JURY_KRITERIEN = {
+    staatspreis: [
+      {name: 'Ausbildungsproblem greifbar', frage: 'Versteht die Jury sofort, welches Problem in der Ausbildung gelöst wird?',
+       pruef: function (c) { var t = c.t.hook + ' ' + c.t.problem; var p = stufe(t, [hatRx(t, RX.lehrling) || /ausbildung/i.test(t), hatRx(t, RX.szene), /fehlt|keine zeit|fehler|problem|zwischen/i.test(t)]);
+         return {p: p, grund: p === 3 ? 'Lehrling, konkrete Szene und das Problem sind da.' : 'Es fehlt: ' + [!(hatRx(t, RX.lehrling) || /ausbildung/i.test(t)) && 'Lehrling/Ausbildung', !hatRx(t, RX.szene) && 'eine konkrete Szene', !/fehlt|keine zeit|fehler|problem|zwischen/i.test(t) && 'was schiefläuft'].filter(Boolean).join(', ') + '.',
+                 tipp: 'Eine Szene aus dem Salon: wer, wann, was geht schief.'}; }},
+      {name: 'Lösung im Ausbildungsalltag', frage: 'Ist klar, wie die Lösung im Alltag abläuft?',
+       pruef: function (c) { var t = c.t.loesung; var p = stufe(t, [hatRx(t, RX.alltag), hatRx(t, RX.funktion), hatRx(t, RX.lehrling)]);
+         return {p: p, grund: p === 3 ? 'Wann, womit und wer: alles da.' : 'Es fehlt: ' + [!hatRx(t, RX.alltag) && 'wann/wo im Alltag', !hatRx(t, RX.funktion) && 'eine konkrete Funktion', !hatRx(t, RX.lehrling) && 'der Lehrling'].filter(Boolean).join(', ') + '.',
+                 tipp: 'Zeigen, was der Lehrling konkret tut, und wann (z. B. im Leerlauf, vor dem ersten Schnitt).'}; }},
+      {name: 'Wirkung auf Lehrlinge', frage: 'Lernen Lehrlinge dadurch sichtbar besser, sicherer, selbstständiger?',
+       pruef: function (c) { var t = c.t.impact + ' ' + c.t.schluss; var p = stufe(t, [hatRx(t, RX.lehrling), hatRx(ohnePlatz(t), RX.wandel), hatKonkretes(ohnePlatz(t))]);
+         return {p: p, grund: p === 3 ? 'Lehrling, Veränderung und ein konkretes Beispiel.' : 'Es fehlt: ' + [!hatRx(t, RX.lehrling) && 'der Lehrling', !hatRx(ohnePlatz(t), RX.wandel) && 'ein Vorher–Nachher', !hatKonkretes(ohnePlatz(t)) && 'ein konkretes Beispiel'].filter(Boolean).join(', ') + '.',
+                 tipp: 'Was macht ein Lehrling jetzt anders als vorher? Eine Beobachtung.'}; }},
+      {name: 'Rolle der Ausbilderin', frage: 'Wird die Ausbilderin entlastet und gestärkt?',
+       pruef: function (c) { var ok = hatRx(c.alle, RX.ausbilderin), zeitv = /zeit|suchen|sieht|auf einen blick/i.test(c.alle);
+         var p = !c.alle.trim() ? 0 : ok && zeitv ? 3 : ok ? 2 : 1;
+         return {p: p, grund: p === 3 ? 'Die Meisterin kommt vor, mit Nutzen für sie.' : ok ? 'Die Meisterin kommt vor, ihr Nutzen ist noch unklar.' : 'Die Ausbilderin kommt nicht vor.',
+                 tipp: 'Ein Satz, was die Meisterin jetzt sieht oder spart.'}; }},
+      {name: 'Glaubwürdig belegt', frage: 'Gibt es echte Belege statt Behauptungen?', pruef: kritBeleg},
+      {name: 'Vorbild für die Branche', frage: 'Können andere Betriebe davon lernen?',
+       pruef: function (c) { var p = !c.alle.trim() ? 0 : hatRx(c.alle, RX.branche) ? 3 : /wien|salon|handwerk/i.test(c.alle) ? 1 : 1;
+         return {p: p, grund: p === 3 ? 'Übertragbarkeit wird angesprochen.' : 'Nicht gesagt, was andere Betriebe davon haben.', tipp: 'Ein Satz zu anderen Salons, Innung oder Berufsschule.'}; }},
+      {name: 'Verständlich', frage: 'Versteht es jemand ohne Friseurausbildung?', pruef: kritVerstaendlich},
+      {name: 'In der Zeit', frage: 'Passt der Pitch in die Zeit?', pruef: kritZeit}
+    ],
+    digitalisierung: [
+      {name: 'Innovationskern klar', frage: 'Ist in einem Satz klar, was technisch neu ist?',
+       pruef: function (c) { var t = c.t.loesung + ' ' + c.t.problem; var p = stufe(t, [hatRx(t, RX.neu), hatRx(t, RX.technik)]);
+         return {p: p, grund: p === 3 ? 'Neuheit und was die Technik konkret tut, sind benannt.' : 'Es fehlt: ' + [!hatRx(t, RX.neu) && 'der Unterschied zu bestehenden Lösungen', !hatRx(t, RX.technik) && 'was die Technik konkret tut'].filter(Boolean).join(', ') + '.',
+                 tipp: '„Andere Apps …, wir …“: den Unterschied in einem Satz.'}; }},
+      {name: 'Wirtschaftliches Problem', frage: 'Ist der Engpass in Zeit, Material oder Fehlern greifbar?',
+       pruef: function (c) { var t = c.t.hook + ' ' + c.t.problem; var p = stufe(t, [hatRx(t, RX.wirtschaft), hatRx(t, RX.szene)]);
+         return {p: p, grund: p === 3 ? 'Kosten oder Zeit werden konkret.' : 'Der wirtschaftliche Engpass ist noch allgemein.', tipp: 'Was kostet das Problem heute: Material, Zeit der Meisterin, Fehler an der Kundin?'}; }},
+      {name: 'Digitale Lösung konkret', frage: 'Sieht man, wie die Lösung funktioniert?',
+       pruef: function (c) { var t = c.t.loesung; var p = stufe(t, [hatRx(t, RX.funktion), hatRx(t, RX.alltag), hatRx(t, RX.technik)]);
+         return {p: p, grund: p === 3 ? 'Funktionen, Ablauf und Technik sind sichtbar.' : 'Noch zu wenig, was man in der App sieht.', tipp: 'Zwei Funktionen beschreiben, die man im Video zeigen kann.'}; }},
+      {name: 'Nutzen mit Zahl', frage: 'Ist der Nutzen messbar belegt?',
+       pruef: function (c) { var t = ohnePlatz(c.t.impact + ' ' + c.t.schluss);
+         var p = !(c.t.impact + c.t.schluss).trim() ? 0 : /\d/.test(t) ? 3 : c.platz ? 1 : hatRx(t, RX.behauptung) ? 1 : 2;
+         return {p: p, grund: p === 3 ? 'Eine Zahl steht im Impact.' : c.platz ? 'Platzhalter statt Zahl.' : 'Nutzen ohne Zahl.', tipp: 'Eine echte Zahl aus dem Ausbildungsbericht oder einem Beleg, mit Zeitraum.'}; }},
+      {name: 'Übertragbar und skalierbar', frage: 'Funktioniert das auch für andere Betriebe und Lehrberufe?',
+       pruef: function (c) { var p = !c.alle.trim() ? 0 : hatRx(c.alle, RX.branche) ? 3 : 1;
+         return {p: p, grund: p === 3 ? 'Übertragbarkeit wird angesprochen.' : 'Nicht gesagt, ob es über den eigenen Salon hinaus funktioniert.', tipp: 'Ein Satz zu anderen Salons oder Lehrberufen und dem nächsten Schritt.'}; }},
+      {name: 'Umsetzung und Stand', frage: 'Ist es schon im Einsatz, nicht nur eine Idee?',
+       pruef: function (c) { var p = !c.alle.trim() ? 0 : hatRx(c.alle, RX.stand) ? (/\d/.test(ohnePlatz(c.alle)) ? 3 : 2) : 1;
+         return {p: p, grund: p >= 2 ? 'Der Umsetzungsstand wird genannt.' : 'Unklar, ob das schon genutzt wird.', tipp: 'Seit wann im Einsatz, wie viele nutzen es (Zahl aus dem Ausbildungsbericht).'}; }},
+      {name: 'Glaubwürdig belegt', frage: 'Gibt es echte Belege statt Behauptungen?', pruef: kritBeleg},
+      {name: 'In der Zeit und verständlich', frage: 'Passt es in die Zeit und versteht man es ohne Fachwissen?',
+       pruef: function (c) { var a = kritZeit(c), b = kritVerstaendlich(c); var p = Math.min(a.p, b.p); return {p: p, grund: a.grund + ' ' + b.grund, tipp: a.p <= b.p ? a.tipp : b.tipp}; }}
+    ],
+    kreativitaet: [
+      {name: 'Starkes Bild zum Einstieg', frage: 'Entsteht im Hook sofort ein Bild im Kopf?',
+       pruef: function (c) { var t = c.t.hook; var p = stufe(t, [hatRx(t, RX.bild), wortZahl(t) <= 30]);
+         return {p: p, grund: p === 3 ? 'Kurzer, bildhafter Einstieg.' : !hatRx(t, RX.bild) ? 'Der Einstieg ist eher abstrakt.' : 'Der Einstieg ist lang.', tipp: 'Ein Bild oder eine Frage, die man sieht: Farbe, Hände, Kopf, Spiegel.'}; }},
+      {name: 'Ausbildung neu gedacht', frage: 'Wird klar, was anders gedacht ist als bisher?',
+       pruef: function (c) { var t = c.t.problem + ' ' + c.t.loesung; var p = stufe(t, [hatRx(t, RX.neu) || /was wäre/i.test(c.t.hook), hatRx(t, RX.lehrling)]);
+         return {p: p, grund: p === 3 ? 'Der neue Gedanke ist benannt.' : 'Was neu gedacht ist, bleibt offen.', tipp: '„Bisher …, bei uns …“ in einem Satz.'}; }},
+      {name: 'Erlebnis in der App', frage: 'Spürt man, wie sich das Lernen anfühlt?',
+       pruef: function (c) { var t = c.t.loesung; var p = stufe(t, [hatRx(t, RX.erlebnis), hatRx(t, RX.funktion)]);
+         return {p: p, grund: p === 3 ? 'Man sieht, was man in der App tut.' : 'Noch zu wenig Erleben, eher Aufzählung.', tipp: 'Beschreiben, was man tut und sieht: mischen, drehen, sofort sehen.'}; }},
+      {name: 'Geschützter Raum', frage: 'Wird der Raum zum Ausprobieren ohne Angst spürbar?',
+       pruef: function (c) { var p = !c.alle.trim() ? 0 : hatRx(c.alle, RX.sicherraum) ? 3 : 1;
+         return {p: p, grund: p === 3 ? 'Ausprobieren ohne Folgen kommt vor.' : 'Der geschützte Raum kommt nicht vor.', tipp: 'Sagen, dass Fehler hier erlaubt sind, bevor es an die Kundin geht.'}; }},
+      {name: 'Menschen und Gefühl', frage: 'Berührt der Pitch, kommt der Lehrling als Mensch vor?',
+       pruef: function (c) { var p = stufe(c.alle, [hatRx(c.alle, RX.lehrling), hatRx(c.alle, RX.gefuehl)]);
+         return {p: p, grund: p === 3 ? 'Lehrling und Gefühl kommen vor.' : 'Wenig Gefühl, eher sachlich.', tipp: 'Ein Gefühl benennen: vorsichtig, mutig, stolz.'}; }},
+      {name: 'Glaubwürdig belegt', frage: 'Gibt es echte Belege statt Behauptungen?', pruef: kritBeleg},
+      {name: 'Verständlich', frage: 'Versteht es jemand ohne Friseurausbildung?', pruef: kritVerstaendlich},
+      {name: 'In der Zeit', frage: 'Passt der Pitch in die Zeit?', pruef: kritZeit}
+    ]
+  };
+  function bogenKontext(gesamt) {
+    var v = version(), t = {};
+    PITCH_TEILE.forEach(function (x) { t[x.key] = v.teile[x.key].text; });
+    var alle = PITCH_TEILE.map(function (x) { return t[x.key]; }).concat([v.merksatz]).join('\n');
+    return {t: t, alle: alle, platz: /\[platzhalter/i.test(alle), belege: ER.belege.length, gesamt: gesamt, laenge: ER.akt.pitch.laenge};
+  }
+  function bogenBerechnen(gesamt) {
+    var c = bogenKontext(gesamt);
+    var liste = JURY_KRITERIEN[ER.akt.pitch.modus].map(function (k) { var r = k.pruef(c); return {name: k.name, frage: k.frage, p: r.p, grund: r.grund, tipp: r.p < 3 ? r.tipp || '' : ''}; });
+    var summe = liste.reduce(function (a, x) { return a + x.p; }, 0), max = liste.length * 3;
+    return {liste: liste, summe: summe, max: max, anteil: summe / max};
+  }
+  // Ausdrückliche Anforderungen der Ausschreibung (Feld „Anforderungen“):
+  // je Zeile die tragenden Wörter, kommt mindestens die Hälfte im Pitch vor?
+  var STOPP = ['der', 'die', 'das', 'und', 'oder', 'eine', 'einer', 'eines', 'einem', 'einen', 'werden', 'wird', 'sind', 'ist', 'mit', 'für', 'von', 'auf', 'aus', 'bei', 'wie', 'welche', 'welcher', 'welches', 'durch', 'auch', 'sowie', 'dass', 'nicht', 'nach', 'über', 'unter', 'zum', 'zur', 'des', 'dem', 'den', 'im', 'in', 'an', 'zu', 'es', 'sich', 'kann', 'können', 'soll', 'sollen'];
+  function anforderungenPruefen(alle) {
+    var e = ER.akt, zeilen = String(e.anforderungen || '').split(/\n+|;|•/).map(function (z) { return z.replace(/^[\s\-–*\d.)]+/, '').trim(); }).filter(function (z) { return z.length > 8; }).slice(0, 12);
+    var tl = alle.toLowerCase();
+    return zeilen.map(function (z) {
+      var w = (z.toLowerCase().match(/[a-zäöüß]{5,}/g) || []).filter(function (x) { return STOPP.indexOf(x) < 0; });
+      var stamm = w.map(function (x) { return x.slice(0, Math.max(5, x.length - 3)); });
+      var treffer = stamm.filter(function (s) { return tl.indexOf(s) >= 0; }).length;
+      return {zeile: z, ok: w.length ? treffer / w.length >= 0.5 : true};
+    });
+  }
+
+  // „Als Nächstes“: die eine Sache, die jetzt am meisten bringt
+  function naechsterSchritt(bogen, gesamt) {
+    var v = version(), p = ER.akt.pitch;
+    var leer = PITCH_TEILE.filter(function (t) { return !v.teile[t.key].text.trim(); });
+    if (leer.length === PITCH_TEILE.length) return 'Anfangen: „Entwurf einsetzen“ oder beim Hook „Hilfe beim Schreiben“ öffnen.';
+    if (leer.length) return '„' + leer[0].name + '“ schreiben. Tipp: „Hilfe beim Schreiben“ in diesem Teil.';
+    var platzTeil = PITCH_TEILE.filter(function (t) { return /\[platzhalter/i.test(v.teile[t.key].text); })[0];
+    if (platzTeil) return 'Den [Platzhalter] in „' + platzTeil.name + '“ mit einem echten Beleg füllen. Passende Belege findest du unter „Bausteine aus der Einreichung“.';
+    if (!v.merksatz.trim()) return 'Einen Satz zum Merken formulieren, kurz und ohne Fachwort.';
+    if (gesamt > p.laenge * 1.1) return 'Kürzen: ca. ' + zeit(gesamt) + ' statt ' + zeit(p.laenge) + '. Bei den rot markierten Teilen anfangen.';
+    var schwach = bogen.liste.slice().sort(function (a, b) { return a.p - b.p; })[0];
+    if (schwach && schwach.p < 2) return schwach.name + ': ' + (schwach.tipp || schwach.grund);
+    if (!v.probe) return 'Einmal laut proben: „Probe mit Stoppuhr“, danach bewertest du dich selbst.';
+    if (!v.jury) return 'Eine zweite Meinung holen: „Jury-Blick mit KI“.';
+    if (schwach && schwach.p < 3) return schwach.name + ': ' + (schwach.tipp || schwach.grund);
+    return 'Der Pitch steht. Jetzt den Jury-Stresstest üben.';
+  }
+
+  // Hinweise Satz für Satz unter jedem Teil
+  function satzHinweise(text) {
+    var out = [];
+    String(text || '').replace(/\s+/g, ' ').trim().replace(/([.!?…])\s+/g, '$1\n').split('\n').forEach(function (s) {
+      s = s.trim(); if (!s) return;
+      var h = [];
+      if (wortZahl(s) > 25) h.push('zu lang für gesprochen, teilen');
+      var allg = allgemeineWoerter(s);
+      if (allg.length) h.push('allgemein („' + allg[0] + '“): woran sieht man das?');
+      if (/\bbis zu\b/i.test(s)) h.push('„bis zu“ klingt nach Werbung');
+      if (hatRx(s, RX.behauptung) && !/\d/.test(ohnePlatz(s)) && !/\[platzhalter/i.test(s) && !/\?/.test(s)) h.push('Behauptung ohne Beleg');
+      var fw = FACHWOERTER.filter(function (w) { return new RegExp('\\b' + w, 'i').test(s); })[0];
+      if (fw) h.push('Fachwort „' + (s.match(new RegExp('\\b' + fw, 'i')) || [fw])[0] + '“: kurz erklären oder ersetzen');
+      if (/\[platzhalter/i.test(s)) h.push('Platzhalter: mit echtem Beleg füllen');
+      if (h.length) out.push({satz: s, h: h});
+    });
+    return out;
+  }
+
+  // Gutes und schwaches Beispiel je Teil (allgemein, keine Fakten über die App)
+  var BEISPIELE = {
+    hook: {schwach: 'Wir möchten Ihnen heute unsere innovative Lern-App vorstellen.', gut: 'Samstag, zehn Uhr, der Salon ist voll, und ein Lehrling soll eine Farbe anmischen.',
+           warum: 'Die Szene holt die Jury in den Salon. Der schwache Einstieg beginnt bei euch und sagt nichts Konkretes.'},
+    problem: {schwach: 'Die Ausbildung ist heutzutage eine große Herausforderung.', gut: 'Ausbildung passiert bei uns zwischen zwei Kundinnen. Für Erklärungen fehlt die Zeit, Fehler passieren am Kopf der Kundin.',
+              warum: 'Konkreter Ort, konkrete Folge. „Große Herausforderung“ kann jeder sagen.'},
+    loesung: {schwach: 'Unsere App bietet zahlreiche innovative Features für modernes Lernen.', gut: 'Im Farblabor mischt der Lehrling aus Gelb, Rot und Blau und neutralisiert den Untergrund, bevor eine Tube aufgeht.',
+              warum: 'Man sieht, was passiert. Eine Aufzählung von Features überzeugt keine Jury.'},
+    impact: {schwach: 'Die Lehrlinge sind dadurch viel motivierter und besser.', gut: 'Ein Lehrling fragt jetzt vor dem Anmischen nach dem Prozent. Vorher hat er geraten. (So klingt ein Beleg; deiner muss echt sein.)',
+             warum: 'Ein Vorher–Nachher, das man sich vorstellen kann. „Motivierter“ ist nur eine Behauptung.'},
+    schluss: {schwach: 'Vielen Dank für Ihre Aufmerksamkeit!', gut: 'Die App bereitet vor, die Meisterin entscheidet.',
+              warum: 'Ein Satz, der die Idee zusammenfasst und hängen bleibt. Danke sagen kostet die wichtigsten Sekunden.'}
+  };
+
+  // Geführter Modus: einfache Fragen, daraus ein Satzvorschlag (Lückentext, keine KI)
+  function satz(x) { x = String(x || '').trim().replace(/[.!?…]+$/, ''); return x ? x.charAt(0).toUpperCase() + x.slice(1) + '.' : ''; }
+  function klein(x) { x = String(x || '').trim().replace(/[.!?…]+$/, ''); return x ? x.charAt(0).toLowerCase() + x.slice(1) : ''; }
+  var ASSISTENT = {
+    hook: {fragen: [['Wann und wo? Ein Moment im Salon.', 'z. B. Samstag, zehn Uhr, der Salon ist voll'], ['Wer soll was tun?', 'z. B. ein Lehrling soll eine Farbe anmischen'], ['Was fehlt oder geht schief?', 'z. B. niemand hat Zeit zu erklären, warum Orange durchkommt']],
+           baue: function (a) { return [satz(a[0]), satz(a[1]), a[2] ? 'Und ' + klein(a[2]) + '.' : ''].filter(Boolean).join(' '); }},
+    problem: {fragen: [['Was passiert heute im Alltag?', 'z. B. Ausbildung passiert zwischen zwei Kundinnen'], ['Was ist die Folge?', 'z. B. Fehler passieren am Kopf der Kundin'], ['Wen trifft es?', 'z. B. Lehrling, Ausbilderin, Kundin']],
+              baue: function (a) { return [satz(a[0]), satz(a[1]), a[2] ? 'Das trifft ' + klein(a[2]) + '.' : ''].filter(Boolean).join(' '); }},
+    loesung: {fragen: [['Was ist die Lösung in einem Satz?', 'z. B. kurze Einheiten, die in jeden Leerlauf passen'], ['Was tut der Lehrling damit konkret?', 'z. B. im Farblabor mischt er, bevor eine Tube aufgeht'], ['Was sieht die Meisterin?', 'z. B. wo der Lehrling sie braucht']],
+              baue: function (a) { return [satz(a[0]), satz(a[1]), a[2] ? 'Die Meisterin sieht ' + klein(a[2]) + '.' : ''].filter(Boolean).join(' '); }},
+    impact: {fragen: [['Was macht ein Lehrling jetzt anders als vorher?', 'aus einem echten Beleg'], ['Woran sieht man es? (Zahl, Zitat mit Erlaubnis)', 'nur Echtes, sonst leer lassen'], ['Was bedeutet das für Salon oder Branche?', 'z. B. andere Salons können das übernehmen']],
+             baue: function (a) { return [satz(a[0]), satz(a[1]), satz(a[2])].filter(Boolean).join(' '); }},
+    schluss: {fragen: [['Woher kommt das Projekt?', 'z. B. entwickelt in einem Wiener Salon, mit den eigenen Lehrlingen'], ['Was ist eure Haltung oder der nächste Schritt?', 'z. B. die App bereitet vor, die Meisterin entscheidet']],
+              baue: function (a) { return [satz(a[0]), satz(a[1])].filter(Boolean).join(' '); }}
+  };
+  function assistentHtml(key) {
+    var as = ASSISTENT[key];
+    return '<div class="tb-d" style="margin:8px 0 4px">Beantworte kurz die Fragen, in Stichworten. Daraus wird ein Satzvorschlag, den du danach anpasst.</div>' +
+      as.fragen.map(function (f, i) { return '<label class="pte-l" for="er-as-' + key + '-' + i + '">' + esc(f[0]) + '</label><input id="er-as-' + key + '-' + i + '" maxlength="200" style="margin-bottom:0" placeholder="' + esc(f[1]) + '">'; }).join('') +
+      '<div class="tb-knoepfe"><button class="tb-edit" data-er-as-bau="' + key + '">Satz bauen</button></div><div id="er-as-' + key + '-vorschau"></div>';
+  }
+  function assistentBauen(key) {
+    var as = ASSISTENT[key], a = as.fragen.map(function (f, i) { return $('er-as-' + key + '-' + i).value; });
+    var text = as.baue(a), box = $('er-as-' + key + '-vorschau');
+    if (!text) { box.innerHTML = '<p class="tb-d" style="margin-top:6px">Zuerst mindestens eine Frage beantworten.</p>'; return; }
+    box.innerHTML = '<div class="tb-mnotiz" style="margin-top:8px">' + esc(text) + '</div><div class="tb-knoepfe"><button class="tb-edit" data-er-as-ersetzen="1">Text ersetzen</button><button class="tb-edit" data-er-as-anhaengen="1">anhängen</button></div>';
+    box.querySelector('[data-er-as-ersetzen]').onclick = function () {
+      var el = $('er-p-' + key);
+      if (el.value.trim() && !confirm('Den Text dieses Teils durch den Vorschlag ersetzen?')) return;
+      el.value = text; ER.geaendert = true; pitchAktualisieren();
+    };
+    box.querySelector('[data-er-as-anhaengen]').onclick = function () { einsetzen(key, text); };
+  }
+
+  // Bewertung nach der Probe (Präsentation, nicht Text)
+  var PRAESENTATION = ['Frei gesprochen, nicht abgelesen', 'Ruhiges Tempo, mit Pausen', 'Blickkontakt (Kamera oder Jury)', 'Die Kernbotschaft kam klar an'];
+  var WERTUNG = [[1, 'noch nicht'], [2, 'teils'], [3, 'gut']];
+  function bewertungHtml() {
+    return '<div class="lab" style="margin-top:12px">Wie war die Präsentation?</div>' +
+      '<div class="tb-filter" style="margin-bottom:6px">' + [['ich', 'Ich selbst'], ['test', 'Testperson']].map(function (w) { return '<button data-er-bw-wer="' + w[0] + '" aria-pressed="' + (PR.bw.wer === w[0]) + '">' + w[1] + '</button>'; }).join('') + '</div>' +
+      PRAESENTATION.map(function (f, i) {
+        return '<div class="tb-d" style="margin-top:6px">' + esc(f) + '</div><div class="tb-filter" style="margin-bottom:0">' +
+          WERTUNG.map(function (w) { return '<button data-er-bw="' + i + '" data-wert="' + w[0] + '" aria-pressed="' + (PR.bw.werte[i] === w[0]) + '">' + w[1] + '</button>'; }).join('') + '</div>';
+      }).join('') +
+      '<button class="btn btn-h" id="er-bw-ok" style="margin-top:10px">Bewertung merken</button><div class="tb-d" id="er-bw-info" aria-live="polite"></div>';
+  }
+  function bewertungVerdrahten() {
+    document.querySelectorAll('[data-er-bw-wer]').forEach(function (b) { b.onclick = function () { PR.bw.wer = b.dataset.erBwWer; document.querySelectorAll('[data-er-bw-wer]').forEach(function (x) { x.setAttribute('aria-pressed', String(x === b)); }); }; });
+    document.querySelectorAll('[data-er-bw]').forEach(function (b) {
+      b.onclick = function () { var i = +b.dataset.erBw; PR.bw.werte[i] = +b.dataset.wert; document.querySelectorAll('[data-er-bw="' + i + '"]').forEach(function (x) { x.setAttribute('aria-pressed', String(x === b)); }); };
+    });
+    $('er-bw-ok').onclick = function () {
+      if (PR.bw.werte.some(function (x) { return !x; })) { $('er-bw-info').textContent = 'Bitte alle vier Punkte einschätzen.'; return; }
+      var v = version();
+      v.bewertungen = (v.bewertungen || []).concat([{datum: heuteISO(), wer: PR.bw.wer, werte: PR.bw.werte.slice(), sek: PR.marken.reduce(function (a, b) { return a + b; }, 0)}]).slice(-10);
+      ER.geaendert = true;
+      $('er-bw-info').textContent = '✓ Gemerkt. Wird mit „Pitch speichern“ gespeichert.';
+      this.disabled = true;
+    };
+  }
+  function verlaufText(v) {
+    var b = v.bewertungen || [];
+    if (!b.length) return '';
+    return 'Bewertungen nach der Probe: ' + b.slice(-3).map(function (x) {
+      return datumDE(x.datum) + ' ' + (x.wer === 'test' ? 'Testperson' : 'selbst') + ' ' + x.werte.reduce(function (a, y) { return a + y; }, 0) + '/12' + (x.sek ? ' (' + zeit(x.sek) + ')' : '');
+    }).join(' · ');
+  }
+
+  // ── Jury-Blick mit KI (Wörni) ─────────────────────────────────────
+  // Nur auf Knopfdruck. Schickt den Pitch-Text und die Titel der Belege über
+  // den eigenen Proxy (claudeAnfrage in lernquiz.html, Supabase-Funktion) an
+  // die KI. Keine Namen von Lehrlingen oder Kundinnen in den Pitch schreiben.
+  function textSchluessel(t) { var h = 0; t = String(t); for (var i = 0; i < t.length; i++) h = (h * 31 + t.charCodeAt(i)) | 0; return String(h); }
+  async function juryBlickHolen() {
+    var info = $('er-p-ki-info'), knopf = $('er-p-ki');
+    if (typeof claudeAnfrage !== 'function') { info.textContent = 'Der KI-Zugang ist auf dieser Seite nicht verfügbar.'; return; }
+    felderLesen();
+    var p = ER.akt.pitch, v = version(), m = MODI[p.modus], text = fassungText('sprechen');
+    if (!PITCH_TEILE.some(function (t) { return v.teile[t.key].text.trim(); })) { info.textContent = 'Der Pitch ist noch leer.'; return; }
+    var kriterien = JURY_KRITERIEN[p.modus].map(function (k, i) { return (i + 1) + '. ' + k.name + ': ' + k.frage; }).join('\n');
+    var system = 'Du bist erfahrenes Jurymitglied beim ' + m.name + ' in Österreich. Worauf diese Jury schaut: ' + m.fokus + '\n' +
+      'Du bewertest einen gesprochenen Pitch von ' + (p.laenge === 60 ? '60 Sekunden' : '2 Minuten') + ' für eine digitale Lern-App eines Wiener Friseursalons. ' +
+      'Sei streng, fair und konkret, wie eine echte Jury. Beurteile nur, was im Text steht. Erfinde keine Fakten, Zahlen, Zitate oder Funktionen. ' +
+      'Text in eckigen Klammern [Platzhalter …] gilt als noch nicht belegt. Wenn etwas fehlt, sag, was fehlt.\n' +
+      'Kriterien:\n' + kriterien + '\n' +
+      'Antworte NUR mit einem JSON-Objekt, ohne Markdown, in dieser Form: ' +
+      '{"gesamt":"stark|solide|schwach","kriterien":[{"name":"Name wie oben","punkte":0,"begruendung":"ein kurzer Satz"}],' +
+      '"staerke":"ein Satz","schwaechste_stelle":{"zitat":"wörtlich aus dem Pitch","warum":"ein Satz","vorschlag":"konkrete bessere Formulierung oder was ergänzt werden muss, ohne erfundene Fakten"},' +
+      '"jury_fragen":["kritische Frage","kritische Frage"],"naechster_schritt":"ein Satz"}. ' +
+      'Punkte je Kriterium 0 bis 3. Sprache: Deutsch, klar, ohne Floskeln, ohne Gedankenstrich-Ketten.';
+    var user = 'PITCH (' + m.name + ', ' + (p.laenge === 60 ? '60 s' : '2 Min.') + ')\n\n' + text +
+      '\n\nBELEGE, DIE IN DER EINREICHUNG GESAMMELT SIND (nur Titel)\n' + (ER.belege.length ? ER.belege.map(function (b) { return '- ' + b.titel; }).join('\n') : '(keine)');
+    knopf.disabled = true; info.textContent = 'Wörni liest den Pitch wie die Jury … (bis zu 30 Sekunden)';
+    var antwort = null;
+    try { antwort = await claudeAnfrage(system, user, 1800); } catch (err) { antwort = null; }
+    knopf.disabled = false;
+    var j = null;
+    try { var roh = String(antwort || '').replace(/```(json)?/g, ''); j = JSON.parse(roh.slice(roh.indexOf('{'), roh.lastIndexOf('}') + 1)); } catch (err) { j = null; }
+    if (!j || !Array.isArray(j.kriterien)) { info.textContent = 'Keine verwertbare Antwort bekommen. Bitte später noch einmal versuchen.'; return; }
+    var kurz = function (x, n) { return String(x || '').slice(0, n); };
+    v.jury = {datum: heuteISO(), modus: p.modus, laenge: p.laenge, schluessel: textSchluessel(text),
+      gesamt: ['stark', 'solide', 'schwach'].indexOf(j.gesamt) >= 0 ? j.gesamt : 'solide',
+      kriterien: j.kriterien.slice(0, 10).map(function (k) { return {name: kurz(k.name, 60), punkte: Math.max(0, Math.min(3, +k.punkte || 0)), begruendung: kurz(k.begruendung, 240)}; }),
+      staerke: kurz(j.staerke, 300),
+      schwach: j.schwaechste_stelle ? {zitat: kurz(j.schwaechste_stelle.zitat, 300), warum: kurz(j.schwaechste_stelle.warum, 300), vorschlag: kurz(j.schwaechste_stelle.vorschlag, 400)} : null,
+      fragen: (Array.isArray(j.jury_fragen) ? j.jury_fragen : []).slice(0, 3).map(function (f) { return kurz(f, 200); }),
+      naechster: kurz(j.naechster_schritt, 300)};
+    ER.geaendert = true;
+    info.textContent = '';
+    pitchAktualisieren();
+  }
+  var GESAMT_FARBE = {stark: STUFE.klar[2], solide: STUFE.teilweise[2], schwach: STUFE.allgemein[2]};
+  function punkteText(p) { return '●●●'.slice(0, p) + '○○○'.slice(0, 3 - p); }
+  function juryBlickHtml() {
+    var v = version(), j = v.jury, p = ER.akt.pitch;
+    if (!j) return '<p class="tb-d">Noch kein Jury-Blick für diese Fassung.</p>';
+    var veraltet = j.schluessel !== textSchluessel(fassungText('sprechen'));
+    return (veraltet ? '<div class="tb-d" style="color:#C44030;margin-bottom:6px">Der Pitch wurde seither geändert. Für eine aktuelle Einschätzung neu holen.</div>' : '') +
+      '<div class="tb-k" style="margin-bottom:6px"><span>Einschätzung vom ' + esc(datumDE(j.datum)) + '</span><span style="color:' + (GESAMT_FARBE[j.gesamt] || 'inherit') + ';font-weight:600">' + esc(j.gesamt) + '</span></div>' +
+      j.kriterien.map(function (k) { return '<div class="tb-d" style="margin-top:4px"><b>' + esc(k.name) + '</b> <span style="color:' + [STUFE.allgemein[2], STUFE.allgemein[2], STUFE.teilweise[2], STUFE.klar[2]][k.punkte] + '">' + punkteText(k.punkte) + '</span> ' + esc(k.begruendung) + '</div>'; }).join('') +
+      (j.staerke ? '<div class="tb-d" style="margin-top:8px"><b>Stärke:</b> ' + esc(j.staerke) + '</div>' : '') +
+      (j.schwach ? '<div class="tb-mnotiz" style="margin-top:8px"><b>Schwächste Stelle:</b> „' + esc(j.schwach.zitat) + '“<br>' + esc(j.schwach.warum) + '<br><b>Vorschlag:</b> ' + esc(j.schwach.vorschlag) + '</div>' : '') +
+      (j.fragen.length ? '<div class="tb-d" style="margin-top:8px"><b>Das würde die Jury fragen:</b></div><ul class="ber-meth" style="margin:2px 0 0">' + j.fragen.map(function (f) { return '<li>' + esc(f) + '</li>'; }).join('') + '</ul>' : '') +
+      (j.naechster ? '<div class="tb-d" style="margin-top:8px"><b>Nächster Schritt:</b> ' + esc(j.naechster) + '</div>' : '') +
+      '<div class="tb-d" style="margin-top:8px;color:#9A9188">KI-Einschätzung, kann irren. Fakten prüfst du selbst.</div>';
+  }
+
   function pitchZeigen() {
     var e = ER.akt;
     if (!e.pitch) {
@@ -840,7 +1189,8 @@
       '<div class="tb-mnotiz" style="margin:-6px 0 12px"><b>Worauf diese Jury schaut:</b> ' + esc(m.fokus) + '<br><b>Ton:</b> ' + esc(m.stil) + '</div>' +
       '<div class="pte-l" style="margin-top:0">Länge</div>' + filterHtml('data-er-laenge', LAENGEN, p.laenge) +
       '<div class="pte-l" style="margin-top:0">Sprechtempo</div>' + filterHtml('data-er-tempo', TEMPI.map(function (t) { return [t[0], t[2] + ' · ' + t[1] + ' Wörter/Min.']; }), p.tempo) +
-      '<div class="tb-knoepfe" style="margin:-4px 0 14px"><button class="tb-edit" id="er-p-vorlage">Entwurf für ' + esc(m.kurz) + ' · ' + (p.laenge === 60 ? '60 s' : '2 Min.') + ' einsetzen</button></div>';
+      '<div class="tb-knoepfe" style="margin:-4px 0 14px"><button class="tb-edit" id="er-p-vorlage">Entwurf für ' + esc(m.kurz) + ' · ' + (p.laenge === 60 ? '60 s' : '2 Min.') + ' einsetzen</button></div>' +
+      '<div class="tb-mnotiz" id="er-p-next" style="margin:0 0 14px"></div>';
     PITCH_TEILE.forEach(function (t, i) {
       var x = v.teile[t.key];
       h += '<div class="tb-e" id="er-p-' + t.key + '-karte" style="border-left-color:#E4DBC5;padding:14px;margin-bottom:12px">' +
@@ -852,9 +1202,16 @@
           '</div><div class="tb-d" id="er-p-muster-info" style="margin-top:4px"></div>' : '') +
         '<label class="pte-l" for="er-p-' + t.key + '">Gesprochen</label><textarea id="er-p-' + t.key + '" data-er-p rows="5" maxlength="1200">' + esc(x.text) + '</textarea>' +
         '<div class="tb-d" id="er-p-' + t.key + '-zeit"></div>' +
+        '<div id="er-p-' + t.key + '-saetze"></div>' +
         '<label class="pte-l" for="er-p-' + t.key + '-bild">Im Bild <span>(fürs Video, z. B. welcher Bildschirm)</span></label>' +
         '<input id="er-p-' + t.key + '-bild" data-er-p maxlength="200" style="margin-bottom:0" value="' + esc(x.bild) + '">' +
-        '<div class="tb-knoepfe"><button class="tb-edit" data-er-bst="' + t.key + '" aria-expanded="false">Bausteine aus der Einreichung</button></div>' +
+        '<div class="tb-knoepfe"><button class="tb-edit" data-er-hilfe="' + t.key + '" aria-expanded="false">Hilfe beim Schreiben</button>' +
+        '<button class="tb-edit" data-er-bsp="' + t.key + '" aria-expanded="false">Beispiel</button>' +
+        '<button class="tb-edit" data-er-bst="' + t.key + '" aria-expanded="false">Bausteine aus der Einreichung</button></div>' +
+        '<div id="er-p-' + t.key + '-hilfe" hidden>' + assistentHtml(t.key) + '</div>' +
+        '<div id="er-p-' + t.key + '-bsp" hidden><div class="tb-d" style="margin-top:8px"><b>Schwach:</b> „' + esc(BEISPIELE[t.key].schwach) + '“</div>' +
+          '<div class="tb-d" style="margin-top:4px"><b>Stark:</b> „' + esc(BEISPIELE[t.key].gut) + '“</div>' +
+          '<div class="tb-mnotiz">' + esc(BEISPIELE[t.key].warum) + '</div></div>' +
         '<div id="er-p-' + t.key + '-bst" hidden></div></div>';
     });
     h += '<div class="paz-karte"><div class="lab">Satz zum Merken</div>' +
@@ -863,6 +1220,13 @@
       (String(e.kernbotschaft || '').trim() ? '<div class="tb-knoepfe"><button class="tb-edit" id="er-p-kern">Kernbotschaft übernehmen</button></div>' : '') + '</div>' +
       '<div class="paz-karte"><div class="lab">Gesamt</div><div class="tb-w" id="er-p-gesamt"></div><div class="tb-d" id="er-p-letzte"></div>' +
       '<button class="btn btn-h" id="er-p-probe" style="margin-top:10px">▶ Probe mit Stoppuhr</button></div>' +
+      '<div class="paz-karte"><div class="lab">Jury-Bewertung · Bogen</div>' +
+        '<p class="tb-d" style="margin-bottom:8px">So wie ' + esc(m.kurz) + ' bewertet, Kriterium für Kriterium, 0 bis 3 Punkte. Die App liest dafür Signale im Text (kommt ein Lehrling vor, gibt es ein Vorher–Nachher, einen Beleg). Ob der Pitch inhaltlich überzeugt, zeigt dir der Jury-Blick oder eine Testperson.</p>' +
+        '<div id="er-p-bogen"></div></div>' +
+      '<div class="paz-karte"><div class="lab">Jury-Blick mit KI</div>' +
+        '<p class="tb-d" style="margin-bottom:8px">Wörni liest den Pitch wie die Jury von ' + esc(m.kurz) + ' und sagt, was trägt, was fehlt und was die Jury fragen würde. Dafür gehen der Pitch-Text und die Titel deiner Belege an den KI-Dienst. Keine Namen von Lehrlingen oder Kundinnen in den Pitch schreiben.</p>' +
+        '<div id="er-p-jury"></div>' +
+        '<button class="btn btn-h" id="er-p-ki" style="margin-top:10px">✦ Jury-Blick holen</button><div class="tb-d" id="er-p-ki-info" aria-live="polite" style="margin-top:6px"></div></div>' +
       '<div class="paz-karte"><div class="lab">Auffällig im Pitch</div><div id="er-p-auff"></div></div>' +
       '<div class="paz-karte"><div class="lab">Fassung</div>' + filterHtml('data-er-fassung', FASSUNGEN, ER.fassung) +
       '<div id="er-p-fassung"></div>' +
@@ -899,6 +1263,19 @@
       };
     });
     $('er-p-vorlage').onclick = vorlageEinsetzen;
+    function aufzu(attr, endung, beimOeffnen) {
+      $('er-tab').querySelectorAll('[' + attr + ']').forEach(function (b) {
+        b.onclick = function () {
+          var key = b.getAttribute(attr), box = $('er-p-' + key + endung), auf = box.hidden;
+          box.hidden = !auf; b.setAttribute('aria-expanded', String(auf));
+          if (auf && beimOeffnen) beimOeffnen(key);
+        };
+      });
+    }
+    aufzu('data-er-hilfe', '-hilfe');
+    aufzu('data-er-bsp', '-bsp');
+    $('er-tab').querySelectorAll('[data-er-as-bau]').forEach(function (b) { b.onclick = function () { assistentBauen(b.dataset.erAsBau); }; });
+    $('er-p-ki').onclick = juryBlickHolen;
     $('er-tab').querySelectorAll('[data-er-muster]').forEach(function (b) {
       b.onclick = function () {
         var mu = HOOK_MUSTER[+b.dataset.erMuster];
@@ -1027,6 +1404,9 @@
           (st === STUFE.allgemein ? ' – kürzen, etwa auf ' + Math.round(plan * wpm / 60) + ' Wörter' : st === STUFE.teilweise ? ' – hier ist noch Luft' : '')
         : 'Noch leer · Ziel ' + plan + ' s, das sind etwa ' + Math.round(plan * wpm / 60) + ' Wörter';
       $('er-p-' + t.key + '-karte').style.borderLeftColor = st ? st[2] : '#E4DBC5';
+      var sh = satzHinweise(v.teile[t.key].text);
+      $('er-p-' + t.key + '-saetze').innerHTML = sh.length ? '<ul class="ber-meth" style="margin:4px 0 0">' + sh.map(function (x) {
+        return '<li><b>„' + esc(x.satz.length > 60 ? x.satz.slice(0, 57) + ' …' : x.satz) + '“</b> ' + esc(x.h.join(' · ')) + '</li>'; }).join('') + '</ul>' : '';
     });
     var g = gesamt > p.laenge * 1.04 ? STUFE.allgemein : STUFE.klar;
     $('er-p-gesamt').innerHTML = '<span style="color:' + (woerterGesamt ? g[2] : 'inherit') + '">ca. ' + zeit(gesamt) + '</span> von ' + zeit(p.laenge) + ' · ' + woerterGesamt + ' Wörter';
@@ -1034,6 +1414,22 @@
     $('er-p-letzte').textContent = pr && Array.isArray(pr.sek) && pr.sek.length
       ? 'Letzte Probe' + (pr.datum ? ' am ' + datumDE(pr.datum) : '') + ': ' + zeit(pr.sek.reduce(function (a, b) { return a + b; }, 0)) + ' (' + pr.sek.map(zeit).join(' · ') + ')'
       : 'Die Zeit ist geschätzt. Genau weißt du es erst nach einer Probe laut gesprochen.';
+    var vt = verlaufText(v);
+    if (vt) $('er-p-letzte').textContent += ' ' + vt;
+    var bogen = bogenBerechnen(gesamt), anteil = bogen.anteil;
+    var ampel = anteil >= 0.75 ? [STUFE.klar[2], 'stark'] : anteil >= 0.5 ? [STUFE.teilweise[2], 'solide, nachschärfen'] : [STUFE.allgemein[2], 'noch schwach'];
+    var anf = String(ER.akt.anforderungen || '').trim() ? anforderungenPruefen(bogen.liste.length ? bogenKontext(gesamt).alle : '') : [];
+    $('er-p-bogen').innerHTML = '<div class="tb-w" style="color:' + ampel[0] + '">' + bogen.summe + ' von ' + bogen.max + ' Punkten · ' + ampel[1] + '</div>' +
+      bogen.liste.map(function (k) {
+        var farbe = [STUFE.allgemein[2], STUFE.allgemein[2], STUFE.teilweise[2], STUFE.klar[2]][k.p];
+        return '<div class="tb-e" style="border-left-color:' + farbe + ';margin:8px 0 0"><div class="tb-k"><span><b>' + esc(k.name) + '</b></span><span style="color:' + farbe + ';font-weight:600">' + punkteText(k.p) + '</span></div>' +
+          '<div class="tb-d">' + esc(k.grund) + '</div>' + (k.tipp ? '<div class="tb-d" style="margin-top:2px"><b>So holst du den Punkt:</b> ' + esc(k.tipp) + '</div>' : '') + '</div>';
+      }).join('') +
+      (anf.length ? '<div class="lab" style="margin-top:12px">Anforderungen der Ausschreibung</div>' + anf.map(function (a) {
+        return '<div class="tb-d" style="margin-top:4px">' + (a.ok ? '✓' : '⚠️') + ' ' + esc(a.zeile) + (a.ok ? '' : ' <i>(im Pitch kaum vorhanden)</i>') + '</div>'; }).join('')
+        : '<div class="tb-d" style="margin-top:10px">Tipp: Die Kriterien aus der Ausschreibung ins Feld „Anforderungen“ (Reiter „Einreichung“) kopieren. Dann prüft der Bogen auch die.</div>');
+    $('er-p-next').innerHTML = '<b>Als Nächstes:</b> ' + esc(naechsterSchritt(bogen, gesamt));
+    $('er-p-jury').innerHTML = juryBlickHtml();
     var auff = pitchAuffaelligkeiten(gesamt);
     $('er-p-auff').innerHTML = auff.length
       ? '<ul class="ber-meth" style="margin:0">' + auff.map(function (x) { return '<li>' + esc(x) + '</li>'; }).join('') + '</ul>'
@@ -1153,7 +1549,7 @@
       document.addEventListener('keydown', function (ev) { if (ev.key === 'Escape' && !o.hidden) probeSchliessen(); });
     }
     $('er-probe-titel').textContent = art === 'fragen' ? 'Jury-Fragen üben' : 'Probe';
-    PR = {art: art, idx: -1, start: 0, teilStart: 0, marken: [], uhr: null, antwort: false};
+    PR = {art: art, idx: -1, start: 0, teilStart: 0, marken: [], uhr: null, antwort: false, bw: {wer: 'ich', werte: [0, 0, 0, 0]}};
     o.hidden = false;
     probeZeigen();
   }
@@ -1166,7 +1562,7 @@
   function anzahl() { return PR.art === 'fragen' ? FRAGEN[ER.akt.pitch.modus].length : PITCH_TEILE.length; }
   function planSek(i) { if (PR.art === 'fragen') return ANTWORT_SEK; var g = grenzen(); return g[i + 1] - g[i]; }
   function stufeZeit(s, plan) { return s > plan * 1.15 ? STUFE.allgemein : s > plan ? STUFE.teilweise : STUFE.klar; }
-  function nochmal() { PR = {art: PR.art, idx: -1, start: 0, teilStart: 0, marken: [], uhr: null, antwort: false}; probeZeigen(); }
+  function nochmal() { PR = {art: PR.art, idx: -1, start: 0, teilStart: 0, marken: [], uhr: null, antwort: false, bw: {wer: PR.bw.wer, werte: [0, 0, 0, 0]}}; probeZeigen(); }
   function probeZeigen() {
     var box = $('er-probe-inhalt'), p = ER.akt.pitch, v = version(), n = anzahl();
     if (PR.idx < 0) {
@@ -1189,11 +1585,12 @@
         return '<div class="tb-k" style="margin-bottom:6px"><span>' + esc(name) + '</span><span style="color:' + st[2] + ';font-weight:600">' + zeit(s) + ' / ' + zeit(plan) + '</span></div>';
       }).join('') +
         (PR.art === 'pitch'
-          ? '<div class="tb-w" style="margin:10px 0;color:' + (summe > p.laenge * 1.04 ? STUFE.allgemein[2] : STUFE.klar[2]) + '">Gesamt ' + zeit(summe) + ' von ' + zeit(p.laenge) + '</div><p class="tb-d" style="margin-bottom:10px">Wird mit „Pitch speichern“ gespeichert.</p>'
+          ? '<div class="tb-w" style="margin:10px 0;color:' + (summe > p.laenge * 1.04 ? STUFE.allgemein[2] : STUFE.klar[2]) + '">Gesamt ' + zeit(summe) + ' von ' + zeit(p.laenge) + '</div>' + bewertungHtml() + '<p class="tb-d" style="margin:10px 0">Zeiten und Bewertung werden mit „Pitch speichern“ gespeichert.</p>'
           : '<p class="tb-d" style="margin:10px 0">Über ' + ANTWORT_SEK + ' Sekunden? Merk dir nur den Kernsatz der Antwort und hör danach auf.</p>') +
         '<button class="btn btn-g" id="er-pr-nochmal">Nochmal</button><button class="mb-abm" id="er-pr-zu" style="width:100%;margin-top:6px">Schließen</button>';
       $('er-pr-nochmal').onclick = nochmal;
       $('er-pr-zu').onclick = probeSchliessen;
+      if (PR.art === 'pitch') bewertungVerdrahten();
       return;
     }
     var letzter = PR.idx === n - 1, h;
