@@ -349,7 +349,14 @@ a.btn{display:inline-block;text-decoration:none}
     </div>
     <header style="margin-top:24px">
       <span class="tag">Beispiele</span>
-      <h3>Event-Make-ups aus dem Salon</h3>
+      <h3>Zum Vergleich: Tages-Make-up</h3>
+      <p class="muted">So sieht ein Tages-Make-up aus, wie bei den Basiskompetenzen: natürlich, typgerecht, weich verblendet.</p>
+    </header>
+    <div class="formen-liste" id="tag-fotos"></div>
+    <header style="margin-top:24px">
+      <span class="tag">Beispiele</span>
+      <h3>Event-Make-up</h3>
+      <p class="muted">So darf es beim Damenservice aussehen: deutlich intensiver, mit klarem Schwerpunkt und Effekten.</p>
     </header>
     <div class="formen-liste" id="event-fotos"></div>
     <div class="chips" style="margin-top:12px">
@@ -1319,13 +1326,20 @@ renderQuiz();
    Nur Fotos mit Freigabe der abgebildeten Person verwenden. */
 (function(){
   const EVENT_FOTOS = [
-    // {datei:'event-1.jpg', titel:'Thema …', text:'kurze Beschreibung'},
+    {gruppe:'tag', datei:'tag-natuerlich.jpg', titel:'Natürlich', text:'Zarte, warme Lidschattentöne, feiner Lidstrich, Rouge auf dem Wangenapfel, Lippen in Rosé.'},
+    {gruppe:'tag', datei:'tag-glow.jpg', titel:'Frischer Glow', text:'Leichter Schimmer auf Lid und Wangenknochen, Pfirsich-Töne, glänzende Lippen in Nude.'},
+    {gruppe:'event', datei:'event-smokey-beere.jpg', titel:'Smokey Eyes mit Beere', text:'Dunkle, weich verblendete Smokey Eyes mit Kupfer auf dem Lid, deutliches Contouring, Lippen in Beere.'},
+    {gruppe:'event', datei:'event-smokey-kupfer.jpg', titel:'Smokey Kupfer', text:'Kupfer und Schwarz am Auge, Licht auf Wangenknochen und Nasenrücken, dunkelrote Lippen als zweiter Akzent.'},
+    {gruppe:'event', datei:'event-glitzer-silber.jpg', titel:'Glitzer in Silber', text:'Silberner Glitzer und Pailletten rund ums Auge als Effekt, kräftige Pink-Lippen, passend zum glitzernden Outfit.'},
+    {gruppe:'event', datei:'event-silber-cutcrease.jpg', titel:'Silber mit Lidstrich', text:'Silber auf dem Lid, dunkle Lidfalte und langer Lidstrich, Pink-Lippen: glamourös für einen Abend-Anlass.'},
   ];
   const esc = s => String(s==null?'':s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-  const box = document.getElementById('event-fotos');
-  if (box) box.innerHTML = EVENT_FOTOS.length
-    ? EVENT_FOTOS.map(f => `<article class="panel"><h3>${esc(f.titel)}</h3><img src="bilder/makeup/event/${esc(f.datei)}" alt="${esc(f.titel+': '+f.text)}" loading="lazy" style="width:100%;height:auto;border-radius:8px"><p class="muted" style="font-size:13px">${esc(f.text)}</p></article>`).join('')
-    : '<p class="muted">Die Beispielfotos folgen in Kürze.</p>';
+  [['tag-fotos','tag','Tages-Make-up'],['event-fotos','event','Event-Make-up']].forEach(([id, gruppe, art]) => {
+    const box = document.getElementById(id), liste = EVENT_FOTOS.filter(f => f.gruppe === gruppe);
+    if (box) box.innerHTML = liste.length
+      ? liste.map(f => `<article class="panel"><h3>${esc(f.titel)}</h3><img src="bilder/makeup/event/${esc(f.datei)}" alt="${esc(art+' '+f.titel+': '+f.text)}" loading="lazy" style="width:100%;height:auto;border-radius:8px"><span class="ki-zeile">KI-generiert</span><p class="muted" style="font-size:13px">${esc(f.text)}</p></article>`).join('')
+      : '<p class="muted">Die Beispielfotos folgen in Kürze.</p>';
+  });
   const SEK = 20*60; let u = null;
   const mmss = s => { s = Math.max(0, Math.round(s)); return String(Math.floor(s/60)).padStart(2,'0') + ':' + String(s%60).padStart(2,'0'); };
   const k = document.getElementById('event-uhr-knopf'), a = document.getElementById('event-uhr');
