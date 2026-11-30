@@ -281,10 +281,10 @@ footer{padding-block:0 32px;color:var(--muted);font-size:.8rem}
    Eigene Formulierung. Verbindlich sind die Unterlagen der Landesinnung.
    Basiskompetenzen: eigene Seite zwischenpruefung.html
    ============================================================ */
-const BASIS_URL='zwischenpruefung.html?v=20261130b';
+const BASIS_URL='zwischenpruefung.html?v=20261130c';
 const THEORIE_URL='lerntool.html?v=20261130a#seite=lap';
 const PARTS = [
- { id:'herren', name:'Herrenservice', min:50, model:'am Herrenmodell',
+ { id:'herren', tools:[['Maschinenhaarschnitt ohne Aufsteckkämme','Klassischer Verlauf: Zonen, Werkzeug, Bewegung, Prüfungsfall','beratung-formwirkung.html?v=20261125a#view=maschine'],['Schnittwerkstatt','Grundformen, Winkel-Labor und Schnittzeichnung','schnittwerkstatt.html?v=20261130a#formen'],['Schnitt-Designer','Eigene Schnittzeichnung für deinen Herrenschnitt','schnittdesigner.html?v=20261130a'],['Beratung & Formwirkung','Welcher Schnitt passt zu welcher Kopf- und Gesichtsform','beratung-formwirkung.html?v=20261125a#view=pilot']], name:'Herrenservice', min:50, model:'am Herrenmodell',
    intro:'Fachgerechter Herrenhaarschnitt mit klassischem Verlauf und modernem Frisurenstyling. Die Arbeitsschritte sind wie bei einer echten Kundin oder einem echten Kunden im Salon.',
    aufgaben:[['Haarwäsche, Kopfmassage und Herrenhaarschnitt','ca. 30 Min.'],['Frisurenfinish','ca. 10 Min.']],
    sections:[
@@ -303,7 +303,7 @@ const PARTS = [
    mit:['Ein geeignetes Herrenmodell (siehe Modelle)','Sämtliche Werkzeuge, Materialien und Hilfsmittel'],
    tipp:'Die Prüfung spiegelt eine echte Kundensituation wider. Plane deine Arbeitsschritte so, wie du es im Salon tun würdest.'
  },
- { id:'damen', name:'Damenservice', min:90, model:'am Damenmodell',
+ { id:'damen', tools:[['Event-Make-up','Kriterien, Zeiteinteilung, Beispiele, Übung auf Zeit (20 Min.)','makeup.html?v=20261130b#event'],['Make-up-Labor','Licht, Schatten, Augen und Lippen selbst schminken','makeup.html?v=20261130b#labor'],['Hochstecken nach Gesichtsform','Varianten, Do’s & Don’ts, Styling-Guides','lerntool.html?v=20261130a#modul=hoch'],['Schnittwerkstatt','Grundformen und Schnittzeichnung','schnittwerkstatt.html?v=20261130a#formen'],['Schnitt-Designer','Eigene Schnittzeichnungen erstellen','schnittdesigner.html?v=20261130a'],['Make-up-Farben zum Farbtyp','Farben passend zum Typ und zum Thema','farbtyp.html?v=20261121a#makeup']], name:'Damenservice', min:90, model:'am Damenmodell',
    intro:'Eine stylische Hochsteckfrisur nach Themenvorgabe (siehe Einladungsschreiben), dazu ein passendes Abend- bzw. Event-Make-up.',
    aufgaben:[['Themenbezogene Hochsteckfrisur','ca. 60 Min.'],['Anlassbezogenes Make-up','ca. 20 Min.']],
    sections:[
@@ -321,7 +321,7 @@ const PARTS = [
    mit:['Ein geeignetes Damenmodell (siehe Modelle)','Ein unfrisierter Haarersatz (Haarteil) bzw. Strähnen','Zum vorgegebenen Thema passender Haarschmuck','Sämtliche Werkzeuge, Materialien und Hilfsmittel'],
    tipp:'Art, Form, Farbe und Menge des Haarschmucks sind deiner Kreativität überlassen. Wähle Haarschmuck, der das Thema unterstützt und die Hochsteckfrisur harmonisch ergänzt.'
  },
- { id:'farbe', name:'Farbveränderung und Haarschnitt', min:160, model:'am Modell oder am Technikkopf (je nach Bundesland, siehe Einladungsschreiben)',
+ { id:'farbe', tools:[['Farblabor','Mischen, Farbnummern, Auftragen, Rezeptur von Ist zu Soll','farblabor.html?v=20261116s'],['Farbtyp-Beratung','Typgerechte Haarfarben finden','farbtyp.html?v=20261121a'],['Schnittzeichnung (Schnittwerkstatt)','Schritt für Schritt, in den LAP-Farben','schnittwerkstatt.html?v=20261130a#zeichnung'],['Schnitt-Designer','Skizze für die Technikblätter 3a–3d','schnittdesigner.html?v=20261130a'],['Beratung & Formwirkung','Schnitt passend zu Gesichtsform und Typ planen','beratung-formwirkung.html?v=20261125a#view=pilot']], name:'Farbveränderung und Haarschnitt', min:160, model:'am Modell oder am Technikkopf (je nach Bundesland, siehe Einladungsschreiben)',
    intro:'Auf Grundlage deiner Technikblätter und deiner Skizze erstellst du eine typgerechte Frisur mit sichtbarer Farbveränderung und einem modischen Haarschnitt.',
    aufgaben:[['Farbbehandlung mit verschiedenen Applikationstechniken','ca. 90 Min.'],['Modischer Damenhaarschnitt mit Frisurenstyling','ca. 60 Min.']],
    sections:[
@@ -500,10 +500,11 @@ function partHTML(p){const hist=D.praxis.filter(s=>s.part===p.id).slice().revers
   <ul class="clean weak">${p.aufgaben.map(([a,b])=>`<li><span>${esc(a)}</span><span class="pill time">${esc(b)}</span></li>`).join('')}<li><span><strong>Prüfungsende spätestens nach</strong></span><span class="pill time">${p.min} Min.</span></li></ul>
   <div class="row"><button class="btn primary" data-a="session" data-id="${p.id}">Übung mit Timer starten</button><button class="btn" data-a="rateonly" data-id="${p.id}">Nur bewerten (ohne Timer)</button></div></section>
  ${weak.length?`<section class="card stack"><div class="eyebrow">Deine Schwachstellen hier</div><ul class="clean weak">${weak.map(w=>`<li><span>${esc(w.t)}</span><span class="pill ${w.bad?'bad':'warn'}">${w.bad?'noch nicht':'fast'}</span></li>`).join('')}</ul></section>`:''}
- <div class="subtabs" role="group" aria-label="Ansicht">${[['krit','So wird bewertet'],['ablauf','Ablauf'],['mit','Mitbringen'],['zeit','Zeitplan'],['hist','Meine Übungen']].map(([k,l])=>`<button data-a="sub" data-s="${k}" aria-pressed="${sub===k}">${l}</button>`).join('')}</div>
+ <div class="subtabs" role="group" aria-label="Ansicht">${[['krit','So wird bewertet'],...(p.tools?[['tools','Üben mit Tools']]:[]),['ablauf','Ablauf'],['mit','Mitbringen'],['zeit','Zeitplan'],['hist','Meine Übungen']].map(([k,l])=>`<button data-a="sub" data-s="${k}" aria-pressed="${sub===k}">${l}</button>`).join('')}</div>
  ${sub==='krit'?`<section class="grid-2">${p.sections.map(s=>`<div class="panel stack"><h3>${esc(s.name)}</h3><ul class="crit">${s.crit.map(c=>`<li>${esc(c.t)}</li>`).join('')}</ul></div>`).join('')}</section>
    <section class="warnbox"><h3>Achtung, hier gibt es Punkteabzug</h3><ul>${p.achtung.map(a=>`<li>${esc(a)}</li>`).join('')}</ul></section>
    <p class="muted small">Die Kriterien fassen die Vorgaben der Infobroschüre zusammen. Die genaue Bewertung legt die Prüfungskommission fest.</p>`:''}
+ ${sub==='tools'?`<p class="muted small">Mit diesen Werkzeugen übst du die Arbeiten dieses Prüfungsteils.</p><section class="grid-2">${(p.tools||[]).map(([t,d,h])=>`<a class="card part-card" href="${esc(h)}" style="text-decoration:none;color:inherit"><div class="head"><h3>${esc(t)}</h3><span class="pill">Öffnen →</span></div><p class="muted small">${esc(d)}</p></a>`).join('')}</section>`:''}
  ${sub==='ablauf'?`<section class="grid-2">${p.ablauf.map(a=>`<div class="panel stack"><h3>${esc(a.t)}</h3><ol class="steps">${a.s.map(x=>`<li><span>${esc(x)}</span></li>`).join('')}</ol></div>`).join('')}</section>`:''}
  ${sub==='mit'?`<section class="panel stack"><h3>Mitbringen</h3><ul class="crit">${p.mit.map(x=>`<li>${esc(x)}</li>`).join('')}</ul></section><section class="card stack"><div class="eyebrow">Tipp</div><p>${esc(p.tipp)}</p></section>`:''}
  ${sub==='zeit'?`<section class="panel stack"><h3>So könntest du deine ${p.min} Minuten einteilen</h3><p class="muted small">Ein Vorschlag, den ihr im Salon an dein Tempo anpassen könnt.</p><ul class="clean weak">${p.plan.map(([a,b])=>`<li><span>${esc(a)}</span><span class="pill time">${esc(b)}</span></li>`).join('')}</ul></section>`:''}
