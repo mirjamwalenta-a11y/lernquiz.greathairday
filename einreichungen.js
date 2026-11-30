@@ -308,6 +308,7 @@
     if ($('er-k-kursname') && e.kurz) {
       KURZ_FELDER.forEach(function (f) { if ($('er-k-' + f.key)) e.kurz.felder[f.key] = w('er-k-' + f.key).slice(0, f.max); });
       if ($('er-k-bestaetigt')) e.kurz.bestaetigt = $('er-k-bestaetigt').checked;
+      if ($('er-k-anschreiben')) e.kurz.anschreiben[e.kurz.empfaenger] = w('er-k-anschreiben').slice(0, 4000);
     }
   }
 
@@ -1597,9 +1598,9 @@
       '– Grundlagen: Werkzeugkunde, Haarwäsche und Kopfmassage, Hygiene\n' +
       '– Prüfung: Zwischenprüfung (Technikkopf, Nagelpflege, Schönheitspflege, Rasieren, Hautdiagnose, Fachgespräch) und LAP-Vorbereitung\n' +
       '– Englisch im Salon, Fachbegriffe-Wörterbuch in mehreren Sprachen, Wissensbank',
-    umfang: '[Anzahl] Lernstunden über [Anzahl] Monate, davon [Anzahl] Stunden in der App und [Anzahl] Stunden Praxis im Salon.',
+    umfang: '80 Lernstunden in der App pro Lehrjahr (Richtwert), dazu 20 Stunden Englisch im Salon über die ganze Lehrzeit. Die Praxis im Salon kommt dazu und steht im Praxis-Tagebuch.',
     lernform: 'Am Handy, jederzeit: Quiz, Lernkarten, Übungen, Spiele und Rechner. Ein Lernplan und der Lern-Begleiter Wörni führen durch die Themen. Die Praxis wird im Salon geübt und im Praxis-Tagebuch eingetragen; die Ausbilderin gibt Rückmeldung.',
-    nachweis: 'Die App zeichnet je Lehrling die Quiz-Ergebnisse, den Lernverlauf und die Kompetenz-Landkarte auf. Geübte Praxis steht im Praxis-Tagebuch, die Ausbilderin bestätigt sie. Für den Betrieb gibt es einen Ausbildungsbericht. [Gibt es eine Teilnahmebestätigung am Ende? Wird die Lernzeit in Stunden erfasst?]',
+    nachweis: 'Die App zeichnet je Lehrling die Quiz-Ergebnisse, den Lernverlauf und die Kompetenz-Landkarte auf. Geübte Praxis steht im Praxis-Tagebuch, die Ausbilderin bestätigt sie. Die App misst die aktive Lernzeit je Tag und Bereich. Für jeden Zeitraum gibt es eine Teilnahmebestätigung mit Lernstunden und bestätigter Praxis, für den Betrieb einen Ausbildungsbericht.',
     qualitaet: 'Entwickelt von der Inhaberin, Friseurmeisterin und Ausbilderin [Jahre Erfahrung, Ausbildungen, Ausbilderprüfung]. Die Inhalte kommen aus dem eigenen Ausbildungsalltag und werden im eigenen Salon mit Lehrlingen erprobt. [Auszeichnungen, Vorträge, z. B. Women in AI Austria]',
     ergebnisse: '[Ein echtes Ergebnis: was ein Lehrling jetzt kann, eine Rückmeldung oder eine Zahl]',
     preis: '[Betrag] € pro Lehrling und Monat, [Mindestlaufzeit, kündbar wann]',
@@ -1634,6 +1635,44 @@
       felder: ['kursname', 'problem', 'zielgruppe', 'ergebnisse', 'preis', 'foerderung', 'qualitaet', 'wunsch', 'kontakt']}
   };
   var EMPFAENGER_LISTE = ['wko', 'waff', 'salon', 'investor'];
+  // Anschreiben je Empfänger: Vorlage mit [Platzhaltern]. Namen von
+  // Ansprechpersonen gehören NICHT hierher (das Repo ist öffentlich), sondern
+  // werden von der Meisterin eingesetzt und nur in ihrer Datenbank gespeichert.
+  // {kursname} und {kontakt} kommen beim Einsetzen aus den Feldern oben.
+  var ANSCHREIBEN = {
+    wko: 'Betreff: F\u00f6rderbarkeit einer digitalen Zusatzausbildung f\u00fcr Friseurlehrlinge\n\n' +
+      'Sehr geehrte Damen und Herren,\n\n' +
+      'ich bin Friseurmeisterin und Lehrbetrieb in Wien und habe einen digitalen Lehrgang f\u00fcr Friseurlehrlinge entwickelt: {kursname}. ' +
+      'Er l\u00e4uft \u00fcber drei Lehrjahre, misst die Lernzeit und stellt eine Teilnahmebest\u00e4tigung aus. Ich m\u00f6chte ihn anderen Lehrbetrieben anbieten und habe dazu vier Fragen:\n\n' +
+      '1. Muss ein Kursanbieter f\u00fcr die F\u00f6rderung von Zusatzausbildungen oder LAP-Vorbereitungskursen in Wien zertifiziert sein, zum Beispiel mit wien-cert oder \u00d6-Cert?\n' +
+      '2. Welche Inhalte gelten als \u201e\u00fcber das Berufsbild hinausgehend\u201c? W\u00e4ren zum Beispiel vertiefte Formwirkungsberatung, Balayage-Spezialtechniken oder Social Media f\u00fcr den Salon f\u00f6rderbar?\n' +
+      '3. F\u00e4llt der Teil, der das Berufsbild abdeckt, unter die F\u00f6rderung von LAP-Vorbereitungskursen?\n' +
+      '4. Ist ein digitaler Lehrgang mit gemessener Lernzeit und Teilnahmebest\u00e4tigung grunds\u00e4tzlich f\u00f6rderbar, oder muss es ein Pr\u00e4senzkurs sein?\n\n' +
+      'Eine Kurzbeschreibung und den Lehrplan lege ich bei. Gerne zeige ich Ihnen den Lehrgang auch in 15 Minuten.\n\n' +
+      'Mit freundlichen Gr\u00fc\u00dfen\n[Dein Name]\n{kontakt}',
+    waff: 'Betreff: [Anlass, z. B. die Veranstaltung, bei der ihr euch kennengelernt habt] \u2013 {kursname}\n\n' +
+      'Sehr geehrte Frau [Name],\n\n' +
+      'wir haben uns am [Datum] bei [Veranstaltung] kennengelernt. Sie haben mir geraten, aus meiner Lern-App f\u00fcr Lehrlinge etwas zu machen, und angeboten, mir die richtigen Kontakte zu vermitteln. Darauf komme ich sehr gerne zur\u00fcck.\n\n' +
+      'Seither habe ich {kursname} weiter ausgebaut: einen digitalen Lehrgang f\u00fcr Friseurlehrlinge \u00fcber drei Lehrjahre, mit 18 Kompetenzen, Praxis-Tagebuch, gemessener Lernzeit und Teilnahmebest\u00e4tigung. Ich m\u00f6chte ihn anderen Lehrbetrieben anbieten, so dass sie ihn \u00fcber eine F\u00f6rderung finanzieren k\u00f6nnen.\n\n' +
+      'Dazu habe ich zwei Fragen:\n\n' +
+      '1. Zertifizierung: An wen wende ich mich beim waff, um zu kl\u00e4ren, wie ich als Bildungstr\u00e4ger anerkannt werden kann, zum Beispiel \u00fcber wien-cert? Ich wei\u00df, dass daf\u00fcr unter anderem drei Jahre am Markt verlangt werden.\n' +
+      '2. Partner: Kennen Sie einen anerkannten Bildungstr\u00e4ger, mit dem ich den Lehrgang gemeinsam anbieten k\u00f6nnte, solange ich die Voraussetzungen selbst noch nicht erf\u00fclle?\n\n' +
+      'Im Anhang finden Sie eine Kurzbeschreibung und den Lehrplan. Sehr gerne zeige ich Ihnen den Lehrgang auch in 15 Minuten, pers\u00f6nlich oder online.\n\n' +
+      'Herzlichen Dank, dass Sie an mich gedacht haben.\n\n' +
+      'Mit herzlichen Gr\u00fc\u00dfen\n[Dein Name]\n{kontakt}',
+    salon: 'Betreff: {kursname} f\u00fcr deine Lehrlinge\n\n' +
+      'Liebe [Name],\n\n' +
+      '[Ein Satz zum Problem, das jede Ausbilderin kennt.]\n\n' +
+      'Ich habe daf\u00fcr {kursname} entwickelt. [Was deine Lehrlinge damit k\u00f6nnen, ein echtes Ergebnis.] Die Kurzbeschreibung h\u00e4ngt an.\n\n' +
+      'Hast du Lust, es dir in 15 Minuten anzuschauen?\n\n' +
+      'Herzliche Gr\u00fc\u00dfe\n[Dein Name]\n{kontakt}',
+    investor: 'Betreff: {kursname}\n\n' +
+      'Sehr geehrte/r [Name],\n\n' +
+      '[Das Problem in einem Satz, mit einer Zahl.]\n\n' +
+      '{kursname} l\u00f6st das so: [L\u00f6sung in einem Satz]. [Was schon erreicht ist: Lehrlinge, Salons, Umsatz.]\n\n' +
+      'Ich suche [Betrag, Anteil oder Sponsoring] f\u00fcr [wof\u00fcr]. Die Kurzbeschreibung h\u00e4ngt an.\n\n' +
+      'Mit freundlichen Gr\u00fc\u00dfen\n[Dein Name]\n{kontakt}'
+  };
   var KURZ_ZIEL = [200, 400];   // Wörter: etwa eine Seite
   var KURZ_ALLGEMEIN = /\b(innovativ\w*|einzigartig\w*|revolution\w*|ganzheitlich\w*|nachhaltig\w*|modern\w*|optimal\w*)\b/gi;
 
@@ -1644,6 +1683,8 @@
     if (!istObjekt(k.felder)) k.felder = {};
     KURZ_FELDER.forEach(function (f) { k.felder[f.key] = String(k.felder[f.key] || ''); });
     k.bestaetigt = k.bestaetigt === true;
+    if (!istObjekt(k.anschreiben)) k.anschreiben = {};
+    EMPFAENGER_LISTE.forEach(function (x) { k.anschreiben[x] = String(k.anschreiben[x] || ''); });
     e.kurz = k;
   }
   function kurzBaustein(f) {
@@ -1685,6 +1726,10 @@
     if (allg.length) out.push(['teilweise', '„' + allg.slice(0, 3).join('“, „') + '“ sagt wenig. Lieber zeigen, was genau anders ist.']);
     if (/@/.test(f.kontakt) && !/@greathairday\.at\b/i.test(f.kontakt))
       out.push(['allgemein', 'Beim Kontakt steht eine E-Mail-Adresse. Bitte nur die öffentliche Salon-Adresse verwenden, keine private.']);
+    var an = k.anschreiben[k.empfaenger];
+    if (/\[/.test(an)) out.push(['teilweise', 'Im Anschreiben steht noch ein [Platzhalter]. Vor dem Abschicken ausf\u00fcllen.']);
+    if (/@/.test(an) && /@(?!greathairday\.at\b)[a-z0-9.-]+\.[a-z]/i.test(an.replace(/\S+@greathairday\.at\b/gi, '')))
+      out.push(['teilweise', 'Im Anschreiben steht eine andere E-Mail-Adresse als die des Salons. Bitte pr\u00fcfen, ob sie dort stehen soll.']);
     var n = wortZahl(alle);
     if (n > KURZ_ZIEL[1]) out.push(['allgemein', n + ' Wörter, mehr als eine Seite. Kürzen, bis es unter ' + KURZ_ZIEL[1] + ' sind.']);
     return out;
@@ -1717,6 +1762,10 @@
       '<div class="paz-karte"><div class="lab">' + esc(emp.titel) + '</div><div class="tb-d" id="er-k-zahl" style="margin-bottom:6px"></div>' +
         '<div class="tb-e" id="er-k-text" style="border-left-color:#896C32;white-space:pre-line;font-size:13px;line-height:1.5;color:#211D17"></div>' +
         '<div class="tb-knoepfe"><button class="tb-edit" id="er-k-kopieren">Text kopieren</button><span class="tb-d" id="er-k-kopiert" aria-live="polite"></span></div></div>' +
+      '<div class="paz-karte"><div class="lab">Anschreiben an ' + esc(emp.name) + '</div>' +
+        '<p class="tb-d" style="margin-bottom:8px">Der Text f\u00fcr die E-Mail, zu der du die Kurzbeschreibung anh\u00e4ngst. Die Vorlage hat [Platzhalter] f\u00fcr Namen und Anlass; dein fertiger Text wird mit der Einreichung gespeichert.</p>' +
+        '<textarea id="er-k-anschreiben" data-er-k rows="12" maxlength="4000">' + esc(k.anschreiben[k.empfaenger]) + '</textarea>' +
+        '<div class="tb-knoepfe"><button class="tb-edit" id="er-k-as-vorlage">Vorlage einsetzen</button><button class="tb-edit" id="er-k-as-kopieren">Anschreiben kopieren</button><span class="tb-d" id="er-k-as-kopiert" aria-live="polite"></span></div></div>' +
       '<div id="er-fehler" class="pte-fehler" aria-live="polite"></div>' +
       '<button class="btn btn-g" id="er-k-speichern" style="margin:6px 0 20px">Kurzbeschreibung speichern</button>';
     $('er-tab').innerHTML = h;
@@ -1746,9 +1795,17 @@
         el.value = t.slice(0, KURZ_FELD[key].max); ER.geaendert = true; felderLesen(); kurzAktualisieren();
       };
     });
-    $('er-k-kopieren').onclick = function () {
-      felderLesen();
-      var t = kurzText(), info = $('er-k-kopiert');
+    $('er-k-as-vorlage').onclick = function () {
+      var el = $('er-k-anschreiben'), f = ER.akt.kurz.felder;
+      if (el.value.trim() && !confirm('Dein Anschreiben durch die Vorlage ersetzen?')) return;
+      el.value = ANSCHREIBEN[ER.akt.kurz.empfaenger]
+        .replace(/\{kursname\}/g, f.kursname.trim() || ER.akt.titel || '[Name des Angebots]')
+        .replace(/\{kontakt\}/g, f.kontakt.trim() || '[Kontakt]');
+      ER.geaendert = true; felderLesen(); kurzAktualisieren();
+    };
+    $('er-k-as-kopieren').onclick = function () { felderLesen(); kurzKopieren(ER.akt.kurz.anschreiben[ER.akt.kurz.empfaenger], $('er-k-as-kopiert')); };
+    $('er-k-kopieren').onclick = function () { felderLesen(); kurzKopieren(kurzText(), $('er-k-kopiert')); };
+    function kurzKopieren(t, info) {
       function ok() { info.textContent = '✓ kopiert'; setTimeout(function () { info.textContent = ''; }, 1800); }
       function alt() {
         var ta = document.createElement('textarea'); ta.value = t; ta.style.position = 'fixed'; ta.style.opacity = '0';
@@ -1757,7 +1814,7 @@
         ta.remove();
       }
       if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(t).then(ok, alt); else alt();
-    };
+    }
     $('er-k-speichern').onclick = async function () {
       this.disabled = true;
       var ok = await speichern();
