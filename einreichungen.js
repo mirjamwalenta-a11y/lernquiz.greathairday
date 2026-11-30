@@ -28,6 +28,13 @@
 // Modus), ein Bewertungsbogen je Jury, Bewertung nach der Probe und auf
 // Knopfdruck ein „Jury-Blick“ der KI.
 //
+// Reiter „Kurzbeschreibung“ (supabase/20261130_einreichungen_kurz.sql, Spalte
+// kurz): eine Seite über das Angebot für vier Empfänger – WKO-Lehrlingsförderung,
+// waff, Salons (Kundinnen) oder Investoren/Sponsoren. Feste Fragen (Zielgruppe,
+// Lernziele, Umfang, Nachweis, Preis …), jeder Empfänger bekommt die Teile, die
+// er liest, in seiner Reihenfolge. Bausteine nur aus der eigenen Einreichung,
+// keine KI. Förderung darf erst in den Text, wenn sie schriftlich bestätigt ist.
+//
 // Braucht aus lernquiz.html: sb, ISTMEISTERIN, escHtml, zeige, ladeDashboard, MB_BEREICH.
 (function () {
   var BUCKET = 'einreichung-belege';
@@ -145,13 +152,15 @@
         '<div class="tb-d" style="margin-top:4px">' + (zahl[e.id] || 0) + (zahl[e.id] === 1 ? ' Beleg' : ' Belege') + ' · Check: ' + eingeschaetzt + ' von 5 Abschnitten eingeschätzt' + (allg ? ', ' + allg + ' zu allgemein' : '') + '</div>' +
         '<div class="tb-knoepfe"><button class="tb-los" data-er-auf="' + esc(e.id) + '">Öffnen</button>' +
         '<button class="tb-edit" data-er-check="' + esc(e.id) + '">Wettbewerbs-Check</button>' +
-        '<button class="tb-edit" data-er-pitch="' + esc(e.id) + '">2-Minuten-Pitch</button></div></div>';
+        '<button class="tb-edit" data-er-pitch="' + esc(e.id) + '">2-Minuten-Pitch</button>' +
+        '<button class="tb-edit" data-er-kurz="' + esc(e.id) + '">Kurzbeschreibung</button></div></div>';
     });
     h += '<button class="mb-neu" id="er-neu">+ Neue Einreichung</button><div id="er-neu-form" hidden></div>';
     box.innerHTML = h;
     box.querySelectorAll('[data-er-auf]').forEach(function (b) { b.onclick = function () { oeffnen(b.dataset.erAuf, 'text'); }; });
     box.querySelectorAll('[data-er-check]').forEach(function (b) { b.onclick = function () { oeffnen(b.dataset.erCheck, 'check'); }; });
     box.querySelectorAll('[data-er-pitch]').forEach(function (b) { b.onclick = function () { oeffnen(b.dataset.erPitch, 'pitch'); }; });
+    box.querySelectorAll('[data-er-kurz]').forEach(function (b) { b.onclick = function () { oeffnen(b.dataset.erKurz, 'kurz'); }; });
     $('er-neu').onclick = neuForm;
   }
 
@@ -181,7 +190,7 @@
   async function oeffnen(id, tab) {
     var e = ER.liste.filter(function (x) { return String(x.id) === String(id); })[0];
     if (!e) return;
-    ER.akt = JSON.parse(JSON.stringify(e)); ER.akt.pruefung = pruefung(ER.akt); pitchNorm(ER.akt);
+    ER.akt = JSON.parse(JSON.stringify(e)); ER.akt.pruefung = pruefung(ER.akt); pitchNorm(ER.akt); kurzNorm(ER.akt);
     ER.tab = tab || 'text'; ER.geaendert = false; ER.beleg = null;
     var box = $('er-inhalt'); box.innerHTML = '<div class="laden">Wird geladen…</div>';
     window.scrollTo(0, 0);
@@ -210,7 +219,8 @@
       '<div class="tb-filter" role="tablist">' +
         '<button data-er-tab="text" aria-pressed="' + (ER.tab === 'text') + '">Einreichung</button>' +
         '<button data-er-tab="check" aria-pressed="' + (ER.tab === 'check') + '">Wettbewerbs-Check</button>' +
-        '<button data-er-tab="pitch" aria-pressed="' + (ER.tab === 'pitch') + '">2-Minuten-Pitch</button></div>' +
+        '<button data-er-tab="pitch" aria-pressed="' + (ER.tab === 'pitch') + '">2-Minuten-Pitch</button>' +
+        '<button data-er-tab="kurz" aria-pressed="' + (ER.tab === 'kurz') + '">Kurzbeschreibung</button></div>' +
       '<div id="er-tab"></div>';
     $('er-inhalt').innerHTML = h;
     $('er-zur-liste').onclick = async function () { if (await verlassenOk()) zeigeEinreichungen(); };
@@ -221,7 +231,7 @@
         ER.tab = b.dataset.erTab; detailZeigen();
       };
     });
-    if (ER.tab === 'check') checkZeigen(); else if (ER.tab === 'pitch') pitchZeigen(); else textZeigen();
+    if (ER.tab === 'check') checkZeigen(); else if (ER.tab === 'pitch') pitchZeigen(); else if (ER.tab === 'kurz') kurzZeigen(); else textZeigen();
   }
 
   // Ungespeicherte Änderungen: beim Verlassen speichern oder verwerfen
@@ -295,6 +305,10 @@
       v.merksatz = w('er-p-merksatz').trim().slice(0, 300);
       FRAGEN[pm].forEach(function (q, i) { if ($('er-p-a' + i)) e.pitch.antworten[pm][i] = w('er-p-a' + i).slice(0, 600); });
     }
+    if ($('er-k-kursname') && e.kurz) {
+      KURZ_FELDER.forEach(function (f) { if ($('er-k-' + f.key)) e.kurz.felder[f.key] = w('er-k-' + f.key).slice(0, f.max); });
+      if ($('er-k-bestaetigt')) e.kurz.bestaetigt = $('er-k-bestaetigt').checked;
+    }
   }
 
   async function speichern() {
@@ -305,16 +319,16 @@
       titel: e.titel, wettbewerb: e.wettbewerb, deadline: e.deadline, kernbotschaft: e.kernbotschaft,
       anforderungen: e.anforderungen, ausgangslage: e.ausgangslage, loesung: e.loesung, wirkung: e.wirkung,
       luecken: e.luecken, pruefung: e.pruefung
-    }, e.pitch ? {pitch: e.pitch} : {})).eq('id', e.id).select('*').single();
+    }, e.pitch ? {pitch: e.pitch} : {}, e.kurz ? {kurz: e.kurz} : {})).eq('id', e.id).select('*').single();
     if (r.error) {
       var m = 'Konnte nicht gespeichert werden: ' + r.error.message;
       if (f) f.textContent = m; else alert(m);
       return false;
     }
     ER.geaendert = false;
-    var neu = r.data; neu.pruefung = pruefung(neu); pitchNorm(neu);
+    var neu = r.data; neu.pruefung = pruefung(neu); pitchNorm(neu); kurzNorm(neu);
     ER.liste = ER.liste.map(function (x) { return String(x.id) === String(neu.id) ? neu : x; });
-    ER.akt = JSON.parse(JSON.stringify(neu)); ER.akt.pruefung = pruefung(ER.akt); pitchNorm(ER.akt);
+    ER.akt = JSON.parse(JSON.stringify(neu)); ER.akt.pruefung = pruefung(ER.akt); pitchNorm(ER.akt); kurzNorm(ER.akt);
     return true;
   }
 
@@ -1535,6 +1549,195 @@
       ta.remove();
     }
     if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(t).then(ok, alt); else alt();
+  }
+
+  // ── Tab „Kurzbeschreibung“ ────────────────────────────────────────
+  // Eine Seite über das Angebot, für eine Förderstelle, für Salons oder für
+  // Investoren. Die Fragen sind für alle gleich (einmal beantworten), jeder
+  // Empfänger bekommt nur seine Teile in seiner Reihenfolge. Nichts wird
+  // erfunden: Bausteine kommen wörtlich aus der Einreichung und den Belegen.
+  // Die Förderung kommt erst in den Text, wenn sie als schriftlich bestätigt
+  // abgehakt ist – sonst würde man etwas versprechen, das nicht feststeht.
+  var KURZ_FELDER = [
+    {key: 'kursname', name: 'Name des Angebots', frage: 'Wie heißt das Angebot? Bei Förderstellen als Kurs oder Lehrgang benennen.', bsp: 'z. B. Great Hair Day Academy – digitaler Lehrgang für Friseurlehrlinge', zeilen: 1, max: 160},
+    {key: 'anbieter', name: 'Anbieter', frage: 'Wer bietet es an? Betrieb, Ort, seit wann.', bsp: 'z. B. Salon A great hair day, Wien, Lehrbetrieb seit …', zeilen: 2, max: 400},
+    {key: 'zielgruppe', name: 'Für wen', frage: 'Wer nimmt teil, und wer zahlt? Lehrlinge welches Lehrjahrs, Ausbilderinnen, Salons welcher Größe?', bsp: 'z. B. Lehrlinge im 1. bis 3. Lehrjahr und ihre Ausbilderinnen in Friseursalons', zeilen: 3, max: 800, aus: 'kernbotschaft'},
+    {key: 'problem', name: 'Warum es das braucht', frage: 'Welches Problem haben Salons und Lehrlinge heute? Ein konkretes Beispiel aus dem Alltag.', zeilen: 4, max: 1500, aus: 'ausgangslage'},
+    {key: 'lernziele', name: 'Lernziele', frage: 'Was können die Teilnehmenden danach, was sie vorher nicht konnten? Am besten als Liste, jede Zeile beginnt mit einem Tun-Wort.', bsp: 'z. B. Farbnummern lesen und eine Rezeptur erklären', zeilen: 5, max: 1500, aus: 'wirkung'},
+    {key: 'inhalte', name: 'Inhalte', frage: 'Welche Themen oder Module gibt es? Nur, was die App heute wirklich enthält.', zeilen: 5, max: 1500, aus: 'loesung'},
+    {key: 'umfang', name: 'Umfang', frage: 'Wie viele Stunden, über welchen Zeitraum? Förderstellen rechnen mit Stunden.', bsp: 'z. B. 40 Lernstunden über 6 Monate, davon … im Salon', zeilen: 2, max: 400},
+    {key: 'lernform', name: 'Lernform', frage: 'Wie wird gelernt? Am Handy, im Salon, mit der Ausbilderin, mit Prüfungen?', zeilen: 3, max: 800},
+    {key: 'nachweis', name: 'Teilnahme und Nachweis', frage: 'Wie wird die Teilnahme nachgewiesen? Was zeichnet die App auf, gibt es eine Bestätigung am Ende?', zeilen: 3, max: 800},
+    {key: 'qualitaet', name: 'Wer dahinter steht', frage: 'Wer hat die Inhalte erstellt, mit welcher Ausbildung und Erfahrung? Gibt es Auszeichnungen oder Zertifikate?', zeilen: 3, max: 800},
+    {key: 'ergebnisse', name: 'Erste Ergebnisse', frage: 'Was zeigt, dass es wirkt? Zahlen, Rückmeldungen, Vorher–Nachher. Nur Echtes.', zeilen: 4, max: 1500, aus: 'belege'},
+    {key: 'preis', name: 'Preis', frage: 'Was kostet es, für wen, wie oft? Monatlich, pro Lehrling, pro Salon?', bsp: 'z. B. … € pro Lehrling und Monat, Abo jederzeit kündbar', zeilen: 2, max: 400},
+    {key: 'foerderung', name: 'Förderung', frage: 'Welche Förderung gibt es dafür, wie viel Prozent, wer stellt den Antrag? Kommt erst in den Text, wenn du es schriftlich hast.', zeilen: 3, max: 800},
+    {key: 'wunsch', name: 'Was ich mir wünsche', frage: 'Was soll der Empfänger tun? Betrag und Anteil, Sponsoring, ein Termin, eine Bestätigung?', zeilen: 3, max: 800},
+    {key: 'kontakt', name: 'Kontakt', frage: 'Wie erreicht man dich? Die öffentliche Salon-Adresse oder Telefonnummer, keine private E-Mail.', zeilen: 2, max: 300}
+  ];
+  var KURZ_FELD = {}; KURZ_FELDER.forEach(function (f) { KURZ_FELD[f.key] = f; });
+  var EMPFAENGER = {
+    wko: {name: 'WKO-Lehrlingsförderung', titel: 'Kurzbeschreibung für die Lehrlingsförderung',
+      liest: 'Ob das Angebot eine berufsbezogene Zusatzausbildung für Lehrlinge ist: Lernziele, Stunden, Nachweis der Teilnahme, Kosten.',
+      tipps: ['Vorher bei der Lehrlingsstelle der WKO fragen, ob eine Online-Academy als Zusatzausbildung gilt.',
+              'Gefördert werden Kurskosten. Darum als Kurs oder Lehrgang beschreiben, nicht als App-Abo.',
+              'Die Lehrlinge müssen einen Großteil des Kurses besucht haben. Zeig, wie die Teilnahme nachgewiesen wird.'],
+      felder: ['kursname', 'anbieter', 'zielgruppe', 'lernziele', 'inhalte', 'umfang', 'lernform', 'nachweis', 'preis', 'kontakt']},
+    waff: {name: 'waff', titel: 'Kurzbeschreibung für den waff',
+      liest: 'Ob ein anerkannter Bildungsträger einen beruflichen Kurs anbietet: Inhalte, Umfang, Qualität, Kosten.',
+      tipps: ['Der waff fördert Weiterbildung für Menschen mit Wohnsitz in Wien, nur bei anerkannten Bildungsträgern.',
+              'Fragen, was du für die Anerkennung brauchst, und ob die Inhalte zu einem Förderprogramm passen, z. B. für digitale Kompetenzen.',
+              'Bei „Wer dahinter steht“ zählen Ausbildung, Erfahrung und Qualitätsnachweise.'],
+      felder: ['kursname', 'anbieter', 'zielgruppe', 'lernziele', 'inhalte', 'umfang', 'lernform', 'nachweis', 'qualitaet', 'preis', 'kontakt']},
+    salon: {name: 'Salons', titel: 'Kurzbeschreibung für Salons',
+      liest: 'Was sie davon haben, was es kostet und wie viel Arbeit es macht.',
+      tipps: ['Mit dem Problem anfangen, das jede Ausbilderin kennt, nicht mit der App.',
+              'Den Preis offen nennen. Mit Förderung erst, wenn sie schriftlich bestätigt ist.',
+              'Ein echtes Ergebnis aus deinem Salon überzeugt mehr als jede Beschreibung.'],
+      felder: ['kursname', 'problem', 'inhalte', 'ergebnisse', 'umfang', 'preis', 'foerderung', 'kontakt']},
+    investor: {name: 'Investoren / Sponsoren', titel: 'Kurzbeschreibung für Investoren und Sponsoren',
+      liest: 'Wie groß das Problem ist, ob schon jemand zahlt, wie das Geld verdient wird und was du dir wünschst.',
+      tipps: ['Zahlen schlagen Adjektive: wie viele Lehrlinge, wie viele Salons, wie viel Umsatz.',
+              'Ein Geschäft, das nur mit Förderung funktioniert, schreckt ab. Zeig, dass der Preis auch ohne Förderung trägt.',
+              'Am Ende steht klar, was du willst: Betrag, Anteil oder Sponsoring, und wofür das Geld ist.'],
+      felder: ['kursname', 'problem', 'zielgruppe', 'ergebnisse', 'preis', 'foerderung', 'qualitaet', 'wunsch', 'kontakt']}
+  };
+  var EMPFAENGER_LISTE = ['wko', 'waff', 'salon', 'investor'];
+  var KURZ_ZIEL = [200, 400];   // Wörter: etwa eine Seite
+  var KURZ_ALLGEMEIN = /\b(innovativ\w*|einzigartig\w*|revolution\w*|ganzheitlich\w*|nachhaltig\w*|modern\w*|optimal\w*)\b/gi;
+
+  function kurzNorm(e) {
+    if (!e || !Object.prototype.hasOwnProperty.call(e, 'kurz')) return;   // Spalte fehlt noch
+    var k = istObjekt(e.kurz) ? e.kurz : {};
+    if (!EMPFAENGER[k.empfaenger]) k.empfaenger = 'wko';
+    if (!istObjekt(k.felder)) k.felder = {};
+    KURZ_FELDER.forEach(function (f) { k.felder[f.key] = String(k.felder[f.key] || ''); });
+    k.bestaetigt = k.bestaetigt === true;
+    e.kurz = k;
+  }
+  function kurzBaustein(f) {
+    var e = ER.akt;
+    if (f.aus === 'belege') {
+      var b = ER.belege.map(function (x) { return x.titel + (x.inhalt ? ': ' + x.inhalt : ''); }).join('\n');
+      return (b || String(e.wirkung || '')).trim();
+    }
+    return String(e[f.aus] || '').trim();
+  }
+  // Felder, die wirklich in den Text kommen (Förderung nur, wenn bestätigt)
+  function kurzTeile() {
+    var k = ER.akt.kurz, emp = EMPFAENGER[k.empfaenger];
+    return emp.felder.filter(function (key) { return key !== 'kursname' && !(key === 'foerderung' && !k.bestaetigt); })
+      .map(function (key) { return {key: key, name: KURZ_FELD[key].name, text: k.felder[key].trim()}; });
+  }
+  function kurzText() {
+    var k = ER.akt.kurz, emp = EMPFAENGER[k.empfaenger];
+    var t = (k.felder.kursname.trim() || ER.akt.titel || '') + '\n' + emp.titel + '\n';
+    kurzTeile().forEach(function (x) { if (x.text) t += '\n' + x.name + '\n' + x.text + '\n'; });
+    return t.trim();
+  }
+  function kurzHinweise() {
+    var k = ER.akt.kurz, emp = EMPFAENGER[k.empfaenger], f = k.felder, out = [];
+    var leer = emp.felder.filter(function (key) { return !f[key].trim() && !(key === 'foerderung' && !k.bestaetigt); });
+    if (leer.length) out.push(['teilweise', 'Noch leer: ' + leer.map(function (key) { return KURZ_FELD[key].name; }).join(', ') + '.']);
+    if (emp.felder.indexOf('foerderung') >= 0 && f.foerderung.trim() && !k.bestaetigt)
+      out.push(['allgemein', 'Die Förderung steht noch nicht im Text, weil sie nicht als schriftlich bestätigt abgehakt ist. Erst nennen, wenn du die Zusage hast.']);
+    if ((k.empfaenger === 'wko' || k.empfaenger === 'waff') && f.umfang.trim() && !/\d/.test(f.umfang))
+      out.push(['teilweise', 'Beim Umfang fehlt eine Zahl. Förderstellen rechnen mit Stunden.']);
+    if (emp.felder.indexOf('preis') >= 0 && f.preis.trim() && !/\d/.test(f.preis))
+      out.push(['teilweise', 'Beim Preis fehlt eine Zahl.']);
+    if (k.empfaenger === 'investor' && f.wunsch.trim() && !/\d/.test(f.wunsch))
+      out.push(['teilweise', 'Bei „Was ich mir wünsche“ fehlt eine Zahl: welcher Betrag, welcher Anteil?']);
+    var alle = kurzText();
+    if (/\[|…|\.\.\./.test(alle)) out.push(['teilweise', 'Im Text ist noch eine Lücke ([…] oder …). Vor dem Abschicken füllen oder streichen.']);
+    if (/\bbis zu\b/i.test(alle)) out.push(['teilweise', '„bis zu …“ klingt nach Werbung. Besser die echte Zahl.']);
+    var allg = (alle.match(KURZ_ALLGEMEIN) || []);
+    if (allg.length) out.push(['teilweise', '„' + allg.slice(0, 3).join('“, „') + '“ sagt wenig. Lieber zeigen, was genau anders ist.']);
+    if (/@/.test(f.kontakt) && !/@greathairday\.at\b/i.test(f.kontakt))
+      out.push(['allgemein', 'Beim Kontakt steht eine E-Mail-Adresse. Bitte nur die öffentliche Salon-Adresse verwenden, keine private.']);
+    var n = wortZahl(alle);
+    if (n > KURZ_ZIEL[1]) out.push(['allgemein', n + ' Wörter, mehr als eine Seite. Kürzen, bis es unter ' + KURZ_ZIEL[1] + ' sind.']);
+    return out;
+  }
+
+  function kurzZeigen() {
+    var e = ER.akt;
+    if (!e.kurz) {
+      $('er-tab').innerHTML = '<p class="mb-sub">Die Kurzbeschreibung braucht noch die Datenbank-Änderung (supabase/20261130_einreichungen_kurz.sql im Supabase SQL-Editor ausführen).</p>';
+      return;
+    }
+    var k = e.kurz, emp = EMPFAENGER[k.empfaenger];
+    var h = '<p class="mb-sub">Eine Seite über dein Angebot, für den Empfänger, den du wählst. Die Fragen beantwortest du einmal, jeder Empfänger bekommt die Teile, die er liest. Keine KI: Bausteine kommen wörtlich aus deiner Einreichung.</p>' +
+      '<div class="pte-l" style="margin-top:0">Für wen</div>' + filterHtml('data-er-emp', EMPFAENGER_LISTE.map(function (x) { return [x, EMPFAENGER[x].name]; }), k.empfaenger) +
+      '<div class="tb-mnotiz" style="margin:-6px 0 12px"><b>Was ' + esc(emp.name) + ' liest:</b> ' + esc(emp.liest) +
+        '<ul class="ber-meth" style="margin:6px 0 0">' + emp.tipps.map(function (t) { return '<li>' + esc(t) + '</li>'; }).join('') + '</ul></div>';
+    emp.felder.forEach(function (key) {
+      var f = KURZ_FELD[key], bst = f.aus ? kurzBaustein(f) : '';
+      h += '<div class="paz-karte"><div class="lab">' + esc(f.name) + '</div>' +
+        '<p class="tb-d" style="margin-bottom:8px">' + esc(f.frage) + '</p>' +
+        (f.zeilen === 1
+          ? '<input id="er-k-' + key + '" data-er-k maxlength="' + f.max + '" placeholder="' + esc(f.bsp || '') + '" style="margin-bottom:0" value="' + esc(k.felder[key]) + '">'
+          : '<textarea id="er-k-' + key + '" data-er-k rows="' + f.zeilen + '" maxlength="' + f.max + '" placeholder="' + esc(f.bsp || '') + '">' + esc(k.felder[key]) + '</textarea>') +
+        (key === 'foerderung' ? '<label class="tb-d" style="display:flex;gap:8px;align-items:center;margin-top:8px"><input type="checkbox" id="er-k-bestaetigt" style="width:auto;margin:0"' + (k.bestaetigt ? ' checked' : '') + '> Ich habe die Förderung schriftlich bestätigt bekommen.</label>' : '') +
+        (bst ? '<div class="tb-knoepfe"><button class="tb-edit" data-er-k-aus="' + key + '">Aus der Einreichung übernehmen</button></div>' : '') +
+        '</div>';
+    });
+    h += '<div class="paz-karte"><div class="lab">Auffällig</div><div id="er-k-auff"></div></div>' +
+      '<div class="paz-karte"><div class="lab">' + esc(emp.titel) + '</div><div class="tb-d" id="er-k-zahl" style="margin-bottom:6px"></div>' +
+        '<div class="tb-e" id="er-k-text" style="border-left-color:#896C32;white-space:pre-line;font-size:13px;line-height:1.5;color:#211D17"></div>' +
+        '<div class="tb-knoepfe"><button class="tb-edit" id="er-k-kopieren">Text kopieren</button><span class="tb-d" id="er-k-kopiert" aria-live="polite"></span></div></div>' +
+      '<div id="er-fehler" class="pte-fehler" aria-live="polite"></div>' +
+      '<button class="btn btn-g" id="er-k-speichern" style="margin:6px 0 20px">Kurzbeschreibung speichern</button>';
+    $('er-tab').innerHTML = h;
+
+    var warten = null;
+    $('er-tab').querySelectorAll('[data-er-k]').forEach(function (el) {
+      el.addEventListener('input', function () { ER.geaendert = true; clearTimeout(warten); warten = setTimeout(kurzAktualisieren, 250); });
+    });
+    if ($('er-k-bestaetigt')) $('er-k-bestaetigt').onchange = function () { ER.geaendert = true; felderLesen(); kurzAktualisieren(); };
+    $('er-tab').querySelectorAll('[data-er-emp]').forEach(function (b) {
+      b.onclick = function () {
+        felderLesen();   // Antworten zuerst merken, sie gelten für alle Empfänger
+        ER.akt.kurz.empfaenger = b.dataset.erEmp; ER.geaendert = true;
+        var y = window.scrollY; kurzZeigen(); window.scrollTo(0, y);
+      };
+    });
+    $('er-tab').querySelectorAll('[data-er-k-aus]').forEach(function (b) {
+      b.onclick = function () {
+        var key = b.dataset.erKAus, el = $('er-k-' + key), t = kurzBaustein(KURZ_FELD[key]);
+        if (el.value.trim() && !confirm('Deinen Text durch den Text aus der Einreichung ersetzen? Danach kürzen.')) return;
+        el.value = t.slice(0, KURZ_FELD[key].max); ER.geaendert = true; felderLesen(); kurzAktualisieren();
+      };
+    });
+    $('er-k-kopieren').onclick = function () {
+      felderLesen();
+      var t = kurzText(), info = $('er-k-kopiert');
+      function ok() { info.textContent = '✓ kopiert'; setTimeout(function () { info.textContent = ''; }, 1800); }
+      function alt() {
+        var ta = document.createElement('textarea'); ta.value = t; ta.style.position = 'fixed'; ta.style.opacity = '0';
+        document.body.appendChild(ta); ta.select();
+        try { document.execCommand('copy'); ok(); } catch (err) { info.textContent = 'Kopieren ging nicht, bitte markieren und kopieren.'; }
+        ta.remove();
+      }
+      if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(t).then(ok, alt); else alt();
+    };
+    $('er-k-speichern').onclick = async function () {
+      this.disabled = true;
+      var ok = await speichern();
+      this.disabled = false;
+      if (ok) { this.textContent = '✓ Gespeichert'; var b = this; setTimeout(function () { b.textContent = 'Kurzbeschreibung speichern'; }, 1800); }
+    };
+    kurzAktualisieren();
+  }
+  function kurzAktualisieren() {
+    if (!$('er-k-text')) return;
+    felderLesen();
+    var t = kurzText(), n = wortZahl(t), hw = kurzHinweise();
+    $('er-k-text').textContent = t;
+    var farbe = n > KURZ_ZIEL[1] ? STUFE.allgemein[2] : n >= KURZ_ZIEL[0] ? STUFE.klar[2] : STUFE.teilweise[2];
+    $('er-k-zahl').innerHTML = '<span style="color:' + farbe + ';font-weight:600">' + n + ' Wörter</span> · gut sind ' + KURZ_ZIEL[0] + ' bis ' + KURZ_ZIEL[1] + ', das ist etwa eine Seite';
+    $('er-k-auff').innerHTML = hw.length
+      ? hw.map(function (x) { return '<div class="tb-d" style="margin-bottom:6px"><span style="color:' + STUFE[x[0]][2] + ';font-weight:600">●</span> ' + esc(x[1]) + '</div>'; }).join('')
+      : '<div class="tb-d">Formal fällt nichts auf. Einmal laut lesen und einer Person geben, die das Angebot nicht kennt.</div>';
   }
 
   // ── Probe mit Stoppuhr / Fragen üben ──────────────────────────────
