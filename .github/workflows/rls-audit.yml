@@ -4,6 +4,15 @@
 # Fund → GitHub-Issue mit Label „rls-audit“ (bzw. Kommentar, wenn schon eines offen ist).
 # Kein Fund und ein Issue ist noch offen → Issue wird mit Kommentar geschlossen.
 #
+# Zweiter Teil „Außen-Check“ (Job aussen): prüft von außen, so wie es ein
+# Fremder könnte, mit dem öffentlichen anon-Key:
+#   1. Gibt irgendeine Tabelle im Schema public Zeilen an anon heraus?
+#      (Ausnahmen mit Begründung in ANON_ERLAUBT.)
+#   2. Sind interne Dateien (Anleitungen, Notizen, Datenbank-Skripte) über
+#      GitHub Pages abrufbar?
+#   3. Haben die App-Seiten noch die Sperre für Suchmaschinen (noindex)?
+# Fund → GitHub-Issue mit Label „aussen-check“, sonst wird ein offenes geschlossen.
+#
 # Setup: Repository-Secret SUPABASE_DB_URL mit der Verbindung des Lese-Kontos „rls_pruefung“
 # über den Session Pooler. Anleitung in SICHERHEIT-RLS-CHECK.md, Abschnitt 4.
 
@@ -107,4 +116,99 @@ jobs:
           else
             gh label create rls-audit --color B60205 --description "Fund aus dem automatischen RLS-Audit" --force
             gh issue create --title "RLS-Audit: ${ANZAHL} Tabelle(n) ohne Row Level Security" --label rls-audit --body-file bericht.md
+          fi
+
+  aussen:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      SB_URL: https://wrxlaltgtgkdomklgrlj.supabase.co
+      PAGES: https://mirjamwalenta-a11y.github.io
+      # Tabellen, die anon absichtlich lesen darf (mit Grund):
+      #   probezeit_quiz_fragen, probezeit_ziele, probezeiten: Wochenquiz der
+      #   Probezeit über einen Link ohne Login (20261010_rls_lernquiz_aktuell.sql).
+      ANON_ERLAUBT: "probezeit_quiz_fragen probezeit_ziele probezeiten"
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Von außen prüfen
+        id: aussen
+        env:
+          SUPABASE_DB_URL: ${{ secrets.SUPABASE_DB_URL }}
+          PGCONNECT_TIMEOUT: "20"
+        run: |
+          set -uo pipefail
+          : > funde.txt
+          # Der öffentliche anon-Key steht ohnehin im Code der App.
+          KEY=$(grep -o 'eyJ[A-Za-z0-9._-]*' lernzeit.js | head -1)
+          [ -n "${KEY}" ] || echo "- anon-Key nicht gefunden (lernzeit.js) – Tabellen-Test nicht möglich" >> funde.txt
+
+          # 1. Alle Tabellen und Views im Schema public aus der Datenbank
+          command -v psql >/dev/null || { sudo apt-get update -qq && sudo apt-get install -y -qq postgresql-client; }
+          if [ -n "${SUPABASE_DB_URL}" ] && [ -n "${KEY}" ]; then
+            psql "${SUPABASE_DB_URL}" -X -A -t -c "SELECT c.relname FROM pg_class c JOIN pg_namespace n ON n.oid=c.relnamespace WHERE n.nspname='public' AND c.relkind IN ('r','p','v','m') ORDER BY 1" > tabellen.txt || echo "- Tabellenliste konnte nicht gelesen werden" >> funde.txt
+            while read -r t; do
+              [ -z "${t}" ] && continue
+              case " ${ANON_ERLAUBT} " in *" ${t} "*) continue;; esac
+              antwort=$(curl -s -m 20 "${SB_URL}/rest/v1/${t}?select=*&limit=1" -H "apikey: ${KEY}" -H "Authorization: Bearer ${KEY}")
+              case "${antwort}" in
+                "[{"*) echo "- Tabelle \`${t}\`: von außen (anon) lesbar, gibt Zeilen heraus" >> funde.txt ;;
+              esac
+            done < tabellen.txt
+          else
+            echo "- Tabellen-Test übersprungen: Secret SUPABASE_DB_URL fehlt" >> funde.txt
+          fi
+
+          # 2. Interne Dateien dürfen nicht über GitHub Pages abrufbar sein
+          for p in \
+            lernquiz.greathairday/CLAUDE.md lernquiz.greathairday/SICHERHEIT-RLS-CHECK.md \
+            lernquiz.greathairday/supabase_setup.sql lernquiz.greathairday/supabase/20261130_lernzeit.sql \
+            lernquiz.greathairday/docs/innovationspreis-beschreibung.md \
+            moment.greathairday/CLAUDE.md moment.greathairday/INSTAGRAM.md moment.greathairday/README.md \
+            moment.greathairday/stimme.md; do
+            code=$(curl -s -o /dev/null -w '%{http_code}' -m 20 "${PAGES}/${p}")
+            [ "${code}" = "200" ] && echo "- Interne Datei online abrufbar: ${PAGES}/${p}" >> funde.txt
+          done
+
+          # 3. Sperre für Suchmaschinen auf den Startseiten der Apps
+          for p in lernquiz.greathairday/lerntool.html lernquiz.greathairday/lernquiz.html moment.greathairday/index.html; do
+            seite=$(curl -s -m 20 "${PAGES}/${p}")
+            if [ -n "${seite}" ] && ! grep -q 'name="robots" content="noindex' <<< "${seite}"; then
+              echo "- Seite ohne Sperre für Suchmaschinen: ${PAGES}/${p}" >> funde.txt
+            fi
+          done
+
+          anzahl=$(grep -c '^- ' funde.txt || true)
+          echo "anzahl=${anzahl}" >> "$GITHUB_OUTPUT"
+          if [ "${anzahl}" -gt 0 ]; then echo "::warning::Außen-Check: ${anzahl} Fund(e)"; cat funde.txt; else echo "Außen-Check: nichts gefunden."; fi
+
+      - name: Issue anlegen oder schließen
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          ANZAHL: ${{ steps.aussen.outputs.anzahl }}
+          LAUF: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          set -euo pipefail
+          offen=$(gh issue list --label aussen-check --state open --json number --jq '.[0].number // empty')
+          if [ "${ANZAHL:-0}" -eq 0 ]; then
+            if [ -n "${offen}" ]; then
+              gh issue close "${offen}" --comment "Außen-Check vom $(date -u +%F): nichts mehr gefunden. Lauf: ${LAUF}"
+            fi
+            exit 0
+          fi
+          {
+            echo "Der wöchentliche **Außen-Check** hat ${ANZAHL} Fund(e):"
+            echo
+            cat funde.txt
+            echo
+            echo "Geprüft wurde von außen mit dem öffentlichen anon-Key und über die öffentlichen Adressen der Apps."
+            echo
+            echo "Lauf: ${LAUF}"
+          } > bericht.md
+          if [ -n "${offen}" ]; then
+            gh issue comment "${offen}" --body-file bericht.md
+          else
+            gh label create aussen-check --color B60205 --description "Fund aus dem wöchentlichen Außen-Check" --force
+            gh issue create --title "Außen-Check: ${ANZAHL} Fund(e)" --label aussen-check --body-file bericht.md
           fi
