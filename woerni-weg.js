@@ -80,7 +80,7 @@
             esc(MODUL[w[1]]) + ' und ' + esc(MODUL[w[2]]) + '. Nach dem Üben trägst du es im Tagebuch ein.' + los(w[0]));
         case 'b-pruefung':
           if (lj === '3') return zeile('Im 3. Lehrjahr zählt die <b>LAP-Vorbereitung</b>. Ein paar Prüfungsfragen jeden Tag bringen mehr als alles am Ende.' + los('lap'));
-          return zeile('Im ' + lj + '. Lehrjahr ist die <b>Zwischenprüfung</b> dein Ziel. Schau dir zuerst an, wie bewertet wird, dann übst du Teil für Teil.' + los('zwischenpruefung'));
+          return zeile('Im ' + lj + '. Lehrjahr sind die <b>Basiskompetenzen</b> (früher Zwischenprüfung) dein Ziel. Schau dir zuerst an, wie bewertet wird, dann übst du Teil für Teil.' + los('zwischenpruefung'));
         case 'b-meinweg':
           if (info.probezeit) return zeile('Du bist in der Probezeit. Lies zuerst die <b>Verhaltensregeln</b>, dann die Seite zur Probezeit.' + los('regeln'));
           return zeile('Schau einmal pro Woche in deinen <b>Fortschritt</b>. Was noch offen ist, kommt in deinen Lernplan.' + los('progress'));

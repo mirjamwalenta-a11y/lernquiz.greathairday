@@ -1608,13 +1608,13 @@
       '– die Grundformen beim Haarschnitt erkennen und eine Schnittzeichnung lesen\n' +
       '– Abläufe wie Haarwäsche, Dauerwelle und Maniküre in der richtigen Reihenfolge ausführen\n' +
       '– eine Kundin nach Gesichtsform und Typ beraten\n' +
-      '– sich auf Zwischenprüfung und Lehrabschlussprüfung vorbereiten, in Praxis und Fachgespräch\n' +
+      '– sich auf die Basiskompetenzen (früher Zwischenprüfung) und die Lehrabschlussprüfung vorbereiten, in Praxis und Fachgespräch\n' +
       '– Gäste auf Englisch begrüßen, beraten und verabschieden',
     inhalte: '– Farbe: Farblabor (Mischen, Farbkreis, Rezeptur-Planer, Grauabdeckung, Fehlerbilder), Colorist, Strähnen und Balayage\n' +
       '– Schnitt und Form: Schnittwerkstatt (Grundformen, Winkel, Schnittzeichnung), Beratung und Formwirkung, Hochstecken\n' +
       '– Umformung: Dauerwelle, Wicklertechniken, Glättung\n' +
       '– Grundlagen: Werkzeugkunde, Haarwäsche und Kopfmassage, Hygiene\n' +
-      '– Prüfung: Zwischenprüfung (Technikkopf, Nagelpflege, Schönheitspflege, Rasieren, Hautdiagnose, Fachgespräch) und LAP-Vorbereitung\n' +
+      '– Prüfung: Basiskompetenzen (Technikkopf, Schönheitspflege, Nagelpflege, Rasieren, Hautdiagnose, Fachfragen) und LAP-Vorbereitung\n' +
       '– Englisch im Salon, Fachbegriffe-Wörterbuch in mehreren Sprachen, Wissensbank',
     umfang: '80 Lernstunden in der App pro Lehrjahr (Richtwert), dazu 20 Stunden Englisch im Salon über die ganze Lehrzeit. Die Praxis im Salon kommt dazu und steht im Praxis-Tagebuch.',
     lernform: 'Am Handy, jederzeit: Quiz, Lernkarten, Übungen, Spiele und Rechner. Ein Lernplan und der Lern-Begleiter Wörni führen durch die Themen. Die Praxis wird im Salon geübt und im Praxis-Tagebuch eingetragen; die Ausbilderin gibt Rückmeldung.',

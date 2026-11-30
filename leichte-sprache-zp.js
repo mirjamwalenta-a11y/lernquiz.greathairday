@@ -1,4 +1,4 @@
-// „Einfacher erklärt“ in der Zwischenprüfung (zwischenpruefung.html).
+// „Einfacher erklärt“ in den Basiskompetenzen (früher Zwischenprüfung, zwischenpruefung.html).
 // Schlüssel = id der Frage (QUESTIONS). Bei Multiple Choice: Antwort + Grund
 // in einfachen Sätzen. Bei offenen Fragen: die Punkte der Musterantwort in
 // einfachen Sätzen. Fragen ohne Erklärung (nur „Richtig ist: …“) haben
@@ -175,16 +175,18 @@ window.LEICHT_ZP = {
   'umformung-19atzft': 'So breit wie der Wickler. So tief wie sein Durchmesser. Dann sitzt der Wickler genau auf seinem Platz.',
   'umformung-gft3w3': 'Es gibt Druckstellen. Das Haar kann am Ansatz brechen. Gummis gleichmäßig setzen, ohne Druck auf den Ansatz.',
   'umformung-xhd3ex': 'Das Haar kann brechen. Die Kopfhaut wird gereizt. Die Spannung soll gleichmäßig sein, aber nicht zu stark.',
-  'umformung-12h5sw7': 'Rechts. So steht es auf der Mustervorlage. Die Vorlage muss genau eingehalten werden.',
-  'umformung-1rojs2y': 'Über den Oberkopf und die linke Kopfseite. Die Enden kommen in Papilloten. So steht es auf der Vorlage.',
-  'umformung-1uhlj7t': 'Nein. Der Kopf muss genau so aussehen wie die Vorlage. Die Vorlage ist fest vorgegeben.',
+  'umformung-12h5sw7': 'Links. Von der Puppe aus gesehen. So steht es auf der neuen Mustervorlage (ab Jänner 2027).',
+  'umformung-1rojs2y': 'Über den Oberkopf und die rechte Kopfseite. Von der Puppe aus gesehen. Mindestens 3 Wellen. So steht es auf der Vorlage.',
+  'umformung-1uhlj7t': 'Nein. Der Kopf soll so genau wie möglich aussehen wie die Vorlage. Seiten, Anzahl und Lage sind fest vorgegeben.',
   'umformung-1g003vx': 'Nein. Die Reihenfolge 1 bis 15 ist fest. Für Linkshänder seitenverkehrt. Auch Griff und Hautspannung sind fest.',
   'umformung-6yf50w': 'Mindestens 12 Wickler (Blau-Grau). Du wickelst 10, bringst aber mindestens 12 mit.',
   'umformung-1sultm9': 'Der Gummi liegt gerade am Wickler. Er wird mit Stiften festgesteckt. Knickt der Gummi das Haar, bricht es später dort.',
   'umformung-o5ls7y': 'Liegend (flach) und stehend (hohl). Liegend gibt eine flache Frisur. Stehend gibt mehr Volumen.',
   'umformung-dlyzyb': 'Mit einem Clip am Hals der Papillote. Ein falscher Clip macht einen Knick.',
   'umformung-qc8q15': 'Gekordelt heißt: Die Strähne ist verdreht aufgerollt. Die Papillote ist nicht rund. Richtig: die Strähne flach wie ein Band rund aufrollen.',
-  'umformung-1wok64l': '4 liegend in der Mitte vom Nacken. Je 3 stehend an den Seiten. So steht es auf der Vorlage.',
+  'umformung-wiplmt': 'Am Hinterkopf links. Von der Puppe aus gesehen. Rechts daneben kommen die Wasserwellwickler.',
+  'umformung-lijvc8': 'Mindestens 7. Ist der Technikkopf größer, dürfen es mehr sein.',
+  'umformung-21hpip': '3 Wasserwellen mit der Hand. 10 Papilloten in Wellenform. 10 Dauerwellwickler. Mindestens 7 Wasserwellwickler. Dafür hast du etwa 30 Minuten.',
   'umformung-8h5udt': 'Mit Zeigefinger und Mittelfinger. Vorher mit dem Wasserwell-Kamm formen. Die Kante mit Clips festhalten.',
   'umformung-1jz3sh3': 'Dann geht die nächste Welle nicht in die andere Richtung. Andere Fehler: Wellental zu lang, Kante zu flach, Welle nicht rund, unsauber gekämmt.',
   'umformung-wq9buu': 'Innen. So steht es in den Regeln für die Prüfung.',
@@ -285,7 +287,7 @@ window.LEICHT_ZP = {
   'naegel-1etusyz': 'Mit dem Rosenholz-Stäbchen. Danach die Nagelhaut vorsichtig entfernen.',
   'naegel-mwhsyq': 'Ein eingerissenes Stück Haut am Nagelrand. Sauber mit der Zange abschneiden. Nicht abreißen.',
   'naegel-b6tsi': 'Eine Entzündung am Rand vom Nagel. Nicht behandeln. Zum Arzt schicken.',
-  'naegel-131cnse': 'An der Hand, die NICHT manikürt wird. So steht es in den Regeln.',
+  'naegel-131cnse': 'An der Hand, die NICHT manikürt wird. Das geht gut, während der Lack trocknet.',
   'naegel-1g98ixj': 'Die Prüfer:innen bestimmen das. Darum an beiden Händen üben.',
   'naegel-15ly92k': '2 Nägel. Das Design passt zum Thema.',
   'naegel-o1pv1puo': 'Nagelplatte aus Keratin.\nDie Nagelwurzel (Matrix) bildet den Nagel. Der helle Halbmond (Lunula) ist ihr sichtbarer Teil.\nUnter der Platte ist das Nagelbett.\nNagelwall und Nagelhäutchen schützen die Wurzel vor Keimen.\nDer Nagel wächst etwa 3 mm im Monat.',
