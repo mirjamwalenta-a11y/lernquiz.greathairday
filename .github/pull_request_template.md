@@ -4,7 +4,7 @@
 
 ## Warum
 
-<!-- Welches Lernziel oder welches Problem steckt dahinter? Verweis auf das Konzept in docs/, falls vorhanden. -->
+<!-- Welches Lernziel oder welches Problem steckt dahinter? Verweis auf das Konzept (interne Konzepte liegen nicht in diesem öffentlichen Repo), falls vorhanden. -->
 
 ## Lernlogik und Inhalt
 
