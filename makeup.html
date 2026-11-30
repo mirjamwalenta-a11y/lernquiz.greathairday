@@ -174,6 +174,7 @@ a.btn{display:inline-block;text-decoration:none}
     <a href="#labor">Make-up-Labor</a>
     <a href="#brauen">Augenbrauen</a>
     <a href="#fehler">Fehler finden</a>
+    <a href="#event">Event-Make-up</a>
     <a href="#regeln">Die Regeln</a>
     <a href="#farben">Farben zum Farbtyp</a>
     <a href="#ueben">Üben</a>
@@ -328,6 +329,36 @@ a.btn{display:inline-block;text-decoration:none}
     </div>
   </section>
 
+  <section class="block" id="event">
+    <header>
+      <span class="tag">LAP · Damenservice</span>
+      <h2>Event-Make-up</h2>
+      <p class="muted">Beim Damenservice der LAP gestaltest du zur Hochsteckfrisur ein anlassbezogenes Make-up. Das Thema steht in deinem Einladungsschreiben. Dafür hast du ca. 20 Minuten.</p>
+    </header>
+    <div class="formen-liste">
+      <article class="panel"><h3>✅ So wird bewertet</h3>
+        <ul class="rm"><li>Deutlich als Abend- oder Event-Make-up zu erkennen, nicht als Tages-Make-up</li><li>Typgerecht und gut sichtbar</li><li>Passt zum Thema und zur Hochsteckfrisur</li><li>Alle Hilfsmittel und Techniken sind erlaubt, z. B. aufgeklebte Wimpern oder Strasssteine</li><li>Sauber gearbeitet und gut verblendet</li></ul>
+      </article>
+      <article class="panel"><h3>⏱ So teilst du die 20 Minuten ein</h3>
+        <ul class="rm"><li>Haut vorbereiten, Grundierung, Concealer, fixieren: ca. 4 Min.</li><li>Licht, Schatten und Rouge: ca. 3 Min.</li><li>Augen: Lidschatten, Eyeliner, Mascara, eventuell Wimpern kleben: ca. 8 Min.</li><li>Lippen: Konturstift, Lippenstift mit Pinsel: ca. 3 Min.</li><li>Effekte wie Strass oder Glitzer, Kontrolle: ca. 2 Min.</li></ul>
+        <p class="muted" style="font-size:13px">Ein Vorschlag, den ihr im Salon an dein Tempo anpassen könnt.</p>
+      </article>
+      <article class="panel"><h3>🎭 Vom Thema zum Make-up</h3>
+        <ul class="rm"><li>Was ist das Thema? Welche Stimmung, welche Farben passen dazu?</li><li>Einen Schwerpunkt setzen: Augen oder Lippen</li><li>Farben auf Haarschmuck und Frisur abstimmen</li><li>Effekte gezielt einsetzen, nicht überall</li><li>Zum Schluss mit Abstand ansehen: Wirkt es auch aus ein paar Metern?</li></ul>
+      </article>
+    </div>
+    <header style="margin-top:24px">
+      <span class="tag">Beispiele</span>
+      <h3>Event-Make-ups aus dem Salon</h3>
+    </header>
+    <div class="formen-liste" id="event-fotos"></div>
+    <div class="chips" style="margin-top:12px">
+      <button class="btn" id="event-uhr-knopf">⏱ Event-Make-up auf Zeit üben (20 Min.)</button>
+    </div>
+    <div id="event-uhr" hidden style="margin-top:8px"></div>
+    <p class="muted" style="font-size:13px;margin-top:6px">Tipp: Üb das Event-Make-up am besten zusammen mit einer Hochsteckfrisur, so wie bei der Prüfung.</p>
+  </section>
+
   <section class="block" id="regeln">
     <header>
       <span class="tag">Grundlagen</span>
@@ -343,7 +374,7 @@ a.btn{display:inline-block;text-decoration:none}
     <header style="margin-top:24px">
       <span class="tag">Anlass</span>
       <h2>Tages- oder Abend-Make-up?</h2>
-      <p class="muted">Bei den Basiskompetenzen wird ein Tages-Make-up verlangt. Das Abend-Make-up darf intensiver sein, weil es bei Kunstlicht wirken muss.</p>
+      <p class="muted">Bei den Basiskompetenzen wird ein Tages-Make-up verlangt. Beim Damenservice der LAP ist es ein Abend- oder Event-Make-up (siehe <a href="#event">Event-Make-up</a>). Das Abend-Make-up darf intensiver sein, weil es bei Kunstlicht wirken muss.</p>
     </header>
     <div class="formen-liste">
       <article class="panel"><h3>☀️ Tages-Make-up</h3>
@@ -1280,6 +1311,38 @@ renderQuiz();
   $('#brauen-neu').onclick=neuStart;
   varianteSetzen('normal');
   zeichnen();
+})();
+</script>
+<script>
+/* Event-Make-up (LAP Damenservice): Fotos und Übung auf Zeit (20 Min.).
+   Fotos: Datei in bilder/makeup/event/ ablegen und hier eintragen.
+   Nur Fotos mit Freigabe der abgebildeten Person verwenden. */
+(function(){
+  const EVENT_FOTOS = [
+    // {datei:'event-1.jpg', titel:'Thema …', text:'kurze Beschreibung'},
+  ];
+  const esc = s => String(s==null?'':s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  const box = document.getElementById('event-fotos');
+  if (box) box.innerHTML = EVENT_FOTOS.length
+    ? EVENT_FOTOS.map(f => `<article class="panel"><h3>${esc(f.titel)}</h3><img src="bilder/makeup/event/${esc(f.datei)}" alt="${esc(f.titel+': '+f.text)}" loading="lazy" style="width:100%;height:auto;border-radius:8px"><p class="muted" style="font-size:13px">${esc(f.text)}</p></article>`).join('')
+    : '<p class="muted">Die Beispielfotos folgen in Kürze.</p>';
+  const SEK = 20*60; let u = null;
+  const mmss = s => { s = Math.max(0, Math.round(s)); return String(Math.floor(s/60)).padStart(2,'0') + ':' + String(s%60).padStart(2,'0'); };
+  const k = document.getElementById('event-uhr-knopf'), a = document.getElementById('event-uhr');
+  function zeigen(){
+    if (!u) { a.hidden = true; a.innerHTML = ''; k.textContent = '⏱ Event-Make-up auf Zeit üben (20 Min.)'; return; }
+    const rest = SEK - ((u.stopp || Date.now()) - u.start) / 1000;
+    a.hidden = false;
+    a.innerHTML = `<div class="tip" role="timer" aria-live="off" style="text-align:center">⏱ <b>${rest >= 0 ? mmss(rest) + ' übrig' : 'Zeit um! ' + mmss(-rest) + ' drüber'}</b>${u.stopp ? ' · gestoppt' : ''}</div>`;
+    k.textContent = u.stopp ? '⏱ Neu starten (20 Min.)' : '⏱ Uhr stoppen';
+    // Läuft die Uhr, wird geübt: nicht nach 15 min abmelden (ghd-sitzung.js)
+    if (!u.stopp) { try { localStorage.setItem('ghd-letzte-aktivitaet', String(Date.now())); } catch (e) {} }
+  }
+  if (k) k.onclick = () => {
+    if (u && !u.stopp) { u.stopp = Date.now(); clearInterval(u.id); zeigen(); return; }
+    if (u) clearInterval(u.id);
+    u = {start: Date.now(), stopp: null}; u.id = setInterval(zeigen, 1000); zeigen();
+  };
 })();
 </script>
 <script src="lern-leiste.js?v=20261121w" data-aktiv="praxis" defer></script>  <!-- Leiste unten: Heute, Üben, Praxis, Fortschritt -->
