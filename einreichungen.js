@@ -57,6 +57,24 @@
                        'Was müsste geschärft werden, damit andere Betriebe den Ansatz verstehen und ernst nehmen?']
       }
     },
+    // Kein Wettbewerb: ein Vorhaben, die Academy als förderbaren Lehrgang
+    // anzubieten (WKO-Lehrlingsförderung, waff). Gleiche fünf Abschnitte,
+    // Leitfragen aus Sicht einer Förderstelle.
+    foerderung: {
+      name: 'Förderung & Angebot',
+      fragen: {
+        ausgangslage: ['Welchen Bedarf haben Lehrbetriebe und Lehrlinge, den es heute nicht gut abgedeckt gibt?',
+                       'Warum reicht das, was es heute gibt (Berufsschule, Kurse), dafür nicht aus?'],
+        loesung:      ['Was genau wird angeboten: Inhalte, Umfang in Stunden, Lernform?',
+                       'Wie wird die Teilnahme nachgewiesen (Lernzeit, Teilnahmebestätigung)?'],
+        wirkung:      ['Was können die Lehrlinge danach, was sie vorher nicht konnten?',
+                       'Was hat ein Lehrbetrieb davon, auch über die Lehrabschlussprüfung hinaus?'],
+        belege:       ['Welche Ergebnisse aus dem eigenen Salon zeigen, dass es wirkt?',
+                       'Welche Rückmeldungen, Zahlen oder Bestätigungen gibt es schon?'],
+        luecken:      ['Welche Voraussetzungen der Förderstelle sind noch offen (Zertifizierung, Bildungsträger, Präsenzanteil)?',
+                       'Welche Fragen müssen WKO oder waff noch beantworten?']
+      }
+    },
     mercur: {
       name: 'Mercur Innovationspreis',
       fragen: {
