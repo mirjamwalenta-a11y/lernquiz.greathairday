@@ -1576,6 +1576,37 @@
     {key: 'kontakt', name: 'Kontakt', frage: 'Wie erreicht man dich? Die öffentliche Salon-Adresse oder Telefonnummer, keine private E-Mail.', zeilen: 2, max: 300}
   ];
   var KURZ_FELD = {}; KURZ_FELDER.forEach(function (f) { KURZ_FELD[f.key] = f; });
+  // Vorlage: nennt nur, was die Academy heute wirklich enthält (siehe
+  // verzeichnis.html). Was nur die Meisterin weiß (Stunden, Preis, Ergebnisse,
+  // Förderung), steht in [Klammern] und wird unter „Auffällig“ gemeldet.
+  var KURZ_VORLAGE = {
+    kursname: 'Great Hair Day Academy – digitaler Lehrgang für Friseurlehrlinge',
+    anbieter: 'A great hair day, Friseursalon und Lehrbetrieb in Wien. [Seit wann Lehrbetrieb, wie viele Lehrlinge ausgebildet]',
+    zielgruppe: 'Friseurlehrlinge im 1. bis 3. Lehrjahr und ihre Ausbilderinnen in Friseursalons. [Für Salons: welche Größe, wie viele Lehrlinge]',
+    problem: 'Im Salonalltag bleibt wenig Zeit zum Erklären, und zwischen Berufsschule und Salon geht viel Wissen verloren. [Ein konkretes Beispiel aus deinem Salon]',
+    lernziele: 'Die Lehrlinge können danach:\n' +
+      '– Farbnummern lesen, eine Rezeptur planen und Mischverhältnisse berechnen\n' +
+      '– die Grundformen beim Haarschnitt erkennen und eine Schnittzeichnung lesen\n' +
+      '– Abläufe wie Haarwäsche, Dauerwelle und Maniküre in der richtigen Reihenfolge ausführen\n' +
+      '– eine Kundin nach Gesichtsform und Typ beraten\n' +
+      '– sich auf Zwischenprüfung und Lehrabschlussprüfung vorbereiten, in Praxis und Fachgespräch\n' +
+      '– Gäste auf Englisch begrüßen, beraten und verabschieden',
+    inhalte: '– Farbe: Farblabor (Mischen, Farbkreis, Rezeptur-Planer, Grauabdeckung, Fehlerbilder), Colorist, Strähnen und Balayage\n' +
+      '– Schnitt und Form: Schnittwerkstatt (Grundformen, Winkel, Schnittzeichnung), Beratung und Formwirkung, Hochstecken\n' +
+      '– Umformung: Dauerwelle, Wicklertechniken, Glättung\n' +
+      '– Grundlagen: Werkzeugkunde, Haarwäsche und Kopfmassage, Hygiene\n' +
+      '– Prüfung: Zwischenprüfung (Technikkopf, Nagelpflege, Schönheitspflege, Rasieren, Hautdiagnose, Fachgespräch) und LAP-Vorbereitung\n' +
+      '– Englisch im Salon, Fachbegriffe-Wörterbuch in mehreren Sprachen, Wissensbank',
+    umfang: '[Anzahl] Lernstunden über [Anzahl] Monate, davon [Anzahl] Stunden in der App und [Anzahl] Stunden Praxis im Salon.',
+    lernform: 'Am Handy, jederzeit: Quiz, Lernkarten, Übungen, Spiele und Rechner. Ein Lernplan und der Lern-Begleiter Wörni führen durch die Themen. Die Praxis wird im Salon geübt und im Praxis-Tagebuch eingetragen; die Ausbilderin gibt Rückmeldung.',
+    nachweis: 'Die App zeichnet je Lehrling die Quiz-Ergebnisse, den Lernverlauf und die Kompetenz-Landkarte auf. Geübte Praxis steht im Praxis-Tagebuch, die Ausbilderin bestätigt sie. Für den Betrieb gibt es einen Ausbildungsbericht. [Gibt es eine Teilnahmebestätigung am Ende? Wird die Lernzeit in Stunden erfasst?]',
+    qualitaet: 'Entwickelt von der Inhaberin, Friseurmeisterin und Ausbilderin [Jahre Erfahrung, Ausbildungen, Ausbilderprüfung]. Die Inhalte kommen aus dem eigenen Ausbildungsalltag und werden im eigenen Salon mit Lehrlingen erprobt. [Auszeichnungen, Vorträge, z. B. Women in AI Austria]',
+    ergebnisse: '[Ein echtes Ergebnis: was ein Lehrling jetzt kann, eine Rückmeldung oder eine Zahl]',
+    preis: '[Betrag] € pro Lehrling und Monat, [Mindestlaufzeit, kündbar wann]',
+    foerderung: '[Förderstelle, Prozent, wer den Antrag stellt]',
+    wunsch: '[Was der Empfänger tun soll: Termin, Bestätigung, Betrag und Anteil oder Sponsoring, und wofür]',
+    kontakt: 'A great hair day · walenta@greathairday.at · 01 586 31 30'
+  };
   var EMPFAENGER = {
     wko: {name: 'WKO-Lehrlingsförderung', titel: 'Kurzbeschreibung für die Lehrlingsförderung',
       liest: 'Ob das Angebot eine berufsbezogene Zusatzausbildung für Lehrlinge ist: Lernziele, Stunden, Nachweis der Teilnahme, Kosten.',
@@ -1669,7 +1700,8 @@
     var h = '<p class="mb-sub">Eine Seite über dein Angebot, für den Empfänger, den du wählst. Die Fragen beantwortest du einmal, jeder Empfänger bekommt die Teile, die er liest. Keine KI: Bausteine kommen wörtlich aus deiner Einreichung.</p>' +
       '<div class="pte-l" style="margin-top:0">Für wen</div>' + filterHtml('data-er-emp', EMPFAENGER_LISTE.map(function (x) { return [x, EMPFAENGER[x].name]; }), k.empfaenger) +
       '<div class="tb-mnotiz" style="margin:-6px 0 12px"><b>Was ' + esc(emp.name) + ' liest:</b> ' + esc(emp.liest) +
-        '<ul class="ber-meth" style="margin:6px 0 0">' + emp.tipps.map(function (t) { return '<li>' + esc(t) + '</li>'; }).join('') + '</ul></div>';
+        '<ul class="ber-meth" style="margin:6px 0 0">' + emp.tipps.map(function (t) { return '<li>' + esc(t) + '</li>'; }).join('') + '</ul></div>' +
+      '<div class="tb-knoepfe" style="margin:-4px 0 14px"><button class="tb-edit" id="er-k-vorlage">Vorlage in leere Felder einsetzen</button></div>';
     emp.felder.forEach(function (key) {
       var f = KURZ_FELD[key], bst = f.aus ? kurzBaustein(f) : '';
       h += '<div class="paz-karte"><div class="lab">' + esc(f.name) + '</div>' +
@@ -1701,6 +1733,12 @@
         var y = window.scrollY; kurzZeigen(); window.scrollTo(0, y);
       };
     });
+    $('er-k-vorlage').onclick = function () {
+      var leer = emp.felder.filter(function (key) { var el = $('er-k-' + key); return el && !el.value.trim(); });
+      if (!leer.length) { alert('Alle Felder sind schon ausgefüllt. Die Vorlage setzt nur in leere Felder ein.'); return; }
+      leer.forEach(function (key) { $('er-k-' + key).value = KURZ_VORLAGE[key].slice(0, KURZ_FELD[key].max); });
+      ER.geaendert = true; felderLesen(); kurzAktualisieren();
+    };
     $('er-tab').querySelectorAll('[data-er-k-aus]').forEach(function (b) {
       b.onclick = function () {
         var key = b.dataset.erKAus, el = $('er-k-' + key), t = kurzBaustein(KURZ_FELD[key]);

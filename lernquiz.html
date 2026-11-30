@@ -3034,6 +3034,7 @@ async function zeigePtAuszug(lehrling,z){
   var r; try{ r=await q.order('datum',{ascending:false}).limit(2000); }catch(e){ r={error:e}; }
   if(r.error){ box.innerHTML='<p class="mb-sub">Konnte nicht geladen werden'+(navigator.onLine===false?' – keine Internetverbindung.':'.')+'</p>'; return; }
   var e=(r.data||[]).filter(function(x){return (!zr.von||x.datum>=zr.von)&&(!zr.bis||x.datum<=zr.bis);});
+  var lz=await pazLernzeit(lehrling,zr);
   var gesamt=0,tage={},pro={};
   e.forEach(function(x){ gesamt+=x.dauer_min||0; tage[x.datum]=1; var b=pro[x.bereich]=pro[x.bereich]||{min:0,n:0}; b.min+=x.dauer_min||0; b.n++; });
   var bereiche=Object.keys(pro).sort(function(a,b){return pro[b].min-pro[a].min;});
@@ -3044,7 +3045,8 @@ async function zeigePtAuszug(lehrling,z){
   if(PAZ.z==='jahr') h+='<p class="mb-sub" style="font-size:11px;margin:-6px 0 10px">'+escHtml(zr.text)+(mitLb?' (Lehrbeginn '+escHtml(pazDatum(lehrling.lehrbeginn))+')':' · Lehrbeginn beim Lehrling unter „Bearbeiten“ eintragen, dann zählt das echte Lehrjahr.')+'</p>';
   if(PAZ.z==='frei') h+='<div class="paz-frei"><label>von<input type="date" id="paz-von" value="'+escHtml(PAZ.von)+'"></label><label>bis<input type="date" id="paz-bis" value="'+escHtml(PAZ.bis||pazISO(new Date()))+'"></label></div>';
   h+='<div class="tb-summe"><div><b>'+escHtml(ptDauer(gesamt))+'</b><small>geübt (bestätigt)</small></div><div><b>'+e.length+'</b><small>Einträge</small></div><div><b>'+Object.keys(tage).length+'</b><small>Tage geübt</small></div></div>';
-  if(!e.length){ h+='<p class="mb-sub">In diesem Zeitraum gibt es keine bestätigten Einträge.</p>'; box.innerHTML=h; pazKlicks(box); return; }
+  h+=pazLernzeitHtml(lz)+pazTeilnahmeKnopf(lz,e);
+  if(!e.length){ h+='<p class="mb-sub">In diesem Zeitraum gibt es keine bestätigten Praxis-Einträge.</p>'; box.innerHTML=h; pazKlicks(box); pazTeilnahmeKlick(lehrling,zr,e,0,[],{},lz); return; }
   h+='<div class="paz-karte"><div class="lab">Stunden pro Bereich</div>'+bereiche.map(function(b){
     return '<div class="paz-zeile"><span>'+escHtml(b)+'</span><div class="paz-bal"><i style="width:'+Math.max(4,Math.round(pro[b].min/max*100))+'%"></i></div><span>'+escHtml(ptDauer(pro[b].min))+'</span></div>';
   }).join('')+'</div>';
@@ -3064,6 +3066,69 @@ async function zeigePtAuszug(lehrling,z){
   h+='</div>';
   box.innerHTML=h; pazKlicks(box);
   document.getElementById('paz-druck').addEventListener('click',function(){ pazDrucken(lehrling,zr,e,gesamt,bereiche,pro); });
+  pazTeilnahmeKlick(lehrling,zr,e,gesamt,bereiche,pro,lz);
+}
+// ── LERNZEIT + TEILNAHMEBESTÄTIGUNG ────────────────────────────────────────
+// Lernzeit kommt aus der Tabelle lernzeit (supabase/20261130_lernzeit.sql,
+// gemessen von lernzeit.js: aktive Zeit, nur während der Bedienung). Lesen
+// über die RLS lernzeit_meisterin. Die Teilnahmebestätigung fasst App-Lernzeit
+// und bestätigte Praxis zusammen – für Förderstellen und Zertifizierung.
+var LZ_NAMEN={'lernquiz':'Lernquiz','lerntool':'Lern-Tool','zwischenpruefung':'Zwischenprüfung','farblabor':'Farblabor','schnittwerkstatt':'Schnittwerkstatt',
+  'werkzeugkunde':'Werkzeugkunde','umformung':'Umformung','englisch-salon':'Englisch im Salon','beratung-formwirkung':'Beratung & Formwirkung',
+  'fachwissen-farbe':'Fachwissen Farbe','wissensbank':'Wissensbank','makeup':'Make-up','farbtyp':'Farbtyp','spickzettel':'Spickzettel','sonstiges':'Sonstiges'};
+async function pazLernzeit(lehrling,zr){
+  var q=sb.from('lernzeit').select('datum,bereich,sekunden').eq('lehrling_id',lehrling.id);
+  if(zr.von) q=q.gte('datum',zr.von);
+  if(zr.bis) q=q.lte('datum',zr.bis);
+  var r; try{ r=await q.limit(5000); }catch(err){ r={error:err}; }
+  if(r.error) return {fehlt:true,sek:0,tage:0,pro:{},bereiche:[],erster:'',letzter:''};
+  var sek=0,tage={},pro={},erster='',letzter='';
+  (r.data||[]).forEach(function(x){
+    sek+=x.sekunden||0; tage[x.datum]=1;
+    var b=pro[x.bereich]=pro[x.bereich]||{sek:0,tage:{}}; b.sek+=x.sekunden||0; b.tage[x.datum]=1;
+    if(!erster||x.datum<erster) erster=x.datum; if(!letzter||x.datum>letzter) letzter=x.datum;
+  });
+  return {sek:sek,tage:Object.keys(tage).length,pro:pro,bereiche:Object.keys(pro).sort(function(a,b){return pro[b].sek-pro[a].sek;}),erster:erster,letzter:letzter};
+}
+function lzMin(sek){return Math.round((sek||0)/60);}
+function pazLernzeitHtml(lz){
+  if(lz.fehlt) return '<div class="paz-karte"><div class="lab">Lernzeit in der App</div><p class="mb-sub" style="margin:0">Die Lernzeit braucht noch die Datenbank-Änderung (supabase/20261130_lernzeit.sql im Supabase SQL-Editor ausführen). Gezählt wird erst ab dann.</p></div>';
+  if(!lz.sek) return '<div class="paz-karte"><div class="lab">Lernzeit in der App</div><p class="mb-sub" style="margin:0">In diesem Zeitraum wurde noch keine Lernzeit gemessen.</p></div>';
+  var max=lz.pro[lz.bereiche[0]].sek||1;
+  return '<div class="paz-karte"><div class="lab">Lernzeit in der App · '+escHtml(ptDauer(lzMin(lz.sek)))+' an '+lz.tage+(lz.tage===1?' Tag':' Tagen')+'</div>'+lz.bereiche.map(function(b){
+    return '<div class="paz-zeile"><span>'+escHtml(LZ_NAMEN[b]||b)+'</span><div class="paz-bal"><i style="width:'+Math.max(4,Math.round(lz.pro[b].sek/max*100))+'%"></i></div><span>'+escHtml(ptDauer(lzMin(lz.pro[b].sek)))+'</span></div>';
+  }).join('')+'<p class="mb-sub" style="font-size:11px;margin:6px 0 0">Aktive Zeit: gezählt nur, solange die Seite bedient wird.</p></div>';
+}
+function pazTeilnahmeKnopf(lz,e){
+  if(!(lz.sek||e.length)) return '';
+  return '<button class="btn btn-h" id="paz-teilnahme" style="margin:0 0 4px">🖨 Teilnahmebestätigung drucken / als PDF</button>'+
+    '<p class="mb-sub" style="font-size:11px;text-align:center">Lernstunden in der App und bestätigte Praxis – für Förderstellen und Zertifizierung</p>';
+}
+function pazTeilnahmeKlick(lehrling,zr,e,gesamt,bereiche,pro,lz){
+  var b=document.getElementById('paz-teilnahme');
+  if(b) b.addEventListener('click',function(){ pazTeilnahme(lehrling,zr,e,gesamt,bereiche,pro,lz); });
+}
+function pazTeilnahme(lehrling,zr,e,gesamt,bereiche,pro,lz){
+  var daten=e.map(function(x){return x.datum;}).concat([lz.erster,lz.letzter]).filter(Boolean).sort();
+  var von=zr.von||daten[0]||'', bis=zr.bis||daten[daten.length-1]||'';
+  var appMin=lzMin(lz.sek), alle=appMin+gesamt;
+  var satz=escHtml(lehrling.name)+' hat im Zeitraum '+escHtml(pazDatum(von)+' – '+pazDatum(bis))+' an der Great Hair Day Academy teilgenommen: '+
+    escHtml(ptDauer(appMin))+' Lernzeit in der App an '+lz.tage+(lz.tage===1?' Tag':' Tagen')+' und '+escHtml(ptDauer(gesamt))+' bestätigte Praxis im Salon.';
+  var h='<div class="dr-k"><div><h1>Teilnahmebestätigung</h1><div class="dr-s">Great Hair Day Academy · digitaler Lehrgang für Friseurlehrlinge</div></div><div class="dr-r">greathairday<br>Academy</div></div>'+
+    '<div class="dr-info"><div><small>Lehrling</small><b>'+escHtml(lehrling.name)+'</b></div><div><small>Lehrjahr'+(lehrling.lehrbeginn?' · Beginn':'')+'</small><b>'+escHtml(String(lehrling.lehrjahr||'–'))+'.'+(lehrling.lehrbeginn?' · '+escHtml(pazDatum(lehrling.lehrbeginn)):'')+'</b></div>'+
+    '<div><small>Zeitraum</small><b>'+escHtml(pazDatum(von)+' – '+pazDatum(bis))+'</b></div><div><small>Gesamt</small><b>'+escHtml(ptDauer(alle))+'</b></div></div>'+
+    '<p style="font-size:12px;line-height:1.6;margin:0 0 14px">'+satz+'</p>'+
+    '<h2>Lernen in der App</h2>'+(lz.sek?'<table><tr><th>Bereich</th><th class="r">Tage</th><th class="r">Stunden</th></tr>'+
+      lz.bereiche.map(function(b){return '<tr><td>'+escHtml(LZ_NAMEN[b]||b)+'</td><td class="r">'+Object.keys(lz.pro[b].tage).length+'</td><td class="r">'+escHtml(ptDauer(lzMin(lz.pro[b].sek)))+'</td></tr>';}).join('')+
+      '<tr><td><b>Gesamt</b></td><td class="r"><b>'+lz.tage+'</b></td><td class="r"><b>'+escHtml(ptDauer(appMin))+'</b></td></tr></table>':'<p>Keine gemessene Lernzeit in diesem Zeitraum.</p>')+
+    '<h2>Praxis im Salon (bestätigt)</h2>'+(e.length?'<table><tr><th>Bereich</th><th class="r">Einträge</th><th class="r">Stunden</th></tr>'+
+      bereiche.map(function(b){return '<tr><td>'+escHtml(b)+'</td><td class="r">'+pro[b].n+'</td><td class="r">'+escHtml(ptDauer(pro[b].min))+'</td></tr>';}).join('')+
+      '<tr><td><b>Gesamt</b></td><td class="r"><b>'+e.length+'</b></td><td class="r"><b>'+escHtml(ptDauer(gesamt))+'</b></td></tr></table>':'<p>Keine bestätigten Praxis-Einträge in diesem Zeitraum.</p>')+
+    '<div class="dr-unt"><div>Datum, Unterschrift Ausbilder:in</div><div>Datum, Unterschrift Lehrling</div></div>'+
+    '<div class="dr-fuss">Erstellt am '+escHtml(pazDatum(pazISO(new Date())))+'. Lernzeit in der App: aktive Zeit, gemessen nur während der Bedienung der Lernseiten. Praxis: nur von der Meisterin bestätigte Einträge aus dem Praxis-Tagebuch.</div>';
+  var d=document.getElementById('druck'); d.innerHTML=h;
+  var alt=document.title; document.title='Teilnahmebestätigung '+lehrling.name;
+  setTimeout(function(){ window.print(); document.title=alt; },50);
 }
 function pazKlicks(box){
   box.querySelectorAll('[data-pazz]').forEach(function(b){ b.addEventListener('click',function(){ zeigePtAuszug(PAZ.l,b.dataset.pazz); }); });
@@ -5349,8 +5414,9 @@ async function claudeAnfrage(system, userText, maxTokens) {
 <script src="woerni-texte-daten.js?v=20261126a"></script>  <!-- Änderungen der Meisterin an Wörni-Texten (lerntool_daten) -->
 <script src="woerni-texte-pruefen.js?v=20261126b"></script>  <!-- Meisterin: Wörni-Texte prüfen und bearbeiten -->
 <script src="praxis-fotos.js?v=20261116d"></script>  <!-- Fotos im Praxis-Tagebuch (supabase/20261116_praxis_fotos.sql) -->
-<script src="einreichungen.js?v=20261130a"></script>  <!-- Meisterin: Einreichungen & Projekte (supabase/20261122_einreichungen.sql) -->
+<script src="einreichungen.js?v=20261130b"></script>  <!-- Meisterin: Einreichungen & Projekte (supabase/20261122_einreichungen.sql) -->
 <script src="fachbegriffe.js?v=20261118a" data-ziele="#q-txt ; #q-feedback" data-unter="#q-txt" defer></script>  <!-- 📖 Fachbegriffe antippen: Erklärung + Übersetzung -->
 <script src="rechtliches-fuss.js?v=20261115" defer></script>  <!-- Links: Impressum, Datenschutz, Nutzungsbedingungen -->
+<script src="lernzeit.js?v=20261130a" data-bereich="lernquiz" defer></script>  <!-- Lernzeit: aktive Minuten für die Teilnahmebestätigung (supabase/20261130_lernzeit.sql) -->
 </body>
 </html>
