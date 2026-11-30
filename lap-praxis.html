@@ -1,0 +1,588 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="robots" content="noindex, nofollow">  <!-- nicht in Suchmaschinen: erreichbar nur über den Link -->
+<script src="https://mirjamwalenta-a11y.github.io/abwesenheiten-ghd/ghd-sitzung.js"></script>  <!-- automatisch abmelden nach 15 min ohne Bedienung; Antippen hier zählt für alle Lern-Seiten -->
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<link rel="manifest" href="https://mirjamwalenta-a11y.github.io/lernquiz.greathairday/manifest-lernen.json">
+<link rel="apple-touch-icon" href="https://mirjamwalenta-a11y.github.io/abwesenheiten-ghd/icon-512.png">
+<meta name="theme-color" content="#1c1917">
+<title>LAP-Praxis · A Great Hair Day</title>
+<link rel="stylesheet" href="fonts/poppins.css?v=20261112">  <!-- Schrift selbst gehostet, kein Google -->
+
+<style>
+:root{
+  --bg:#F8F4EA; --surface:#FFFFFF; --surface-2:#F0E9D8; --ink:#211D17; --muted:#6B6455; --line:#E4DBC5;
+  --accent:#896C32; --accent-ink:#FFFFFF; --accent-soft:#F3EBD9; --copper:#896C32;
+  --good:#896C32; --good-soft:#F3EBD9; --warn:#B4602A; --warn-soft:#FBEDE3; --bad:#C44030; --bad-soft:#FDECEA;
+  --shadow:none;
+  --f-display:Poppins,system-ui,-apple-system,"Segoe UI",sans-serif;
+  --f-body:Poppins,system-ui,-apple-system,"Segoe UI",sans-serif;
+  --f-mono:ui-monospace,"SFMono-Regular",Menlo,Consolas,monospace;
+  color-scheme:light;
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--f-body);font-size:15px;line-height:1.55;-webkit-font-smoothing:antialiased}
+button,input,textarea,select{font:inherit;color:inherit}
+h1,h2,h3{font-family:var(--f-display);line-height:1.15;text-wrap:balance;margin:0}
+h1{font-size:clamp(1.7rem,4.5vw,2.4rem);font-weight:600}
+h2{font-size:1.35rem;font-weight:600}
+h3{font-size:1.08rem;font-weight:600}
+p{margin:0}
+a{color:var(--accent)}
+:focus-visible{outline:3px solid var(--accent);outline-offset:2px;border-radius:6px}
+
+.wrap{max-width:980px;margin:0 auto;padding-inline:16px}
+header.top{position:sticky;top:env(safe-area-inset-top,0px);z-index:20;background:rgba(248,244,234,.94);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+.top .wrap{display:flex;align-items:center;gap:16px;min-height:60px}
+.back-link{color:var(--muted);font-size:13px;text-decoration:none;white-space:nowrap}
+.back-link:hover{color:var(--accent)}
+.brand{display:flex;align-items:baseline;gap:8px;font-family:var(--f-display);font-weight:800;font-size:1.2rem;letter-spacing:-.01em;white-space:nowrap}
+.brand small{font-family:var(--f-body);font-weight:400;font-size:.8rem;color:var(--muted);letter-spacing:0}
+.brand .dot{color:var(--copper)}
+nav.tabs{display:flex;gap:4px;margin-left:auto}
+nav.tabs button{border:0;background:none;padding:8px 12px;border-radius:999px;cursor:pointer;color:var(--muted);font-weight:700;display:flex;align-items:center;gap:6px}
+header.top nav.tabs{background:#EEE6D6;border-radius:12px;padding:4px}
+nav.tabs button{border-radius:9px}
+nav.tabs button[aria-current="page"]{background:#fff;color:var(--ink);box-shadow:0 1px 2px rgba(0,0,0,.06)}
+nav.tabs svg{width:20px;height:20px;flex:none}
+.profile-chip{border:1px solid var(--line);background:var(--surface);border-radius:999px;padding:6px 12px;cursor:pointer;font-weight:700;display:flex;gap:6px;align-items:center;max-width:180px}
+.profile-chip span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.profile-chip .av{width:22px;height:22px;border-radius:50%;background:var(--accent);color:var(--accent-ink);display:grid;place-items:center;font-size:.75rem;flex:none}
+
+main{padding-block:24px 40px;display:flex;flex-direction:column;gap:28px}
+.eyebrow{text-transform:uppercase;letter-spacing:1.5px;font-size:10px;font-weight:700;color:var(--accent)}
+.lead{color:var(--muted);max-width:62ch}
+.stack{display:flex;flex-direction:column;gap:12px}
+.row{display:flex;gap:12px;flex-wrap:wrap;align-items:center}
+.grid{display:grid;gap:14px;grid-template-columns:repeat(auto-fill,minmax(220px,1fr))}
+.grid-2{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(280px,1fr))}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:18px;box-shadow:var(--shadow)}
+.panel{background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:18px}
+.muted{color:var(--muted)}
+.small{font-size:.875rem}
+.num{font-variant-numeric:tabular-nums}
+
+.btn{border:1px solid var(--line);background:var(--surface);border-radius:6px;padding:10px 16px;font-weight:700;cursor:pointer;display:inline-flex;align-items:center;gap:8px;justify-content:center;min-height:44px}
+.btn:hover{border-color:var(--accent)}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+.btn.primary:hover{filter:brightness(1.08)}
+.btn.ghost{background:none;border-color:transparent;color:var(--accent);padding-inline:8px}
+.btn.danger{color:var(--bad);border-color:var(--bad)}
+.btn.block{width:100%}
+.btn:disabled{opacity:.5;cursor:not-allowed}
+.back{align-self:flex-start}
+
+.pill{display:inline-flex;align-items:center;gap:4px;padding:3px 10px;border-radius:999px;font-size:.8rem;font-weight:700;background:var(--surface-2);color:var(--muted);white-space:nowrap}
+.pill.good{background:var(--good-soft);color:var(--good)}
+.pill.warn{background:var(--warn-soft);color:var(--warn)}
+.pill.bad{background:var(--bad-soft);color:var(--bad)}
+.pill.accent{background:var(--accent-soft);color:var(--accent)}
+.pill.time{font-family:var(--f-mono);font-weight:500}
+
+.bar{height:8px;background:var(--surface-2);border-radius:99px;overflow:hidden}
+.bar i{display:block;height:100%;background:var(--accent);border-radius:99px}
+
+/* Start */
+.hero{display:grid;grid-template-columns:auto 1fr;gap:24px;align-items:center}
+.ring{width:132px;height:132px;position:relative;flex:none}
+.ring svg{width:100%;height:100%;transform:rotate(-90deg)}
+.ring .v{position:absolute;inset:0;display:grid;place-items:center;text-align:center}
+.ring .v b{font-family:var(--f-display);font-size:2rem;font-weight:600;line-height:1}
+.ring .v small{display:block;font-size:.72rem;color:var(--muted);font-weight:700;letter-spacing:.04em;text-transform:uppercase;margin-top:2px}
+.countdown{display:flex;gap:10px;align-items:baseline;flex-wrap:wrap}
+.countdown b{font-family:var(--f-display);font-size:1.6rem;font-weight:700;color:var(--copper)}
+.exam-strip{display:grid;grid-template-columns:repeat(5,1fr);gap:0;border:1px solid var(--line);border-radius:8px;overflow:hidden;background:var(--surface)}
+.exam-strip button{border:0;border-right:1px solid var(--line);background:none;text-align:left;padding:14px;cursor:pointer;display:flex;flex-direction:column;gap:6px;min-width:0}
+.exam-strip button:last-child{border-right:0}
+.exam-strip button:hover{background:var(--surface-2)}
+.exam-strip .t{font-family:var(--f-mono);font-size:.8rem;color:var(--muted)}
+.exam-strip .n{font-weight:700;font-family:var(--f-display);font-size:1rem;line-height:1.2}
+.exam-strip .bar{margin-top:auto}
+.weak li{display:flex;gap:10px;justify-content:space-between;align-items:baseline;padding-block:8px;border-bottom:1px solid var(--line)}
+.weak li:last-child{border-bottom:0}
+ul.clean{list-style:none;margin:0;padding:0}
+
+/* Praxis */
+.part-card{display:flex;flex-direction:column;gap:10px;cursor:pointer;text-align:left;font:inherit;color:inherit}
+.part-card:hover{border-color:var(--accent)}
+.part-card .head{display:flex;justify-content:space-between;gap:8px;align-items:flex-start}
+.crit{margin:0;padding-left:1.1em;display:flex;flex-direction:column;gap:4px}
+.crit li::marker{color:var(--accent)}
+ol.steps{margin:0;padding:0;list-style:none;counter-reset:s;display:flex;flex-direction:column;gap:10px}
+ol.steps>li{counter-increment:s;display:grid;grid-template-columns:32px 1fr;gap:10px;align-items:start}
+ol.steps>li::before{content:counter(s);font-family:var(--f-mono);font-weight:700;font-size:.85rem;width:28px;height:28px;border-radius:50%;background:var(--accent-soft);color:var(--accent);display:grid;place-items:center}
+.warnbox{background:var(--bad-soft);border-radius:8px;padding:16px 18px;color:var(--ink)}
+.warnbox h3{color:var(--bad)}
+.warnbox ul{margin:8px 0 0;padding-left:1.1em;display:flex;flex-direction:column;gap:4px}
+.subtabs{display:flex;gap:6px;flex-wrap:wrap}
+.subtabs button{border:1px solid var(--line);background:var(--surface);border-radius:999px;padding:7px 14px;cursor:pointer;font-weight:700;color:var(--muted)}
+.subtabs button[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+
+.timer{display:flex;gap:18px;align-items:center;flex-wrap:wrap}
+.timer .dial{width:150px;height:150px;position:relative;flex:none}
+.timer .dial svg{width:100%;height:100%;transform:rotate(-90deg)}
+.timer .digits{position:absolute;inset:0;display:grid;place-items:center;font-family:var(--f-mono);font-weight:700;font-size:1.9rem;font-variant-numeric:tabular-nums}
+.timer .ctrl{display:flex;flex-direction:column;gap:8px;flex:1;min-width:180px}
+.timer.alert .digits{color:var(--bad)}
+.alertline{font-weight:700;color:var(--warn);min-height:1.5em}
+
+.rate-row{display:grid;grid-template-columns:1fr auto;gap:10px;align-items:center;padding-block:10px;border-bottom:1px solid var(--line)}
+.rate-row:last-child{border-bottom:0}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:6px;overflow:hidden;background:var(--surface)}
+.seg button{border:0;background:none;padding:8px 10px;cursor:pointer;font-weight:700;font-size:.85rem;color:var(--muted);min-height:40px;border-right:1px solid var(--line)}
+.seg button:last-child{border-right:0}
+.seg button[aria-pressed="true"].g{background:var(--good);color:#fff}
+.seg button[aria-pressed="true"].m{background:var(--warn);color:#fff}
+.seg button[aria-pressed="true"].b{background:var(--bad);color:#fff}
+.seg button[aria-pressed="true"].n{background:var(--accent);color:var(--accent-ink)}
+textarea,input[type=text],input[type=date]{width:100%;border:1px solid var(--line);background:var(--surface);border-radius:6px;padding:10px 12px}
+textarea{min-height:80px;resize:vertical}
+label.f{display:flex;flex-direction:column;gap:6px;font-weight:700;font-size:.9rem}
+
+table.hist{width:100%;border-collapse:collapse;font-size:.92rem}
+table.hist th,table.hist td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--line);white-space:nowrap}
+table.hist th{font-size:.75rem;text-transform:uppercase;letter-spacing:.06em;color:var(--muted)}
+.scroll-x{overflow-x:auto}
+table.hist.wrap{table-layout:fixed}
+table.hist.wrap th,table.hist.wrap td{white-space:normal;vertical-align:top;overflow-wrap:anywhere;hyphens:auto}
+table.hist.wrap td:first-child{width:36%}
+
+/* Theorie */
+.cat{display:grid;grid-template-columns:1fr auto;gap:6px 12px;align-items:center;padding:14px;border:1px solid var(--line);border-radius:8px;background:var(--surface);cursor:pointer;text-align:left}
+.cat:hover{border-color:var(--accent)}
+.cat .bar{grid-column:1/-1}
+.quiz{max-width:680px;width:100%;margin:0 auto;display:flex;flex-direction:column;gap:18px}
+.quiz .q{font-family:var(--f-display);font-size:1.35rem;font-weight:700;line-height:1.25}
+.answers{display:flex;flex-direction:column;gap:10px}
+.answers button{text-align:left;border:1.5px solid var(--line);background:var(--surface);border-radius:8px;padding:14px 16px;cursor:pointer;line-height:1.4;min-height:52px}
+.answers button:hover:not(:disabled){border-color:var(--accent)}
+.answers button.right{border-color:var(--good);background:var(--good-soft)}
+.answers button.wrong{border-color:var(--bad);background:var(--bad-soft)}
+.answers button.sel{border-color:var(--accent);box-shadow:0 0 0 1px var(--accent)}
+.answers button:disabled{cursor:default}
+.explain{background:var(--accent-soft);border-radius:8px;padding:14px 16px}
+.progress-dots{display:flex;gap:4px}
+.progress-dots i{flex:1;height:5px;border-radius:9px;background:var(--surface-2)}
+.progress-dots i.ok{background:var(--good)}
+.progress-dots i.no{background:var(--bad)}
+.progress-dots i.part{background:var(--warn)}
+.progress-dots i.cur{background:var(--accent)}
+.model{background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:16px 18px}
+.model ul{margin:8px 0 0;padding-left:1.1em;display:flex;flex-direction:column;gap:6px}
+
+/* Diagnose */
+.diag table{border-collapse:collapse;width:100%}
+.diag th,.diag td{padding:8px;border-bottom:1px solid var(--line);text-align:left}
+.diag td.c{text-align:center;width:80px}
+.diag th.c{text-align:center}
+.diag input[type=checkbox],.diag input[type=radio],.pack input{width:20px;height:20px;accent-color:var(--accent)}
+.chk{display:flex;gap:8px;align-items:center;padding:6px 0;cursor:pointer}
+.chkgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:2px 16px}
+.hint{border-left:4px solid var(--copper);background:var(--surface-2);padding:12px 14px;border-radius:0 10px 10px 0}
+
+/* Prüfungstag */
+.schedule{display:flex;flex-direction:column}
+.schedule li{display:grid;grid-template-columns:120px 1fr auto;gap:12px;padding:10px 0;border-bottom:1px solid var(--line);align-items:baseline}
+.schedule li.pause{color:var(--muted);font-size:.9rem}
+.schedule li.now{background:var(--accent-soft);margin-inline:-10px;padding-inline:10px;border-radius:8px}
+.schedule li.done{color:var(--muted);text-decoration:line-through}
+.schedule .tm{font-family:var(--f-mono);font-size:.85rem;font-variant-numeric:tabular-nums}
+.pack h3{margin-top:6px}
+.pack label{display:flex;gap:10px;align-items:flex-start;padding:7px 0;cursor:pointer;border-bottom:1px solid var(--line)}
+.pack label.done span{color:var(--muted);text-decoration:line-through}
+
+.profiles{display:flex;flex-direction:column;gap:10px}
+.profiles .p{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.profiles .p input{flex:1;min-width:140px}
+.toast{font-size:14px;position:fixed;left:50%;transform:translateX(-50%);bottom:calc(84px + env(safe-area-inset-bottom,0px));background:var(--ink);color:var(--bg);padding:10px 18px;border-radius:999px;font-weight:700;z-index:50;box-shadow:var(--shadow);white-space:nowrap}
+figure{margin:0}
+.dia{display:block;width:100%;height:auto}
+.dia.face{max-width:230px;margin-inline:auto}
+.figs{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(280px,1fr))}
+figure.panel figcaption{font-size:.875rem;color:var(--muted)}
+.zug{display:grid;grid-template-columns:minmax(0,130px) minmax(0,1fr);gap:14px;align-items:start}
+.qfig .dia.face{max-width:200px}
+.dia.nail{max-width:440px;margin-inline:auto}
+.dia.nail.side{max-width:760px}
+.qfig .dia.nail{max-width:380px}
+.tk-seg{display:flex;flex-wrap:wrap;gap:4px;background:#EEE6D6;border-radius:12px;padding:4px;align-self:flex-start}
+.tk-seg button{border:0;background:none;padding:8px 14px;border-radius:9px;cursor:pointer;font-weight:700;color:var(--muted);display:flex;gap:8px;align-items:center;min-height:40px}
+.tk-seg button[aria-pressed="true"]{background:#fff;color:var(--ink);box-shadow:0 1px 2px rgba(0,0,0,.06)}
+.pill.neu{background:var(--warn-soft);color:var(--warn)}
+.tk-banner{border-left:4px solid var(--warn);background:var(--warn-soft);border-radius:6px;padding:12px 14px}
+.tk-views{display:grid;gap:14px;grid-template-columns:repeat(2,minmax(0,1fr))}
+.tk-view{margin:0;background:var(--surface);border:1px solid var(--line);border-radius:10px;overflow:hidden;display:flex;flex-direction:column}
+.tk-view .stage{aspect-ratio:1/1.08;padding:5%;background:#fff;border-bottom:1px solid var(--line)}
+.tk-view .stage img{display:block;width:100%;height:100%;object-fit:contain}
+.tk-view figcaption{padding:12px 14px;display:flex;flex-direction:column;gap:4px;flex:1}
+.tk-view figcaption b{font-size:.95rem}
+.tk-num{display:inline-grid;place-items:center;width:22px;height:22px;border-radius:50%;background:var(--accent);color:#fff;font-size:.75rem;font-weight:700;margin-right:6px;vertical-align:1px}
+.tk-hint{display:flex;gap:6px;align-items:flex-start;font-weight:600;color:#3E4A6B}
+.tk-hint i{flex:none;width:12px;height:12px;border-radius:3px;background:#5B6478;margin-top:5px}
+.tk-view .tk-edit{align-self:flex-start;margin-top:auto;padding:4px 0;min-height:32px;font-size:.85rem}
+.tk-view.edit{grid-column:1/-1}
+.tk-view.edit .stage{aspect-ratio:auto;height:200px}
+.tk-form{display:flex;flex-direction:column;gap:8px}
+.tk-form label{display:flex;flex-direction:column;gap:2px;font-size:.8rem;font-weight:700;color:var(--muted)}
+.tk-form input,.tk-form textarea{border:1px solid var(--line);border-radius:6px;padding:8px;font-size:.9rem;font-weight:400;color:var(--ink);background:#fff;width:100%}
+.tk-form textarea{resize:vertical;min-height:64px}
+@media(max-width:620px){.tk-views{gap:8px}.tk-view figcaption{padding:8px 10px}}
+.legend{display:flex;flex-wrap:wrap;gap:6px 14px;color:var(--muted)}
+.legend span{display:inline-flex;align-items:center;gap:6px}
+.legend i{display:inline-block;width:18px;height:4px;border-radius:2px}
+.legend i.dot{width:10px;height:10px;border-radius:50%}
+footer{padding-block:0 32px;color:var(--muted);font-size:.8rem}
+
+@media (max-width:760px){
+  header.top{backdrop-filter:none;-webkit-backdrop-filter:none;background:var(--bg)}
+  /* Reiter oben (eigene Zeile), unten die gemeinsame Lern-Leiste (lern-leiste.js) */
+  .top .wrap{flex-wrap:wrap;padding-block:10px;gap:10px}
+  nav.tabs{order:3;flex:1 0 100%;margin:0;overflow-x:auto;scrollbar-width:none}
+  nav.tabs button{flex:none;font-size:12px;padding:7px 10px}
+  .profile-chip{margin-left:auto}
+  main{padding-bottom:20px}
+  .exam-strip{grid-template-columns:1fr 1fr}
+  .exam-strip button{border-bottom:1px solid var(--line)}
+  .exam-strip button:nth-child(2n){border-right:0}
+  .exam-strip button:last-child{grid-column:1/-1;border-bottom:0}
+  .hero{grid-template-columns:1fr;justify-items:start}
+  .rate-row{grid-template-columns:1fr}
+  .schedule li{grid-template-columns:96px 1fr;}
+  .schedule li > :last-child{grid-column:2}
+  .brand small{display:none}
+}
+@media (prefers-reduced-motion:no-preference){
+  .bar i,.ring circle{transition:all .5s ease}
+  .answers button{transition:border-color .15s,background .15s}
+}
+</style>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="https://mirjamwalenta-a11y.github.io/abwesenheiten-ghd/ghd-offline.js" data-schluessel="en_meisterin,m_eingeloggt"></script>  <!-- offline nutzbar: Service Worker, gemerkte Daten, Nachsync -->
+</head>
+<body>
+<header class="top">
+  <div class="wrap">
+    <a class="back-link" href="lerntool.html?v=20261130a">← Lern-Tool</a>
+    <nav class="tabs" id="tabs" aria-label="Bereiche"></nav>
+    <button class="profile-chip" id="profileChip" data-a="profiles" aria-label="Lernprofil wechseln"></button>
+  </div>
+</header>
+<main class="wrap" id="main"></main>
+<footer class="wrap">Orientiert sich an der Infobroschüre für die praktische Lehrabschlussprüfung Friseur/in (Stylist/in), gültig ab Jänner 2027. Verbindlich sind immer die aktuellen Prüfungsunterlagen der Landesinnung und dein Einladungsschreiben. Dein Lernfortschritt bleibt nur auf diesem Gerät gespeichert.</footer>
+
+<script>
+"use strict";
+/* ============================================================
+   INHALTE: Praktische LAP Friseur/in (Stylist/in) ab Jänner 2027
+   Grundlage: Infobroschüre für die praktische Prüfung (V23/07/2026).
+   Eigene Formulierung. Verbindlich sind die Unterlagen der Landesinnung.
+   Basiskompetenzen: eigene Seite zwischenpruefung.html
+   ============================================================ */
+const BASIS_URL='zwischenpruefung.html?v=20261130b';
+const THEORIE_URL='lerntool.html?v=20261130a#seite=lap';
+const PARTS = [
+ { id:'herren', name:'Herrenservice', min:50, model:'am Herrenmodell',
+   intro:'Fachgerechter Herrenhaarschnitt mit klassischem Verlauf und modernem Frisurenstyling. Die Arbeitsschritte sind wie bei einer echten Kundin oder einem echten Kunden im Salon.',
+   aufgaben:[['Haarwäsche, Kopfmassage und Herrenhaarschnitt','ca. 30 Min.'],['Frisurenfinish','ca. 10 Min.']],
+   sections:[
+    { id:'wa', name:'Haarwäsche und Kopfmassage', crit:['Haarwäsche fachgerecht, Produkt passend zu Haar und Kopfhaut','Anschließend Kopfmassage','Modell gut geschützt (Umhang, Handtuch), Arbeitsplatz sauber und hygienisch'] },
+    { id:'hs', name:'Herrenhaarschnitt', crit:['Modischer Herrenhaarschnitt mit klassischem Verlauf','Verlauf so angelegt, dass er mit der Haarschneidemaschine ohne Aufsätze geschnitten werden kann','Übergänge gleichmäßig, ohne Stufen und Löcher','Am Oberkopf bleiben mindestens 5 cm Haarlänge','Konturen sauber und gleichmäßig (Nacken, Ohren, Koteletten)','Präzise, ordentliche und saubere Arbeitsweise'] },
+    { id:'fi', name:'Frisurenfinish', crit:['Sichtbare Styling- bzw. Föhntechnik','Die Frisur hat eine klar erkennbare Form','Nicht nur mit Stylingprodukten Struktur erzeugt','Finish-Produkte passend und sparsam eingesetzt'] }
+   ],
+   ablauf:[
+    { t:'Vorbereitung', s:['Arbeitsplatz vorbereiten: Werkzeug sauber und desinfiziert, frische Wäsche.','Wie im Salon: kurz mit dem Modell besprechen, welche Frisur entsteht.','Haar und Kopfhaut ansehen, Wirbel und Wuchsrichtung beachten.'] },
+    { t:'Haarwäsche und Kopfmassage', s:['Haarwäsche mit passendem Produkt.','Danach Kopfmassage.','Haar gut abtrocknen und durchkämmen.'] },
+    { t:'Herrenhaarschnitt', s:['Klassischen Verlauf anlegen, so dass er mit der Haarschneidemaschine ohne Aufsätze geschnitten werden kann.','Übergänge sauber herausarbeiten, ohne Stufen und Löcher.','Oberkopf modisch schneiden: es müssen mindestens 5 cm bleiben.','Konturen an Nacken, Ohren und Koteletten sauber setzen.'] },
+    { t:'Frisurenfinish', s:['Sichtbare Styling- oder Föhntechnik zeigen. Alle Werkzeuge und Finish-Produkte sind erlaubt.','Die Frisur bekommt eine klar erkennbare Form. Nur Struktur mit Produkten reicht nicht.','Zum Schluss: Haare vom Modell entfernen, Ergebnis von allen Seiten kontrollieren.'] }
+   ],
+   plan:[['Vorbereitung, Haarwäsche und Kopfmassage','ca. 7 Min.'],['Herrenhaarschnitt mit Verlauf','ca. 23 Min.'],['Frisurenfinish','ca. 10 Min.'],['Kontrolle und Reserve','ca. 10 Min.']],
+   achtung:['Am Oberkopf weniger als 5 cm Haar geblieben','Frisur ohne klar erkennbare Form, nur Struktur mit Stylingprodukten','Verlauf ungleichmäßig, Stufen oder Löcher','Unsaubere Arbeitsweise','Ungeeignetes Modell: Oberkopf vor dem Schnitt unter 7 cm, letzter Haarschnitt weniger als 8 Wochen her, sehr lichtes Kopfhaar'],
+   mit:['Ein geeignetes Herrenmodell (siehe Modelle)','Sämtliche Werkzeuge, Materialien und Hilfsmittel'],
+   tipp:'Die Prüfung spiegelt eine echte Kundensituation wider. Plane deine Arbeitsschritte so, wie du es im Salon tun würdest.'
+ },
+ { id:'damen', name:'Damenservice', min:90, model:'am Damenmodell',
+   intro:'Eine stylische Hochsteckfrisur nach Themenvorgabe (siehe Einladungsschreiben), dazu ein passendes Abend- bzw. Event-Make-up.',
+   aufgaben:[['Themenbezogene Hochsteckfrisur','ca. 60 Min.'],['Anlassbezogenes Make-up','ca. 20 Min.']],
+   sections:[
+    { id:'ho', name:'Hochsteckfrisur nach Thema', crit:['Passt zur Themenvorgabe aus dem Einladungsschreiben','Mindestens 80 % der Haare sind in die Hochsteckfrisur eingearbeitet','Höchstens 20 % offen oder anders gestylt, und alle Haare sind thermisch behandelt','Form harmonisch und passend zum Modell','Sauber und stabil gesteckt'] },
+    { id:'hz', name:'Haarersatz, Haarkissen und Haarschmuck', crit:['Haarersatz (Haarteil) gut sichtbar eingearbeitet','Haarersatz mindestens 3 × 3 cm und höchstens 1/3 des Kopfes','Haarkissen (falls verwendet) höchstens 10 × 10 cm und proportional zur Frisur','Haarschmuck unterstützt das Thema und ergänzt die Frisur harmonisch'] },
+    { id:'mu', name:'Anlassbezogenes Make-up', crit:['Deutlich als Abend- oder Event-Make-up erkennbar','Typgerecht und gut sichtbar','Passt zum Thema und zur Frisur','Hilfsmittel wie aufgeklebte Wimpern oder Strasssteine sauber eingesetzt'] }
+   ],
+   ablauf:[
+    { t:'Vorbereitung', s:['Thema aus dem Einladungsschreiben: Frisur, Haarschmuck und Make-up danach planen.','Haare des Modells dürfen schon gelockt, gekreppt oder anders vorbereitet sein, aber nicht vorfrisiert.','Wickler möglichst schon vor dem Prüfungsraum entfernen.','Unfrisierten Haarersatz (Haarteil) bzw. Strähnen und passenden Haarschmuck bereitlegen.'] },
+    { t:'Hochsteckfrisur', s:['Alle Haare thermisch behandeln.','Mindestens 80 % der Haare in die Hochsteckfrisur einarbeiten. Bis zu 20 % dürfen offen bleiben oder anders gestylt sein.','Haarersatz gut sichtbar einarbeiten: mindestens 3 × 3 cm, höchstens 1/3 des Kopfes.','Ein Haarkissen ist erlaubt: höchstens 10 × 10 cm, passend zur Größe der Frisur.','Haarschmuck und einzelne Strähnen so einsetzen, dass sie das Thema unterstützen.'] },
+    { t:'Event-Make-up', s:['Typgerecht und gut sichtbar, deutlich als Abend- oder Event-Make-up zu erkennen.','Passend zum Thema und zur Frisur.','Alle Hilfsmittel und Techniken sind erlaubt, z. B. aufgeklebte Wimpern oder Strasssteine.','Zum Schluss: Gesamtbild von allen Seiten kontrollieren.'] }
+   ],
+   plan:[['Hochsteckfrisur mit Haarersatz und Haarschmuck','ca. 60 Min.'],['Event-Make-up','ca. 20 Min.'],['Kontrolle und Reserve','ca. 10 Min.']],
+   achtung:['Weniger als 80 % der Haare eingearbeitet','Offene Haare nicht thermisch behandelt','Haarersatz zu klein, zu groß oder nicht gut sichtbar','Haarkissen größer als 10 × 10 cm oder zu groß für die Frisur','Make-up nicht als Abend- oder Event-Make-up erkennbar oder passt nicht zum Thema','Modell vorfrisiert'],
+   mit:['Ein geeignetes Damenmodell (siehe Modelle)','Ein unfrisierter Haarersatz (Haarteil) bzw. Strähnen','Zum vorgegebenen Thema passender Haarschmuck','Sämtliche Werkzeuge, Materialien und Hilfsmittel'],
+   tipp:'Art, Form, Farbe und Menge des Haarschmucks sind deiner Kreativität überlassen. Wähle Haarschmuck, der das Thema unterstützt und die Hochsteckfrisur harmonisch ergänzt.'
+ },
+ { id:'farbe', name:'Farbveränderung und Haarschnitt', min:160, model:'am Modell oder am Technikkopf (je nach Bundesland, siehe Einladungsschreiben)',
+   intro:'Auf Grundlage deiner Technikblätter und deiner Skizze erstellst du eine typgerechte Frisur mit sichtbarer Farbveränderung und einem modischen Haarschnitt.',
+   aufgaben:[['Farbbehandlung mit verschiedenen Applikationstechniken','ca. 90 Min.'],['Modischer Damenhaarschnitt mit Frisurenstyling','ca. 60 Min.']],
+   sections:[
+    { id:'tb', name:'Technikblätter und Skizze', crit:['Technikblätter 2a–2c vollständig ausgefüllt: Diagnose, Zielvorstellung, Behandlungsplan Farbe','Technikblätter 3a–3d vollständig ausgefüllt: geplanter Haarschnitt mit Skizze','Skizze in den vorgegebenen Farben: Einteilung rot, Abteilungslinien blau, Kämmrichtung und -winkel grün, Umriss der Längenanordnung violett','Für jede Ansicht Werkzeuge und Schneidetechniken beschrieben, passend zur Zeichnung, keine allgemeinen Aufzählungen','Bild der Zielfrisur dabei, alles geordnet in einer Mappe'] },
+    { id:'fa', name:'Farbveränderung (Mehrfarbentechnik)', crit:['Zusätzlich zum Basiston mindestens zwei weitere Farbtöne gut erkennbar','Das gesamte Haar ist gefärbt','Applikationstechniken wie im Behandlungsplan','Farbe passt zum Typ und zur Zielvorstellung','Deutlich sichtbare Veränderung zum Ausgangszustand'] },
+    { id:'hs', name:'Modischer Damenhaarschnitt', crit:['Typgerecht und entsprechend der mitgebrachten Skizze','Sichtbare Veränderung zum Ausgangszustand','Keine großflächigen Undercuts','Nach dem Schnitt höchstens Nackenlänge'] },
+    { id:'st', name:'Frisurenstyling', crit:['Ideenreich und tragbar','Mit thermischen Geräten gestylt','Keine reine Glätteisen-Technik','Farbe, Schnitt und Styling passen zusammen und zum Typ'] }
+   ],
+   ablauf:[
+    { t:'Vorbereitung (zu Hause)', s:['Technikblatt 2a: Diagnose (Haarstärke, Struktur, Farbtiefe und Farbrichtung an Ansatz, Länge und Spitzen, Weißanteil), Zielvorstellung und Behandlungsplan (Marke, Nuance, Mengen, H₂O₂ %, Vor-, Nach- und Abschlussbehandlung).','Technikblätter 2b und 2c: verwendete Auftragetechniken mit genauer Beschreibung und Skizze.','Technikblätter 3a–3d: Skizze des Haarschnitts mit Abteilungs-, Kämm- und Schnittlinien in den vorgegebenen Farben, dazu Werkzeuge und Schneidetechniken.','Bild der Zielfrisur ausdrucken. Alles geordnet in eine Mappe.'] },
+    { t:'Farbbehandlung', s:['Mehrfarbentechnik: zusätzlich zum Basiston mindestens zwei weitere gut erkennbare Farbtöne.','Alle Strähnen-, Farb- und Applikationstechniken sind erlaubt, aber das gesamte Haar wird gefärbt.','Genau nach deinem Behandlungsplan arbeiten, Einwirkzeit laut Hersteller einhalten.','Nachbehandlung und Abschlussbehandlung wie geplant.'] },
+    { t:'Haarschnitt', s:['Typgerechter Damenhaarschnitt nach deiner Skizze.','Sichtbare Veränderung zum Ausgangszustand. Nach dem Schnitt höchstens Nackenlänge.','Keine großflächigen Undercuts.'] },
+    { t:'Frisurenstyling', s:['Ideenreiches, tragbares Styling mit thermischen Geräten.','Keine reine Glätteisen-Technik.','Zum Schluss: Unterscheidet sich das Ergebnis deutlich vom Ausgangszustand, in Farbe und Form?'] }
+   ],
+   plan:[['Farbe vorbereiten und auftragen','ca. 40 Min.'],['Einwirkzeit (laut Hersteller), Arbeitsplatz ordnen','ca. 30 Min.'],['Ausspülen, Nach- und Abschlussbehandlung','ca. 20 Min.'],['Damenhaarschnitt nach Skizze','ca. 40 Min.'],['Frisurenstyling mit thermischen Geräten','ca. 20 Min.'],['Kontrolle und Reserve','ca. 10 Min.']],
+   achtung:['Nicht das gesamte Haar gefärbt','Weniger als zwei zusätzliche Farbtöne gut erkennbar','Großflächiger Undercut oder reine Glätteisen-Technik','Technikblätter unvollständig oder Skizze nicht in den vorgegebenen Farben','Ergebnis unterscheidet sich kaum vom Ausgangszustand','Ungeeignetes Modell: vorblondiert, Geheimratsecken oder ähnliche Merkmale'],
+   mit:['Ein geeignetes Modell (siehe Modelle) oder Technikkopf, je nach Bundesland','Ein Bild mit der Zielfrisur für dein Modell (z. B. ausgedrucktes Foto)','Technikblätter 2a bis 2c: Diagnose, Zielvorstellung und Behandlungsplan Farbveränderung','Technikblätter 3a bis 3d: geplanter Haarschnitt mit Skizze','Sämtliche Werkzeuge, Materialien und Hilfsmittel'],
+   tipp:'Plane Farbe, Schnitt und Styling so, dass sie den Vorgaben und dem Typ deines Modells entsprechen. Das Endergebnis soll sich deutlich vom Ausgangszustand unterscheiden, in Farbe und Form.'
+ }
+];
+
+const MODELLE = [
+ { t:'Modell 1: Farbveränderung und Haarschnitt (w/m/d)', f:'Farbveränderung (Mehrfarbentechnik), Haarschnitt und Styling. Je nach Bundesland am Modell oder am Technikkopf.',
+   r:[['Haarlänge','vor dem Schnitt höchstens schulterlang, nach dem Schnitt sichtbar verändert bis höchstens Nackenlänge'],['Haarfarbe','natürlich oder gefärbt, nicht vorblondiert'],['Haarfülle und Haaransatz','dürfen das Frisurenergebnis an Stirn und Nacken nicht einschränken'],['Nicht geeignet','vorblondierte Haare, Geheimratsecken oder ähnliche Merkmale']] },
+ { t:'Modell 2: Basiskompetenzen und Damenservice (Damenmodell)', f:'Hochsteckfrisur, Schönheits- und Nagelpflege.',
+   r:[['Haarlänge','mindestens schulterlang und schon fürs Hochstecken vorbereitet (Wickler vor dem Prüfungsraum entfernen)'],['Make-up','ungeschminkt'],['Fingernägel','unlackiert, nicht zu kurz'],['Nicht geeignet','vorbearbeitete Fingernägel, Kunstnägel, Permanent Make-up']] },
+ { t:'Modell 3: Basiskompetenzen und Herrenservice (Herrenmodell)', f:'Komplettes Herrenservice und Rasur. Für diesen Teil dürfen auch zwei Modelle mitkommen.',
+   r:[['Haarlänge','am Oberkopf vor dem Schnitt mindestens 7 cm, nach dem Schnitt mindestens 5 cm; letzter Haarschnitt mindestens 8 Wochen her'],['Bartlänge','mindestens 7-Tage-Bart'],['Nicht geeignet','sehr geringer oder ungleichmäßiger Bartwuchs, sehr lichtes Kopfhaar']] }
+];
+
+const PACK = [
+ { t:'Unterlagen', i:['Prüfungseinladung (Thema fürs Damenservice, Modell oder Technikkopf bei der Farbveränderung) und Ausweis','Technikblätter 2a–2c und 3a–3d vollständig ausgefüllt, geordnet in einer Mappe','Bild der Zielfrisur (ausgedruckt)'] },
+ { t:'Modelle', i:['Alle Modelle mindestens 18 Jahre alt','Modell für Farbveränderung und Haarschnitt (oder Technikkopf)','Damenmodell für das Damenservice','Herrenmodell für das Herrenservice (auch zwei Modelle möglich)','Ein bis zwei Ersatzmodelle zum Mittrainieren'] },
+ { t:'Herrenservice', i:['Shampoo, Handtücher, Umhang','Haarschneidemaschine (der Verlauf muss ohne Aufsätze möglich sein)','Scheren, Kämme, Abteilklammern','Föhn, Bürsten, Stylingprodukte'] },
+ { t:'Damenservice', i:['Unfrisierter Haarersatz (Haarteil) bzw. Strähnen','Haarschmuck passend zum Thema','Haarkissen (höchstens 10 × 10 cm), falls gewünscht','Nadeln, Haarklammern, Gummis','Lockenstab, Glätteisen oder Kreppeisen','Haarspray und Finish-Produkte','Event-Make-up, eventuell Wimpern zum Aufkleben und Strasssteine','Pinsel, Schwämmchen, Spiegel'] },
+ { t:'Farbveränderung und Haarschnitt', i:['Farbprodukte laut Behandlungsplan, Oxidant (H₂O₂)','Waage, Schalen, Pinsel, Folien oder anderes Material für die Applikationstechnik','Handschuhe, Hautschutz, Umhang, Handtücher','Vor-, Nach- und Abschlussbehandlung laut Plan','Scheren, Kämme, Abteilklammern','Föhn, Bürsten, thermische Stylinggeräte'] },
+ { t:'Allgemein', i:['Desinfektionsmittel für Hände, Haut und Werkzeug','Saubere Arbeitskleidung','Müllsackerl','Etwas zu trinken und eine Jause'] }
+];
+
+/* ============================================================
+   Aufbereitung
+   ============================================================ */
+function hash(s){let x=5381;for(let i=0;i<s.length;i++)x=((x<<5)+x+s.charCodeAt(i))|0;return (x>>>0).toString(36);}
+const PART = Object.fromEntries(PARTS.map(p=>[p.id,p]));
+PARTS.forEach(p=>p.sections.forEach(s=>s.crit=s.crit.map((t,i)=>({id:p.id+'.'+s.id+'.'+i,t}))));
+function allCrit(p){return p.sections.flatMap(s=>s.crit);}
+const CRIT = Object.fromEntries(PARTS.flatMap(p=>allCrit(p).map(c=>[c.id,{...c,part:p.id}])));
+
+/* ============================================================
+   Speicher (nur auf diesem Gerät). Profile wie bei den Basiskompetenzen.
+   ============================================================ */
+const store={
+  get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d;}catch(e){return d;}},
+  set(k,v){try{localStorage.setItem(k,JSON.stringify(v));}catch(e){}},
+  del(k){try{localStorage.removeItem(k);}catch(e){}}
+};
+let profiles=store.get('zwp:profiles',null);
+if(!profiles||!Array.isArray(profiles.list)||!profiles.list.length){profiles={list:[{id:'p'+Date.now().toString(36),name:''}]};profiles.active=profiles.list[0].id;}
+if(!profiles.list.some(p=>p.id===profiles.active))profiles.active=profiles.list[0].id;
+let D=loadData();
+function loadData(){return Object.assign({praxis:[],pack:{},examDate:''},store.get('lap:data:'+profiles.active,{}));}
+function save(){store.set('lap:data:'+profiles.active,D);store.set('zwp:profiles',profiles);}
+function activeProfile(){return profiles.list.find(p=>p.id===profiles.active);}
+
+/* ============================================================
+   Hilfen
+   ============================================================ */
+const $=s=>document.querySelector(s);
+function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+function pct(x){return Math.round(x*100);}
+function fmtDate(ts){const d=new Date(ts);return d.toLocaleDateString('de-AT',{day:'2-digit',month:'2-digit',year:'2-digit'});}
+function mmss(sec){sec=Math.max(0,Math.round(sec));const m=Math.floor(sec/60),s=sec%60;return String(m).padStart(2,'0')+':'+String(s).padStart(2,'0');}
+function level(p){return p>=.8?'good':p>=.5?'warn':'bad';}
+let toastT;function toast(msg){let t=$('.toast');if(!t){t=document.createElement('div');t.className='toast';t.setAttribute('role','status');document.body.appendChild(t);}t.textContent=msg;t.hidden=false;clearTimeout(toastT);toastT=setTimeout(()=>t.hidden=true,2200);}
+
+/* Lernstand */
+function sessionScore(s){const v=Object.values(s.r);return v.length?v.reduce((a,b)=>a+b,0)/(2*v.length):0;}
+function lastSession(pid){const l=D.praxis.filter(s=>s.part===pid);return l.length?l[l.length-1]:null;}
+function partScore(pid){const s=lastSession(pid);return s?sessionScore(s):0;}
+function readiness(){return PARTS.reduce((a,p)=>a+partScore(p.id),0)/PARTS.length;}
+function weakSpots(pid,n){const counts={};
+  PARTS.filter(p=>!pid||p.id===pid).forEach(p=>{D.praxis.filter(s=>s.part===p.id).slice(-3).forEach(s=>{for(const [cid,v] of Object.entries(s.r)){if(v<2&&CRIT[cid]){counts[cid]=counts[cid]||{n:0,bad:0};counts[cid].n++;if(v===0)counts[cid].bad++;}}});});
+  return Object.entries(counts).sort((a,b)=>(b[1].n+b[1].bad)-(a[1].n+a[1].bad)).slice(0,n).map(([cid,c])=>({...CRIT[cid],...c}));}
+function daysLeft(){if(!D.examDate)return null;const today=new Date();today.setHours(0,0,0,0);return Math.round((new Date(D.examDate+'T00:00:00')-today)/864e5);}
+
+/* ============================================================
+   Timer (wie bei den Basiskompetenzen)
+   ============================================================ */
+let T=null, tInt=null, audioCtx=null, wakeLock=null;
+function beep(n){try{audioCtx=audioCtx||new (window.AudioContext||window.webkitAudioContext)();for(let i=0;i<n;i++){const o=audioCtx.createOscillator(),g=audioCtx.createGain();o.frequency.value=880;o.connect(g);g.connect(audioCtx.destination);const t0=audioCtx.currentTime+i*.35;g.gain.setValueAtTime(.0001,t0);g.gain.exponentialRampToValueAtTime(.3,t0+.02);g.gain.exponentialRampToValueAtTime(.0001,t0+.25);o.start(t0);o.stop(t0+.3);}}catch(e){}
+  try{navigator.vibrate&&navigator.vibrate(n>1?[200,100,200]:200);}catch(e){}}
+function newTimer(min,label,onEnd){stopTimer();T={total:min*60,remain:min*60,running:false,label,onEnd,warned:{}};}
+function startTimer(){if(!T||T.running)return;try{audioCtx=audioCtx||new (window.AudioContext||window.webkitAudioContext)();audioCtx.resume&&audioCtx.resume();}catch(e){}
+  T.running=true;T.last=Date.now();tInt=setInterval(tick,250);
+  try{navigator.wakeLock&&navigator.wakeLock.request('screen').then(w=>wakeLock=w).catch(()=>{});}catch(e){}
+  paintTimer();}
+function pauseTimer(){if(!T)return;T.running=false;clearInterval(tInt);paintTimer();}
+function stopTimer(){clearInterval(tInt);if(T)T.running=false;try{wakeLock&&wakeLock.release();}catch(e){}wakeLock=null;}
+function tick(){if(!T||!T.running)return;const now=Date.now();T.remain-=(now-T.last)/1000;T.last=now;
+  // Läuft die Prüfungszeit, wird geübt, auch ohne Antippen: nicht nach 15 min abmelden (ghd-sitzung.js)
+  if(now-(T.akt||0)>60000){T.akt=now;try{localStorage.setItem('ghd-letzte-aktivitaet',String(now));}catch(e){}}
+  [[1800,'Noch 30 Minuten',1],[600,'Noch 10 Minuten',1],[300,'Noch 5 Minuten',2]].forEach(([s,msg,n])=>{if(T.remain<=s&&T.total>s&&!T.warned[s]){T.warned[s]=1;T.msg=msg;beep(n);}});
+  if(T.remain<=0){T.remain=0;T.running=false;clearInterval(tInt);T.msg='Zeit ist um!';beep(3);if(T.onEnd)T.onEnd();}
+  paintTimer();}
+function timerHTML(){if(!T)return'';const C=2*Math.PI*64;
+  return `<div class="timer ${T.remain<=300?'alert':''}" id="timer"><div class="dial"><svg viewBox="0 0 150 150" aria-hidden="true"><circle cx="75" cy="75" r="64" fill="none" stroke="var(--surface-2)" stroke-width="10"/><circle id="tarc" cx="75" cy="75" r="64" fill="none" stroke="var(--accent)" stroke-width="10" stroke-linecap="round" stroke-dasharray="${C}" stroke-dashoffset="${C*(1-T.remain/T.total)}"/></svg><div class="digits" id="tdig" role="timer" aria-live="off">${mmss(T.remain)}</div></div>
+  <div class="ctrl"><div class="eyebrow">${esc(T.label)} · ${T.total/60} Min. wie bei der Prüfung</div><div class="alertline" id="tmsg" aria-live="polite">${esc(T.msg||'')}</div>
+  <div class="row">${T.running?'<button class="btn" data-a="tpause">Pause</button>':`<button class="btn primary" data-a="tstart">${T.remain<T.total?'Weiter':'Start'}</button>`}<button class="btn ghost" data-a="treset">Zurücksetzen</button></div></div></div>`;}
+function paintTimer(){const el=$('#timer');if(!el||!T)return;const C=2*Math.PI*64;
+  $('#tdig').textContent=mmss(T.remain);$('#tarc').setAttribute('stroke-dashoffset',C*(1-T.remain/T.total));$('#tmsg').textContent=T.msg||'';
+  el.classList.toggle('alert',T.remain<=300);
+  const ctrl=el.querySelector('.row');const want=T.running?'run':'stop';if(ctrl.dataset.s!==want){ctrl.dataset.s=want;ctrl.innerHTML=(T.running?'<button class="btn" data-a="tpause">Pause</button>':`<button class="btn primary" data-a="tstart">${T.remain>0&&T.remain<T.total?'Weiter':'Start'}</button>`)+'<button class="btn ghost" data-a="treset">Zurücksetzen</button>';}}
+
+/* ============================================================
+   Oberfläche
+   ============================================================ */
+const ICONS={
+ start:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg>',
+ praxis:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="6" cy="6" r="3"/><circle cx="6" cy="18" r="3"/><path d="M20 4L8.1 15.9M14.5 14.5L20 20M8.1 8.1L12 12"/></svg>',
+ modelle:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="11" r="7"/><path d="M9 10h.01M15 10h.01M9.5 14c1.5 1.3 3.5 1.3 5 0"/><path d="M12 18v3"/></svg>',
+ tag:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M16 3v4M8 3v4M3 10h18M8 14h3v3H8z"/></svg>'
+};
+const TABS=[['start','Start'],['praxis','Praxis'],['modelle','Modelle'],['tag','Prüfungstag']];
+let V={tab:'start'};
+let DRAFT=null; // laufende Praxis-Bewertung
+let delPending=null;
+
+function go(tab,extra){V=Object.assign({tab},extra||{});render();window.scrollTo(0,0);}
+function renderTabs(){$('#tabs').innerHTML=TABS.map(([id,l])=>`<button data-a="tab" data-t="${id}" ${V.tab===id?'aria-current="page"':''}>${ICONS[id]}<span>${l}</span></button>`).join('');
+  const p=activeProfile();const n=p.name||'Profil';$('#profileChip').innerHTML=`<span class="av">${esc(n.charAt(0).toUpperCase())}</span><span>${esc(n)}</span>`;}
+function render(){renderTabs();const m=$('#main');
+  let h='';if(V.profiles)h+=profilesHTML();
+  h+=({start:startHTML,praxis:praxisHTML,modelle:modelleHTML,tag:tagHTML})[V.tab]();
+  m.innerHTML=h;paintTimer();}
+
+/* ---------- Profile ---------- */
+function profilesHTML(){return `<section class="panel profiles" aria-label="Lernprofile"><div class="row" style="justify-content:space-between"><h2>Wer lernt gerade?</h2><button class="btn ghost" data-a="profiles">Schließen</button></div>
+ <p class="muted small">Jeder Lehrling bekommt ein eigenes Profil auf diesem Gerät, zum Beispiel am Salon-Tablet. Die Profile sind dieselben wie bei den Basiskompetenzen. Es wird nichts ins Internet übertragen.</p>
+ ${profiles.list.map(p=>`<div class="p"><input type="text" id="pn-${p.id}" value="${esc(p.name)}" placeholder="Vorname" data-a="pname" data-id="${p.id}" aria-label="Name des Profils">
+  ${p.id===profiles.active?'<span class="pill accent">aktiv</span>':`<button class="btn" data-a="pswitch" data-id="${p.id}">Wechseln</button>`}
+  ${profiles.list.length>1?(delPending===p.id?`<button class="btn danger" data-a="pdel" data-id="${p.id}">Wirklich löschen?</button>`:`<button class="btn ghost" data-a="pdelask" data-id="${p.id}">Löschen</button>`):''}</div>`).join('')}
+ <div><button class="btn" data-a="padd">+ Profil hinzufügen</button></div></section>`;}
+
+/* ---------- Start ---------- */
+function startHTML(){const r=readiness(),C=2*Math.PI*56,p=activeProfile(),dl=daysLeft(),weak=weakSpots(null,4);
+ const greet=p.name?`Hallo ${esc(p.name)}!`:'Hallo!';
+ const cd=dl===null?`<button class="btn ghost" data-a="tab" data-t="tag" style="padding-inline:0;justify-content:flex-start">Prüfungstermin eintragen →</button>`:dl>0?`<span class="countdown"><b class="num">${dl}</b><span>${dl===1?'Tag':'Tage'} bis zur LAP</span></span>`:dl===0?'<span class="countdown"><b>Heute</b><span>ist Prüfungstag. Viel Erfolg!</span></span>':'<span class="muted">Prüfungstermin liegt in der Vergangenheit.</span>';
+ const msg=r<.25?'Du stehst am Anfang. Such dir einen Prüfungsteil aus und übe ihn einmal mit Timer.':r<.6?'Guter Fortschritt! Arbeite jetzt gezielt an deinen Schwachstellen.':r<.85?'Fast prüfungsreif. Übe jeden Teil noch einmal komplett mit Prüfungszeit.':'Du bist sehr gut vorbereitet. Halte dein Niveau mit regelmäßigen Übungen.';
+ return `<section class="hero"><div class="ring" role="img" aria-label="Praxis bereit zu ${pct(r)} Prozent"><svg viewBox="0 0 132 132"><circle cx="66" cy="66" r="56" fill="none" stroke="var(--surface-2)" stroke-width="12"/><circle cx="66" cy="66" r="56" fill="none" stroke="var(--copper)" stroke-width="12" stroke-linecap="round" stroke-dasharray="${C}" stroke-dashoffset="${C*(1-r)}"/></svg><div class="v"><div><b class="num">${pct(r)}%</b><small>bereit</small></div></div></div>
+  <div class="stack"><span class="eyebrow">greathairday · LAP-Praxis 🎓</span><h1>${greet} Bereit für die praktische LAP?</h1><p class="lead">${msg}</p>${cd}</div></section>
+ <section class="panel stack"><h3>Die LAP ab Jänner 2027: 5 Gegenstände</h3><ul class="crit">
+  <li><strong>Basiskompetenzen</strong> (höchstens 140 Min.): kannst du schon zwischen dem 15. und 24. Ausbildungsmonat ablegen. Bestanden heißt: bei der LAP schon erledigt.</li>
+  <li><strong>Herrenservice</strong> (höchstens 50 Min.): Herrenhaarschnitt mit klassischem Verlauf und Frisurenfinish.</li>
+  <li><strong>Damenservice</strong> (höchstens 90 Min.): Hochsteckfrisur nach Thema und Event-Make-up.</li>
+  <li><strong>Farbveränderung und Haarschnitt</strong> (höchstens 160 Min.): Mehrfarbentechnik, Damenhaarschnitt nach Skizze und Styling.</li>
+  <li><strong>Theorie</strong>: üben im Lern-Tool unter LAP-Vorbereitung.</li></ul>
+  <p class="muted small">Du brauchst drei Modelle (mindestens 18 Jahre) und einen Technikkopf. Die Reihenfolge der Aufgaben kann am Prüfungstag anders sein.</p></section>
+ <section class="stack"><div class="row" style="justify-content:space-between"><h2>Deine Prüfung auf einen Blick</h2><span class="muted small">Kompetenzzentrum, Mollardgasse 1, 1060 Wien</span></div>
+  <div class="exam-strip"><button data-a="link" data-href="${BASIS_URL}"><span class="t">140 Min.</span><span class="n">Basiskompetenzen</span><span class="small muted">Eigene Seite öffnen →</span><div class="bar"><i style="width:0%"></i></div></button>
+  ${PARTS.map(pt=>{const s=partScore(pt.id),ls=lastSession(pt.id);return `<button data-a="part" data-id="${pt.id}"><span class="t">${pt.min} Min.</span><span class="n">${pt.name}</span><span class="small muted">${ls?'Zuletzt '+pct(s)+' %':'Noch nicht geübt'}</span><div class="bar"><i style="width:${pct(s)}%;background:var(--${ls?level(s):'line'})"></i></div></button>`;}).join('')}
+   <button data-a="link" data-href="${THEORIE_URL}"><span class="t">schriftlich</span><span class="n">Theorie</span><span class="small muted">Im Lern-Tool üben →</span><div class="bar"><i style="width:0%"></i></div></button></div></section>
+ <section class="grid-2">
+  <div class="card stack"><div class="eyebrow">Modelle</div><h3>Modelle rechtzeitig organisieren</h3><p class="muted small">Am besten mehrere Wochen vor der Prüfung. Trainiere parallel an ein bis zwei weiteren Personen, dann bist du im Ernstfall vorbereitet.</p><button class="btn" data-a="tab" data-t="modelle">Anforderungen ansehen</button></div>
+  <div class="card stack"><div class="eyebrow">Daran arbeiten</div>${weak.length?`<ul class="clean weak">${weak.map(w=>`<li><span>${esc(w.t)}</span><span class="pill ${w.bad?'bad':'warn'}">${esc(PART[w.part].name)}</span></li>`).join('')}</ul>`:`<h3>Noch keine Schwachstellen bekannt</h3><p class="muted small">Mach eine Praxis-Übung mit Timer und bewerte dich danach anhand der Kriterien. Dann siehst du hier, woran du noch arbeiten solltest.</p><button class="btn" data-a="part" data-id="herren">Herrenservice üben</button>`}</div>
+ </section>`;}
+
+/* ---------- Praxis ---------- */
+function praxisHTML(){if(V.session)return sessionHTML();if(V.part)return partHTML(PART[V.part]);
+ return `<section class="stack"><div class="eyebrow">Praktische LAP</div><h1>Praxis üben</h1><p class="lead">Übe jeden Prüfungsteil mit der echten Prüfungszeit. Danach bewertest du dich (oder deine Ausbilderin dich) mit den Kriterien aus den Prüfungsvorgaben.</p></section>
+ <section class="grid-2"><a class="card part-card" href="${BASIS_URL}" style="text-decoration:none;color:inherit"><div class="head"><h2>Basiskompetenzen</h2><span class="pill time">140 Min.</span></div><p class="muted small">Technikkopf, Schönheitspflege, Nagelpflege und Rasieren. Eigene Seite mit Übungen, Fachfragen und Hautdiagnose.</p><div class="row small"><span class="muted">Eigene Seite öffnen →</span></div></a>
+ ${PARTS.map(p=>{const ls=lastSession(p.id),s=partScore(p.id),n=D.praxis.filter(x=>x.part===p.id).length;return `<button class="card part-card" data-a="part" data-id="${p.id}"><div class="head"><h2>${p.name}</h2><span class="pill time">${p.min} Min.</span></div><p class="muted small">${esc(p.intro)}</p><div class="row small"><span class="pill ${ls?level(s):''}">${ls?'Zuletzt '+pct(s)+' %':'Noch nicht geübt'}</span><span class="muted">${n} ${n===1?'Übung':'Übungen'} · ${allCrit(p).length} Kriterien</span></div></button>`;}).join('')}</section>`;}
+
+function partHTML(p){const hist=D.praxis.filter(s=>s.part===p.id).slice().reverse(),weak=weakSpots(p.id,5),sub=V.sub||'krit';
+ return `<button class="btn ghost back" data-a="tab" data-t="praxis">← Alle Prüfungsteile</button>
+ <section class="stack"><div class="row"><span class="pill time">${p.min} Min.</span><span class="muted small">${esc(p.model)}</span></div><h1>${p.name}</h1><p class="lead">${esc(p.intro)}</p>
+  <ul class="clean weak">${p.aufgaben.map(([a,b])=>`<li><span>${esc(a)}</span><span class="pill time">${esc(b)}</span></li>`).join('')}<li><span><strong>Prüfungsende spätestens nach</strong></span><span class="pill time">${p.min} Min.</span></li></ul>
+  <div class="row"><button class="btn primary" data-a="session" data-id="${p.id}">Übung mit Timer starten</button><button class="btn" data-a="rateonly" data-id="${p.id}">Nur bewerten (ohne Timer)</button></div></section>
+ ${weak.length?`<section class="card stack"><div class="eyebrow">Deine Schwachstellen hier</div><ul class="clean weak">${weak.map(w=>`<li><span>${esc(w.t)}</span><span class="pill ${w.bad?'bad':'warn'}">${w.bad?'noch nicht':'fast'}</span></li>`).join('')}</ul></section>`:''}
+ <div class="subtabs" role="group" aria-label="Ansicht">${[['krit','So wird bewertet'],['ablauf','Ablauf'],['mit','Mitbringen'],['zeit','Zeitplan'],['hist','Meine Übungen']].map(([k,l])=>`<button data-a="sub" data-s="${k}" aria-pressed="${sub===k}">${l}</button>`).join('')}</div>
+ ${sub==='krit'?`<section class="grid-2">${p.sections.map(s=>`<div class="panel stack"><h3>${esc(s.name)}</h3><ul class="crit">${s.crit.map(c=>`<li>${esc(c.t)}</li>`).join('')}</ul></div>`).join('')}</section>
+   <section class="warnbox"><h3>Achtung, hier gibt es Punkteabzug</h3><ul>${p.achtung.map(a=>`<li>${esc(a)}</li>`).join('')}</ul></section>
+   <p class="muted small">Die Kriterien fassen die Vorgaben der Infobroschüre zusammen. Die genaue Bewertung legt die Prüfungskommission fest.</p>`:''}
+ ${sub==='ablauf'?`<section class="grid-2">${p.ablauf.map(a=>`<div class="panel stack"><h3>${esc(a.t)}</h3><ol class="steps">${a.s.map(x=>`<li><span>${esc(x)}</span></li>`).join('')}</ol></div>`).join('')}</section>`:''}
+ ${sub==='mit'?`<section class="panel stack"><h3>Mitbringen</h3><ul class="crit">${p.mit.map(x=>`<li>${esc(x)}</li>`).join('')}</ul></section><section class="card stack"><div class="eyebrow">Tipp</div><p>${esc(p.tipp)}</p></section>`:''}
+ ${sub==='zeit'?`<section class="panel stack"><h3>So könntest du deine ${p.min} Minuten einteilen</h3><p class="muted small">Ein Vorschlag, den ihr im Salon an dein Tempo anpassen könnt.</p><ul class="clean weak">${p.plan.map(([a,b])=>`<li><span>${esc(a)}</span><span class="pill time">${esc(b)}</span></li>`).join('')}</ul></section>`:''}
+ ${sub==='hist'?(hist.length?`<section class="panel scroll-x"><table class="hist"><thead><tr><th>Datum</th><th>Bewertet von</th><th>Zeit</th><th>Ergebnis</th><th>Notiz</th></tr></thead><tbody>${hist.map(s=>`<tr><td class="num">${fmtDate(s.date)}</td><td>${s.who==='ausb'?'Ausbilderin':'Selbst'}</td><td class="num">${s.sec!=null?mmss(s.sec):'–'}</td><td><span class="pill ${level(sessionScore(s))}">${pct(sessionScore(s))} %</span></td><td style="white-space:normal;min-width:160px">${esc(s.note||'')}</td></tr>`).join('')}</tbody></table></section>`:`<p class="muted">Noch keine Übungen gespeichert.</p>`):''}`;}
+
+function sessionHTML(){const p=PART[V.session];if(!DRAFT||DRAFT.part!==p.id)DRAFT={part:p.id,r:{},who:'selbst',note:''};
+ const rated=Object.keys(DRAFT.r).length,total=allCrit(p).length;
+ return `<button class="btn ghost back" data-a="part" data-id="${p.id}">← Zurück zu ${p.name}</button>
+ <section class="stack"><div class="eyebrow">Übung</div><h1>${p.name}</h1></section>
+ ${V.timer?`<section class="card">${timerHTML()}</section>`:''}
+ <section class="stack"><div class="row" style="justify-content:space-between"><h2>Bewertung</h2><div class="seg" role="group" aria-label="Wer bewertet?">${[['selbst','Ich selbst'],['ausb','Ausbilderin']].map(([k,l])=>`<button class="n" data-a="who" data-w="${k}" aria-pressed="${DRAFT.who===k}">${l}</button>`).join('')}</div></div>
+ <p class="muted small">Bewerte nach der Übung jeden Punkt ehrlich. „Fast“ heißt: erkennbar, aber noch nicht prüfungssicher.</p>
+ ${p.sections.map(s=>`<div class="panel"><h3>${esc(s.name)}</h3>${s.crit.map(c=>{const v=DRAFT.r[c.id];return `<div class="rate-row"><span>${esc(c.t)}</span><div class="seg" role="group" aria-label="${esc(c.t)}"><button class="g" data-a="rate" data-c="${c.id}" data-v="2" aria-pressed="${v===2}">Gut</button><button class="m" data-a="rate" data-c="${c.id}" data-v="1" aria-pressed="${v===1}">Fast</button><button class="b" data-a="rate" data-c="${c.id}" data-v="0" aria-pressed="${v===0}">Noch nicht</button></div></div>`;}).join('')}</div>`).join('')}
+ <label class="f" for="note">Notiz (was nehme ich mir fürs nächste Mal vor?)<textarea id="note" data-a="note">${esc(DRAFT.note)}</textarea></label>
+ <div class="row"><button class="btn primary" data-a="savesession" ${rated?'':'disabled'}>Übung speichern</button><span class="muted small num" id="ratedinfo">${rated} von ${total} Punkten bewertet</span></div></section>`;}
+
+/* ---------- Modelle ---------- */
+function modelleHTML(){
+ return `<section class="stack"><div class="eyebrow">Modelle</div><h1>Die Wahl der Modelle</h1><p class="lead">Für die praktische Prüfung brauchst du drei geeignete Modelle (mindestens 18 Jahre) und einen Technikkopf. Die Modelle übernehmen die Rolle der Kundinnen und Kunden.</p></section>
+ <section class="grid-2">${MODELLE.map(m=>`<div class="panel stack"><h3>${esc(m.t)}</h3><p class="muted small">${esc(m.f)}</p><ul class="clean weak">${m.r.map(([k,v])=>`<li><span><strong>${esc(k)}</strong></span><span class="muted small" style="text-align:right">${esc(v)}</span></li>`).join('')}</ul></div>`).join('')}</section>
+ <section class="grid-2"><div class="card stack"><div class="eyebrow">Tipp</div><h3>Frühzeitig planen</h3><p class="muted small">Organisiere deine Modelle rechtzeitig, am besten mehrere Wochen vor der Prüfung.</p></div>
+  <div class="card stack"><div class="eyebrow">Tipp</div><h3>Zusätzlich trainieren</h3><p class="muted small">Trainiere parallel an ein bis zwei weiteren Personen. So bist du im Ernstfall vorbereitet und kannst deine Abläufe realistisch einschätzen.</p></div></section>`;}
+
+/* ---------- Prüfungstag ---------- */
+function tagHTML(){const dl=daysLeft();const tot=PACK.reduce((a,g)=>a+g.i.length,0),done=Object.values(D.pack).filter(Boolean).length;
+ return `<section class="stack"><div class="eyebrow">Prüfungstag</div><h1>Gut vorbereitet zur LAP</h1></section>
+ <section class="grid-2"><div class="card stack"><label class="f" for="examdate">Mein LAP-Termin<input type="date" id="examdate" data-a="examdate" value="${esc(D.examDate)}"></label>${dl!=null&&dl>=0?`<p><span class="countdown"><b class="num">${dl}</b><span>${dl===1?'Tag':'Tage'} noch</span></span></p>`:''}<p class="muted small">Die Anmeldung läuft über die Landesinnung Wien der Friseure. Im Einladungsschreiben stehen das Thema fürs Damenservice und ob die Farbveränderung am Modell oder am Technikkopf ist.</p></div>
+  <div class="card stack"><div class="eyebrow">Hinweis</div><h3>Reihenfolge der Aufgaben</h3><p class="muted small">Die Reihenfolge kann aus organisatorischen Gründen anders sein. Halte dich am Prüfungstag an den aktuellen Zeitplan vor Ort.</p></div></section>
+ <section class="panel stack"><h2>Prüfungszeiten</h2><ul class="clean schedule"><li><span class="tm">vorher</span><span>Basiskompetenzen (falls noch nicht bestanden)</span><span class="pill time">140 Min.</span></li>${PARTS.map(p=>`<li><span class="tm">${p.min} Min.</span><span>${esc(p.name)}: ${esc(p.aufgaben.map(a=>a[0]).join(', '))}</span><span class="pill time">${p.min} Min.</span></li>`).join('')}</ul></section>
+ <section class="panel stack pack"><div class="row" style="justify-content:space-between"><h2>Packliste</h2><span class="pill ${done===tot?'good':'accent'} num">${done}/${tot}</span></div><p class="muted small">Ein Vorschlag, den ihr gemeinsam ergänzen könnt. Du musst sämtliches Werkzeug, alle Produkte und Materialien selbst mitbringen.</p>
+  ${PACK.map(g=>`<div><h3>${esc(g.t)}</h3>${g.i.map(i=>{const k=hash(g.t+i);return `<label class="${D.pack[k]?'done':''}" for="pk-${k}"><input type="checkbox" id="pk-${k}" data-a="pack" data-k="${k}" ${D.pack[k]?'checked':''}><span>${esc(i)}</span></label>`;}).join('')}</div>`).join('')}
+  <div><button class="btn ghost" data-a="packclear">Alle Haken entfernen</button></div></section>`;}
+
+/* ============================================================
+   Ereignisse
+   ============================================================ */
+document.addEventListener('click',e=>{const el=e.target.closest('[data-a]');if(!el||el.tagName==='INPUT'||el.tagName==='TEXTAREA')return;const a=el.dataset.a,ds=el.dataset;
+ switch(a){
+  case 'tab': pauseTimer(); go(ds.t); break;
+  case 'link': pauseTimer(); location.href=ds.href; break;
+  case 'profiles': V.profiles=!V.profiles;delPending=null;render();break;
+  case 'padd':{const id='p'+Date.now().toString(36);profiles.list.push({id,name:''});save();profiles.active=id;D=loadData();save();DRAFT=null;stopTimer();render();setTimeout(()=>{const i=$('#pn-'+id);i&&i.focus();},30);break;}
+  case 'pswitch': profiles.active=ds.id;D=loadData();save();DRAFT=null;stopTimer();V={tab:'start',profiles:true};render();toast('Profil gewechselt');break;
+  case 'pdelask': delPending=ds.id;render();break;
+  case 'pdel': profiles.list=profiles.list.filter(p=>p.id!==ds.id);store.del('lap:data:'+ds.id);store.del('zwp:data:'+ds.id);if(profiles.active===ds.id){profiles.active=profiles.list[0].id;D=loadData();}delPending=null;save();render();toast('Profil gelöscht');break;
+  case 'part': stopTimer();go('praxis',{part:ds.id});break;
+  case 'sub': V.sub=ds.s;render();break;
+  case 'session': DRAFT=null;newTimer(PART[ds.id].min,PART[ds.id].name);go('praxis',{session:ds.id,timer:true});break;
+  case 'rateonly': stopTimer();DRAFT=null;T=null;go('praxis',{session:ds.id,timer:false});break;
+  case 'rate': DRAFT.r[ds.c]=+ds.v;{const row=el.parentElement;row.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b===el));const n=Object.keys(DRAFT.r).length;$('#ratedinfo').textContent=n+' von '+allCrit(PART[DRAFT.part]).length+' Punkten bewertet';$('[data-a="savesession"]').disabled=!n;}break;
+  case 'who': DRAFT.who=ds.w;el.parentElement.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b===el));break;
+  case 'savesession':{const sec=V.timer&&T?Math.round(T.total-T.remain):null;D.praxis.push({part:DRAFT.part,date:Date.now(),who:DRAFT.who,r:DRAFT.r,note:DRAFT.note,sec:sec&&sec>0?sec:null});save();const pid=DRAFT.part;const sc=sessionScore(D.praxis[D.praxis.length-1]);DRAFT=null;stopTimer();T=null;go('praxis',{part:pid,sub:'hist'});toast('Gespeichert: '+pct(sc)+' %');break;}
+  case 'tstart': startTimer();break;
+  case 'tpause': pauseTimer();break;
+  case 'treset': if(T){stopTimer();T.remain=T.total;T.warned={};T.msg='';paintTimer();}break;
+  case 'packclear': D.pack={};save();render();break;
+ }});
+document.addEventListener('input',e=>{const el=e.target,a=el.dataset&&el.dataset.a;if(!a)return;
+ if(a==='pname'){const p=profiles.list.find(x=>x.id===el.dataset.id);if(p){p.name=el.value.slice(0,40);save();renderTabs();}}
+ else if(a==='note'&&DRAFT){DRAFT.note=el.value;}});
+document.addEventListener('change',e=>{const el=e.target,a=el.dataset&&el.dataset.a;if(!a)return;
+ if(a==='examdate'){D.examDate=el.value;save();render();}
+ else if(a==='pack'){D.pack[el.dataset.k]=el.checked;save();el.closest('label').classList.toggle('done',el.checked);const tot=PACK.reduce((x,g)=>x+g.i.length,0),done=Object.values(D.pack).filter(Boolean).length;const pl=document.querySelector('.pack .pill');if(pl){pl.textContent=done+'/'+tot;pl.className='pill num '+(done===tot?'good':'accent');}}});
+
+// Direktlink (z. B. aus dem A–Z-Verzeichnis): #tab=praxis&part=herren&sub=krit
+(function(){
+  if(!location.hash||location.hash.indexOf('tab=')<0) return;
+  const h=new URLSearchParams(location.hash.slice(1)), tab=h.get('tab');
+  if(!TABS.some(t=>t[0]===tab)) return;
+  const v={tab};
+  const part=h.get('part'); if(part&&PARTS.some(p=>p.id===part)) v.part=part;
+  const sub=h.get('sub'); if(sub&&/^[a-z]{2,10}$/.test(sub)) v.sub=sub;
+  V=v;
+  try{history.replaceState(null,'',location.pathname+location.search);}catch(e){}
+})();
+render();
+</script>
+<script src="lern-leiste.js?v=20261121w" defer></script>  <!-- Leiste unten: Heute, Üben, Praxis, Fortschritt -->
+<script src="rechtliches-fuss.js?v=20261115" defer></script>  <!-- Links: Impressum, Datenschutz, Nutzungsbedingungen -->
+<script src="lernzeit.js?v=20261130a" data-bereich="lap-praxis" defer></script>  <!-- Lernzeit: aktive Minuten (Bereich 'lap-praxis', supabase/20261130_lernzeit_lap_praxis.sql) -->
+</body>
+</html>
