@@ -1,0 +1,293 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<script src="https://mirjamwalenta-a11y.github.io/abwesenheiten-ghd/ghd-sitzung.js"></script>  <!-- automatisch abmelden nach 15 min ohne Bedienung; Antippen hier zählt für alle Lern-Seiten -->
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="theme-color" content="#1c1917">
+<title>Social Media für den Salon · A Great Hair Day</title>
+<link rel="stylesheet" href="fonts/poppins.css?v=20261112">  <!-- Schrift selbst gehostet, kein Google -->
+<!-- Zusatzmodul „Social Media für den Salon“ (Lehrplan: ab 2. Lehrjahr, über das
+     Berufsbild hinaus). Lektion 1: Recht und Respekt. Farben, Schrift und
+     Bausteine wie werkzeugkunde.html, nichts Neues. Regeln aus dem Salon:
+     Einwilligung schriftlich mit dem Zettel; Lehrlinge schlagen vor, die
+     Meisterin gibt frei und postet selbst. Keine Rechtsberatung – im
+     Zweifel immer die Meisterin fragen. -->
+<style>
+:root{
+  --bg:#F8F4EA; --surface:#FFFFFF; --surface-2:#F0E9D8; --ink:#211D17; --muted:#6B6455; --line:#E4DBC5;
+  --accent:#896C32; --accent-soft:#F3EBD9; --accent-ink:#FFFFFF; --warn:#B8336A; --warn-soft:#FBEFF4;
+  --mono:ui-monospace,"SFMono-Regular",Menlo,Consolas,monospace;
+  color-scheme:light;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+@media (prefers-reduced-motion: reduce){html{scroll-behavior:auto}*{animation:none!important;transition:none!important}}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.55 Poppins,system-ui,-apple-system,"Segoe UI",sans-serif;-webkit-font-smoothing:antialiased}
+[hidden]{display:none!important}
+.wrap{max-width:1120px;margin:0 auto;padding-inline:16px}
+h1,h2,h3{line-height:1.15;text-wrap:balance;margin:0}
+h1{font-size:clamp(1.7rem,4.5vw,2.4rem);font-weight:600}
+h2{font-size:clamp(1.3rem,3vw,1.7rem);font-weight:600}
+h3{font-size:1.08rem;font-weight:600}
+p{margin:0;max-width:65ch}
+.tag{font-size:10px;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;color:var(--accent)}
+.muted{color:var(--muted)}
+header.top{padding-block:20px 18px;display:grid;gap:8px}
+.back-link{justify-self:start;color:var(--muted);font-size:13px;text-decoration:none}
+.back-link:hover{color:var(--accent)}
+header.top p{color:var(--muted)}
+nav.tabs{position:sticky;top:env(safe-area-inset-top,0px);z-index:10;background:rgba(248,244,234,.94);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+nav.tabs .wrap{display:flex;gap:4px;overflow-x:auto;padding-block:8px;scrollbar-width:none}
+nav.tabs a{flex:none;color:var(--ink);text-decoration:none;font-weight:600;font-size:13px;padding:7px 11px;border-radius:6px}
+nav.tabs a:hover{background:var(--accent-soft);color:var(--accent)}
+section.block{padding-block:36px 4px;display:grid;gap:16px;scroll-margin-top:56px}
+section.block > header{display:grid;gap:6px}
+.grid2{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:16px;align-items:start}
+@media (max-width:860px){.grid2{grid-template-columns:minmax(0,1fr)}}
+.panel{background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:18px;display:grid;gap:12px}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{appearance:none;border:1px solid #D9CDAE;background:transparent;color:var(--muted);font:600 13px Poppins,system-ui;padding:8px 13px;border-radius:6px;cursor:pointer}
+.chip:hover{border-color:var(--accent);color:var(--accent)}
+.chip[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+button:focus-visible,a:focus-visible,input:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.tool{appearance:none;hyphens:auto;overflow-wrap:anywhere;background:var(--surface);border:1.5px solid var(--line);border-radius:8px;padding:10px 8px 12px;display:grid;justify-items:center;gap:6px;cursor:pointer;font:600 13px Poppins,system-ui;color:var(--ink);text-align:center}
+.tip{background:var(--accent-soft);border:1px solid var(--accent);border-radius:8px;padding:10px 12px;font-size:14px}
+.btn{appearance:none;border:1px solid var(--accent);background:var(--accent);color:#fff;font:600 14px Poppins,system-ui;padding:10px 16px;border-radius:6px;cursor:pointer}
+.btn.ghost{background:transparent;color:var(--accent)}
+.game-opts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+@media (max-width:480px){.game-opts{grid-template-columns:minmax(0,1fr)}}
+.game-opts button{appearance:none;border:1.5px solid var(--line);background:#fff;color:var(--ink);font:600 14px Poppins,system-ui;padding:12px 10px;border-radius:8px;cursor:pointer}
+.game-opts button:hover:not(:disabled){border-color:var(--accent)}
+.game-opts button:disabled{cursor:default}
+.game-opts button.right{border-color:var(--accent);background:var(--accent-soft)}
+.game-opts button.wrong{border-color:#C44030;background:#FDECEA;color:#C44030}
+.regeln{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px}
+.regeln .panel h3{font-size:15px}
+ol.ablauf{margin:0;padding-left:1.3em;display:grid;gap:10px;font-size:14px}
+ol.ablauf li::marker{color:var(--accent);font-weight:700}
+.lektionen{list-style:none;margin:0;padding:0;display:grid;gap:4px;font-size:14px}
+.lektionen li{padding:6px 0;border-top:1px solid var(--line)}
+.lektionen li.jetzt{font-weight:600;color:var(--accent)}
+.scen{font-size:17px;font-weight:600}
+.fb{margin:0;font-size:14px}
+.fb.ok{color:var(--accent);font-weight:600}
+.fb.no{color:#C44030}
+.quiz{display:grid;gap:12px}
+.q{background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:16px;display:grid;gap:10px}
+.q h3{font-size:15px}
+.q .opts{display:grid;gap:6px}
+.q button{appearance:none;text-align:left;border:1.5px solid var(--line);background:#fff;color:var(--ink);font:14px Poppins,system-ui;padding:10px 13px;border-radius:8px;cursor:pointer}
+.q button:hover:not(:disabled){border-color:var(--accent)}
+.q button:disabled{cursor:default}
+.q button.right{border-color:var(--accent);background:var(--accent-soft);font-weight:600}
+.q button.wrong{border-color:#C44030;background:#FDECEA;color:#C44030}
+.q button.sel{border-color:var(--accent);box-shadow:0 0 0 1px var(--accent)}
+.q .sicher-frage{font-size:12px;color:var(--muted);text-align:center;margin:8px 0 6px}
+.q .sicher-knoepfe{display:flex;gap:8px}
+.q button.pruef{flex:1;text-align:center;font-weight:600}
+.q button.pruef.s{background:var(--accent);border-color:var(--accent);color:#fff}
+.q .why.geraten{color:#B4602A}
+.q .why.sicherfalsch{color:#C44030}
+.q .why{font-size:13px;color:var(--muted)}
+.score{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+.score .num{font:600 1.5rem var(--mono);color:var(--accent)}
+footer{padding-block:40px 36px;color:#9A9180;font-size:12px;text-align:center}
+</style>
+<link rel="stylesheet" href="lern-stil.css?v=20261107g">  <!-- gemeinsames Aussehen der Lern-Seiten -->
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="quiz-verlauf.js?v=20261115"></script>  <!-- Quiz-Ergebnis im Verlauf/Kompetenz des Lehrlings speichern -->
+<script src="https://mirjamwalenta-a11y.github.io/abwesenheiten-ghd/ghd-offline.js" data-schluessel="en_meisterin,m_eingeloggt"></script>  <!-- offline nutzbar: Service Worker, gemerkte Daten, Nachsync -->
+<link rel="apple-touch-icon" href="https://mirjamwalenta-a11y.github.io/abwesenheiten-ghd/icon-512.png">
+</head>
+<body>
+
+<div class="wrap">
+  <header class="top">
+    <a class="back-link" href="lerntool.html?v=20261125a">← Lern-Tool</a>
+    <span class="tag">greathairday · Zusatzmodul · ab 2. Lehrjahr</span>
+    <h1>Social Media für den Salon 📱</h1>
+    <p>Gute Fotos, kurze Videos und Texte für den Salon-Auftritt vorbereiten: rechtlich sauber und so, dass sie nach unserem Salon klingen. Du schlägst vor, die Meisterin gibt frei und postet.</p>
+  </header>
+</div>
+
+<nav class="tabs" aria-label="Bereiche">
+  <div class="wrap">
+    <a href="#regeln">Die Regeln</a>
+    <a href="#ablauf">So läuft es bei uns</a>
+    <a href="#spiel">Darf das online?</a>
+    <a href="#quiz">Wissens-Check</a>
+    <a href="#lektionen">Alle Lektionen</a>
+  </div>
+</nav>
+
+<main class="wrap">
+
+  <section class="block" id="regeln">
+    <header>
+      <span class="tag">Lektion 1 · Recht und Respekt · Teil 1</span>
+      <h2>Die Regeln</h2>
+      <p class="muted">Ein Foto zeigt einen Menschen. Bevor es online geht, muss dieser Mensch einverstanden sein. Diese sechs Regeln gelten bei uns immer.</p>
+    </header>
+    <div class="regeln">
+      <article class="panel"><h3>1. Ohne Einwilligung kein Foto online</h3><p>Ein Foto, auf dem man einen Gast erkennt, ist eine persönliche Angabe. Jeder Mensch hat ein Recht am eigenen Bild. Online geht es nur, wenn der Gast vorher zugestimmt hat.</p></article>
+      <article class="panel"><h3>2. Bei uns: schriftlich, mit dem Zettel</h3><p>Der Gast unterschreibt den Einwilligungs-Zettel des Salons. Ohne unterschriebenen Zettel kommt kein Foto und kein Video auf Instagram.</p></article>
+      <article class="panel"><h3>3. Freiwillig und jederzeit zurücknehmbar</h3><p>Der Gast darf Nein sagen, ohne Grund. Er darf seine Einwilligung auch später zurücknehmen. Dann wird das Foto gelöscht. Sag das dem Gast, wenn du fragst.</p></article>
+      <article class="panel"><h3>4. Auch der Hintergrund zählt</h3><p>Andere Gäste, Kolleginnen und Kollegen, ein Bildschirm mit Terminen oder ein Zettel mit Namen: Was im Bild zu sehen ist, braucht auch eine Freigabe. Sonst kommt es aus dem Bild.</p></article>
+      <article class="panel"><h3>5. Keine Namen ohne Einverständnis</h3><p>Kein Name, keine Markierung und kein Zitat eines Gastes, wenn der Gast nicht ausdrücklich zugestimmt hat. Kein Versprechen, was eine Behandlung bewirkt.</p></article>
+      <article class="panel"><h3>6. Du schlägst vor, die Meisterin postet</h3><p>Fotos, Videos und Texte gibst du der Meisterin. Sie entscheidet und postet selbst. Du postest nie im Namen des Salons.</p></article>
+    </div>
+    <p class="tip">Kinder und Jugendliche, eine Tätowierung, ein Muttermal, ein besonderes Schmuckstück: Auch daran erkennt man Menschen. Im Zweifel immer zuerst die Meisterin fragen.</p>
+  </section>
+
+  <section class="block" id="ablauf">
+    <header>
+      <span class="tag">Teil 2</span>
+      <h2>So läuft es bei uns</h2>
+      <p class="muted">Fünf Schritte, immer in dieser Reihenfolge.</p>
+    </header>
+    <div class="panel">
+      <ol class="ablauf">
+        <li><strong>Vorher fragen.</strong> Zum Beispiel: „Deine Haare sind so schön geworden. Dürfen wir ein Foto für den Instagram-Auftritt des Salons machen? Du kannst auch Nein sagen.“</li>
+        <li><strong>Zettel unterschreiben lassen.</strong> Den Einwilligungs-Zettel des Salons ausfüllen und vom Gast unterschreiben lassen. Erklär kurz, wofür das Foto ist.</li>
+        <li><strong>Erst dann fotografieren.</strong> Nur das, was besprochen ist, zum Beispiel nur die Haare von hinten.</li>
+        <li><strong>Zettel und Foto der Meisterin geben.</strong> Sie entscheidet, ob und wann das Foto online geht.</li>
+        <li><strong>Nein zählt, auch später.</strong> Sagt der Gast später, dass das Foto weg soll, sag es sofort der Meisterin. Das Foto wird gelöscht.</li>
+      </ol>
+    </div>
+  </section>
+
+  <section class="block" id="spiel">
+    <header>
+      <span class="tag">Teil 3</span>
+      <h2>Darf das online?</h2>
+      <p class="muted">Eine Situation aus dem Salon. Was ist richtig?</p>
+    </header>
+    <div class="panel">
+      <div style="display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap"><span class="tag" id="gameStep"></span><span class="tag" id="gameScore"></span></div>
+      <p class="scen" id="gameScen"></p>
+      <div class="game-opts" id="gameOpts"></div>
+      <p class="fb" id="gameFb"></p>
+      <button class="btn" id="gameNext" hidden>Nächste Situation</button>
+    </div>
+  </section>
+
+  <section class="block" id="quiz">
+    <header>
+      <span class="tag">Teil 4</span>
+      <h2>Wissens-Check</h2>
+      <p class="muted">Fragen zu Einwilligung, Fotos und Namen. Tipp eine Antwort an, dann sag, wie sicher du warst.</p>
+    </header>
+    <div class="score panel"><span class="num" id="scoreOut">0 / 0</span><span class="muted" id="scoreText">Noch keine Antwort.</span><span class="muted" id="scoreSpeicher" style="font-size:12px"></span><button class="btn ghost" id="quizReset">Neu starten</button></div>
+    <div class="quiz" id="quizBox"></div>
+  </section>
+
+  <section class="block" id="lektionen">
+    <header>
+      <span class="tag">Überblick</span>
+      <h2>Alle Lektionen</h2>
+      <p class="muted">Lektion 1 ist fertig. Die anderen kommen nach und nach.</p>
+    </header>
+    <div class="panel">
+      <ul class="lektionen">
+        <li class="jetzt">1. Recht und Respekt</li>
+        <li>2. Gute Fotos von Haaren</li>
+        <li>3. Kurzvideo</li>
+        <li>4. Texte, die nach dem Salon klingen</li>
+        <li>5. Kommentare und Nachrichten</li>
+        <li>6. Planen</li>
+      </ul>
+    </div>
+  </section>
+
+  <footer>Social Media für den Salon · greathairday Lern-Tool · Keine Rechtsberatung. Im Zweifel gilt: zuerst die Meisterin fragen.</footer>
+</main>
+
+<script>
+(function(){
+'use strict';
+const $=s=>document.querySelector(s);
+
+/* ---------- Darf das online? ---------- */
+// [Situation, richtige Antwort (0 Ja, 1 Nein, 2 Erst fragen), Erklärung]
+const WAHL=['Ja, das passt','Nein, so nicht','Erst klären'];
+const GAME=[
+  ['Ein Gast hat den Zettel unterschrieben. Du machst ein Foto von ihrer neuen Farbe und gibst es der Meisterin.',0,'Genau so: Zettel unterschrieben, Foto an die Meisterin. Sie entscheidet.'],
+  ['Eine Kollegin hat eine tolle Balayage gemacht. Du postest das Foto schnell selbst auf dem Salon-Konto.',1,'Du postest nie selbst. Fotos gehen an die Meisterin, sie gibt frei und postet.'],
+  ['Der Gast sagt: „Mach ruhig ein Foto, aber bitte ohne mein Gesicht.“ Einen Zettel gibt es noch nicht.',2,'Auch ohne Gesicht gilt bei uns: zuerst der unterschriebene Zettel. Dann nur die Haare fotografieren.'],
+  ['Im Hintergrund deines Fotos sitzt ein anderer Gast gut erkennbar unter der Trockenhaube.',1,'Der andere Gast hat nicht zugestimmt. Er muss aus dem Bild, oder du machst das Foto neu.'],
+  ['Ein Gast hat letzte Woche unterschrieben. Heute schreibt er: „Bitte nimm mein Foto wieder raus.“',1,'Die Einwilligung ist zurückgenommen. Sag es sofort der Meisterin, das Foto wird gelöscht.'],
+  ['Eine Mutter bringt ihre 10-jährige Tochter. Die Tochter möchte unbedingt ein Foto online.',2,'Bei Kindern und Jugendlichen immer zuerst die Meisterin fragen. Sie klärt, wer zustimmen muss.'],
+  ['Du willst unter das Foto schreiben: „Danke an Sabine für ihr Vertrauen!“ Sabine hat nur dem Foto zugestimmt.',1,'Kein Name ohne ausdrückliches Einverständnis. Das Foto allein ist etwas anderes als der Name dazu.'],
+  ['Auf dem Foto ist hinter dem Gast der Bildschirm mit dem Terminkalender zu sehen.',1,'Auf dem Bildschirm stehen Namen und Termine anderer Gäste. Das darf nicht online.'],
+  ['Der Gast unterschreibt, möchte aber vorher sehen, welches Foto genommen wird.',0,'Das ist fair. Zeig ihm das Foto und gib es mit dem Zettel der Meisterin.'],
+  ['Ein Gast hat ein auffälliges Tattoo am Hals. Du fotografierst nur den Nacken mit dem neuen Schnitt.',2,'Am Tattoo erkennt man ihn. Also wie immer: zuerst der unterschriebene Zettel.']
+];
+let gi=0,gs=0;
+function renderGame(){
+  const G=GAME[gi];$('#gameStep').textContent='Situation '+(gi+1)+' von '+GAME.length;$('#gameScore').textContent=gs+' richtig';
+  $('#gameScen').textContent=G[0];$('#gameFb').textContent='';$('#gameFb').className='fb';$('#gameNext').hidden=true;
+  const box=$('#gameOpts');box.innerHTML='';
+  WAHL.forEach((w,k)=>{const b=document.createElement('button');b.type='button';b.textContent=w;
+    b.onclick=()=>{const ok=k===G[1];if(ok)gs++;box.querySelectorAll('button').forEach(x=>{x.disabled=true;});b.classList.add(ok?'right':'wrong');if(!ok)box.children[G[1]].classList.add('right');
+      $('#gameFb').textContent=(ok?'Richtig! ':'Nicht ganz. ')+G[2];$('#gameFb').className='fb '+(ok?'ok':'no');$('#gameScore').textContent=gs+' richtig';
+      $('#gameNext').hidden=false;$('#gameNext').textContent=gi===GAME.length-1?'Nochmal spielen':'Nächste Situation';};box.appendChild(b);});
+}
+$('#gameNext').onclick=()=>{if(gi===GAME.length-1){gi=0;gs=0;}else gi++;renderGame();};
+renderGame();
+
+/* ---------- Quiz (wie Werkzeugkunde: sicher / geraten) ---------- */
+const QUIZ=[
+  ['Wann darf ein Foto, auf dem man einen Gast erkennt, online?',['Wenn es schön geworden ist','Wenn der Gast vorher zugestimmt hat','Wenn man den Namen weglässt','Immer, wenn es im Salon gemacht wurde'],1,'Jeder Mensch hat ein Recht am eigenen Bild. Ohne Zustimmung geht kein Foto online.'],
+  ['Wie holen wir im Salon die Einwilligung ein?',['Mündlich reicht','Mit einem Like auf Instagram','Schriftlich, mit dem Einwilligungs-Zettel','Gar nicht, die Meisterin weiß das'],2,'Bei uns gilt: Der Gast unterschreibt den Zettel. Dann ist es klar und nachweisbar.'],
+  ['Ein Gast möchte sein Foto später wieder entfernen lassen. Was gilt?',['Geht nicht mehr, er hat unterschrieben','Das Foto wird gelöscht, die Einwilligung kann zurückgenommen werden','Nur gegen Bezahlung','Erst nach einem Jahr'],1,'Eine Einwilligung ist freiwillig und kann jederzeit zurückgenommen werden.'],
+  ['Wer postet bei uns auf dem Salon-Konto?',['Wer das Foto gemacht hat','Alle Lehrlinge','Die Meisterin, nach ihrer Freigabe','Der Gast selbst'],2,'Du schlägst vor, die Meisterin entscheidet und postet.'],
+  ['Im Hintergrund ist ein anderer Gast zu erkennen. Was tust du?',['Nichts, er ist ja nur im Hintergrund','Ihn aus dem Bild nehmen oder das Foto neu machen','Ihn markieren','Das Foto schwarz-weiß machen'],1,'Wer erkennbar ist, muss zustimmen. Sonst kommt er aus dem Bild.'],
+  ['Darfst du den Vornamen des Gastes unter das Foto schreiben?',['Ja, der Vorname ist harmlos','Nur, wenn der Gast ausdrücklich zugestimmt hat','Ja, wenn er Stammgast ist','Nur am Wochenende'],1,'Auch ein Vorname ist eine persönliche Angabe. Nur mit ausdrücklichem Einverständnis.'],
+  ['Woran kann man einen Menschen auch erkennen, wenn das Gesicht nicht zu sehen ist?',['Gar nicht','An Tätowierung, Muttermal oder besonderem Schmuck','Nur an der Stimme','Nur am Namen'],1,'Darum gilt der Zettel auch bei Fotos ohne Gesicht.'],
+  ['Was steht nie im Text zu einem Foto?',['Was gemacht wurde','Eine echte Frage an die Leserinnen und Leser','Ein Versprechen, was eine Behandlung heilt oder bewirkt','Ein Dankeschön an das Team'],2,'Keine Gesundheits- oder Wirkversprechen. Wir zeigen, was wir machen, und erzählen ehrlich.']
+];
+let answers={},quizGespeichert=false;
+function mischen(a){for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;}
+function renderQuiz(){
+  const box=$('#quizBox');box.innerHTML='';
+  QUIZ.forEach((q,i)=>{const d=document.createElement('div');d.className='q';
+    d.innerHTML='<h3>'+(i+1)+'. '+q[0]+'</h3><div class="opts"></div><div class="sicher" hidden><p class="sicher-frage">Wie sicher bist du dir?</p><div class="sicher-knoepfe"><button class="pruef s">Sicher – prüfen</button><button class="pruef g">Geraten – prüfen</button></div></div><p class="why" hidden></p>';
+    const opts=d.querySelector('.opts'),why=d.querySelector('.why'),sz=d.querySelector('.sicher');let wahl=null;
+    mischen(q[1].map((_,j)=>j)).forEach(j=>{const b=document.createElement('button');b.textContent=q[1][j];b.dataset.j=j;
+      b.onclick=()=>{wahl=j;opts.querySelectorAll('button').forEach(x=>x.classList.remove('sel'));b.classList.add('sel');sz.hidden=false;};
+      opts.appendChild(b);});
+    sz.querySelectorAll('.pruef').forEach(p=>p.onclick=()=>{
+      if(wahl===null)return;
+      const sicher=p.classList.contains('s'),ok=wahl===q[2];
+      answers[i]={j:wahl,sicher};sz.hidden=true;
+      opts.querySelectorAll('button').forEach(x=>{x.disabled=true;x.classList.remove('sel');if(+x.dataset.j===q[2])x.classList.add('right');else if(+x.dataset.j===wahl)x.classList.add('wrong');});
+      why.hidden=false;
+      why.textContent=(ok&&!sicher?'Richtig – aber geraten. Richtig geraten zählt noch nicht als gewusst. ':!ok&&sicher?'Nicht ganz – obwohl du dir sicher warst. ':ok?'Richtig. ':'Nicht ganz. ')+q[3];
+      if(ok&&!sicher)why.classList.add('geraten');if(!ok&&sicher)why.classList.add('sicherfalsch');
+      score();});
+    box.appendChild(d);});
+  score();
+}
+function score(){const e=Object.entries(answers),n=e.length;
+  const r=e.filter(([i,a])=>QUIZ[i][2]===a.j&&a.sicher).length;
+  const ger=e.filter(([i,a])=>QUIZ[i][2]===a.j&&!a.sicher).length,sf=e.filter(([i,a])=>QUIZ[i][2]!==a.j&&a.sicher).length;
+  $('#scoreOut').textContent=r+' / '+QUIZ.length;
+  $('#scoreText').textContent=n===0?'Noch keine Antwort.':n<QUIZ.length?n+' von '+QUIZ.length+' beantwortet.':(r>=QUIZ.length*.8?'Stark! Du kennst die Regeln.':r>=QUIZ.length*.5?'Gute Basis. Lies die Regeln in Teil 1 noch einmal.':'Geh die Regeln und den Ablauf noch einmal durch und versuch es wieder.')+
+    (ger?' '+ger+'× richtig geraten.':'')+(sf?' '+sf+'× sicher, aber falsch – schau dir diese Fragen nochmal an.':'');
+  if(n===0){quizGespeichert=false;$('#scoreSpeicher').textContent='';}
+  else if(n===QUIZ.length&&!quizGespeichert&&window.ghdQuizSpeichernAntworten){quizGespeichert=true;
+    ghdQuizSpeichernAntworten(e.map(([i,a])=>{const ok=QUIZ[i][2]===a.j;return {thema:'Social Media',korrekt:ok&&a.sicher,geraten:ok&&!a.sicher,sicherFalsch:!ok&&a.sicher};}),'scoreSpeicher');}
+}
+$('#quizReset').onclick=()=>{answers={};renderQuiz();};
+renderQuiz();
+})();
+</script>
+<script src="lern-leiste.js?v=20261121w" data-aktiv="praxis" defer></script>  <!-- Leiste unten: Heute, Üben, Praxis, Fortschritt -->
+<script src="fachbegriffe.js?v=20261118a" data-ziele="p ; li ; td ; dd ; .tip ; .wichtig ; .warnbox ; .meldung ; .auftrag ; .bg-aufl ; .bg-hinweis ; .callout ; .note ; .merksatz" data-gruppe="section, article, .panel, .card, .b, .page" data-max="3" data-unter="section.block > header > p:last-of-type | section.block" defer></script>  <!-- 📖 Fachbegriffe antippen: Erklärung + Übersetzung -->
+<script src="vorlesen.js?v=20261116c" data-ziele="section.block > header h2 | ~ p ; article.panel ; .meldung ; .bg-aufl ; .tip ; .wichtig ; .warnbox" defer></script>  <!-- 🔊 Vorlesen pro Abschnitt -->
+<script src="rechtliches-fuss.js?v=20261115" defer></script>  <!-- Links: Impressum, Datenschutz, Nutzungsbedingungen -->
+<script src="lernzeit.js?v=20261130a" data-bereich="social-media" defer></script>  <!-- Lernzeit: aktive Minuten für die Teilnahmebestätigung (supabase/20261130_lernzeit.sql) -->
+</body>
+</html>
