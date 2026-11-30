@@ -1,4 +1,6 @@
-// Kompetenz-Landkarte V2: die 17 Kompetenzen und woraus sie sich speisen.
+// Kompetenz-Landkarte V2: die 18 Kompetenzen und woraus sie sich speisen.
+// Nr. 18 „Social Media für den Salon“ (30.11.2026): Zusatzmodul ab dem
+// 2. Lehrjahr, über das Berufsbild hinaus (social-media.html).
 // Plan und Entscheidungen der Inhaberin: docs/kompetenz-landkarte-v2.md
 //
 // Die Quiz-Themen (lern-themen.js) bleiben unverändert – diese Liste legt
@@ -96,6 +98,11 @@
 
     {id:'betrieb', name:'Betrieb & Organisation',
      themen:['Salon-Organisation','Betriebskunde & Recht'],
-     module:[], anwenden:null, praxis:[], praxisCheck:[]}
+     module:[], anwenden:null, praxis:[], praxisCheck:[]},
+
+    // Zusatzmodul, kein Praxis-Tagebuch-Bereich: Lehrlinge schlagen vor, die Meisterin postet.
+    {id:'social', name:'Social Media für den Salon',
+     themen:['Social Media'],
+     module:['Social Media für den Salon'], anwenden:null, praxis:[], praxisCheck:[]}
   ];
 })();

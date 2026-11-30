@@ -45,6 +45,8 @@ Diagnose.
 
 ## 3. Die 17 Kompetenzen
 
+> **Nachtrag 30.11.2026:** Nr. 18 „Social Media für den Salon“ (id `social`, Quiz-Thema „Social Media“, Gruppe „Salon-Auftritt“) kam als Zusatzmodul ab dem 2. Lehrjahr dazu, über das Berufsbild hinaus. Kein Praxis-Tagebuch-Bereich und kein Praxis-Check: Lehrlinge schlagen Inhalte vor, die Meisterin postet. Siehe `social-media.html`.
+
 | # | Kompetenz | Wissen (Quiz-Themen) | Anwenden (Module) | Praxis-Tagebuch |
 |---|---|---|---|---|
 | 1 | Hygiene & Arbeitssicherheit | Hygiene & Schutzmaßnahmen, Unfallverhütung & Arbeitssicherheit | – | – (gilt bei allen Bereichen) |
