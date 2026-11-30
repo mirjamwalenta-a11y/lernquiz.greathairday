@@ -12,7 +12,7 @@
 <style>
 :root{
   --bg:#F8F4EA; --surface:#FFFFFF; --surface-2:#F0E9D8; --ink:#211D17; --muted:#6B6455; --line:#E4DBC5;
-  --accent:#896C32; --accent-soft:#F3EBD9; --accent-ink:#FFFFFF; --angle:#B8336A; --section:#3D64A8;
+  --accent:#896C32; --accent-soft:#F3EBD9; --accent-ink:#FFFFFF; --angle:#2E8540; --section:#3D64A8; --part:#C44030; --outline:#7B4FA6; /* LAP-Schnittskizze: Einteilung rot, Abteilung blau, Kämmrichtung/-winkel grün, Umriss der Längenanordnung violett */
   --hair:#6E4428; --head:#F1E6DA; --head-line:#2C2C2C;
   --mono:ui-monospace,"SFMono-Regular",Menlo,Consolas,monospace;
   color-scheme:light;
@@ -86,10 +86,11 @@ svg .lbl-g{fill:var(--accent);font-weight:600}
 .head-fill{fill:var(--surface);stroke:var(--head-line);stroke-width:2;stroke-linejoin:round}
 .head-soft{fill:none;stroke:var(--head-line);stroke-width:1.2;opacity:.35}
 .ref-line{stroke:var(--muted);stroke-width:1.2;stroke-dasharray:4 4;fill:none}
+.part-line{stroke:var(--part);stroke-width:1.6;fill:none}
 .sec-line{stroke:var(--section);stroke-width:1.8;fill:none}
 .ang-line{stroke:var(--angle);stroke-width:2.2;fill:none}
 .guide-line{stroke:var(--accent);stroke-width:4;fill:none;stroke-linecap:round}
-.cut-line{stroke:var(--accent);stroke-width:2;stroke-dasharray:7 5;fill:none}
+.cut-line{stroke:var(--outline);stroke-width:2;stroke-dasharray:7 5;fill:none}
 .hair-line{stroke:var(--hair);stroke-width:2.1;fill:none;stroke-linecap:round;opacity:.8}
 .hair-soft{stroke:var(--hair);stroke-width:5;fill:none;stroke-linecap:round;opacity:.3}
 [hidden]{display:none!important}
@@ -201,7 +202,7 @@ footer{padding-block:40px 36px;color:#9A9180;font-size:12px;text-align:center}
     <header>
       <span class="tag">Teil 1</span>
       <h2>Die vier Grundformen</h2>
-      <p class="muted">Wähle eine Form und schau dir ihre Schnittzeichnung im Profil, von hinten und von oben an: Abteilungen (blau), Erhebungswinkel (rot) und Leitsträhne mit Schnittlinie (gold). Rechts stehen die wichtigsten Merkmale der Form.</p>
+      <p class="muted">Wähle eine Form und schau dir ihre Schnittzeichnung im Profil, von hinten und von oben an: Einteilung (rot), Abteilungen (blau), Kämmrichtung und Erhebungswinkel (grün), Leitsträhne (gold) und Umriss der Längenanordnung (violett), wie bei der LAP-Schnittskizze. Rechts stehen die wichtigsten Merkmale der Form.</p>
     </header>
     <div class="chips" role="group" aria-label="Grundform wählen" id="formChips"></div>
     <div class="seg" role="group" aria-label="Ansicht der Frisur" id="formViews">
@@ -271,7 +272,7 @@ footer{padding-block:40px 36px;color:#9A9180;font-size:12px;text-align:center}
     <header>
       <span class="tag">Teil 3</span>
       <h2>Pony &amp; Vorderbereich</h2>
-      <p class="muted">Sechs Pony-Varianten als Schnittzeichnung: Abteilung (blau), Winkel (rot), Leitsträhne und Schnittlinie (gold). Von vorne siehst du die Form der Linie, im Profil den Winkel.</p>
+      <p class="muted">Sechs Pony-Varianten als Schnittzeichnung: Abteilung (blau), Kämmrichtung und Winkel (grün), Leitsträhne (gold) und Umriss der Längenanordnung (violett). Von vorne siehst du die Form der Linie, im Profil den Winkel.</p>
     </header>
     <div class="chips" role="group" aria-label="Pony wählen" id="ponyChips"></div>
     <div class="seg" role="group" aria-label="Ansicht Pony">
@@ -282,10 +283,10 @@ footer{padding-block:40px 36px;color:#9A9180;font-size:12px;text-align:center}
       <div class="svgbox">
         <svg id="ponySvg" viewBox="-40 30 470 400" role="img" aria-label="Schnittzeichnung des gewählten Ponys"></svg>
         <div class="legend">
-          <span><i style="border-color:var(--section)"></i>Abteilung</span>
-          <span><i style="border-color:var(--angle)"></i>Winkel</span>
+          <span><i style="border-color:var(--section)"></i>Abteilungslinie</span>
+          <span><i style="border-color:var(--angle)"></i>Kämmrichtung/-winkel</span>
           <span><i style="border-color:var(--accent)"></i>Leitsträhne</span>
-          <span><i style="border-color:var(--accent);border-top-style:dashed"></i>Schnittlinie</span>
+          <span><i style="border-color:var(--outline);border-top-style:dashed"></i>Umriss der Längenanordnung</span>
           <span><i style="border-color:var(--hair)"></i>Haarverlauf</span>
         </div>
       </div>
@@ -311,10 +312,11 @@ footer{padding-block:40px 36px;color:#9A9180;font-size:12px;text-align:center}
         <svg id="sketchSvg" viewBox="-60 -10 510 450" role="img" aria-label="Schnittzeichnung"></svg>
         <div class="legend">
           <span><i style="border-color:var(--head-line)"></i>Kopfform</span>
-          <span><i style="border-color:var(--section)"></i>Abteilung</span>
-          <span><i style="border-color:var(--angle)"></i>Winkel</span>
+          <span><i style="border-color:var(--part)"></i>Einteilung</span>
+          <span><i style="border-color:var(--section)"></i>Abteilungslinie</span>
+          <span><i style="border-color:var(--angle)"></i>Kämmrichtung/-winkel</span>
           <span><i style="border-color:var(--accent)"></i>Leitsträhne</span>
-          <span><i style="border-color:var(--accent);border-top-style:dashed"></i>Schnittlinie</span>
+          <span><i style="border-color:var(--outline);border-top-style:dashed"></i>Umriss der Längenanordnung</span>
           <span><i style="border-color:var(--hair)"></i>Haar</span>
         </div>
       </div>
@@ -364,14 +366,15 @@ footer{padding-block:40px 36px;color:#9A9180;font-size:12px;text-align:center}
         <div id="drawBox" class="drawbox" hidden>
           <p id="taskText" style="font-size:14px"></p>
           <div class="toolbar" role="group" aria-label="Werkzeuge">
-            <button class="tool" data-tool="section" aria-pressed="true"><i style="background:var(--section)"></i>Abteilung</button>
-            <button class="tool" data-tool="angle" aria-pressed="false"><i style="background:var(--angle)"></i>Winkelpfeil</button>
+            <button class="tool" data-tool="part" aria-pressed="false"><i style="background:var(--part)"></i>Einteilung</button>
+            <button class="tool" data-tool="section" aria-pressed="true"><i style="background:var(--section)"></i>Abteilungslinie</button>
+            <button class="tool" data-tool="angle" aria-pressed="false"><i style="background:var(--angle)"></i>Kämmrichtung/-winkel</button>
             <button class="tool" data-tool="guide" aria-pressed="false"><i style="background:var(--accent)"></i>Leitsträhne</button>
-            <button class="tool" data-tool="cut" aria-pressed="false"><i style="background:transparent;border:2px dashed var(--accent)"></i>Schnittlinie</button>
+            <button class="tool" data-tool="cut" aria-pressed="false"><i style="background:transparent;border:2px dashed var(--outline)"></i>Umriss der Längenanordnung</button>
             <button class="tool" data-tool="ink" aria-pressed="false"><i style="background:var(--ink)"></i>Freihand</button>
             <button class="tool" data-tool="del" aria-pressed="false">Linie löschen</button>
           </div>
-          <p class="muted" style="font-size:13px">Ziehen = gerade Linie. Der Winkelpfeil zeigt dir sofort seinen Winkel zum natürlichen Fall. „Linie löschen“: auf eine Linie tippen.</p>
+          <p class="muted" style="font-size:13px">Farben wie bei der LAP-Schnittskizze (Technikblatt 3): Einteilung rot, Abteilungslinien blau, Kämmrichtung und -winkel grün, Umriss der Längenanordnung violett. Ziehen = gerade Linie. Der Winkelpfeil zeigt dir sofort seinen Winkel zum natürlichen Fall. „Linie löschen“: auf eine Linie tippen.</p>
           <div class="toolbar">
             <button class="tool" id="undo">Rückgängig</button>
             <button class="tool" id="clearPad">Ansicht löschen</button>
@@ -525,7 +528,7 @@ const VIEWS={
     S('path',{d:'M266,178 q6,-3 12,0',fill:'none',stroke:'var(--head-line)','stroke-width':1.5},g);
   },
   refs(g){[[336,'Stirnhaaransatz',8,-6,'start'],[270,'Oberkopf',0,-12,'middle'],[225,'Wirbel',-8,-6,'end'],[170,'Hinterhauptbein',-16,-10,'end'],[NAPE,'Nackenhaaransatz',10,4,'start']].forEach(([a,t,dx,dy,an])=>{const p=P(a);dotAt(g,p);T(t,{x:f(p.x+dx),y:f(p.y+dy),'text-anchor':an},g);});T('Ohr',{x:224,y:199},g);},
-  zones(g){line(g,{x:backX(125),y:125},{x:276,y:125},'ref-line');line(g,{x:backX(201),y:201},{x:193,y:201},'ref-line');
+  zones(g){line(g,{x:backX(125),y:125},{x:276,y:125},'part-line');line(g,{x:backX(201),y:201},{x:193,y:201},'part-line');
     T('Oberkopf',{x:195,y:110,'text-anchor':'middle',class:'lbl-m'},g);T('Hinterkopf',{x:140,y:168,'text-anchor':'middle',class:'lbl-m'},g);T('Nacken',{x:170,y:240,'text-anchor':'middle',class:'lbl-m'},g);},
   sections(g,k,cl){
     if(k==='kompakt'||k==='zunehmend'){for(let y=250;y>=90;y-=26)line(cl,{x:60,y},{x:k==='zunehmend'?300:212,y},'sec-line');
@@ -561,7 +564,7 @@ const VIEWS={
   },
   refs(g){[[{x:195,y:70},'Oberkopf',0,-10,'middle'],[{x:195,y:112},'Wirbel',10,-4,'start'],[{x:195,y:205},'Hinterhauptbein',10,-4,'start'],[{x:195,y:272},'Nackenhaaransatz',10,14,'start']].forEach(([p,t,dx,dy,an])=>{dotAt(g,p);T(t,{x:p.x+dx,y:p.y+dy,'text-anchor':an},g);});
     T('Ohr',{x:86,y:209,'text-anchor':'end'},g);T('Ohr',{x:304,y:209},g);line(g,{x:195,y:70},{x:195,y:272},'ref-line');},
-  zones(g){S('path',{d:'M110,140 Q195,118 280,140',class:'ref-line'},g);S('path',{d:'M116,214 Q195,232 274,214',class:'ref-line'},g);
+  zones(g){S('path',{d:'M110,140 Q195,118 280,140',class:'part-line'},g);S('path',{d:'M116,214 Q195,232 274,214',class:'part-line'},g);
     T('Oberkopf',{x:150,y:110,'text-anchor':'middle',class:'lbl-m'},g);T('Hinterkopf',{x:145,y:180,'text-anchor':'middle',class:'lbl-m'},g);T('Nacken',{x:160,y:250,'text-anchor':'middle',class:'lbl-m'},g);},
   sections(g,k,cl){
     if(k==='kompakt'||k==='zunehmend'){for(let y=258;y>=86;y-=26)line(cl,{x:60,y},{x:330,y},'sec-line');if(k==='zunehmend')line(cl,{x:195,y:60},{x:195,y:140},'sec-line',{'stroke-dasharray':'2 3'});}
@@ -592,7 +595,7 @@ const VIEWS={
   },
   refs(g){[[{x:195,y:122},'Stirnhaaransatz',10,4,'start'],[{x:195,y:168},'Oberkopf',10,4,'start'],[TPIV,'Wirbel',10,4,'start'],[{x:195,y:294},'Hinterhauptbein',10,4,'start']].forEach(([p,t,dx,dy,an])=>{dotAt(g,p);T(t,{x:p.x+dx,y:p.y+dy,'text-anchor':an},g);});
     T('Ohr',{x:98,y:209,'text-anchor':'end'},g);T('Ohr',{x:292,y:209},g);T('Nacken (hinten)',{x:185,y:340,'text-anchor':'end',class:'lbl-m'},g);line(g,{x:195,y:100},{x:195,y:300},'ref-line');},
-  zones(g){S('ellipse',{cx:195,cy:205,rx:58,ry:74,class:'ref-line'},g);T('Scheitelbeinlinie',{x:140,y:140,'text-anchor':'end',class:'lbl-m'},g);T('Oberkopf',{x:170,y:200,'text-anchor':'middle',class:'lbl-m'},g);},
+  zones(g){S('ellipse',{cx:195,cy:205,rx:58,ry:74,class:'part-line'},g);T('Scheitelbeinlinie',{x:140,y:140,'text-anchor':'end',class:'lbl-m'},g);T('Oberkopf',{x:170,y:200,'text-anchor':'middle',class:'lbl-m'},g);},
   sections(g,k,cl){
     if(k==='kompakt'||k==='zunehmend'){[0.9,0.74,0.58,0.42].forEach(q=>S('path',{d:ringPath(q),class:'sec-line'},cl));if(k==='zunehmend')line(cl,{x:195,y:100},{x:195,y:250},'sec-line',{'stroke-dasharray':'2 3'});}
     else if(k==='graduiert'){[0.9,0.74,0.58,0.42].forEach(q=>S('path',{d:ringPath(q,(1-q)*-36),class:'sec-line'},cl));}
@@ -705,7 +708,7 @@ VIEWS.front={
   head(g,soft){if(soft){S('path',{d:'M105,170 A90,100 0 0,1 285,170 C286,215 276,262 242,290 Q195,318 148,290 C114,262 104,215 105,170 Z',class:'head-soft'},g);return;}frontHead(g,true);},
   refs(g){[[{x:195,y:70},'Oberkopf',0,-10,'middle'],[{x:195,y:112},'Stirnhaaransatz',10,-6,'start'],[{x:122,y:150},'Schläfe',-10,0,'end'],[{x:268,y:150},'Schläfe',10,0,'start']].forEach(([p,t,dx,dy,an])=>{dotAt(g,p);T(t,{x:p.x+dx,y:p.y+dy,'text-anchor':an},g);});
     T('Ohr',{x:84,y:209,'text-anchor':'end'},g);T('Ohr',{x:306,y:209},g);},
-  zones(g){line(g,{x:195,y:70},{x:195,y:300},'ref-line');T('Mittellinie',{x:200,y:326,class:'lbl-m'},g);}
+  zones(g){line(g,{x:195,y:70},{x:195,y:300},'part-line');T('Mittellinie',{x:200,y:326,class:'lbl-m'},g);}
 };
 const fSide=(g,fn)=>{fn(g,1);fn(g,-1);};
 const mx=(x,sd)=>sd>0?x:390-x;
@@ -1103,7 +1106,7 @@ function drawPadSvg(){
   $('#taskText').textContent=TASKS[k];
 }
 function sizePad(){const w=pad.clientWidth,h=pad.clientHeight,dpr=Math.min(devicePixelRatio||1,2);if(!w)return;pad.width=Math.round(w*dpr);pad.height=Math.round(h*dpr);redraw();}
-const COL={ink:'--ink',section:'--section',angle:'--angle',guide:'--accent',cut:'--accent'};
+const COL={ink:'--ink',part:'--part',section:'--section',angle:'--angle',guide:'--accent',cut:'--outline'};
 function strokeDraw(s){
   const sc=pad.width/VB.w,X=p=>(p[0]-VB.x)*sc,Y=p=>(p[1]-VB.y)*sc;
   pctx.save();pctx.lineCap='round';pctx.lineJoin='round';pctx.strokeStyle=css(COL[s.tool]);pctx.lineWidth=({guide:5,ink:2.2}[s.tool]||2.2)*sc;
