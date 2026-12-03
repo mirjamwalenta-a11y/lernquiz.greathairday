@@ -43,7 +43,7 @@
     if (document.getElementById('recht-fuss')) return;
     var st = document.createElement('style');
     st.textContent =
-      '#recht-fuss{text-align:center;font:12px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif;padding:20px 16px 16px;color:#9A9188}' +
+      '#recht-fuss{text-align:center;font:12px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif;padding:20px 16px 16px;color:var(--muted,#6B6455)}' +
       '#recht-fuss a{color:inherit;text-decoration:none;margin:0 6px;white-space:nowrap}' +
       '#recht-fuss a:hover{color:#896C32;text-decoration:underline}' +
       '#recht-fuss .fb-zeile{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin:0 0 10px}' +

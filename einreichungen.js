@@ -1206,7 +1206,7 @@
       (j.schwach ? '<div class="tb-mnotiz" style="margin-top:8px"><b>Schwächste Stelle:</b> „' + esc(j.schwach.zitat) + '“<br>' + esc(j.schwach.warum) + '<br><b>Vorschlag:</b> ' + esc(j.schwach.vorschlag) + '</div>' : '') +
       (j.fragen.length ? '<div class="tb-d" style="margin-top:8px"><b>Das würde die Jury fragen:</b></div><ul class="ber-meth" style="margin:2px 0 0">' + j.fragen.map(function (f) { return '<li>' + esc(f) + '</li>'; }).join('') + '</ul>' : '') +
       (j.naechster ? '<div class="tb-d" style="margin-top:8px"><b>Nächster Schritt:</b> ' + esc(j.naechster) + '</div>' : '') +
-      '<div class="tb-d" style="margin-top:8px;color:#9A9188">KI-Einschätzung, kann irren. Fakten prüfst du selbst.</div>';
+      '<div class="tb-d" style="margin-top:8px;color:#6B6455">KI-Einschätzung, kann irren. Fakten prüfst du selbst.</div>';
   }
 
   function pitchZeigen() {

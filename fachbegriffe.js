@@ -430,7 +430,7 @@
     '.fb-ue span{font-size:16px;font-weight:600}' +
     '.fb-sag{border:1.5px solid #E4DBC5;background:#fff;color:#896C32;border-radius:50%;width:32px;height:32px;font-size:14px;line-height:1;cursor:pointer;padding:0;vertical-align:middle;margin-inline-start:8px;flex:none}' +
     '.fb-ue-in{display:flex;align-items:center;justify-content:space-between;gap:8px}' +
-    '.fb-begriffe{font-size:12px;line-height:1.5;opacity:.8;margin:2px 0 8px;font-weight:400}' +
+    '.fb-begriffe{font-size:12px;line-height:1.5;margin:2px 0 8px;font-weight:400}' +
     '.fb-begriffe b{font-weight:600}' +
     '.fb-wahl{background:none;border:none;padding:2px 0;font:inherit;color:inherit;text-decoration:underline;cursor:pointer}' +
     '.fb-zeile{display:flex;gap:8px;align-items:center;flex-wrap:wrap;font-size:12px;color:#6B6455}' +
@@ -441,7 +441,7 @@
     '.fb-alle dt{color:#6B6455;font-size:12px}' +
     '.fb-alle dd{margin:0}' +
     '.fb-ue span[dir="rtl"],.fb-alle dd[dir="rtl"]{display:block;text-align:right}' +
-    '.fb-hinweis{font-size:11px;color:#9A9188;margin-top:8px}' +
+    '.fb-hinweis{font-size:11px;color:var(--muted,#6B6455);margin-top:8px}' +
     '@media print{.fb-blatt{display:none}.fb-w{text-decoration:none}}';
 
   function markieren(el) {

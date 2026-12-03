@@ -11,7 +11,7 @@
 /* Beratung & Formwirkung – Farben der Lernapp: Creme/Gold */
 :root{
   --bg:#F8F4EA;--surface:#FFFFFF;--surface-2:#FBF8F1;--ink:#211D17;--muted:#6B6455;--line:#E4DBC5;
-  --accent:#896C32;--accent-ink:#FFFFFF;--accent-soft:#F3EBD9;--accent-hover:#6E5527;
+  --accent:#896C32;--accent-text:#806530;--accent-ink:#FFFFFF;--accent-soft:#F3EBD9;--accent-hover:#6E5527;
   --good:#896C32;--good-soft:#F3EBD9;--bad:#B3362D;--bad-soft:#FBE6E3;
   --g-kopf:#E7E7EA;--g-kontur:#8C8C94;--g-haar:#8A8A92;--g-haar-kontur:#4C4C53;--g-hilfe:#A6A6AE;--g-flaeche:#EDEDF0;
   --shadow:0 1px 2px rgba(33,29,23,.05),0 6px 18px -6px rgba(33,29,23,.10);
@@ -25,7 +25,7 @@
   :root:not([data-theme="light"]){
     color-scheme:dark;
     --bg:#17140F;--surface:#221E17;--surface-2:#1C1913;--ink:#F1EBDD;--muted:#B3A994;--line:#3D3528;
-    --accent:#D2B271;--accent-ink:#1E1609;--accent-soft:#3A2F1C;--accent-hover:#E0C48A;
+    --accent:#D2B271;--accent-text:#D2B271;--accent-ink:#1E1609;--accent-soft:#3A2F1C;--accent-hover:#E0C48A;
     --good:#D2B271;--good-soft:#3A2F1C;--bad:#EE8177;--bad-soft:#3E1F1C;
     --g-kopf:#3B3B41;--g-kontur:#8E8E97;--g-haar:#6E6E76;--g-haar-kontur:#B4B4BC;--g-hilfe:#74747C;--g-flaeche:#2C2C31;
     --shadow:0 1px 2px rgba(0,0,0,.3),0 8px 20px -8px rgba(0,0,0,.5);
@@ -34,7 +34,7 @@
 :root[data-theme="dark"]{
   color-scheme:dark;
   --bg:#17140F;--surface:#221E17;--surface-2:#1C1913;--ink:#F1EBDD;--muted:#B3A994;--line:#3D3528;
-  --accent:#D2B271;--accent-ink:#1E1609;--accent-soft:#3A2F1C;--accent-hover:#E0C48A;
+  --accent:#D2B271;--accent-text:#D2B271;--accent-ink:#1E1609;--accent-soft:#3A2F1C;--accent-hover:#E0C48A;
   --good:#D2B271;--good-soft:#3A2F1C;--bad:#EE8177;--bad-soft:#3E1F1C;
   --g-kopf:#3B3B41;--g-kontur:#8E8E97;--g-haar:#6E6E76;--g-haar-kontur:#B4B4BC;--g-hilfe:#74747C;--g-flaeche:#2C2C31;
   --shadow:0 1px 2px rgba(0,0,0,.3),0 8px 20px -8px rgba(0,0,0,.5);
@@ -74,7 +74,7 @@ strong{font-weight:700}
 }
 .pagehead{display:flex;flex-direction:column;gap:6px}
 .pagehead .meta{color:var(--muted);font-size:var(--t-s)}
-.tag{display:inline-block;font-size:var(--t-xs);font-weight:700;color:var(--accent);background:var(--accent-soft);border-radius:999px;padding:2px 10px;vertical-align:middle}
+.tag{display:inline-block;font-size:var(--t-xs);font-weight:700;color:var(--accent-text);background:var(--accent-soft);border-radius:999px;padding:2px 10px;vertical-align:middle}
 
 /* Lernschritte */
 .steps{display:flex;gap:6px;flex-wrap:wrap;list-style:none;margin:0;padding:0;font-variant-numeric:tabular-nums}
@@ -361,12 +361,12 @@ dl.steck dd{margin:0}
 #trainer .stop{background:var(--bad)}
 /* KI-Hinweis auf Fotos (AI Act, Transparenz): Alle Fotos in diesem Bereich sind mit KI (Gemini) erzeugt.
    Klein und unaufdringlich rechts unter dem Bild, nicht im Bild. */
-.ki-zeile{display:block;text-align:right;font:300 9px/1.3 system-ui,-apple-system,sans-serif;letter-spacing:.03em;color:#9A9188;margin-top:2px}
+.ki-zeile{display:block;text-align:right;font:300 9px/1.3 system-ui,-apple-system,sans-serif;letter-spacing:.03em;color:var(--muted);margin-top:2px}
 .vg-bild .ki-zeile{margin-top:-4px}
 #trainer .lightbox .ki-zeile{color:rgba(255,255,255,.65)}
 #trainer .sketch .ki-zeile{padding:0 6px}
 </style>
-<link rel="stylesheet" href="lern-stil.css?v=20261107g">  <!-- gemeinsames Aussehen der Lern-Seiten -->
+<link rel="stylesheet" href="lern-stil.css?v=20261203b">  <!-- gemeinsames Aussehen der Lern-Seiten -->
 
 </head>
 <body>
@@ -672,7 +672,7 @@ wechsle aber nicht ohne Zustimmung.
 - Keine echten Namen oder erkennbaren Personendaten in Übungsfällen.</script>
 </div>
 
-<script src="woernis-tipps.js?v=20261125a"></script>  <!-- Wörnis Tipps -->
+<script src="woernis-tipps.js?v=20261203b"></script>  <!-- Wörnis Tipps -->
 <script>
 // „KI-generiert“ klein und rechtsbündig unter einem SVG-Foto (xr = rechter Rand, y = Grundlinie)
 function kiSvg(xr, y, fs){
@@ -5376,9 +5376,9 @@ Regeln für Bilder (sehr wichtig):
 })();
 </script>
 <script src="lern-leiste.js?v=20261121w" data-aktiv="praxis" data-verstecken-bei="#fw-composer" defer></script>  <!-- Leiste unten: Heute, Üben, Praxis, Fortschritt -->
-<script src="fachbegriffe.js?v=20261118a" data-ziele="p ; li ; td ; dd ; .tip ; .wichtig ; .warnbox ; .meldung ; .auftrag ; .bg-aufl ; .bg-hinweis ; .callout ; .note ; .merksatz" data-gruppe="section, article, .panel, .card, .b, .page" data-max="3" data-unter="section.card.text > h2:first-child | section.card.text" defer></script>  <!-- 📖 Fachbegriffe antippen: Erklärung + Übersetzung -->
+<script src="fachbegriffe.js?v=20261203b" data-ziele="p ; li ; td ; dd ; .tip ; .wichtig ; .warnbox ; .meldung ; .auftrag ; .bg-aufl ; .bg-hinweis ; .callout ; .note ; .merksatz" data-gruppe="section, article, .panel, .card, .b, .page" data-max="3" data-unter="section.card.text > h2:first-child | section.card.text" defer></script>  <!-- 📖 Fachbegriffe antippen: Erklärung + Übersetzung -->
 <script src="vorlesen.js?v=20261116c" data-ziele="section.card.text ; .callout" defer></script>  <!-- 🔊 Vorlesen pro Abschnitt -->
-<script src="rechtliches-fuss.js?v=20261203" defer></script>  <!-- Links: Impressum, Datenschutz, Nutzungsbedingungen -->
+<script src="rechtliches-fuss.js?v=20261203b" defer></script>  <!-- Links: Impressum, Datenschutz, Nutzungsbedingungen -->
 <script src="lernzeit.js?v=20261130a" data-bereich="beratung-formwirkung" defer></script>  <!-- Lernzeit: aktive Minuten für die Teilnahmebestätigung (supabase/20261130_lernzeit.sql) -->
 </body>
 </html>

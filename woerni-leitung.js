@@ -620,7 +620,7 @@
 
   // Aussehen je Seite: nur Klassen und Farben, die es dort schon gibt.
   // Lernquiz: Link-Knopf wie „Einfacher erklärt“, Antwortfelder .opt/.ric/.fal.
-  var STIL_QUIZ = { knopf: 'pt-edit-k', opt: 'opt', ric: 'ric', fal: 'fal', text: '#2C2C2C', leise: '#6B6560', klein: '#9A9188', linie: '#0001', mitte: true };
+  var STIL_QUIZ = { knopf: 'pt-edit-k', opt: 'opt', ric: 'ric', fal: 'fal', text: '#2C2C2C', leise: '#6B6560', klein: '#6B6455', linie: '#0001', mitte: true };
 
   window.WOERNI_LEITUNG = {
     texte: T,

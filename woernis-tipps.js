@@ -120,7 +120,7 @@ window.WOERNIS_TIPPS = [
     // Wörni mit Gesicht (bilder/woerni/, docs/woerni-gesicht.md): Brustbild im goldenen Rahmen statt „W“
     '.woerni-ich.wz-bild{width:80px;height:80px;border-radius:12px;border:2px solid #896C32;background:#F3EBD9 center/cover no-repeat}' +
     '.woerni-txt{min-width:0}' +
-    '.woerni-wer{font-size:10px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:#896C32;margin:0 0 2px}' +
+    '.woerni-wer{font-size:10px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:#806530;margin:0 0 2px}' +
     '.woerni-titel{font-size:15px;font-weight:600;margin:0 0 4px;line-height:1.3}' +
     '.woerni-text{font-size:13.5px;line-height:1.55;margin:0;color:#3A342A}' +
     '.woerni-bild{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin:10px 0 2px;color:#896C32}' +

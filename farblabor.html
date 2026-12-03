@@ -19,7 +19,7 @@ if (window.top !== window) {
 <style>
 :root{
   --bg:#F8F4EA; --surface:#FFFFFF; --surface-2:#F0E9D8; --ink:#211D17; --muted:#6B6455; --line:#E4DBC5;
-  --accent:#896C32; --accent-soft:#F3EBD9; --good:#2F7D55; --good-soft:#E3F2EA; --bad:#C44030; --bad-soft:#FDECEA;
+  --accent:#896C32;--accent-text:#806530; --accent-soft:#F3EBD9; --good:#2F7D55; --good-soft:#E3F2EA; --bad:#C44030; --bad-soft:#FDECEA;
   --gelb:#F5C518; --rot:#D42A2A; --blau:#2D62B3;
   --mono:ui-monospace,"SFMono-Regular",Menlo,Consolas,monospace;
   color-scheme:light;
@@ -41,10 +41,10 @@ nav.tabs .wrap{display:flex;gap:4px;overflow-x:auto;padding-block:8px;scrollbar-
 nav.tabs a{flex:none;color:var(--ink);text-decoration:none;font-weight:600;font-size:13px;padding:7px 11px;border-radius:6px}
 section.block{padding-block:30px 4px;display:grid;gap:14px;scroll-margin-top:56px}
 section.block > header{display:grid;gap:6px}
-.tag2{font-size:10px;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;color:var(--accent)}
+.tag2{font-size:10px;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;color:var(--accent-text)}
 .panel{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:16px;display:grid;gap:12px}
 .btn{appearance:none;border:1px solid var(--accent);background:var(--accent);color:#fff;font:600 14px Poppins,system-ui;padding:10px 16px;border-radius:8px;cursor:pointer}
-.btn.ghost{background:transparent;color:var(--accent)}
+.btn.ghost{background:transparent;color:var(--accent-text)}
 .btn:disabled{opacity:.45;cursor:default}
 .reihe{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
 .chip{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line);background:#fff;border-radius:999px;padding:3px 10px 3px 4px;font-size:13px;font-weight:600;white-space:nowrap}
@@ -186,7 +186,7 @@ section.block > header{display:grid;gap:6px}
 .ms-phasen span:nth-child(1){background:#D9B66A;color:#211D17}.ms-phasen span:nth-child(2){background:#896C32}.ms-phasen span:nth-child(3){background:#5B4320}
 .ms-phasen i{position:absolute;top:0;bottom:0;left:0;width:3px;background:#211D17;box-shadow:0 0 0 1px #fff}
 .rp-phasen{font-size:11px;color:#D8CFBE}
-.spick-link{justify-self:start;font-size:13px;font-weight:600;color:var(--accent);text-decoration:none;border:1.5px solid var(--accent);border-radius:8px;padding:6px 12px}
+.spick-link{justify-self:start;font-size:13px;font-weight:600;color:var(--accent-text);text-decoration:none;border:1.5px solid var(--accent);border-radius:8px;padding:6px 12px}
 body.schnupper .spick-link{display:none}
 .ms-kopf{font-size:13px;color:var(--muted);display:flex;gap:6px;align-items:center}
 .ms-saeulen{display:flex;gap:16px;align-items:flex-end;justify-content:center;padding:6px 0}
@@ -289,18 +289,18 @@ body.schnupper .spick-link{display:none}
 .q .grund{display:grid;gap:6px}
 .score{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
 .score .num{font:600 1.5rem var(--mono);color:var(--accent)}
-footer{padding-block:40px 36px;color:#9A9180;font-size:12px;text-align:center}
+footer{padding-block:40px 36px;color:#6B6455;font-size:12px;text-align:center}
 body.schnupper .nur-lern{display:none!important}
 /* Nur das Mischlabor (Schnuppertag, eingebettet): ohne Kopf, Reiter, andere Teile und Fuß */
 body.nur-mischen header.top,body.nur-mischen nav.tabs,body.nur-mischen main > section.block:not(#mischen),body.nur-mischen main > footer,body.nur-mischen #recht-fuss{display:none!important}
 body.nur-mischen #mischen{padding-top:8px}
 </style>
-<link rel="stylesheet" href="lern-stil.css?v=20261107g">  <!-- gemeinsames Aussehen der Lern-Seiten -->
+<link rel="stylesheet" href="lern-stil.css?v=20261203b">  <!-- gemeinsames Aussehen der Lern-Seiten -->
 <link rel="apple-touch-icon" href="https://mirjamwalenta-a11y.github.io/abwesenheiten-ghd/icon-512.png">
 <script src="lib/supabase-2.120.0.js"></script>
 <script src="farb-zeiten.js?v=20261115"></script>
 <script src="farb-nummern.js?v=20261115"></script>  <!-- Farb-Nummern eurer Farbkarte (Meisterin pflegt sie) -->  <!-- Farb-Zeiten laut Gebrauchsanweisung (Meisterin pflegt sie) -->
-<script src="quiz-verlauf.js?v=20261115"></script>  <!-- Quiz-Ergebnis im Verlauf/Kompetenz des Lehrlings speichern -->
+<script src="quiz-verlauf.js?v=20261203b"></script>  <!-- Quiz-Ergebnis im Verlauf/Kompetenz des Lehrlings speichern -->
 <script src="https://mirjamwalenta-a11y.github.io/abwesenheiten-ghd/ghd-offline.js" data-schluessel="en_meisterin,m_eingeloggt"></script>  <!-- offline nutzbar: Service Worker, gemerkte Daten, Nachsync -->
 </head>
 <body>
@@ -938,13 +938,15 @@ function beispielNr(g,th){
 }
 // Neutraler Grundton je Tonhöhe: gleiche Helligkeit, ohne Stich
 function neutralTon(th){return lerp([38,33,30],[232,224,210],(th-1)/9);}
-const hell=h=>{const c=rgb(h);return (0.299*c[0]+0.587*c[1]+0.114*c[2])/255>0.62;};
+// Hell = weiße Schrift hätte weniger als 4,5:1 Kontrast (WCAG AA) → dunkle Schrift
+const relLum=h=>{const c=rgb(h).map(v=>{v/=255;return v<=0.03928?v/12.92:Math.pow((v+0.055)/1.055,2.4);});return 0.2126*c[0]+0.7152*c[1]+0.0722*c[2];};
+const hell=h=>1.05/(relLum(h)+0.05)<4.5;
 let aWahl=6;
 function aZeichne(){
   $('#aLeiter').innerHTML=PIG.slice().reverse().map(p=>
     '<button class="stufe'+(p.th===aWahl?' an':'')+'" data-th="'+p.th+'" aria-pressed="'+(p.th===aWahl)+'">'+
     '<span class="nr">'+p.th+'</span><span class="haar" style="background:'+p.haar+'"></span>'+
-    '<span class="ug" style="background:'+p.uf+(hell(p.uf)?';color:#3A2A10;text-shadow:none':'')+'">'+esc(p.u)+'</span><span class="gf" style="background:'+FARBE[p.g]+'" title="'+p.g+'"></span></button>').join('');
+    '<span class="ug" style="background:'+p.uf+(hell(p.uf)?';color:#211D17;text-shadow:none':'')+'">'+esc(p.u)+'</span><span class="gf" style="background:'+FARBE[p.g]+'" title="'+p.g+'"></span></button>').join('');
   $('#aLeiter').querySelectorAll('.stufe').forEach(b=>b.onclick=()=>{aWahl=+b.dataset.th;aZeichne();});
   const p=PIG[aWahl-1], neu=hex(neutralTon(p.th));
   const sichtbar=hex(lerp(rgb(p.uf),neutralTon(p.th),p.th>=8?.35:.25));
@@ -2187,7 +2189,7 @@ function atZeige(){
   const f=AT[atI];
   $('#atStr').innerHTML=straehneSVG(Object.assign({mitText:true},f.str),'at'+atI);
   $('#atSchritte').innerHTML=f.s.map(x=>'<div><span class="rp-n">'+x[0]+'</span><span>'+x[1]+'</span></div>').join('');
-  $('#atBalken').innerHTML=f.b.map(x=>'<span style="flex:'+x[0]+';background:'+x[2]+'">'+esc(x[1])+'</span>').join('');
+  $('#atBalken').innerHTML=f.b.map(x=>'<span style="flex:'+x[0]+';background:'+x[2]+(hell(x[2])?';color:#211D17':'')+'">'+esc(x[1])+'</span>').join('');
   $('#atWarum').textContent=f.w;
 }
 function atKopf(){
@@ -2263,9 +2265,9 @@ renderQuiz();
 })();
 </script>
 <script src="lern-leiste.js?v=20261121w" data-aktiv="praxis" data-verstecken-bei="body.schnupper" defer></script>  <!-- Leiste unten: Heute, Üben, Praxis, Fortschritt -->
-<script src="fachbegriffe.js?v=20261118a" data-ziele="p ; li ; td ; dd ; .tip ; .wichtig ; .warnbox ; .meldung ; .auftrag ; .bg-aufl ; .bg-hinweis ; .callout ; .note ; .merksatz" data-gruppe="section, article, .panel, .card, .b, .page" data-max="3" data-unter="section.block > header > p:last-of-type | section.block" defer></script>  <!-- 📖 Fachbegriffe antippen: Erklärung + Übersetzung -->
+<script src="fachbegriffe.js?v=20261203b" data-ziele="p ; li ; td ; dd ; .tip ; .wichtig ; .warnbox ; .meldung ; .auftrag ; .bg-aufl ; .bg-hinweis ; .callout ; .note ; .merksatz" data-gruppe="section, article, .panel, .card, .b, .page" data-max="3" data-unter="section.block > header > p:last-of-type | section.block" defer></script>  <!-- 📖 Fachbegriffe antippen: Erklärung + Übersetzung -->
 <script src="vorlesen.js?v=20261116c" data-ziele="section.block > header h2 | ~ p ; article.panel ; .meldung ; .bg-aufl ; .tip ; .wichtig ; .warnbox" defer></script>  <!-- 🔊 Vorlesen pro Abschnitt -->
-<script src="rechtliches-fuss.js?v=20261203" defer></script>  <!-- Links: Impressum, Datenschutz, Nutzungsbedingungen -->
+<script src="rechtliches-fuss.js?v=20261203b" defer></script>  <!-- Links: Impressum, Datenschutz, Nutzungsbedingungen -->
 <script src="lernzeit.js?v=20261130a" data-bereich="farblabor" defer></script>  <!-- Lernzeit: aktive Minuten für die Teilnahmebestätigung (supabase/20261130_lernzeit.sql) -->
 </body>
 </html>
