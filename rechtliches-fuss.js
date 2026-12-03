@@ -61,7 +61,8 @@
       '<div class="fb-zeile"><a class="fb" href="verzeichnis.html">🔎 A–Z-Verzeichnis</a><a class="fb" href="#" id="fb-link">💬 Feedback geben</a></div>' +
       '<div class="recht-zeile"><a href="rechtliches.html#impressum">Impressum</a>·' +
       '<a href="rechtliches.html#datenschutz">Datenschutz</a>·' +
-      '<a href="rechtliches.html#nutzungsbedingungen">Nutzungsbedingungen</a></div>' +
+      '<a href="rechtliches.html#nutzungsbedingungen">Nutzungsbedingungen</a>·' +
+      '<a href="rechtliches.html#barrierefreiheit">Barrierefreiheit</a></div>' +
       '<a href="#" id="fuss-pin" hidden>📴 Offline-PIN festlegen</a>';
     document.body.appendChild(f);
     // Link erst beim Antippen bauen, damit die aktuelle Seite (auch #Abschnitt) drinsteht

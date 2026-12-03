@@ -261,7 +261,7 @@ footer{padding-block:0 32px;color:var(--muted);font-size:.8rem}
 </style>
 <link rel="stylesheet" href="lern-stil.css?v=20261107g">  <!-- gemeinsames Aussehen der Lern-Seiten -->
 
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="lib/supabase-2.120.0.js"></script>
 <script src="quiz-verlauf.js?v=20261115"></script>
 <script src="meisterin-rolle.js?v=20261108a"></script>  <!-- Meisterin-Rolle (Server-Prüfung): blendet „Text bearbeiten“ beim Technikkopf 2027 ein -->  <!-- Quiz-Ergebnis im Verlauf/Kompetenz des Lehrlings speichern -->
 <script src="https://mirjamwalenta-a11y.github.io/abwesenheiten-ghd/ghd-offline.js" data-schluessel="en_meisterin,m_eingeloggt"></script>  <!-- offline nutzbar: Service Worker, gemerkte Daten, Nachsync -->
@@ -1156,7 +1156,7 @@ let delPending=null;
 function go(tab,extra){V=Object.assign({tab},extra||{});render();window.scrollTo(0,0);}
 
 function renderTabs(){$('#tabs').innerHTML=TABS.map(([id,l])=>`<button data-a="tab" data-t="${id}" ${V.tab===id?'aria-current="page"':''}>${ICONS[id]}<span>${l}</span></button>`).join('');
-  const p=activeProfile();const n=p.name||'Profil';$('#profileChip').innerHTML=`<span class="av">${esc(n.charAt(0).toUpperCase())}</span><span>${esc(n)}</span>`;}
+  const p=activeProfile();const n=p.name||'Profil';$('#profileChip').innerHTML=`<span class="av" aria-hidden="true">${esc(n.charAt(0).toUpperCase())}</span><span>${esc(n)}</span>`;$('#profileChip').setAttribute('aria-label',n+' – Lernprofil wechseln');}
 
 function render(){renderTabs();const m=$('#main');
   let h='';if(V.profiles)h+=profilesHTML();
@@ -1521,7 +1521,7 @@ render();
 <script src="lern-leiste.js?v=20261121w" defer></script>  <!-- Leiste unten: Heute, Üben, Praxis, Fortschritt -->
 <script src="vorlesen.js?v=20261116c" data-ziele=".quiz > .q | .quiz .answers button ; .quiz .explain ; .quiz .model" defer></script>  <!-- 🔊 Vorlesen: Frage, Antworten, Erklärung -->
 <script src="fachbegriffe.js?v=20261118a" data-ziele=".quiz > .q ; .quiz .explain ; .quiz .model" data-unter=".quiz > .q" defer></script>  <!-- 📖 Fachbegriffe antippen: Erklärung + Übersetzung -->
-<script src="rechtliches-fuss.js?v=20261115" defer></script>  <!-- Links: Impressum, Datenschutz, Nutzungsbedingungen -->
+<script src="rechtliches-fuss.js?v=20261203" defer></script>  <!-- Links: Impressum, Datenschutz, Nutzungsbedingungen -->
 <script src="lernzeit.js?v=20261130a" data-bereich="zwischenpruefung" defer></script>  <!-- Lernzeit: aktive Minuten für die Teilnahmebestätigung (supabase/20261130_lernzeit.sql) -->
 </body>
 </html>

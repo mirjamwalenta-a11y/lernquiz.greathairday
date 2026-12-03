@@ -114,7 +114,7 @@ footer{padding-block:40px 36px;color:#9A9180;font-size:12px;text-align:center}
 </style>
 <link rel="stylesheet" href="lern-stil.css?v=20261107g">  <!-- gemeinsames Aussehen der Lern-Seiten -->
 
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="lib/supabase-2.120.0.js"></script>
 <script src="quiz-verlauf.js?v=20261115"></script>  <!-- Quiz-Ergebnis im Verlauf/Kompetenz des Lehrlings speichern -->
 <script src="https://mirjamwalenta-a11y.github.io/abwesenheiten-ghd/ghd-offline.js" data-schluessel="en_meisterin,m_eingeloggt"></script>  <!-- offline nutzbar: Service Worker, gemerkte Daten, Nachsync -->
 <link rel="apple-touch-icon" href="https://mirjamwalenta-a11y.github.io/abwesenheiten-ghd/icon-512.png">
@@ -162,7 +162,7 @@ footer{padding-block:40px 36px;color:#9A9180;font-size:12px;text-align:center}
       <p class="muted">Die Schere ist dein wichtigstes Werkzeug. Tippe auf die Nummern und lerne die Teile und die richtige Haltung kennen.</p>
     </header>
     <div class="grid2">
-      <div class="svgbox"><svg id="scissorSvg" viewBox="0 30 530 320" role="img" aria-label="Aufbau einer Haarschneideschere"></svg></div>
+      <div class="svgbox"><svg id="scissorSvg" viewBox="0 30 530 320" role="group" aria-label="Aufbau einer Haarschneideschere"></svg></div>
       <div class="panel">
         <ul class="plist" id="partList"></ul>
         <div id="partInfo" aria-live="polite"></div>
@@ -307,7 +307,7 @@ function drawScissor(on){
    '<path d="M262,194 L492,120" stroke="#896C32" stroke-width="3"/><path d="M262,168 L492,238" stroke="#896C32" stroke-width="3"/>'+
    '<circle cx="248" cy="181" r="11" fill="#F3EBD9" stroke="#896C32"/><circle cx="248" cy="181" r="3" fill="#896C32" stroke="none"/></g>'+
    '<text x="260" y="332" font-family="Poppins,system-ui" font-size="13" fill="#6B6455" text-anchor="middle">Haarschneideschere, leicht geöffnet</text>';
-  PARTS.forEach(([n,,[x,y]],i)=>{const g=document.createElementNS('http://www.w3.org/2000/svg','g');g.setAttribute('class','part'+(i===on?' on':''));g.setAttribute('tabindex','0');g.setAttribute('role','button');g.setAttribute('aria-label',n);
+  PARTS.forEach(([n,,[x,y]],i)=>{const g=document.createElementNS('http://www.w3.org/2000/svg','g');g.setAttribute('class','part'+(i===on?' on':''));g.setAttribute('tabindex','0');g.setAttribute('role','button');g.setAttribute('aria-label',(i+1)+' '+n);
     g.innerHTML='<circle cx="'+x+'" cy="'+y+'" r="14"/><text x="'+x+'" y="'+y+'">'+(i+1)+'</text>';
     g.onclick=()=>pickPart(i);g.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();pickPart(i);}};s.appendChild(g);});
 }
@@ -421,7 +421,7 @@ renderQuiz();
 <script src="lern-leiste.js?v=20261121w" data-aktiv="praxis" defer></script>  <!-- Leiste unten: Heute, Üben, Praxis, Fortschritt -->
 <script src="fachbegriffe.js?v=20261118a" data-ziele="p ; li ; td ; dd ; .tip ; .wichtig ; .warnbox ; .meldung ; .auftrag ; .bg-aufl ; .bg-hinweis ; .callout ; .note ; .merksatz" data-gruppe="section, article, .panel, .card, .b, .page" data-max="3" data-unter="section.block > header > p:last-of-type | section.block" defer></script>  <!-- 📖 Fachbegriffe antippen: Erklärung + Übersetzung -->
 <script src="vorlesen.js?v=20261116c" data-ziele="section.block > header h2 | ~ p ; article.panel ; .meldung ; .bg-aufl ; .tip ; .wichtig ; .warnbox" defer></script>  <!-- 🔊 Vorlesen pro Abschnitt -->
-<script src="rechtliches-fuss.js?v=20261115" defer></script>  <!-- Links: Impressum, Datenschutz, Nutzungsbedingungen -->
+<script src="rechtliches-fuss.js?v=20261203" defer></script>  <!-- Links: Impressum, Datenschutz, Nutzungsbedingungen -->
 <script src="lernzeit.js?v=20261130a" data-bereich="werkzeugkunde" defer></script>  <!-- Lernzeit: aktive Minuten für die Teilnahmebestätigung (supabase/20261130_lernzeit.sql) -->
 </body>
 </html>

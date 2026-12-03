@@ -92,7 +92,7 @@ section.block > header{display:grid;gap:6px}
 @media (max-width:620px){.kreis-box{grid-template-columns:1fr}}
 .kreis svg{width:100%;max-width:320px;display:block;margin:0 auto}
 .kreis .seg{cursor:pointer;transition:opacity .2s, transform .2s;transform-origin:150px 150px}
-.kreis .seg:focus-visible{outline:none}
+.kreis .seg:focus-visible{outline:none;stroke:#896C32;stroke-width:3}  /* Tastatur-Fokus sichtbar (WCAG 2.4.7) */
 .kreis .seg.aus{opacity:.25}
 .kreis-info{display:grid;gap:10px}
 .gleichung{display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-size:15px}
@@ -297,7 +297,7 @@ body.nur-mischen #mischen{padding-top:8px}
 </style>
 <link rel="stylesheet" href="lern-stil.css?v=20261107g">  <!-- gemeinsames Aussehen der Lern-Seiten -->
 <link rel="apple-touch-icon" href="https://mirjamwalenta-a11y.github.io/abwesenheiten-ghd/icon-512.png">
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="lib/supabase-2.120.0.js"></script>
 <script src="farb-zeiten.js?v=20261115"></script>
 <script src="farb-nummern.js?v=20261115"></script>  <!-- Farb-Nummern eurer Farbkarte (Meisterin pflegt sie) -->  <!-- Farb-Zeiten laut Gebrauchsanweisung (Meisterin pflegt sie) -->
 <script src="quiz-verlauf.js?v=20261115"></script>  <!-- Quiz-Ergebnis im Verlauf/Kompetenz des Lehrlings speichern -->
@@ -340,7 +340,7 @@ body.nur-mischen #mischen{padding-top:8px}
       <p class="muted">Tippe auf eine Tube: Ein Tropfen fällt in die Schale. Erfülle die Aufträge, zuerst die Mischfarben, dann die Gegenfarben.</p>
     </header>
     <div class="panel">
-      <div class="fortschritt" id="mFort" aria-hidden="true"></div>
+      <div class="fortschritt" id="mFort" role="group" aria-label="Fortschritt der Aufträge"></div>
       <div class="auftrag" id="mAuftrag"></div>
       <div class="labor">
         <div class="tuben" id="mTuben"></div>
@@ -438,7 +438,7 @@ body.nur-mischen #mischen{padding-top:8px}
       <h2>Rezeptur-Planer: von Ist zu Soll</h2>
       <p class="muted">Von der Haarfarbe, die die Kundin hat, zu der, die sie möchte – Schritt für Schritt, mit dem Warum.</p>
     </header>
-    <div class="rp-modus" role="tablist">
+    <div class="rp-modus" role="group" aria-label="Art der Planung">
       <button type="button" id="rpModusWeg" class="an" aria-pressed="true">Weg planen</button>
       <button type="button" id="rpModusSelbst" aria-pressed="false">🎯 Selbst planen</button>
       <button type="button" id="rpModusBegr" aria-pressed="false">🧠 Begründen</button>
@@ -751,7 +751,7 @@ function Mischfeld(pre,onChange){
   const st={start:{r:0,y:0,b:0},drops:[]};
   const zaehl=()=>{const c={...st.start};st.drops.forEach(k=>c[k]++);return c;};
   const tuben=$('#'+pre+'Tuben');
-  tuben.innerHTML=TUBEN.map(t=>'<button class="tube" data-k="'+t.k+'" aria-label="Tropfen '+t.n+'">'+tubeSVG(t.f)+'<span>'+t.n+'</span><span class="zahl" id="'+pre+'Z'+t.k+'">0</span></button>').join('');
+  tuben.innerHTML=TUBEN.map(t=>'<button class="tube" data-k="'+t.k+'" aria-label="'+t.n+', Tropfen hinzufügen">'+tubeSVG(t.f)+'<span>'+t.n+'</span><span class="zahl" id="'+pre+'Z'+t.k+'" aria-hidden="true">0</span></button>').join('');
   tuben.querySelectorAll('.tube').forEach(b=>b.onclick=()=>{
     if(st.gesperrt) return;
     const c=zaehl(); if(c[b.dataset.k]>=12) return;
@@ -1009,7 +1009,7 @@ function beschreibung(th,h,n){
   if(l.st===3) return p.n+', intensives '+r;
   return p.n+', sehr intensives '+r+' (das stärkste)';
 }
-const staerkeHTML=(st,f)=>'<span class="staerke" aria-label="Stärke '+st+' von 4">'+[1,2,3,4].map(i=>'<i'+(i<=st?' style="background:'+f+'"':'')+'></i>').join('')+'</span>';
+const staerkeHTML=(st,f)=>'<span class="staerke" role="img" aria-label="Stärke '+st+' von 4">'+[1,2,3,4].map(i=>'<i'+(i<=st?' style="background:'+f+'"':'')+'></i>').join('')+'</span>';
 
 // ── Baukasten ──
 const NB={th:7,h:'4',n:'4'};
@@ -2265,7 +2265,7 @@ renderQuiz();
 <script src="lern-leiste.js?v=20261121w" data-aktiv="praxis" data-verstecken-bei="body.schnupper" defer></script>  <!-- Leiste unten: Heute, Üben, Praxis, Fortschritt -->
 <script src="fachbegriffe.js?v=20261118a" data-ziele="p ; li ; td ; dd ; .tip ; .wichtig ; .warnbox ; .meldung ; .auftrag ; .bg-aufl ; .bg-hinweis ; .callout ; .note ; .merksatz" data-gruppe="section, article, .panel, .card, .b, .page" data-max="3" data-unter="section.block > header > p:last-of-type | section.block" defer></script>  <!-- 📖 Fachbegriffe antippen: Erklärung + Übersetzung -->
 <script src="vorlesen.js?v=20261116c" data-ziele="section.block > header h2 | ~ p ; article.panel ; .meldung ; .bg-aufl ; .tip ; .wichtig ; .warnbox" defer></script>  <!-- 🔊 Vorlesen pro Abschnitt -->
-<script src="rechtliches-fuss.js?v=20261115" defer></script>  <!-- Links: Impressum, Datenschutz, Nutzungsbedingungen -->
+<script src="rechtliches-fuss.js?v=20261203" defer></script>  <!-- Links: Impressum, Datenschutz, Nutzungsbedingungen -->
 <script src="lernzeit.js?v=20261130a" data-bereich="farblabor" defer></script>  <!-- Lernzeit: aktive Minuten für die Teilnahmebestätigung (supabase/20261130_lernzeit.sql) -->
 </body>
 </html>
