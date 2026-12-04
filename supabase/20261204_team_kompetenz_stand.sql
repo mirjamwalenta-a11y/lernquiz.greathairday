@@ -79,12 +79,14 @@ CREATE POLICY team_kompetenz_stand_lehrling_lesen ON public.team_kompetenz_stand
       AND l.ausgeschieden_am IS NULL
   ));
 
--- Explizite Grants (seit 2026-10-30 Pflicht). Nur authenticated; welche
--- Zeilen und Aktionen erlaubt sind, entscheiden die Policies oben:
--- Schreiben kann nur die Meisterin. Kein Grant an anon.
+-- Explizite Grants (seit 2026-10-30 Pflicht). Erst ALLES entziehen, was
+-- Supabase über Standardrechte vergeben hat (sonst bleiben z. B. TRUNCATE,
+-- TRIGGER, REFERENCES für authenticated – TRUNCATE umgeht RLS), dann nur
+-- das Nötige geben. Welche Zeilen und Aktionen erlaubt sind, entscheiden
+-- die Policies oben: Schreiben kann nur die Meisterin. Nichts für anon.
+REVOKE ALL ON public.team_kompetenz_stand FROM anon, authenticated;
 GRANT SELECT, INSERT, UPDATE, DELETE ON public.team_kompetenz_stand TO authenticated;
 GRANT SELECT, INSERT, UPDATE, DELETE ON public.team_kompetenz_stand TO service_role;
-REVOKE ALL ON public.team_kompetenz_stand FROM anon;
 
 COMMIT;
 
@@ -94,7 +96,8 @@ SELECT relrowsecurity FROM pg_class WHERE oid = 'public.team_kompetenz_stand'::r
 -- 2) Policies: genau team_kompetenz_stand_meisterin und _lehrling_lesen
 SELECT policyname, cmd FROM pg_policies
 WHERE schemaname = 'public' AND tablename = 'team_kompetenz_stand' ORDER BY policyname;
--- 3) Grants: anon darf nichts
+-- 3) Grants: anon taucht nicht auf; authenticated genau DELETE, INSERT,
+--    SELECT, UPDATE (kein TRUNCATE, TRIGGER, REFERENCES)
 SELECT grantee, string_agg(privilege_type, ', ' ORDER BY privilege_type) AS rechte
 FROM information_schema.role_table_grants
 WHERE table_schema = 'public' AND table_name = 'team_kompetenz_stand'
