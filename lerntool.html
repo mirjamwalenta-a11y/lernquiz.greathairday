@@ -18,6 +18,7 @@
 <script src="lern-themen.js?v=20261107e"></script>
 <script src="kompetenzen.js?v=20261130a"></script>  <!-- Kompetenz-Landkarte V2: 18 Kompetenzen -->
 <script src="kompetenz-stand.js?v=20261119a"></script>  <!-- gemeinsame Rechnung für Lernstand (Lehrling und Meisterin) -->
+<script src="leistung-stand.js?v=20261205a"></script>  <!-- Bedarfsliste: wann ist eine Leistung erreicht (Lehrling und Meisterin) -->
 <script src="quiz-verlauf.js?v=20261203b"></script>  <!-- Übungs-Quizze im Verlauf/Kompetenz speichern -->
 <script src="paare-finden.js?v=20261203b"></script>  <!-- Üben: Paare finden (Fachbegriff ↔ Situation) -->
 <script src="woerni-texte-daten.js?v=20261126a"></script>  <!-- Änderungen der Meisterin an Wörni-Texten (lerntool_daten) -->
@@ -367,7 +368,7 @@ body.mit-leiste .leiste{display:flex}
     <span class="st-wh-los">Ansehen →</span>
   </a>
 
-  <a class="st-wh" id="st-wh" hidden href="https://mirjamwalenta-a11y.github.io/lernquiz.greathairday/lernquiz.html?v=20261204a#wiederholen">
+  <a class="st-wh" id="st-wh" hidden href="https://mirjamwalenta-a11y.github.io/lernquiz.greathairday/lernquiz.html?v=20261205a#wiederholen">
     <span class="st-wh-ic">🔁</span>
     <span class="st-wh-text"><b id="st-wh-titel"></b><small>Was du noch nicht sicher wusstest – kurz wiederholen</small></span>
     <span class="st-wh-los">Los →</span>
@@ -394,7 +395,7 @@ body.mit-leiste .leiste{display:flex}
     <button class="st-stat" onclick="zeige('progress')"><b id="st-n-offen">–</b><small id="st-l-offen">Themen noch offen</small></button>
   </div>
   <div class="st-hinweis" id="st-login-hinweis" style="display:none">
-    Im <a href="https://mirjamwalenta-a11y.github.io/lernquiz.greathairday/lernquiz.html?v=20261204a">Lernquiz einloggen</a>, dann siehst du hier deinen Lernstand.
+    Im <a href="https://mirjamwalenta-a11y.github.io/lernquiz.greathairday/lernquiz.html?v=20261205a">Lernquiz einloggen</a>, dann siehst du hier deinen Lernstand.
   </div>
 
   <div class="st-gruppe">
@@ -418,7 +419,7 @@ body.mit-leiste .leiste{display:flex}
   <div class="ww-platz" id="ww-b-ueben"></div>  <!-- Wörni: womit fängst du an? (woerni-weg.js) -->
   <div class="st-grid">
     <button class="st-kachel st-breit" onclick="lfOeffnen()"><div class="st-ic">📚</div><div><div class="st-t">Aus Fehlern lernen</div><div class="st-d">Echte Situationen aus dem Salon – was würdest du tun?</div></div></button>
-    <button class="st-kachel" onclick="window.location.href='https://mirjamwalenta-a11y.github.io/lernquiz.greathairday/lernquiz.html?v=20261204a'"><div class="st-ic">❓</div><div class="st-t">Quiz</div><div class="st-d">Schnell-Check oder Lerneinheit</div></button>
+    <button class="st-kachel" onclick="window.location.href='https://mirjamwalenta-a11y.github.io/lernquiz.greathairday/lernquiz.html?v=20261205a'"><div class="st-ic">❓</div><div class="st-t">Quiz</div><div class="st-d">Schnell-Check oder Lerneinheit</div></button>
     <button class="st-kachel" onclick="zeige('quiz')"><div class="st-ic">🎯</div><div class="st-t">Themen-Quiz</div><div class="st-d">Ein Thema gezielt üben</div></button>
     <button class="st-kachel st-breit" onclick="stWiederholenOeffnen()"><div class="st-ic">🔁</div><div><div class="st-t">Wiederholen</div><div class="st-d" id="st-wdh-desc">Was noch wackelt</div></div></button>
     <button class="st-kachel st-breit" onclick="paareOeffnen()"><div class="st-ic">🧩</div><div><div class="st-t">Paare finden</div><div class="st-d">Fachbegriff und Situation aus dem Salon zusammenbringen</div></div></button>
@@ -949,7 +950,7 @@ body.mit-leiste .leiste{display:flex}
 </div>
 
 <div id="p-admin" class="page">
-  <a class="back-btn" href="https://mirjamwalenta-a11y.github.io/lernquiz.greathairday/lernquiz.html?v=20261204a" style="display:inline-block;text-decoration:none">&#8592; Meisterin-Bereich im Lernquiz</a>
+  <a class="back-btn" href="https://mirjamwalenta-a11y.github.io/lernquiz.greathairday/lernquiz.html?v=20261205a" style="display:inline-block;text-decoration:none">&#8592; Meisterin-Bereich im Lernquiz</a>
   <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:4px">
     <div><div class="tag">Admin</div><h1 style="margin-bottom:0">Admin-Bereich</h1></div>
     <button onclick="adminLogout()" style="background:none;border:1.5px solid #E4DBC5;border-radius:6px;padding:6px 12px;font-size:12px;color:#6B6455;cursor:pointer;font-family:Poppins,system-ui">Abmelden</button>
@@ -4868,7 +4869,7 @@ var ST_WOCHENZIEL = 3;          // Standard, falls lehrlinge.wochenziel (noch) f
 function stWochenziel() { var z = ST.lehrling && parseInt(ST.lehrling.wochenziel, 10); return z >= 1 && z <= 7 ? z : ST_WOCHENZIEL; }
 var ST_SITZT_NACH_TAGEN = GHD_STAND.SITZT_NACH_TAGEN;
 var ST_LJ_KEY = 'lt_lehrjahr';
-var LQ_LOGIN = 'https://mirjamwalenta-a11y.github.io/lernquiz.greathairday/lernquiz.html?v=20261204a';
+var LQ_LOGIN = 'https://mirjamwalenta-a11y.github.io/lernquiz.greathairday/lernquiz.html?v=20261205a';
 // Hinweis, wenn kein Lehrling angemeldet ist: Meisterin → Meisterin-Bereich, sonst → Login
 function stOhneLehrling(text) {
   if (ST.meisterin) return 'Du bist als Meisterin angemeldet. Den Lernstand deiner Lehrlinge siehst du im <a href="' + LQ_LOGIN + '#meisterin">Meisterin-Bereich →</a>';
@@ -5219,7 +5220,7 @@ function stWiederholenOeffnen() {
         b.onclick = function(){ stThemaUeben(x.th); };
       } else {
         b.textContent = 'Im Lernquiz →';
-        b.onclick = function(){ window.location.href = 'https://mirjamwalenta-a11y.github.io/lernquiz.greathairday/lernquiz.html?v=20261204a'; };
+        b.onclick = function(){ window.location.href = 'https://mirjamwalenta-a11y.github.io/lernquiz.greathairday/lernquiz.html?v=20261205a'; };
       }
       el.appendChild(txt); el.appendChild(b);
       box.appendChild(el);
@@ -5254,7 +5255,7 @@ function stLeiste(seite) {
 // Plan: docs/kompetenz-landkarte-v2.md
 // Liest nur eigene Daten des Lehrlings (kompetenz, praxis_eintraege,
 // pruefgespraeche, farb_plaene) – was gelesen werden darf, regelt die RLS.
-var LK = {praxis: [], gespraeche: [], geladenFuer: null, team: null};
+var LK = {praxis: [], gespraeche: [], geladenFuer: null, team: null, bedarf: null, soll: {}};
 var LK_STAND = {
   bestaetigt: {cls:'lk-sitzt',    text:'✓ bestätigt',         leg:'bestätigt'},
   salon:      {cls:'lk-wartet',   text:'● im Salon gemacht',  leg:'auf dem Weg'},
@@ -5380,6 +5381,30 @@ function lkZeichnen() {
     box.appendChild(n);
   }
 
+  // Was der Salon braucht (Bedarfsliste): eigener Stand, eigene Sollzeit,
+  // fürs Team nur Zahlen (ab 2 Lehrlingen). Rechnung: leistung-stand.js
+  if (LK.bedarf && LK.bedarf.length && window.GHD_LEISTUNG) {
+    var bw = lkEl('div', 'st-gruppe');
+    bw.appendChild(lkEl('div', 'label', 'Was der Salon braucht'));
+    var bk = lkEl('div', 'lk-gesamt');
+    LK.bedarf.forEach(function(b, i){
+      var r = GHD_LEISTUNG.leistungStand(b, {gespraeche: LK.gespraeche, soll: LK.soll[b.id] || null, kompetenzen: alle});
+      var zl = lkEl('div', 'lk-gesamt-zeile');
+      if (i) zl.style.marginTop = '10px';
+      zl.appendChild(lkEl('b', null, (r.erreicht ? '✓ ' : '') + b.leistung));
+      if (b.lehrlinge >= 2) zl.appendChild(lkEl('span', null, 'Team: ' + b.erreicht + ' von ' + b.lehrlinge));
+      bk.appendChild(zl);
+      var t = [r.text];
+      if (b.mit_zeit && LK.soll[b.id]) t.push('Deine Sollzeit: ' + LK.soll[b.id] + ' Min.');
+      var lg = lkEl('div', 'lk-legende'), sp = lkEl('span', r.erreicht ? 'lk-sitzt' : r.nahDran ? 'lk-wackelt' : 'lk-offen');
+      sp.appendChild(lkEl('i', 'lk-punkt')); sp.appendChild(document.createTextNode(t.join(' · ')));
+      lg.appendChild(sp); bk.appendChild(lg);
+    });
+    bk.appendChild(lkEl('div', 'lk-legende', 'Erreicht = beim Praxis-Check genau und in deiner Sollzeit. Genauigkeit geht vor Tempo.'));
+    bw.appendChild(bk);
+    box.appendChild(bw);
+  }
+
   // Felder nach Gruppen
   LK_GRUPPEN.forEach(function(gr){
     var w = lkEl('div', 'st-gruppe');
@@ -5410,6 +5435,18 @@ async function lkDatenLaden() {
     LK.team = null;
     if (!tr.error && tr.data && tr.data.length) { LK.team = {}; tr.data.forEach(function(z){ LK.team[z.kompetenz_id] = z; }); }
   } catch (e) { LK.team = null; }
+  // Bedarfsliste des Salons und eigene Sollzeiten (supabase/20261205_bedarf_sollzeiten.sql).
+  // salon_bedarf enthält nur Leistungen und Summen, keine Namen; sollzeiten
+  // liefert per RLS nur die eigenen Zeilen. Ohne Migration bzw. offline: kein Block.
+  try {
+    var br = await Promise.all([
+      sb2.from('salon_bedarf').select('*').order('reihenfolge').order('erstellt_am'),
+      sb2.from('sollzeiten').select('bedarf_id,minuten').eq('lehrling_id', id)
+    ]);
+    LK.bedarf = br[0].error ? null : (br[0].data || []);
+    LK.soll = {};
+    if (!br[1].error) (br[1].data || []).forEach(function(z){ LK.soll[z.bedarf_id] = z.minuten; });
+  } catch (e) { LK.bedarf = null; }
   LK.geladenFuer = id;
 }
 
@@ -5422,7 +5459,7 @@ async function lkLaden() {
 function lkUeben(th) {
   lkSchliessen();
   if ((FRAGEN[th] || []).length) stThemaUeben(th);
-  else window.location.href = 'https://mirjamwalenta-a11y.github.io/lernquiz.greathairday/lernquiz.html?v=20261204a';
+  else window.location.href = 'https://mirjamwalenta-a11y.github.io/lernquiz.greathairday/lernquiz.html?v=20261205a';
 }
 
 function lkTipp(th) {
