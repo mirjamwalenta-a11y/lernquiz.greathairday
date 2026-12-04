@@ -432,7 +432,7 @@
       if (!el) return;
       var i = impuls(p), self = this;
       // Oben die ganze Figur: Wörni begrüßt mit offenen Armen
-      var html = '<img src="' + WB + 'erfreut-ganz.webp" alt="Wörni breitet zur Begrüßung die Arme aus" width="433" height="560" style="display:block;width:150px;height:auto;margin:0 auto 12px">';
+      var html = '<img src="' + WB + 'erfreut-ganz.webp" alt="Wörni winkt zur Begrüßung" width="234" height="560" style="display:block;width:150px;height:auto;margin:0 auto 12px">';
       if (!vorgestellt()) {
         html += '<div class="card" style="padding:14px"><div class="nav-title" style="margin-bottom:6px">' + esc(VORSTELLUNG.t) + '</div>' +
           VORSTELLUNG.x.map(function (a) { return wZeile(esc(a), false); }).join('') + modulKnopf('regeln') + '</div>';
