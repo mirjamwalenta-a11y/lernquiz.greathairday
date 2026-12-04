@@ -36,7 +36,7 @@
 
     {id:'pflege', name:'Pflege & Kopfmassage',
      themen:['Kopfhautpflege','Pflegeprodukte & Wirkstoffe'],
-     module:[], anwenden:null, praxis:['Haarwäsche & Kopfmassage'], praxisCheck:['waesche']},
+     module:[], anwenden:null, praxis:['Haarwäsche & Kopfmassage'], praxisCheck:['waesche','kopfmassage']},
 
     {id:'werkzeug', name:'Werkzeug & Material',
      themen:['Werkzeugkunde'],

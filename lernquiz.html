@@ -15,7 +15,7 @@
 <script src="meisterin-rolle.js?v=20261108a"></script>  <!-- Meisterin-Rolle: Server-Prüfung, ohne Netz zuletzt bestätigter Stand -->
 <script src="lern-verlauf.js?v=20261115b"></script>  <!-- Zurück-Taste des Handys: Schritt für Schritt innerhalb der App -->
 <script src="lern-themen.js?v=20261107e"></script>
-<script src="kompetenzen.js?v=20261205a"></script>  <!-- Kompetenz-Landkarte V2: 18 Kompetenzen -->
+<script src="kompetenzen.js?v=20261205b"></script>  <!-- Kompetenz-Landkarte V2: 18 Kompetenzen -->
 <script src="kompetenz-stand.js?v=20261119a"></script>  <!-- gemeinsame Rechnung für Lernstand (Lehrling und Meisterin) -->
 <script src="leistung-stand.js?v=20261205a"></script>  <!-- Bedarfsliste: wann ist eine Leistung erreicht (Lehrling und Meisterin) -->
 <script src="salon-regeln.js?v=20261120a"></script>  <!-- Stand der Verhaltensregeln (Bestätigung im Meisterin-Bereich) -->
@@ -2728,7 +2728,7 @@ var BD_AMPEL={gedeckt:{f:'#5B8A4A',t:'gedeckt'},teilweise:{f:'#C4A830',t:'teilwe
 // Erste Bedarfsliste (Entscheidung der Inhaberin, 2026-12-04) – zum Übernehmen per Knopf
 var BD_VORSCHLAG=[
   {leistung:'Haare waschen',praxis_check:'waesche',kompetenz_id:'pflege',mit_zeit:true},
-  {leistung:'Kopfmassage',praxis_check:'waesche',kompetenz_id:'pflege',mit_zeit:true},
+  {leistung:'Kopfmassage',praxis_check:'kopfmassage',kompetenz_id:'pflege',mit_zeit:true},
   {leistung:'Hygiene',praxis_check:'hygiene',kompetenz_id:'hygiene',mit_zeit:false},
   {leistung:'Haare färben',praxis_check:'farbe',kompetenz_id:'farbe',mit_zeit:true},
   {leistung:'Strähnentechniken',praxis_check:'blond',kompetenz_id:'blond',mit_zeit:true}
@@ -4439,6 +4439,26 @@ var PX_BEHANDLUNGEN=[
     'Pflege und Handmassage',
     'Lack sauber aufgetragen (falls gewünscht)',
     'Arbeitsplatz gereinigt']},
+  // Kopfmassage nach den Griffen im Lern-Tool (lerntool.html, PMW_PHASEN):
+  // Basismassage, vitalisierend, beruhigend (Entscheidung der Inhaberin,
+  // 2026-12-04). Zusatzgriffe der Art, die nicht gemacht wurde, bleiben offen.
+  {id:'kopfmassage',name:'Kopfmassage',th:'Haarwäsche & Kopfmassage',
+   abschnitte:[[0,'Vorher'],[1,'Basismassage · die 4 Griffe in der richtigen Reihenfolge'],[5,'Vitalisierend · nur wenn gewählt'],[8,'Beruhigend · nur wenn gewählt'],[11,'Während der ganzen Massage']],punkte:[
+    'Kopfhaut angesehen: keine Massage bei Wunden, Entzündungen oder Kopfhauterkrankungen, nach Farbe oder Blondierung nur sehr sanft',
+    '1 Greifbewegung: obere Halswirbelsäule, 3 Druckpunkte je Seite, Hände im Wechsel, eine Hand stützt die Stirn',
+    '2 Kreisende Bewegungen: Finger steil aufgesetzt, vom Nacken bis zur Stirnkontur und zurück, gleichmäßig, 3×',
+    '3 Druckpunktmassage (Vier-Punkt-System): vom Nacken über Ohrkontur und Schläfen zur Stirnkontur, Druck langsam steigern, 3×',
+    '4 Ausstreichgriff: kreisend von der Stirn bis zum Nacken, Druck an den Nervenpunkten, über die Seitenstränge ausstreichen, kräftiger Griff an der Schulter, 3×',
+    '1a Anregend: mit allen Fingern stufenweise vom Nacken zum Oberkopf, der Daumen schiebt die Finger weiter',
+    '2a Klopfmassage: mit den Handkanten leicht federnd, zuerst Schultern, dann Hinterkopf, dann Vorderkopf von Ohr zu Ohr',
+    '3a Zickzack-Massage: mit den Fingerkuppen vom Nacken zum Oberkopf, Hände gegeneinander, Partie für Partie',
+    '1b Handflächen auflegen: an die Schläfen, über und hinter die Ohren, auf den Nacken, leicht kreisend, 3×',
+    '2b Druckmassage zur Kontur: mit den Fingerkuppen vom Oberkopf zu den Konturen, 3 Druckpunkte zu den Ohren, 4 zum Nacken, endet im Nacken',
+    '3b Streichmassage: mit der ganzen Handfläche von der Stirn zum Nacken, in Wellen die Kontur einbeziehen, zu den Schultern ausstreichen',
+    'Reihenfolge eingehalten: bei vitalisierend oder beruhigend nach jeder Basis-Phase der passende Zusatzgriff, Abschluss mit dem Ausstreichgriff',
+    'Mit den Fingerkuppen gearbeitet, nie mit den Fingernägeln',
+    'Fließend übergegangen, nicht abrupt abgebrochen',
+    'Nach dem Druck gefragt und ihn angepasst']},
   // Hygiene nach der Salon-Checkliste (Morgens, Untertags, Abends). Nur in der
   // Praxis prüfbar, ohne Zeitmessung (zählt nur Genauigkeit). Die Punkte
   // stammen aus der Checkliste der Inhaberin (2026-12-04).
