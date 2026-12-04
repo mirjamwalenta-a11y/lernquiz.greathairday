@@ -14,7 +14,7 @@
 <style>
 :root{
   --bg:#F8F4EA; --surface:#FFFFFF; --surface-2:#F0E9D8; --ink:#211D17; --muted:#6B6455; --line:#E4DBC5;
-  --accent:#896C32; --accent-ink:#FFFFFF; --accent-soft:#F3EBD9; --copper:#896C32;
+  --accent:#896C32;--accent-text:#806530; --accent-ink:#FFFFFF; --accent-soft:#F3EBD9; --copper:#896C32;
   --good:#896C32; --good-soft:#F3EBD9; --warn:#B4602A; --warn-soft:#FBEDE3; --bad:#C44030; --bad-soft:#FDECEA;
   --shadow:none;
   --f-display:Poppins,system-ui,-apple-system,"Segoe UI",sans-serif;
@@ -53,7 +53,7 @@ nav.tabs svg{width:20px;height:20px;flex:none}
 .profile-chip .av{width:22px;height:22px;border-radius:50%;background:var(--accent);color:var(--accent-ink);display:grid;place-items:center;font-size:.75rem;flex:none}
 
 main{padding-block:24px 40px;display:flex;flex-direction:column;gap:28px}
-.eyebrow{text-transform:uppercase;letter-spacing:1.5px;font-size:10px;font-weight:700;color:var(--accent)}
+.eyebrow{text-transform:uppercase;letter-spacing:1.5px;font-size:10px;font-weight:700;color:var(--accent-text)}
 .lead{color:var(--muted);max-width:62ch}
 .stack{display:flex;flex-direction:column;gap:12px}
 .row{display:flex;gap:12px;flex-wrap:wrap;align-items:center}
@@ -69,7 +69,7 @@ main{padding-block:24px 40px;display:flex;flex-direction:column;gap:28px}
 .btn:hover{border-color:var(--accent)}
 .btn.primary{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
 .btn.primary:hover{filter:brightness(1.08)}
-.btn.ghost{background:none;border-color:transparent;color:var(--accent);padding-inline:8px}
+.btn.ghost{background:none;border-color:transparent;color:var(--accent-text);padding-inline:8px}
 .btn.danger{color:var(--bad);border-color:var(--bad)}
 .btn.block{width:100%}
 .btn:disabled{opacity:.5;cursor:not-allowed}
@@ -259,17 +259,17 @@ footer{padding-block:0 32px;color:var(--muted);font-size:.8rem}
   .answers button{transition:border-color .15s,background .15s}
 }
 </style>
-<link rel="stylesheet" href="lern-stil.css?v=20261107g">  <!-- gemeinsames Aussehen der Lern-Seiten -->
+<link rel="stylesheet" href="lern-stil.css?v=20261203b">  <!-- gemeinsames Aussehen der Lern-Seiten -->
 
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<script src="quiz-verlauf.js?v=20261115"></script>
+<script src="lib/supabase-2.120.0.js"></script>
+<script src="quiz-verlauf.js?v=20261203b"></script>
 <script src="meisterin-rolle.js?v=20261108a"></script>  <!-- Meisterin-Rolle (Server-Prüfung): blendet „Text bearbeiten“ beim Technikkopf 2027 ein -->  <!-- Quiz-Ergebnis im Verlauf/Kompetenz des Lehrlings speichern -->
 <script src="https://mirjamwalenta-a11y.github.io/abwesenheiten-ghd/ghd-offline.js" data-schluessel="en_meisterin,m_eingeloggt"></script>  <!-- offline nutzbar: Service Worker, gemerkte Daten, Nachsync -->
 </head>
 <body>
 <header class="top">
   <div class="wrap">
-    <a class="back-link" href="lerntool.html?v=20261125a">← Lern-Tool</a>
+    <a class="back-link" href="lerntool.html?v=20261203c">← Lern-Tool</a>
     <nav class="tabs" id="tabs" aria-label="Bereiche"></nav>
     <button class="profile-chip" id="profileChip" data-a="profiles" aria-label="Lernprofil wechseln"></button>
   </div>
@@ -285,7 +285,7 @@ footer{padding-block:0 32px;color:var(--muted);font-size:.8rem}
    INHALTE: Prüfungsteile (eigene Formulierung, orientiert an den Prüfungsanforderungen)
    ============================================================ */
 const PARTS = [
- { id:'technik', tools:[['Umformung: Wicklertechniken','Dauerwelle Schritt für Schritt: Abteilen, Wickeln, Fehler erkennen','umformung.html?v=20261125a#wickler'],['Umformung: Fehler-Detektiv','Typische Wickelfehler finden und begründen','umformung.html?v=20261125a#fehler'],['Umformung: Chemie-Labor','Was beim Wellen und Fixieren im Haar passiert','umformung.html?v=20261125a#chemie']], name:'Technikkopf', min:30, model:'am Technikkopf nach Mustervorlage',
+ { id:'technik', tools:[['Umformung: Wicklertechniken','Dauerwelle Schritt für Schritt: Abteilen, Wickeln, Fehler erkennen','umformung.html?v=20261203c#wickler'],['Umformung: Fehler-Detektiv','Typische Wickelfehler finden und begründen','umformung.html?v=20261203c#fehler'],['Umformung: Chemie-Labor','Was beim Wellen und Fixieren im Haar passiert','umformung.html?v=20261203c#chemie']], name:'Technikkopf', min:30, model:'am Technikkopf nach Mustervorlage',
    intro:'Drei handgelegte Wasserwellen, zehn Papilloten in Wellenform, zehn Dauerwellwickler und mindestens 7 Wasserwellwickler (die Anzahl darf je nach Größe des Technikkopfs variieren). Das Ergebnis soll der Mustervorlage möglichst genau entsprechen: Seiten, Anzahl und Lage sind vorgegeben.',
    sections:[
     { id:'ges', name:'Gesamtbild wie Mustervorlage', crit:['Oberkopf und rechte Kopfseite (von der Puppe aus gesehen): mindestens 3 handgelegte Wasserwellen','Linke Kopfseite: 10 Papilloten in Wellenform, in Reihen','Hinterkopf links: 10 Dauerwellwickler','Hinterkopf rechts: mindestens 7 Wasserwellwickler (je nach Größe des Technikkopfs auch mehr)','Ergebnis entspricht möglichst genau der Mustervorlage, aus allen 4 Ansichten'] },
@@ -305,7 +305,7 @@ const PARTS = [
    plan:[['3 Wasserwellen','ca. 9 Min.'],['10 Papilloten','ca. 6 Min.'],['10 Dauerwellwickler','ca. 8 Min.'],['Mind. 7 Wasserwellwickler','ca. 5 Min.'],['Kontrolle, Clips und Kämme entfernen','ca. 2 Min.']],
    achtung:['Von der Mustervorlage abgewichen: Seiten, Anzahl und Lage sind fest vorgegeben','Wasserwellwickler vergessen: neu sind mindestens 7 Stück dabei','Nur noch 30 Minuten für alle vier Techniken: auf Zeit üben','Wellenkämme und Clips noch drin: vor der Bewertung alle entfernen','Zu viel Stylingprodukt: nur sparsam verwenden','Bei den Wicklern umgeknickte Spitzen oder Schlaufen','Weniger als 3 Wellen gelegt']
  },
- { id:'schoen', tools:[['Make-up-Labor','Tages-Make-up selbst schminken, auch auf Zeit (13 Min.)','makeup.html?v=20261130b#labor'],['Augenbrauen formen','Brauen ausmessen und passend zur Gesichtsform formen','makeup.html?v=20261130b#brauen'],['Finde den Fehler','Make-up-Fehler erkennen, die bei der Prüfung Punkte kosten','makeup.html?v=20261130b#fehler'],['Make-up-Farben zum Farbtyp','Welche Lid-, Lippen- und Rougefarben passen','farbtyp.html?v=20261121a#makeup']], name:'Schönheitspflege', min:45, model:'am mitgebrachten Damenmodell',
+ { id:'schoen', tools:[['Make-up-Labor','Tages-Make-up selbst schminken, auch auf Zeit (13 Min.)','makeup.html?v=20261203c#labor'],['Augenbrauen formen','Brauen ausmessen und passend zur Gesichtsform formen','makeup.html?v=20261203c#brauen'],['Finde den Fehler','Make-up-Fehler erkennen, die bei der Prüfung Punkte kosten','makeup.html?v=20261203c#fehler'],['Make-up-Farben zum Farbtyp','Welche Lid-, Lippen- und Rougefarben passen','farbtyp.html?v=20261203c#makeup']], name:'Schönheitspflege', min:45, model:'am mitgebrachten Damenmodell',
    intro:'Hautanalyse und Reinigungsmassage anhand des Hautbeurteilungsblatts, Augenbrauen formen (alle Techniken erlaubt), Brauen und Wimpern färben und ein typgerechtes, gut sichtbares Tages-Make-up. Das Hautbeurteilungsblatt (Technikblatt 1) muss vollständig ausgefüllt mitgebracht werden.',
    sections:[
     { id:'rm', name:'Reinigungsmassage', crit:['Arbeitsplatz sauber, ordentlich und hygienisch','Selbst vorbereitet: Hände gewaschen, Ringe und Armbänder abgelegt','Saubere Handtücher, Stirnband und Kompressen bereitgelegt','Hauttyp richtig erkannt','Hautarten und Anomalien und ihre Behandlung bekannt','Gesicht mit Produkten passend zum Hauttyp gereinigt','Reinigungsmilch mit Kompressen fachgerecht abgenommen','Massage passt zur Haut: anregend oder beruhigend','Griffe in der richtigen Reihenfolge, ruhig und ohne Hektik','Keine Produktreste auf der Haut'] },
@@ -325,7 +325,7 @@ const PARTS = [
    fehler:[['Ohne Stirnband gearbeitet','Die Haare werden schmutzig'],['Produkt mit den Fingern direkt aus dem Tiegel genommen','Nicht hygienisch'],['Hautdiagnose fehlt oder ist lückenhaft',''],['Kompressen zu heiß, zu kalt, zu nass oder zu trocken',''],['Produktreste auf der Haut vergessen',''],['Massagegriffe falsch oder zu hektisch',''],['Make-up: Foundation im falschen Farbton',''],['Make-up insgesamt zu dunkel oder zu hell',''],['Übergänge nicht verblendet','Das Gesicht wirkt wie eine Maske'],['Augen-Make-up zu dunkel oder ungenau',''],['Lippen ungenau oder über die Kontur gemalt',''],['Farben passen nicht zusammen','zu Typ, Kleidung und Anlass'],['Produkte unhygienisch verwendet','']],
    achtung:['Brauen oder Wimpern am Modell schon vorher bearbeitet: Punkteabzug','Piercings und Permanent Make-up beim Modell sind nicht erlaubt','Modell ungeschminkt mitbringen','Hautbeurteilungsblatt (Technikblatt 1) nicht vollständig ausgefüllt dabei','Nach dem Wimpernfärben Farbe auf der Haut geblieben']
  },
- { id:'nagel', tools:[['Werkzeugkunde: Pflege & Hygiene','Werkzeug richtig reinigen und desinfizieren','werkzeugkunde.html?v=20261116s#hygiene']], name:'Nagelpflege', min:20, model:'am Damenmodell (eine Hand)',
+ { id:'nagel', tools:[['Werkzeugkunde: Pflege & Hygiene','Werkzeug richtig reinigen und desinfizieren','werkzeugkunde.html?v=20261203c#hygiene']], name:'Nagelpflege', min:20, model:'am Damenmodell (eine Hand)',
    intro:'Komplette Maniküre an einer von der Kommission bestimmten Hand, Nagelhaut entfernen, Unterlack und gut sichtbarer farbiger Decklack, Nageldesign an 2 Fingern der manikürten Hand (freie Wahl, passend zum Themenschwerpunkt). Dafür hast du nur noch ca. 20 Minuten.',
    sections:[
     { id:'ma', name:'Maniküre', crit:['Handmassage an der Hand, die nicht manikürt wird (z. B. während der Lack trocknet)','Werkzeug und Wäsche einwandfrei sauber, Wasserbad vorbereitet','Nägel gleichmäßig und in schöner Form gefeilt','Nagelhaut zurückgeschoben und gelöst','Nagelhaut fachlich richtig entfernt','Kleine Verletzungen, falls nötig, richtig versorgt'] },
@@ -339,7 +339,7 @@ const PARTS = [
    plan:[['Vorbereitung, alten Lack entfernen','ca. 2 Min.'],['Feilen, Wasserbad, Nagelhaut','ca. 8 Min.'],['Unterlack und Decklack','ca. 4 Min.'],['Handmassage an der anderen Hand, während der Lack trocknet','ca. 2 Min.'],['Nageldesign 2 Finger + Überlack','ca. 4 Min.']],
    achtung:['Wer am Modell schon vorher gearbeitet hat, bekommt Punkte abgezogen','Die Kommission bestimmt, welche Hand manikürt wird: beide Hände üben','Werkzeug nicht sauber oder Wäsche nicht gewechselt','Nur noch 20 Minuten: den ganzen Ablauf mit Uhr üben','Modell: Nägel unlackiert und nicht zu kurz, keine Kunstnägel und keine vorbearbeiteten Nägel']
  },
- { id:'rasur', tools:[['Werkzeugkunde','Werkzeuge erkennen, Pflege und Hygiene','werkzeugkunde.html?v=20261116s#werkzeuge']], name:'Rasieren', min:30, model:'am mitgebrachten Modell',
+ { id:'rasur', tools:[['Werkzeugkunde','Werkzeuge erkennen, Pflege und Hygiene','werkzeugkunde.html?v=20261203c#werkzeuge']], name:'Rasieren', min:30, model:'am mitgebrachten Modell',
    intro:'Komplette Bartrasur mit Rasier- oder Klingenmesser inklusive Kompressen, danach Nachbehandlung mit Gesichtsmassage. Keine Bartformen wie z. B. Oberlippenbart.',
    sections:[
     { id:'vo', name:'Vorbereitung', crit:['Werkzeug, Material und Wäsche absolut sauber und hygienisch','Haut richtig vorbehandelt','Heiße Kompresse richtig aufgelegt, Nase und Mund frei','Fachgerecht eingeseift'] },
@@ -1156,7 +1156,7 @@ let delPending=null;
 function go(tab,extra){V=Object.assign({tab},extra||{});render();window.scrollTo(0,0);}
 
 function renderTabs(){$('#tabs').innerHTML=TABS.map(([id,l])=>`<button data-a="tab" data-t="${id}" ${V.tab===id?'aria-current="page"':''}>${ICONS[id]}<span>${l}</span></button>`).join('');
-  const p=activeProfile();const n=p.name||'Profil';$('#profileChip').innerHTML=`<span class="av">${esc(n.charAt(0).toUpperCase())}</span><span>${esc(n)}</span>`;}
+  const p=activeProfile();const n=p.name||'Profil';$('#profileChip').innerHTML=`<span class="av" aria-hidden="true">${esc(n.charAt(0).toUpperCase())}</span><span>${esc(n)}</span>`;$('#profileChip').setAttribute('aria-label',n+' – Lernprofil wechseln');}
 
 function render(){renderTabs();const m=$('#main');
   let h='';if(V.profiles)h+=profilesHTML();
@@ -1229,7 +1229,7 @@ function massageHTML(){return `<p class="lead">Die fünf Standard-Massagegriffe 
  <p class="small muted">Selbst gezeichnete Schemas. Die Zeichen zeigen die Art des Griffs: Pfeile = Streichen, Schlaufen = Kneten, Kreise = Friktion, Zickzack = Vibration, Punkte = Klopfen.</p>`;}
 /* Make-up-Labor (eigene Seite makeup.html) */
 function laborHTML(){return `<p class="lead">Im Make-up-Labor setzt du Highlighter, Contouring, Rouge und Lidschatten selbst – für jede Gesichtsform. So übst du das Tages-Make-up für die Schönheitspflege.</p>
- <div class="row"><button class="btn primary" onclick="location.href='makeup.html?v=20261130b#labor'">Make-up-Labor öffnen</button></div>`;}
+ <div class="row"><button class="btn primary" onclick="location.href='makeup.html?v=20261203c#labor'">Make-up-Labor öffnen</button></div>`;}
 /* Nagel-Schemas: Seitenansicht und Vorderansicht, beschriftet.
    Einträge: [Index in NAGELTEILE, Punkt x, y, Beschriftung x, y, Ausrichtung]. hi = Index: nur dieser Teil markiert (Abfrage) */
 const NAGEL_KURZ=['Nagelplatte','Nagelbett','Nagelwurzel (Matrix)','Nagelmond','Nagelhaut','Freier Nagelrand','Nagelsaum','Nagelfalz','Nagelwall','Fingerknochen'];
@@ -1520,8 +1520,8 @@ render();
 </script>
 <script src="lern-leiste.js?v=20261121w" defer></script>  <!-- Leiste unten: Heute, Üben, Praxis, Fortschritt -->
 <script src="vorlesen.js?v=20261116c" data-ziele=".quiz > .q | .quiz .answers button ; .quiz .explain ; .quiz .model" defer></script>  <!-- 🔊 Vorlesen: Frage, Antworten, Erklärung -->
-<script src="fachbegriffe.js?v=20261118a" data-ziele=".quiz > .q ; .quiz .explain ; .quiz .model" data-unter=".quiz > .q" defer></script>  <!-- 📖 Fachbegriffe antippen: Erklärung + Übersetzung -->
-<script src="rechtliches-fuss.js?v=20261115" defer></script>  <!-- Links: Impressum, Datenschutz, Nutzungsbedingungen -->
+<script src="fachbegriffe.js?v=20261203b" data-ziele=".quiz > .q ; .quiz .explain ; .quiz .model" data-unter=".quiz > .q" defer></script>  <!-- 📖 Fachbegriffe antippen: Erklärung + Übersetzung -->
+<script src="rechtliches-fuss.js?v=20261203b" defer></script>  <!-- Links: Impressum, Datenschutz, Nutzungsbedingungen -->
 <script src="lernzeit.js?v=20261130a" data-bereich="zwischenpruefung" defer></script>  <!-- Lernzeit: aktive Minuten für die Teilnahmebestätigung (supabase/20261130_lernzeit.sql) -->
 </body>
 </html>

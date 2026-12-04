@@ -17,7 +17,7 @@
 <style>
 :root{
   --bg:#F8F4EA; --surface:#FFFFFF; --surface-2:#F0E9D8; --ink:#211D17; --muted:#6B6455; --line:#E4DBC5;
-  --accent:#896C32; --accent-soft:#F3EBD9; --accent-ink:#FFFFFF; --warn:#B8336A; --warn-soft:#FBEFF4;
+  --accent:#896C32;--accent-text:#806530; --accent-soft:#F3EBD9; --accent-ink:#FFFFFF; --warn:#B8336A; --warn-soft:#FBEFF4;
   --mono:ui-monospace,"SFMono-Regular",Menlo,Consolas,monospace;
   color-scheme:light;
 }
@@ -32,7 +32,7 @@ h1{font-size:clamp(1.7rem,4.5vw,2.4rem);font-weight:600}
 h2{font-size:clamp(1.3rem,3vw,1.7rem);font-weight:600}
 h3{font-size:1.08rem;font-weight:600}
 p{margin:0;max-width:65ch}
-.tag{font-size:10px;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;color:var(--accent)}
+.tag{font-size:10px;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;color:var(--accent-text)}
 .muted{color:var(--muted)}
 header.top{padding-block:20px 18px;display:grid;gap:8px}
 .back-link{justify-self:start;color:var(--muted);font-size:13px;text-decoration:none}
@@ -55,7 +55,7 @@ button:focus-visible,a:focus-visible,input:focus-visible{outline:2px solid var(-
 .tool{appearance:none;hyphens:auto;overflow-wrap:anywhere;background:var(--surface);border:1.5px solid var(--line);border-radius:8px;padding:10px 8px 12px;display:grid;justify-items:center;gap:6px;cursor:pointer;font:600 13px Poppins,system-ui;color:var(--ink);text-align:center}
 .tip{background:var(--accent-soft);border:1px solid var(--accent);border-radius:8px;padding:10px 12px;font-size:14px}
 .btn{appearance:none;border:1px solid var(--accent);background:var(--accent);color:#fff;font:600 14px Poppins,system-ui;padding:10px 16px;border-radius:6px;cursor:pointer}
-.btn.ghost{background:transparent;color:var(--accent)}
+.btn.ghost{background:transparent;color:var(--accent-text)}
 .game-opts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
 @media (max-width:480px){.game-opts{grid-template-columns:minmax(0,1fr)}}
 .game-opts button{appearance:none;border:1.5px solid var(--line);background:#fff;color:var(--ink);font:600 14px Poppins,system-ui;padding:12px 10px;border-radius:8px;cursor:pointer}
@@ -93,12 +93,12 @@ ol.ablauf li::marker{color:var(--accent);font-weight:700}
 .q .why{font-size:13px;color:var(--muted)}
 .score{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
 .score .num{font:600 1.5rem var(--mono);color:var(--accent)}
-footer{padding-block:40px 36px;color:#9A9180;font-size:12px;text-align:center}
+footer{padding-block:40px 36px;color:#6B6455;font-size:12px;text-align:center}
 </style>
-<link rel="stylesheet" href="lern-stil.css?v=20261107g">  <!-- gemeinsames Aussehen der Lern-Seiten -->
+<link rel="stylesheet" href="lern-stil.css?v=20261203b">  <!-- gemeinsames Aussehen der Lern-Seiten -->
 
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<script src="quiz-verlauf.js?v=20261115"></script>  <!-- Quiz-Ergebnis im Verlauf/Kompetenz des Lehrlings speichern -->
+<script src="lib/supabase-2.120.0.js"></script>
+<script src="quiz-verlauf.js?v=20261203b"></script>  <!-- Quiz-Ergebnis im Verlauf/Kompetenz des Lehrlings speichern -->
 <script src="https://mirjamwalenta-a11y.github.io/abwesenheiten-ghd/ghd-offline.js" data-schluessel="en_meisterin,m_eingeloggt"></script>  <!-- offline nutzbar: Service Worker, gemerkte Daten, Nachsync -->
 <link rel="apple-touch-icon" href="https://mirjamwalenta-a11y.github.io/abwesenheiten-ghd/icon-512.png">
 </head>
@@ -106,7 +106,7 @@ footer{padding-block:40px 36px;color:#9A9180;font-size:12px;text-align:center}
 
 <div class="wrap">
   <header class="top">
-    <a class="back-link" href="lerntool.html?v=20261125a">← Lern-Tool</a>
+    <a class="back-link" href="lerntool.html?v=20261203c">← Lern-Tool</a>
     <span class="tag">greathairday · Zusatzmodul · ab 2. Lehrjahr</span>
     <h1>Social Media für den Salon 📱</h1>
     <p>Gute Fotos, kurze Videos und Texte für den Salon-Auftritt vorbereiten: rechtlich sauber und so, dass sie nach unserem Salon klingen. Du schlägst vor, die Meisterin gibt frei und postet.</p>
@@ -286,9 +286,9 @@ renderQuiz();
 })();
 </script>
 <script src="lern-leiste.js?v=20261121w" data-aktiv="praxis" defer></script>  <!-- Leiste unten: Heute, Üben, Praxis, Fortschritt -->
-<script src="fachbegriffe.js?v=20261118a" data-ziele="p ; li ; td ; dd ; .tip ; .wichtig ; .warnbox ; .meldung ; .auftrag ; .bg-aufl ; .bg-hinweis ; .callout ; .note ; .merksatz" data-gruppe="section, article, .panel, .card, .b, .page" data-max="3" data-unter="section.block > header > p:last-of-type | section.block" defer></script>  <!-- 📖 Fachbegriffe antippen: Erklärung + Übersetzung -->
+<script src="fachbegriffe.js?v=20261203b" data-ziele="p ; li ; td ; dd ; .tip ; .wichtig ; .warnbox ; .meldung ; .auftrag ; .bg-aufl ; .bg-hinweis ; .callout ; .note ; .merksatz" data-gruppe="section, article, .panel, .card, .b, .page" data-max="3" data-unter="section.block > header > p:last-of-type | section.block" defer></script>  <!-- 📖 Fachbegriffe antippen: Erklärung + Übersetzung -->
 <script src="vorlesen.js?v=20261116c" data-ziele="section.block > header h2 | ~ p ; article.panel ; .meldung ; .bg-aufl ; .tip ; .wichtig ; .warnbox" defer></script>  <!-- 🔊 Vorlesen pro Abschnitt -->
-<script src="rechtliches-fuss.js?v=20261115" defer></script>  <!-- Links: Impressum, Datenschutz, Nutzungsbedingungen -->
+<script src="rechtliches-fuss.js?v=20261203b" defer></script>  <!-- Links: Impressum, Datenschutz, Nutzungsbedingungen -->
 <script src="lernzeit.js?v=20261130a" data-bereich="social-media" defer></script>  <!-- Lernzeit: aktive Minuten für die Teilnahmebestätigung (supabase/20261130_lernzeit.sql) -->
 </body>
 </html>

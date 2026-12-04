@@ -54,9 +54,9 @@
       if (!c) throw new Error('Kein Supabase');
       var s = await c.auth.getSession();
       var user = s.data && s.data.session ? s.data.session.user : null;
-      if (!user) { hinweis(elId, 'Nicht im Verlauf gespeichert – bitte im Lernquiz einloggen.', '#9A9188'); return false; }
+      if (!user) { hinweis(elId, 'Nicht im Verlauf gespeichert – bitte im Lernquiz einloggen.', '#6B6455'); return false; }
       var l = await c.from('lehrlinge').select('id,lehrjahr').eq('user_id', user.id).maybeSingle();
-      if (!l.data) { hinweis(elId, 'Nicht im Verlauf gespeichert – kein Lehrlings-Login.', '#9A9188'); return false; }
+      if (!l.data) { hinweis(elId, 'Nicht im Verlauf gespeichert – kein Lehrlings-Login.', '#6B6455'); return false; }
       var lid = l.data.id;
 
       var runde = {}, ok = 0, schwach = [];

@@ -127,7 +127,7 @@
       '<div style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:6px">' +
         knoepfe.map(function (k) { return '<button type="button" class="btn-toggle' + (k[0] === wahlThema ? ' ak' : '') + '" data-pt="' + k[0] + '">' + esc(k[1]) + '</button>'; }).join('') +
       '</div>' +
-      '<div style="font-size:11px;color:#9A9180;margin-bottom:14px">Tipp: „Gemischt“ bringt fürs Merken am meisten.</div>' +
+      '<div style="font-size:11px;color:#6B6455;margin-bottom:14px">Tipp: „Gemischt“ bringt fürs Merken am meisten.</div>' +
       '<button type="button" class="btn-primary" id="paare-los">Runde starten</button>';
     el().querySelectorAll('[data-pt]').forEach(function (b) { b.onclick = function () { wahlThema = b.getAttribute('data-pt'); start(); }; });
     document.getElementById('paare-los').onclick = neueRunde;

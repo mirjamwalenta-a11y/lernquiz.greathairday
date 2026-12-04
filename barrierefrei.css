@@ -1,0 +1,20 @@
+/* Barrierefreiheit (WCAG 2.1 AA, BaFG) für Seiten, die das noch nicht selbst regeln.
+   Verändert das normale Aussehen nicht und verwendet nur die vorhandene Akzentfarbe.
+   Einbinden NACH den eigenen Styles der Seite:
+     <link rel="stylesheet" href="barrierefrei.css?v=…">                          */
+
+/* Eingabefelder: Diese Seiten schalten den Fokusrahmen ab (outline:none).
+   Damit man sieht, wo man gerade tippt (WCAG 2.4.7), färbt sich der Rand
+   wie bei den PIN-Feldern in der Akzentfarbe. */
+input:focus, select:focus, textarea:focus{border-color:#896C32}
+
+/* Wer im Betriebssystem „Bewegung reduzieren“ eingestellt hat,
+   bekommt keine Animationen und Übergänge (WCAG 2.3.3). */
+@media (prefers-reduced-motion: reduce){
+  *, *::before, *::after{
+    animation-duration:.01ms !important;
+    animation-iteration-count:1 !important;
+    transition-duration:.01ms !important;
+    scroll-behavior:auto !important;
+  }
+}

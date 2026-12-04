@@ -12,14 +12,14 @@
 <meta name="description" content="Great Hair Day Academy – Das digitale Kompetenz- und Prüfungssystem für Lehrlinge im Friseurhandwerk">
 <link rel="stylesheet" href="fonts/poppins.css?v=20261112">  <!-- Schrift selbst gehostet, kein Google -->
 
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="lib/supabase-2.120.0.js"></script>
 <script src="meisterin-rolle.js?v=20261108a"></script>  <!-- Meisterin-Rolle: Server-Prüfung, ohne Netz zuletzt bestätigter Stand -->
 <script src="lern-verlauf.js?v=20261115b"></script>  <!-- Zurück-Taste des Handys: Schritt für Schritt innerhalb der App -->
 <script src="lern-themen.js?v=20261107e"></script>
 <script src="kompetenzen.js?v=20261130a"></script>  <!-- Kompetenz-Landkarte V2: 18 Kompetenzen -->
 <script src="kompetenz-stand.js?v=20261119a"></script>  <!-- gemeinsame Rechnung für Lernstand (Lehrling und Meisterin) -->
-<script src="quiz-verlauf.js?v=20261115"></script>  <!-- Übungs-Quizze im Verlauf/Kompetenz speichern -->
-<script src="paare-finden.js?v=20261126b"></script>  <!-- Üben: Paare finden (Fachbegriff ↔ Situation) -->
+<script src="quiz-verlauf.js?v=20261203b"></script>  <!-- Übungs-Quizze im Verlauf/Kompetenz speichern -->
+<script src="paare-finden.js?v=20261203b"></script>  <!-- Üben: Paare finden (Fachbegriff ↔ Situation) -->
 <script src="woerni-texte-daten.js?v=20261126a"></script>  <!-- Änderungen der Meisterin an Wörni-Texten (lerntool_daten) -->
 <script src="https://mirjamwalenta-a11y.github.io/abwesenheiten-ghd/ghd-offline.js" data-schluessel="en_meisterin,m_eingeloggt"></script>  <!-- offline nutzbar: Service Worker, gemerkte Daten, Nachsync -->
 <style>
@@ -61,12 +61,12 @@ textarea{resize:vertical}
 .opt-btn.fal{border-color:#C44030;background:#FDECEA;color:#C44030}
 .page{display:none}.page.ak{display:block}
 .back-btn{background:none;border:none;color:#6B6455;cursor:pointer;font-size:13px;padding:0;margin-bottom:12px}
-.tag{font-size:9px;letter-spacing:2px;text-transform:uppercase;color:#896C32;margin-bottom:4px}
+.tag{font-size:9px;letter-spacing:2px;text-transform:uppercase;color:#806530;margin-bottom:4px}
 h1{font-size:26px;font-weight:600;color:#211D17;margin-bottom:4px}
 .sub{color:#6B6455;font-size:14px;margin-bottom:20px}
 .lernplan-box{background:#2C2C2C;border-radius:8px;padding:16px;color:#F8F4EA;font-size:13px;line-height:1.7;white-space:pre-wrap}
 .fortschritt-tipps{background:#2C2C2C;border-radius:8px;padding:16px;color:#F8F4EA;font-size:13px;line-height:1.7;white-space:pre-wrap}
-.fuss{text-align:center;color:#D9CDAE;font-size:11px;margin-top:2rem}
+.fuss{text-align:center;color:#6B6455;font-size:11px;margin-top:2rem}
 /* ── Praxis-Module ── */
 .pm-modul{display:flex;align-items:center;gap:12px;margin-bottom:8px}
 .pm-modul:disabled{cursor:default;opacity:.55}
@@ -96,7 +96,7 @@ h1{font-size:26px;font-weight:600;color:#211D17;margin-bottom:4px}
 .pmt-chips .btn-toggle{font-size:12px;padding:7px 10px}
 .pmh-fotos{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 .pmh-fotos figure{margin:0}
-.pmh-fotos .ki-zeile{display:block;text-align:right;font:300 9px/1.3 system-ui,-apple-system,sans-serif;letter-spacing:.03em;color:#9A9188;margin-top:2px} /* Hochsteck-Fotos sind KI-generiert (AI Act) */
+.pmh-fotos .ki-zeile{display:block;text-align:right;font:300 9px/1.3 system-ui,-apple-system,sans-serif;letter-spacing:.03em;color:#6B6455;margin-top:2px} /* Hochsteck-Fotos sind KI-generiert (AI Act) */
 .pmh-fotos img{display:block;width:100%;aspect-ratio:4/5;object-fit:cover;object-position:center top;border-radius:8px;background:#E4DBC5}
 .pmh-fotos figcaption{font-size:12px;line-height:1.4;color:#2C2C2C;margin-top:6px}
 .pm-punkte{display:flex;gap:4px;margin-bottom:14px}
@@ -208,7 +208,7 @@ body.mit-leiste{padding-bottom:calc(84px + env(safe-area-inset-bottom,0px))}
 .pt-ok.wartet{color:#A08A20;background:#FDF6E3}
 .pt-notiz{display:block;font-size:11px;color:#6B6455;font-style:italic;margin-top:3px;font-weight:400}
 .pt-mnotiz{display:block;font-size:11px;color:#7A5E28;background:#F3EBD9;border-radius:6px;padding:4px 7px;margin-top:4px;font-weight:400}
-.pt-weg{background:none;border:none;color:#9A9188;font:11px Poppins,system-ui;text-decoration:underline;cursor:pointer;padding:0}
+.pt-weg{background:none;border:none;color:#6B6455;font:11px Poppins,system-ui;text-decoration:underline;cursor:pointer;padding:0}
 .pt-leer{font-size:12px;color:#6B6455;padding:6px 0;line-height:1.5}
 .pt-f label{display:block;font-size:10px;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;color:#6B6455;margin:14px 0 6px}
 .pt-f input,.pt-f select,.pt-f textarea{margin-bottom:6px;background:#fff}
@@ -217,7 +217,7 @@ body.mit-leiste{padding-bottom:calc(84px + env(safe-area-inset-bottom,0px))}
 .pt-dauer button{border:1px solid #D9CDAE;background:#fff;border-radius:8px;padding:9px 12px;font:600 13px Poppins,system-ui;color:#6B6455;cursor:pointer}
 .pt-dauer button.on{background:#896C32;border-color:#896C32;color:#fff}
 .pt-fehler{color:#C44030;font-size:13px;margin-top:6px}
-.pt-info{font-size:11px;color:#9A9188;margin-top:10px;line-height:1.45}
+.pt-info{font-size:11px;color:#6B6455;margin-top:10px;line-height:1.45}
 .st-heute{background:#896C32;color:#fff;border-radius:12px;padding:18px;margin-bottom:12px}
 .st-heute .label{color:#F3EBD9}
 .st-heute h2{font-size:18px;font-weight:600;margin:2px 0 4px;line-height:1.3}
@@ -313,6 +313,7 @@ body.mit-leiste .leiste{display:flex}
 .leiste button.ak{color:#896C32;font-weight:600}
 .leiste button.ak i{background:#F3EBD9}
 </style>
+<link rel="stylesheet" href="barrierefrei.css?v=20261203a">  <!-- Fokus sichtbar, Bewegung reduzieren -->
 </head>
 <body>
 <div class="wrap">
@@ -366,7 +367,7 @@ body.mit-leiste .leiste{display:flex}
     <span class="st-wh-los">Ansehen →</span>
   </a>
 
-  <a class="st-wh" id="st-wh" hidden href="https://mirjamwalenta-a11y.github.io/lernquiz.greathairday/lernquiz.html?v=20261125a#wiederholen">
+  <a class="st-wh" id="st-wh" hidden href="https://mirjamwalenta-a11y.github.io/lernquiz.greathairday/lernquiz.html?v=20261203c#wiederholen">
     <span class="st-wh-ic">🔁</span>
     <span class="st-wh-text"><b id="st-wh-titel"></b><small>Was du noch nicht sicher wusstest – kurz wiederholen</small></span>
     <span class="st-wh-los">Los →</span>
@@ -393,7 +394,7 @@ body.mit-leiste .leiste{display:flex}
     <button class="st-stat" onclick="zeige('progress')"><b id="st-n-offen">–</b><small id="st-l-offen">Themen noch offen</small></button>
   </div>
   <div class="st-hinweis" id="st-login-hinweis" style="display:none">
-    Im <a href="https://mirjamwalenta-a11y.github.io/lernquiz.greathairday/lernquiz.html?v=20261125a">Lernquiz einloggen</a>, dann siehst du hier deinen Lernstand.
+    Im <a href="https://mirjamwalenta-a11y.github.io/lernquiz.greathairday/lernquiz.html?v=20261203c">Lernquiz einloggen</a>, dann siehst du hier deinen Lernstand.
   </div>
 
   <div class="st-gruppe">
@@ -417,7 +418,7 @@ body.mit-leiste .leiste{display:flex}
   <div class="ww-platz" id="ww-b-ueben"></div>  <!-- Wörni: womit fängst du an? (woerni-weg.js) -->
   <div class="st-grid">
     <button class="st-kachel st-breit" onclick="lfOeffnen()"><div class="st-ic">📚</div><div><div class="st-t">Aus Fehlern lernen</div><div class="st-d">Echte Situationen aus dem Salon – was würdest du tun?</div></div></button>
-    <button class="st-kachel" onclick="window.location.href='https://mirjamwalenta-a11y.github.io/lernquiz.greathairday/lernquiz.html?v=20261125a'"><div class="st-ic">❓</div><div class="st-t">Quiz</div><div class="st-d">Schnell-Check oder Lerneinheit</div></button>
+    <button class="st-kachel" onclick="window.location.href='https://mirjamwalenta-a11y.github.io/lernquiz.greathairday/lernquiz.html?v=20261203c'"><div class="st-ic">❓</div><div class="st-t">Quiz</div><div class="st-d">Schnell-Check oder Lerneinheit</div></button>
     <button class="st-kachel" onclick="zeige('quiz')"><div class="st-ic">🎯</div><div class="st-t">Themen-Quiz</div><div class="st-d">Ein Thema gezielt üben</div></button>
     <button class="st-kachel st-breit" onclick="stWiederholenOeffnen()"><div class="st-ic">🔁</div><div><div class="st-t">Wiederholen</div><div class="st-d" id="st-wdh-desc">Was noch wackelt</div></div></button>
     <button class="st-kachel st-breit" onclick="paareOeffnen()"><div class="st-ic">🧩</div><div><div class="st-t">Paare finden</div><div class="st-d">Fachbegriff und Situation aus dem Salon zusammenbringen</div></div></button>
@@ -431,8 +432,8 @@ body.mit-leiste .leiste{display:flex}
   <div class="ww-platz" id="ww-b-pruefung"></div>  <!-- Wörni: womit fängst du an? (woerni-weg.js) -->
   <div class="st-grid">
     <button class="st-kachel" onclick="zeige('lap')"><div class="st-ic">🎓</div><div class="st-t">LAP-Vorbereitung</div><div class="st-d">Prüfungsfragen üben</div></button>
-    <button class="st-kachel" onclick="window.location.href='https://mirjamwalenta-a11y.github.io/lernquiz.greathairday/zwischenpruefung.html?v=20261130c'"><div class="st-ic">📝</div><div class="st-t">Basiskompetenzen</div><div class="st-d">Mit Prüfungszeit &amp; Fachfragen</div></button>
-    <button class="st-kachel" onclick="window.location.href='https://mirjamwalenta-a11y.github.io/lernquiz.greathairday/lap-praxis.html?v=20261130d'"><div class="st-ic">✂️</div><div class="st-t">LAP-Praxis</div><div class="st-d">Herrenservice, Damenservice, Farbe &amp; Schnitt</div></button>
+    <button class="st-kachel" onclick="window.location.href='https://mirjamwalenta-a11y.github.io/lernquiz.greathairday/zwischenpruefung.html?v=20261203c'"><div class="st-ic">📝</div><div class="st-t">Basiskompetenzen</div><div class="st-d">Mit Prüfungszeit &amp; Fachfragen</div></button>
+    <button class="st-kachel" onclick="window.location.href='https://mirjamwalenta-a11y.github.io/lernquiz.greathairday/lap-praxis.html?v=20261203c'"><div class="st-ic">✂️</div><div class="st-t">LAP-Praxis</div><div class="st-d">Herrenservice, Damenservice, Farbe &amp; Schnitt</div></button>
   </div>
 </div>
 <div id="p-b-nachschlagen" class="page">
@@ -443,10 +444,10 @@ body.mit-leiste .leiste{display:flex}
   <div class="ww-platz" id="ww-b-nachschlagen"></div>  <!-- Wörni: womit fängst du an? (woerni-weg.js) -->
   <div class="st-grid">
     <button class="st-kachel st-breit" onclick="window.location.href='verzeichnis.html'"><div class="st-ic">🔎</div><div><div class="st-t">A–Z-Verzeichnis</div><div class="st-d">Alle Bereiche alphabetisch, mit dem Weg dorthin</div></div></button>
-    <button class="st-kachel st-breit" onclick="window.location.href='https://mirjamwalenta-a11y.github.io/lernquiz.greathairday/englisch-salon.html?v=20261116s'"><div class="st-ic">🇬🇧</div><div><div class="st-t">Englisch im Salon</div><div class="st-d">Fachvokabular Deutsch ↔ Englisch</div></div></button>
-    <button class="st-kachel st-breit" onclick="window.location.href='fachbegriffe.html?v=20261120c'"><div class="st-ic">📖</div><div><div class="st-t">Fachbegriffe</div><div class="st-d">Einfach erklärt, in 7 Sprachen</div></div></button>
-    <button class="st-kachel st-breit" onclick="window.location.href='fachwissen-farbe.html?v=20261120c'"><div class="st-ic">📒</div><div><div class="st-t">Fachwissen Farbe</div><div class="st-d">Rezepturen, Mischverhältnisse, Einwirkzeiten aus dem Handbuch</div></div></button>
-    <button class="st-kachel st-breit" onclick="window.location.href='wissensbank.html?v=20261120c'"><div class="st-ic">🗂</div><div><div class="st-t">Wissensbank</div><div class="st-d">Handwerk und Betrieb, aus dem Mitarbeiterhandbuch</div></div></button>
+    <button class="st-kachel st-breit" onclick="window.location.href='https://mirjamwalenta-a11y.github.io/lernquiz.greathairday/englisch-salon.html?v=20261203c'"><div class="st-ic">🇬🇧</div><div><div class="st-t">Englisch im Salon</div><div class="st-d">Fachvokabular Deutsch ↔ Englisch</div></div></button>
+    <button class="st-kachel st-breit" onclick="window.location.href='fachbegriffe.html?v=20261203c'"><div class="st-ic">📖</div><div><div class="st-t">Fachbegriffe</div><div class="st-d">Einfach erklärt, in 7 Sprachen</div></div></button>
+    <button class="st-kachel st-breit" onclick="window.location.href='fachwissen-farbe.html?v=20261203c'"><div class="st-ic">📒</div><div><div class="st-t">Fachwissen Farbe</div><div class="st-d">Rezepturen, Mischverhältnisse, Einwirkzeiten aus dem Handbuch</div></div></button>
+    <button class="st-kachel st-breit" onclick="window.location.href='wissensbank.html?v=20261203c'"><div class="st-ic">🗂</div><div><div class="st-t">Wissensbank</div><div class="st-d">Handwerk und Betrieb, aus dem Mitarbeiterhandbuch</div></div></button>
   </div>
 </div>
 <div id="p-b-meinweg" class="page">
@@ -781,7 +782,7 @@ body.mit-leiste .leiste{display:flex}
   <div id="lap-praxis-box" style="display:none">
   <div class="card">
     <div class="label">Praktische Prüfung · alles auf einen Blick</div>
-    <button class="nav-card pm-modul" onclick="window.location.href='https://mirjamwalenta-a11y.github.io/lernquiz.greathairday/lap-praxis.html?v=20261130d'">
+    <button class="nav-card pm-modul" onclick="window.location.href='https://mirjamwalenta-a11y.github.io/lernquiz.greathairday/lap-praxis.html?v=20261203c'">
       <div class="nav-icon" style="margin:0">🎓</div>
       <div>
         <div class="pm-lj">LAP ab Jänner 2027</div>
@@ -792,7 +793,7 @@ body.mit-leiste .leiste{display:flex}
   </div>
   <div class="card">
     <div class="label">Basiskompetenzen · höchstens 140 Min.</div>
-    <button class="nav-card pm-modul" onclick="window.location.href='https://mirjamwalenta-a11y.github.io/lernquiz.greathairday/zwischenpruefung.html?v=20261130c'">
+    <button class="nav-card pm-modul" onclick="window.location.href='https://mirjamwalenta-a11y.github.io/lernquiz.greathairday/zwischenpruefung.html?v=20261203c'">
       <div class="nav-icon" style="margin:0">📝</div>
       <div>
         <div class="pm-lj">Prüfungsteil</div>
@@ -800,7 +801,7 @@ body.mit-leiste .leiste{display:flex}
         <div class="nav-desc">Technikkopf, Schönheitspflege, Nagelpflege, Rasieren, Fachfragen</div>
       </div>
     </button>
-    <button class="nav-card pm-modul" onclick="window.location.href='https://mirjamwalenta-a11y.github.io/lernquiz.greathairday/zwischenpruefung.html?v=20261130c#tab=praxis&amp;part=technik&amp;sub=bilder'">
+    <button class="nav-card pm-modul" onclick="window.location.href='https://mirjamwalenta-a11y.github.io/lernquiz.greathairday/zwischenpruefung.html?v=20261203c#tab=praxis&amp;part=technik&amp;sub=bilder'">
       <div class="nav-icon" style="margin:0">💇</div>
       <div>
         <div class="pm-lj">Üben</div>
@@ -808,7 +809,7 @@ body.mit-leiste .leiste{display:flex}
         <div class="nav-desc">Wasserwellen, Papilloten, Dauerwell- und Wasserwellwickler</div>
       </div>
     </button>
-    <button class="nav-card pm-modul" onclick="window.location.href='https://mirjamwalenta-a11y.github.io/lernquiz.greathairday/makeup.html?v=20261130b#labor'">
+    <button class="nav-card pm-modul" onclick="window.location.href='https://mirjamwalenta-a11y.github.io/lernquiz.greathairday/makeup.html?v=20261203c#labor'">
       <div class="nav-icon" style="margin:0">💄</div>
       <div>
         <div class="pm-lj">Üben</div>
@@ -819,7 +820,7 @@ body.mit-leiste .leiste{display:flex}
   </div>
   <div class="card">
     <div class="label">Herrenservice · höchstens 50 Min.</div>
-    <button class="nav-card pm-modul" onclick="window.location.href='https://mirjamwalenta-a11y.github.io/lernquiz.greathairday/lap-praxis.html?v=20261130d#tab=praxis&amp;part=herren'">
+    <button class="nav-card pm-modul" onclick="window.location.href='https://mirjamwalenta-a11y.github.io/lernquiz.greathairday/lap-praxis.html?v=20261203c#tab=praxis&amp;part=herren'">
       <div class="nav-icon" style="margin:0">💈</div>
       <div>
         <div class="pm-lj">Prüfungsteil</div>
@@ -827,7 +828,7 @@ body.mit-leiste .leiste{display:flex}
         <div class="nav-desc">Kriterien, Ablauf und Übung mit Timer</div>
       </div>
     </button>
-    <button class="nav-card pm-modul" onclick="window.location.href='https://mirjamwalenta-a11y.github.io/lernquiz.greathairday/beratung-formwirkung.html?v=20261125a#view=maschine'">
+    <button class="nav-card pm-modul" onclick="window.location.href='https://mirjamwalenta-a11y.github.io/lernquiz.greathairday/beratung-formwirkung.html?v=20261203c#view=maschine'">
       <div class="nav-icon" style="margin:0">✂</div>
       <div>
         <div class="pm-lj">Üben</div>
@@ -835,7 +836,7 @@ body.mit-leiste .leiste{display:flex}
         <div class="nav-desc">Klassischer Verlauf: Zonen, Werkzeug, Bewegung, Prüfungsfall</div>
       </div>
     </button>
-    <button class="nav-card pm-modul" onclick="window.location.href='https://mirjamwalenta-a11y.github.io/lernquiz.greathairday/schnittwerkstatt.html?v=20261130a#formen'">
+    <button class="nav-card pm-modul" onclick="window.location.href='https://mirjamwalenta-a11y.github.io/lernquiz.greathairday/schnittwerkstatt.html?v=20261203c#formen'">
       <div class="nav-icon" style="margin:0">📐</div>
       <div>
         <div class="pm-lj">Üben</div>
@@ -846,7 +847,7 @@ body.mit-leiste .leiste{display:flex}
   </div>
   <div class="card">
     <div class="label">Damenservice · höchstens 90 Min.</div>
-    <button class="nav-card pm-modul" onclick="window.location.href='https://mirjamwalenta-a11y.github.io/lernquiz.greathairday/lap-praxis.html?v=20261130d#tab=praxis&amp;part=damen'">
+    <button class="nav-card pm-modul" onclick="window.location.href='https://mirjamwalenta-a11y.github.io/lernquiz.greathairday/lap-praxis.html?v=20261203c#tab=praxis&amp;part=damen'">
       <div class="nav-icon" style="margin:0">👰</div>
       <div>
         <div class="pm-lj">Prüfungsteil</div>
@@ -862,7 +863,7 @@ body.mit-leiste .leiste{display:flex}
         <div class="nav-desc">Varianten, Do's &amp; Don'ts, Styling-Guides</div>
       </div>
     </button>
-    <button class="nav-card pm-modul" onclick="window.location.href='https://mirjamwalenta-a11y.github.io/lernquiz.greathairday/makeup.html?v=20261130b#event'">
+    <button class="nav-card pm-modul" onclick="window.location.href='https://mirjamwalenta-a11y.github.io/lernquiz.greathairday/makeup.html?v=20261203c#event'">
       <div class="nav-icon" style="margin:0">💄</div>
       <div>
         <div class="pm-lj">Üben</div>
@@ -873,7 +874,7 @@ body.mit-leiste .leiste{display:flex}
   </div>
   <div class="card">
     <div class="label">Farbveränderung und Haarschnitt · höchstens 160 Min.</div>
-    <button class="nav-card pm-modul" onclick="window.location.href='https://mirjamwalenta-a11y.github.io/lernquiz.greathairday/lap-praxis.html?v=20261130d#tab=praxis&amp;part=farbe'">
+    <button class="nav-card pm-modul" onclick="window.location.href='https://mirjamwalenta-a11y.github.io/lernquiz.greathairday/lap-praxis.html?v=20261203c#tab=praxis&amp;part=farbe'">
       <div class="nav-icon" style="margin:0">🎨</div>
       <div>
         <div class="pm-lj">Prüfungsteil</div>
@@ -881,7 +882,7 @@ body.mit-leiste .leiste{display:flex}
         <div class="nav-desc">Kriterien, Technikblätter, Ablauf und Übung mit Timer</div>
       </div>
     </button>
-    <button class="nav-card pm-modul" onclick="window.location.href='https://mirjamwalenta-a11y.github.io/lernquiz.greathairday/farblabor.html?v=20261116s'">
+    <button class="nav-card pm-modul" onclick="window.location.href='https://mirjamwalenta-a11y.github.io/lernquiz.greathairday/farblabor.html?v=20261203c'">
       <div class="nav-icon" style="margin:0">🧪</div>
       <div>
         <div class="pm-lj">Üben</div>
@@ -889,7 +890,7 @@ body.mit-leiste .leiste{display:flex}
         <div class="nav-desc">Mischen, Farbnummern, Rezeptur von Ist zu Soll</div>
       </div>
     </button>
-    <button class="nav-card pm-modul" onclick="window.location.href='https://mirjamwalenta-a11y.github.io/lernquiz.greathairday/farbtyp.html?v=20261121a'">
+    <button class="nav-card pm-modul" onclick="window.location.href='https://mirjamwalenta-a11y.github.io/lernquiz.greathairday/farbtyp.html?v=20261203c'">
       <div class="nav-icon" style="margin:0">🌈</div>
       <div>
         <div class="pm-lj">Üben</div>
@@ -897,7 +898,7 @@ body.mit-leiste .leiste{display:flex}
         <div class="nav-desc">Typgerechte Farben finden</div>
       </div>
     </button>
-    <button class="nav-card pm-modul" onclick="window.location.href='https://mirjamwalenta-a11y.github.io/lernquiz.greathairday/schnittwerkstatt.html?v=20261130a#zeichnung'">
+    <button class="nav-card pm-modul" onclick="window.location.href='https://mirjamwalenta-a11y.github.io/lernquiz.greathairday/schnittwerkstatt.html?v=20261203c#zeichnung'">
       <div class="nav-icon" style="margin:0">✂</div>
       <div>
         <div class="pm-lj">Üben</div>
@@ -905,7 +906,7 @@ body.mit-leiste .leiste{display:flex}
         <div class="nav-desc">Schritt für Schritt, in den LAP-Farben</div>
       </div>
     </button>
-    <button class="nav-card pm-modul" onclick="window.location.href='https://mirjamwalenta-a11y.github.io/lernquiz.greathairday/schnittdesigner.html?v=20261130a'">
+    <button class="nav-card pm-modul" onclick="window.location.href='https://mirjamwalenta-a11y.github.io/lernquiz.greathairday/schnittdesigner.html?v=20261203c'">
       <div class="nav-icon" style="margin:0">✎</div>
       <div>
         <div class="pm-lj">Üben</div>
@@ -948,7 +949,7 @@ body.mit-leiste .leiste{display:flex}
 </div>
 
 <div id="p-admin" class="page">
-  <a class="back-btn" href="https://mirjamwalenta-a11y.github.io/lernquiz.greathairday/lernquiz.html?v=20261125a" style="display:inline-block;text-decoration:none">&#8592; Meisterin-Bereich im Lernquiz</a>
+  <a class="back-btn" href="https://mirjamwalenta-a11y.github.io/lernquiz.greathairday/lernquiz.html?v=20261203c" style="display:inline-block;text-decoration:none">&#8592; Meisterin-Bereich im Lernquiz</a>
   <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:4px">
     <div><div class="tag">Admin</div><h1 style="margin-bottom:0">Admin-Bereich</h1></div>
     <button onclick="adminLogout()" style="background:none;border:1.5px solid #E4DBC5;border-radius:6px;padding:6px 12px;font-size:12px;color:#6B6455;cursor:pointer;font-family:Poppins,system-ui">Abmelden</button>
@@ -1085,7 +1086,7 @@ body.mit-leiste .leiste{display:flex}
       <div class="nav-desc">Ablauf, Wassertemperatur, Massagegriffe, Ablauf-Check</div>
     </div>
   </button>
-  <button class="nav-card pm-modul" onclick="window.location.href='https://mirjamwalenta-a11y.github.io/lernquiz.greathairday/umformung.html?v=20261125a'">
+  <button class="nav-card pm-modul" onclick="window.location.href='https://mirjamwalenta-a11y.github.io/lernquiz.greathairday/umformung.html?v=20261203c'">
     <div class="nav-icon" style="margin:0">🧪</div>
     <div>
       <div class="pm-lj">2. + 3. Lehrjahr · neu</div>
@@ -1112,7 +1113,7 @@ body.mit-leiste .leiste{display:flex}
       <div class="nav-desc">Rezeptur für echte Fälle planen, Rückmeldung von deiner Meisterin</div>
     </div>
   </button>
-  <button class="nav-card pm-modul" onclick="window.location.href='https://mirjamwalenta-a11y.github.io/lernquiz.greathairday/farblabor.html?v=20261116s'">
+  <button class="nav-card pm-modul" onclick="window.location.href='https://mirjamwalenta-a11y.github.io/lernquiz.greathairday/farblabor.html?v=20261203c'">
     <div class="nav-icon" style="margin:0">🧪</div>
     <div>
       <div class="pm-lj">1. – 3. Lehrjahr · Spiel</div>
@@ -1155,7 +1156,7 @@ body.mit-leiste .leiste{display:flex}
       <div class="nav-desc">Rund, eckig, oval, herzförmig: Varianten, Do's &amp; Don'ts, Styling-Guides</div>
     </div>
   </button>
-  <button class="nav-card pm-modul" onclick="window.location.href='https://mirjamwalenta-a11y.github.io/lernquiz.greathairday/schnittdesigner.html?v=20261130a'">
+  <button class="nav-card pm-modul" onclick="window.location.href='https://mirjamwalenta-a11y.github.io/lernquiz.greathairday/schnittdesigner.html?v=20261203c'">
     <div class="nav-icon" style="margin:0">✎</div>
     <div>
       <div class="pm-lj">1. – 3. Lehrjahr</div>
@@ -1163,7 +1164,7 @@ body.mit-leiste .leiste{display:flex}
       <div class="nav-desc">Eigene Schnittzeichnungen erstellen</div>
     </div>
   </button>
-  <button class="nav-card pm-modul" onclick="window.location.href='https://mirjamwalenta-a11y.github.io/lernquiz.greathairday/schnittwerkstatt.html?v=20261130a'">
+  <button class="nav-card pm-modul" onclick="window.location.href='https://mirjamwalenta-a11y.github.io/lernquiz.greathairday/schnittwerkstatt.html?v=20261203c'">
     <div class="nav-icon" style="margin:0">✂</div>
     <div>
       <div class="pm-lj">1. – 3. Lehrjahr</div>
@@ -1171,7 +1172,7 @@ body.mit-leiste .leiste{display:flex}
       <div class="nav-desc">Grundformen, Winkel-Labor, Pony, Schnittzeichnung, Beratung &amp; Formwirkung</div>
     </div>
   </button>
-  <button class="nav-card pm-modul" onclick="window.location.href='https://mirjamwalenta-a11y.github.io/lernquiz.greathairday/beratung-formwirkung.html?v=20261125a'">
+  <button class="nav-card pm-modul" onclick="window.location.href='https://mirjamwalenta-a11y.github.io/lernquiz.greathairday/beratung-formwirkung.html?v=20261203c'">
     <div class="nav-icon" style="margin:0">🪞</div>
     <div>
       <div class="pm-lj">1. – 3. Lehrjahr</div>
@@ -1179,7 +1180,7 @@ body.mit-leiste .leiste{display:flex}
       <div class="nav-desc">Fälle, Schnitt-Baukasten, Maschine, Wissen, KI-Trainer</div>
     </div>
   </button>
-  <button class="nav-card pm-modul" onclick="window.location.href='https://mirjamwalenta-a11y.github.io/lernquiz.greathairday/werkzeugkunde.html?v=20261116s'">
+  <button class="nav-card pm-modul" onclick="window.location.href='https://mirjamwalenta-a11y.github.io/lernquiz.greathairday/werkzeugkunde.html?v=20261203c'">
     <div class="nav-icon" style="margin:0">🧰</div>
     <div>
       <div class="pm-lj">1. Lehrjahr</div>
@@ -1190,7 +1191,7 @@ body.mit-leiste .leiste{display:flex}
   </div>
   <div class="st-gruppe" id="pm-g-visagistik">
   <div class="label">💄 Visagistik</div>
-  <button class="nav-card pm-modul" onclick="window.location.href='https://mirjamwalenta-a11y.github.io/lernquiz.greathairday/makeup.html?v=20261130b#brauen'">
+  <button class="nav-card pm-modul" onclick="window.location.href='https://mirjamwalenta-a11y.github.io/lernquiz.greathairday/makeup.html?v=20261203c#brauen'">
     <div class="nav-icon" style="margin:0">👁</div>
     <div>
       <div class="pm-lj">1. + 2. Lehrjahr · Basiskompetenzen</div>
@@ -1198,7 +1199,7 @@ body.mit-leiste .leiste{display:flex}
       <div class="nav-desc">Messlinien vom Nasenflügel, eng und weit stehende Augen</div>
     </div>
   </button>
-  <button class="nav-card pm-modul" onclick="window.location.href='https://mirjamwalenta-a11y.github.io/lernquiz.greathairday/farbtyp.html?v=20261121a'">
+  <button class="nav-card pm-modul" onclick="window.location.href='https://mirjamwalenta-a11y.github.io/lernquiz.greathairday/farbtyp.html?v=20261203c'">
     <div class="nav-icon" style="margin:0">🌸</div>
     <div>
       <div class="pm-lj">1. – 3. Lehrjahr</div>
@@ -1206,7 +1207,7 @@ body.mit-leiste .leiste{display:flex}
       <div class="nav-desc">Frühling bis Winter: Tücher digital auflegen, Kundin erkennen, Make-up-Farben</div>
     </div>
   </button>
-  <button class="nav-card pm-modul" onclick="window.location.href='https://mirjamwalenta-a11y.github.io/lernquiz.greathairday/makeup.html?v=20261130b#fehler'">
+  <button class="nav-card pm-modul" onclick="window.location.href='https://mirjamwalenta-a11y.github.io/lernquiz.greathairday/makeup.html?v=20261203c#fehler'">
     <div class="nav-icon" style="margin:0">🔍</div>
     <div>
       <div class="pm-lj">1. + 2. Lehrjahr · Basiskompetenzen</div>
@@ -1214,7 +1215,7 @@ body.mit-leiste .leiste{display:flex}
       <div class="nav-desc">Echte Make-up-Fehler auf Fotos erkennen, Tages- oder Abend-Make-up</div>
     </div>
   </button>
-  <button class="nav-card pm-modul" onclick="window.location.href='https://mirjamwalenta-a11y.github.io/lernquiz.greathairday/makeup.html?v=20261130b#labor'">
+  <button class="nav-card pm-modul" onclick="window.location.href='https://mirjamwalenta-a11y.github.io/lernquiz.greathairday/makeup.html?v=20261203c#labor'">
     <div class="nav-icon" style="margin:0">💄</div>
     <div>
       <div class="pm-lj">1. + 2. Lehrjahr · Basiskompetenzen</div>
@@ -1233,7 +1234,7 @@ body.mit-leiste .leiste{display:flex}
   </div>
   <div class="st-gruppe" id="pm-g-pflege">
   <div class="label">Pflege · Gesicht, Hände, Bart</div>
-  <button class="nav-card pm-modul" onclick="window.location.href='https://mirjamwalenta-a11y.github.io/lernquiz.greathairday/zwischenpruefung.html?v=20261130c#tab=praxis&amp;part=schoen&amp;sub=massage'">
+  <button class="nav-card pm-modul" onclick="window.location.href='https://mirjamwalenta-a11y.github.io/lernquiz.greathairday/zwischenpruefung.html?v=20261203c#tab=praxis&amp;part=schoen&amp;sub=massage'">
     <div class="nav-icon" style="margin:0">🧖</div>
     <div>
       <div class="pm-lj">1. + 2. Lehrjahr · Basiskompetenzen</div>
@@ -1241,7 +1242,7 @@ body.mit-leiste .leiste{display:flex}
       <div class="nav-desc">Massagegriffe, Reinigung, Brauen und Wimpern färben</div>
     </div>
   </button>
-  <button class="nav-card pm-modul" onclick="window.location.href='https://mirjamwalenta-a11y.github.io/lernquiz.greathairday/zwischenpruefung.html?v=20261130c#tab=praxis&amp;part=nagel'">
+  <button class="nav-card pm-modul" onclick="window.location.href='https://mirjamwalenta-a11y.github.io/lernquiz.greathairday/zwischenpruefung.html?v=20261203c#tab=praxis&amp;part=nagel'">
     <div class="nav-icon" style="margin:0">💅</div>
     <div>
       <div class="pm-lj">1. + 2. Lehrjahr · Basiskompetenzen</div>
@@ -1249,7 +1250,7 @@ body.mit-leiste .leiste{display:flex}
       <div class="nav-desc">Aufbau des Nagels, Ablauf der Maniküre, Handmassage</div>
     </div>
   </button>
-  <button class="nav-card pm-modul" onclick="window.location.href='https://mirjamwalenta-a11y.github.io/lernquiz.greathairday/zwischenpruefung.html?v=20261130c#tab=praxis&amp;part=rasur'">
+  <button class="nav-card pm-modul" onclick="window.location.href='https://mirjamwalenta-a11y.github.io/lernquiz.greathairday/zwischenpruefung.html?v=20261203c#tab=praxis&amp;part=rasur'">
     <div class="nav-icon" style="margin:0">🪒</div>
     <div>
       <div class="pm-lj">1. + 2. Lehrjahr · Basiskompetenzen</div>
@@ -1260,7 +1261,7 @@ body.mit-leiste .leiste{display:flex}
   </div>
   <div class="st-gruppe" id="pm-g-social">
   <div class="label">Salon · Social Media</div>
-  <button class="nav-card pm-modul" onclick="window.location.href='https://mirjamwalenta-a11y.github.io/lernquiz.greathairday/social-media.html?v=20261130a'">
+  <button class="nav-card pm-modul" onclick="window.location.href='https://mirjamwalenta-a11y.github.io/lernquiz.greathairday/social-media.html?v=20261203c'">
     <div class="nav-icon" style="margin:0">📱</div>
     <div>
       <div class="pm-lj">ab 2. Lehrjahr · Zusatzmodul</div>
@@ -1293,7 +1294,7 @@ body.mit-leiste .leiste{display:flex}
   <div class="tag">1. Lehrjahr · Praxis-Modul</div>
   <h1>Farbtechniken</h1>
   <p class="sub">Mischen, einwirken lassen, Oxidanten verstehen.</p>
-  <a href="https://mirjamwalenta-a11y.github.io/lernquiz.greathairday/farblabor.html?v=20261116s" style="display:inline-block;margin:-4px 0 12px;font-size:13px;font-weight:600;color:#896C32;text-decoration:none">🧪 Im Farblabor selbst mischen &amp; neutralisieren →</a>
+  <a href="https://mirjamwalenta-a11y.github.io/lernquiz.greathairday/farblabor.html?v=20261203c" style="display:inline-block;margin:-4px 0 12px;font-size:13px;font-weight:600;color:#896C32;text-decoration:none">🧪 Im Farblabor selbst mischen &amp; neutralisieren →</a>
   <div class="pm-tabs">
     <button class="btn-toggle" id="pmf-tab-rechner" onclick="pmFarbeTab('rechner')">Rechner</button>
     <button class="btn-toggle" id="pmf-tab-oxi" onclick="pmFarbeTab('oxi')">Oxidanten</button>
@@ -1325,7 +1326,7 @@ body.mit-leiste .leiste{display:flex}
   <div class="tag">2. + 3. Lehrjahr · Praxis-Modul</div>
   <h1>Colorist: Farbe verstehen</h1>
   <p class="sub">Farbenlehre, Diagnose und das richtige Produkt.</p>
-  <a href="https://mirjamwalenta-a11y.github.io/lernquiz.greathairday/farblabor.html?v=20261116s" style="display:inline-block;margin:-4px 0 12px;font-size:13px;font-weight:600;color:#896C32;text-decoration:none">🧪 Im Farblabor selbst mischen &amp; neutralisieren →</a>
+  <a href="https://mirjamwalenta-a11y.github.io/lernquiz.greathairday/farblabor.html?v=20261203c" style="display:inline-block;margin:-4px 0 12px;font-size:13px;font-weight:600;color:#896C32;text-decoration:none">🧪 Im Farblabor selbst mischen &amp; neutralisieren →</a>
   <div class="pm-tabs pm-tabs-viele">
     <button class="btn-toggle" id="pmc-tab-pigment" onclick="pmColoristTab('pigment')">Pigmente</button>
     <button class="btn-toggle" id="pmc-tab-kontrast" onclick="pmColoristTab('kontrast')">Kontraste</button>
@@ -1357,7 +1358,7 @@ body.mit-leiste .leiste{display:flex}
   <div class="tag">1. – 3. Lehrjahr · Praxis-Modul</div>
   <h1>Haar &amp; Farbe: Wissen</h1>
   <p class="sub">Wie Haar aufgebaut ist und wie Farbe darin wirkt.</p>
-  <a href="https://mirjamwalenta-a11y.github.io/lernquiz.greathairday/farblabor.html?v=20261116s" style="display:inline-block;margin:-4px 0 12px;font-size:13px;font-weight:600;color:#896C32;text-decoration:none">🧪 Im Farblabor selbst mischen &amp; neutralisieren →</a>
+  <a href="https://mirjamwalenta-a11y.github.io/lernquiz.greathairday/farblabor.html?v=20261203c" style="display:inline-block;margin:-4px 0 12px;font-size:13px;font-weight:600;color:#896C32;text-decoration:none">🧪 Im Farblabor selbst mischen &amp; neutralisieren →</a>
   <div class="pm-tabs pm-tabs-viele">
     <button class="btn-toggle" id="pmx-tab-haar" onclick="pmWissenTab('haar')">Haar</button>
     <button class="btn-toggle" id="pmx-tab-warmkalt" onclick="pmWissenTab('warmkalt')">Warm-Kalt</button>
@@ -1383,7 +1384,7 @@ body.mit-leiste .leiste{display:flex}
 </div>
 
 <div class="fuss">greathairday.at · Rechte Wienzeile 47 · 1050 Wien<br>
-<button id="st-mlogin-link" onclick="zeige('mlogin')" style="background:none;border:none;color:#D9CDAE;font-size:11px;cursor:pointer;text-decoration:underline;margin-top:6px;font-family:Poppins,system-ui">Meisterin-Login</button>
+<button id="st-mlogin-link" onclick="zeige('mlogin')" style="background:none;border:none;color:#6B6455;font-size:11px;cursor:pointer;text-decoration:underline;margin-top:6px;font-family:Poppins,system-ui">Meisterin-Login</button>
 </div>
 </div>
 
@@ -4499,7 +4500,7 @@ function pmxCodes() {
     '<input id="pmx-code" type="text" inputmode="text" autocomplete="off" value="'+PMX.code.replace(/"/g, '')+'" oninput="PMX.code=this.value;pmxCodeErg()" placeholder="z. B. 7,21 oder 7VB" style="font-size:18px;text-align:center;margin-bottom:8px">' +
     '<div class="pm-wahl">' + ['6,0','7,21','8,13','5,4','7VB','9,1'].map(function(x){ return '<button class="btn-toggle" onclick="PMX.code=\''+x+'\';pmxCodes()">'+x+'</button>'; }).join('') + '</div>' +
     '<div id="pmx-code-erg"></div>' +
-    '<a href="https://mirjamwalenta-a11y.github.io/lernquiz.greathairday/farblabor.html?v=20261116s#nummern" style="display:inline-block;margin-top:10px;font-size:13px;font-weight:600;color:#896C32;text-decoration:none">🧪 Im Farblabor üben: 7.04, 7.4, 7.44, 7.40 und Nummern-Spiel →</a></div>' +
+    '<a href="https://mirjamwalenta-a11y.github.io/lernquiz.greathairday/farblabor.html?v=20261203c#nummern" style="display:inline-block;margin-top:10px;font-size:13px;font-weight:600;color:#896C32;text-decoration:none">🧪 Im Farblabor üben: 7.04, 7.4, 7.44, 7.40 und Nummern-Spiel →</a></div>' +
     '<div class="card"><div class="label">So ist die Tube aufgebaut</div>' + pmxPunkte(['<strong>Grundton (1–10):</strong> schafft die Farbtiefe und deckt weißes Haar. Je höher die Zahl, desto heller.','<strong>Hauptreflex (1. Stelle nach dem Komma):</strong> der größte Reflexanteil, z. B. Blau neutralisiert Orange.','<strong>Nebenreflex (2. Stelle):</strong> immer schwächer, z. B. Violett neutralisiert Gelb.','<strong>Naturton</strong> (z. B. 6,0): viel Grundton, kaum Reflex, mehr Deckkraft bei weißem Haar. <strong>Modeton</strong> (z. B. 6,46): mehr Reflex.']) +
     pmxMerke('Die Reflexnummern sind herstellerabhängig. Hier gilt die L’Oréal-Nummerierung (z. B. Majirel). Bei Matt- oder Mokka-Tönen (,7 / ,8) die Farbkarte der Linie prüfen.') + '</div>';
   pmxSetze(html);
@@ -4640,12 +4641,12 @@ var PMT_THEMEN = [
     {n:'Weißes Haar & UV-Schutz', lj:[1], k:'grau weiß melanozyten sonne uv', go:pmtWis('haar','weiss')}
   ]},
   {i:'🎨', n:'Farbe', p:[
-    {n:'Farblabor: selbst mischen & neutralisieren', lj:[1,2,3], k:'grundfarben mischen gegenfarbe komplementär farbkreis neutralisieren aufhellung untergrund spiel', go:pmtLink('farblabor.html?v=20261116s')},
-    {n:'Farbnummern verstehen (Farblabor)', lj:[1,2,3], k:'farbnummer 7.44 7.40 7.04 hauptreflex nebenreflex null doppelt intensiv kupfer spiel', go:pmtLink('farblabor.html?v=20261116s#nummern')},
-    {n:'Auftragen: was zuerst? (Farblabor)', lj:[1,2,3], k:'auftragen reihenfolge erstfärbung nachfärbung ansatz längen spitzen kreuzscheitel hinten abteilen blondieren dunkelste stelle', go:pmtLink('farblabor.html?v=20261116s#auftragen')},
-    {n:'Fehlerbilder: Was ist da passiert? (Farblabor)', lj:[1,2,3], k:'fehler grünstich gelbstich orange ansatz heller hot roots spitzen dunkel fleckig fahl korrektur vorpigmentieren weiß schimmert', go:pmtLink('farblabor.html?v=20261116s#fehler')},
-    {n:'Mischen, Rechnen & Grauabdeckung (Farblabor)', lj:[1,2,3], k:'mischen gramm ml oxidant mischverhältnis 1:1,5 1:2 einwirkzeit timer grauabdeckung weiß grau naturton rechnen', go:pmtLink('farblabor.html?v=20261116s#mischstation')},
-    {n:'Rezeptur-Planer: von Ist zu Soll (Farblabor)', lj:[1,2,3], k:'rezeptur oxidant wasserstoff 6% 9% 12% aufhellen tonhöhe weißanteil grau naturton mischverhältnis einwirkzeit planen', go:pmtLink('farblabor.html?v=20261116s#rezeptur')},
+    {n:'Farblabor: selbst mischen & neutralisieren', lj:[1,2,3], k:'grundfarben mischen gegenfarbe komplementär farbkreis neutralisieren aufhellung untergrund spiel', go:pmtLink('farblabor.html?v=20261203c')},
+    {n:'Farbnummern verstehen (Farblabor)', lj:[1,2,3], k:'farbnummer 7.44 7.40 7.04 hauptreflex nebenreflex null doppelt intensiv kupfer spiel', go:pmtLink('farblabor.html?v=20261203c#nummern')},
+    {n:'Auftragen: was zuerst? (Farblabor)', lj:[1,2,3], k:'auftragen reihenfolge erstfärbung nachfärbung ansatz längen spitzen kreuzscheitel hinten abteilen blondieren dunkelste stelle', go:pmtLink('farblabor.html?v=20261203c#auftragen')},
+    {n:'Fehlerbilder: Was ist da passiert? (Farblabor)', lj:[1,2,3], k:'fehler grünstich gelbstich orange ansatz heller hot roots spitzen dunkel fleckig fahl korrektur vorpigmentieren weiß schimmert', go:pmtLink('farblabor.html?v=20261203c#fehler')},
+    {n:'Mischen, Rechnen & Grauabdeckung (Farblabor)', lj:[1,2,3], k:'mischen gramm ml oxidant mischverhältnis 1:1,5 1:2 einwirkzeit timer grauabdeckung weiß grau naturton rechnen', go:pmtLink('farblabor.html?v=20261203c#mischstation')},
+    {n:'Rezeptur-Planer: von Ist zu Soll (Farblabor)', lj:[1,2,3], k:'rezeptur oxidant wasserstoff 6% 9% 12% aufhellen tonhöhe weißanteil grau naturton mischverhältnis einwirkzeit planen', go:pmtLink('farblabor.html?v=20261203c#rezeptur')},
     {n:'Mischungs- & Einwirkzeit-Rechner (L’Oréal)', lj:[1], k:'majirel inoa dia light high lift blond studio mischung gramm timer passé', go:pmtFarbe('rechner')},
     {n:'Oxidanten: Stärken & Wirkung', lj:[1], k:'oxidant wasserstoffperoxid h2o2 prozent vol', go:pmtFarbe('oxi')},
     {n:'Farb-Lernkarten', lj:[1], k:'karteikarten oxidant flashcards', go:pmtFarbe('karten')},
@@ -4674,13 +4675,13 @@ var PMT_THEMEN = [
     {n:'Quiz: Strähnen', lj:[2], k:'quiz balayage', go:pmtStr('quiz')}
   ]},
   {i:'✂', n:'Schnitt', p:[
-    {n:'Grundformen', lj:[1,2,3], k:'kompakt graduiert stufen', go:pmtLink('schnittwerkstatt.html?v=20261130a#formen')},
-    {n:'Winkel-Labor', lj:[1,2,3], k:'winkel elevation', go:pmtLink('schnittwerkstatt.html?v=20261130a#winkel')},
-    {n:'Pony', lj:[1,2,3], k:'pony fransen', go:pmtLink('schnittwerkstatt.html?v=20261130a#pony')},
-    {n:'Schnittzeichnung & Übungsblatt', lj:[1,2,3], k:'zeichnung übung', go:pmtLink('schnittwerkstatt.html?v=20261130a#zeichnung')},
-    {n:'Wissens-Check Schnitt', lj:[1,2,3], k:'quiz schnitt', go:pmtLink('schnittwerkstatt.html?v=20261130a#quiz')},
-    {n:'Beratung & Formwirkung', lj:[2,3], k:'gesichtsform beratung visagistik', go:pmtLink('schnittwerkstatt.html?v=20261130a#formwirkung')},
-    {n:'Schnittzeichnungs-Designer', lj:[1,2,3], k:'zeichnen designer', go:pmtLink('schnittdesigner.html?v=20261130a')}
+    {n:'Grundformen', lj:[1,2,3], k:'kompakt graduiert stufen', go:pmtLink('schnittwerkstatt.html?v=20261203c#formen')},
+    {n:'Winkel-Labor', lj:[1,2,3], k:'winkel elevation', go:pmtLink('schnittwerkstatt.html?v=20261203c#winkel')},
+    {n:'Pony', lj:[1,2,3], k:'pony fransen', go:pmtLink('schnittwerkstatt.html?v=20261203c#pony')},
+    {n:'Schnittzeichnung & Übungsblatt', lj:[1,2,3], k:'zeichnung übung', go:pmtLink('schnittwerkstatt.html?v=20261203c#zeichnung')},
+    {n:'Wissens-Check Schnitt', lj:[1,2,3], k:'quiz schnitt', go:pmtLink('schnittwerkstatt.html?v=20261203c#quiz')},
+    {n:'Beratung & Formwirkung', lj:[2,3], k:'gesichtsform beratung visagistik', go:pmtLink('schnittwerkstatt.html?v=20261203c#formwirkung')},
+    {n:'Schnittzeichnungs-Designer', lj:[1,2,3], k:'zeichnen designer', go:pmtLink('schnittdesigner.html?v=20261203c')}
   ]},
   {i:'👑', n:'Hochstecken & Styling', p:[
     {n:'Gesichtsformen & passende Hochsteckfrisuren', lj:[3], k:'rund eckig oval herz dutt chignon top knot', go:pmtHoch('form')},
@@ -4688,29 +4689,29 @@ var PMT_THEMEN = [
     {n:'Quiz: Hochstecken', lj:[3], k:'quiz hochstecken', go:pmtHoch('quiz')}
   ]},
   {i:'🧪', n:'Umformung: Dauerwelle & Glättung', p:[
-    {n:'Chemie-Labor: Brücken im Haar', lj:[2,3], k:'dauerwelle disulfid reduktion oxidation chemie', go:pmtLink('umformung.html?v=20261125a#chemie')},
-    {n:'Arbeitsablauf Dauerwelle', lj:[2,3], k:'dauerwelle ablauf fixieren zwischenspülen', go:pmtLink('umformung.html?v=20261125a#ablauf')},
-    {n:'Wicklertechniken & Locken-Generator', lj:[2,3], k:'wickler fachwicklung spiral ziegel', go:pmtLink('umformung.html?v=20261125a#wickler')},
-    {n:'Fehler-Detektiv Dauerwelle', lj:[2,3], k:'fehler dauerwelle', go:pmtLink('umformung.html?v=20261125a#fehler')},
-    {n:'Glättung', lj:[2,3], k:'glättung glätten thio hydroxid keratin', go:pmtLink('umformung.html?v=20261125a#glaettung')},
-    {n:'Wissens-Check Umformung', lj:[2,3], k:'quiz dauerwelle umformung', go:pmtLink('umformung.html?v=20261125a#quiz')}
+    {n:'Chemie-Labor: Brücken im Haar', lj:[2,3], k:'dauerwelle disulfid reduktion oxidation chemie', go:pmtLink('umformung.html?v=20261203c#chemie')},
+    {n:'Arbeitsablauf Dauerwelle', lj:[2,3], k:'dauerwelle ablauf fixieren zwischenspülen', go:pmtLink('umformung.html?v=20261203c#ablauf')},
+    {n:'Wicklertechniken & Locken-Generator', lj:[2,3], k:'wickler fachwicklung spiral ziegel', go:pmtLink('umformung.html?v=20261203c#wickler')},
+    {n:'Fehler-Detektiv Dauerwelle', lj:[2,3], k:'fehler dauerwelle', go:pmtLink('umformung.html?v=20261203c#fehler')},
+    {n:'Glättung', lj:[2,3], k:'glättung glätten thio hydroxid keratin', go:pmtLink('umformung.html?v=20261203c#glaettung')},
+    {n:'Wissens-Check Umformung', lj:[2,3], k:'quiz dauerwelle umformung', go:pmtLink('umformung.html?v=20261203c#quiz')}
   ]},
   {i:'🧰', n:'Werkzeug & Hygiene', p:[
-    {n:'Werkzeuge', lj:[1], k:'kamm bürste schere', go:pmtLink('werkzeugkunde.html?v=20261116s#werkzeuge')},
-    {n:'Aufbau der Schere', lj:[1], k:'schere', go:pmtLink('werkzeugkunde.html?v=20261116s#schere')},
-    {n:'Pflege & Hygiene', lj:[1], k:'desinfektion reinigung hygiene', go:pmtLink('werkzeugkunde.html?v=20261116s#hygiene')},
-    {n:'Spiel: Welches Werkzeug?', lj:[1], k:'spiel werkzeug', go:pmtLink('werkzeugkunde.html?v=20261116s#spiel')},
-    {n:'Wissens-Check Werkzeug', lj:[1], k:'quiz werkzeug', go:pmtLink('werkzeugkunde.html?v=20261116s#quiz')}
+    {n:'Werkzeuge', lj:[1], k:'kamm bürste schere', go:pmtLink('werkzeugkunde.html?v=20261203c#werkzeuge')},
+    {n:'Aufbau der Schere', lj:[1], k:'schere', go:pmtLink('werkzeugkunde.html?v=20261203c#schere')},
+    {n:'Pflege & Hygiene', lj:[1], k:'desinfektion reinigung hygiene', go:pmtLink('werkzeugkunde.html?v=20261203c#hygiene')},
+    {n:'Spiel: Welches Werkzeug?', lj:[1], k:'spiel werkzeug', go:pmtLink('werkzeugkunde.html?v=20261203c#spiel')},
+    {n:'Wissens-Check Werkzeug', lj:[1], k:'quiz werkzeug', go:pmtLink('werkzeugkunde.html?v=20261203c#quiz')}
   ]},
   {i:'🎓', n:'Prüfung', p:[
-    {n:'Basiskompetenzen', lj:[2], k:'zwischenprüfung prüfungszeit fachfragen fachgespräch hautdiagnose technikkopf', go:pmtLink('zwischenpruefung.html?v=20261130c')},
+    {n:'Basiskompetenzen', lj:[2], k:'zwischenprüfung prüfungszeit fachfragen fachgespräch hautdiagnose technikkopf', go:pmtLink('zwischenpruefung.html?v=20261203c')},
     {n:'LAP-Vorbereitung', lj:[3], k:'lehrabschlussprüfung lap theorie praxis', go:pmtSeite('lap')}
   ]},
   {i:'📱', n:'Social Media für den Salon', p:[
-    {n:'Die Regeln: Einwilligung und Recht am eigenen Bild', lj:[2,3], k:'instagram foto einwilligung zettel datenschutz', go:pmtLink('social-media.html?v=20261130a#regeln')},
-    {n:'So läuft es bei uns', lj:[2,3], k:'ablauf einwilligung zettel meisterin', go:pmtLink('social-media.html?v=20261130a#ablauf')},
-    {n:'Spiel: Darf das online?', lj:[2,3], k:'spiel instagram foto', go:pmtLink('social-media.html?v=20261130a#spiel')},
-    {n:'Wissens-Check Social Media', lj:[2,3], k:'quiz instagram social media', go:pmtLink('social-media.html?v=20261130a#quiz')}
+    {n:'Die Regeln: Einwilligung und Recht am eigenen Bild', lj:[2,3], k:'instagram foto einwilligung zettel datenschutz', go:pmtLink('social-media.html?v=20261203c#regeln')},
+    {n:'So läuft es bei uns', lj:[2,3], k:'ablauf einwilligung zettel meisterin', go:pmtLink('social-media.html?v=20261203c#ablauf')},
+    {n:'Spiel: Darf das online?', lj:[2,3], k:'spiel instagram foto', go:pmtLink('social-media.html?v=20261203c#spiel')},
+    {n:'Wissens-Check Social Media', lj:[2,3], k:'quiz instagram social media', go:pmtLink('social-media.html?v=20261203c#quiz')}
   ]},
   {i:'🇬🇧', n:'Englisch im Salon', p:[
     {n:'Fachvokabular Deutsch ↔ Englisch', lj:[1,2,3], k:'englisch vokabeln english', go:pmtLink('englisch-salon.html')}
@@ -4851,7 +4852,7 @@ var ST_WOCHENZIEL = 3;          // Standard, falls lehrlinge.wochenziel (noch) f
 function stWochenziel() { var z = ST.lehrling && parseInt(ST.lehrling.wochenziel, 10); return z >= 1 && z <= 7 ? z : ST_WOCHENZIEL; }
 var ST_SITZT_NACH_TAGEN = GHD_STAND.SITZT_NACH_TAGEN;
 var ST_LJ_KEY = 'lt_lehrjahr';
-var LQ_LOGIN = 'https://mirjamwalenta-a11y.github.io/lernquiz.greathairday/lernquiz.html?v=20261125a';
+var LQ_LOGIN = 'https://mirjamwalenta-a11y.github.io/lernquiz.greathairday/lernquiz.html?v=20261203c';
 // Hinweis, wenn kein Lehrling angemeldet ist: Meisterin → Meisterin-Bereich, sonst → Login
 function stOhneLehrling(text) {
   if (ST.meisterin) return 'Du bist als Meisterin angemeldet. Den Lernstand deiner Lehrlinge siehst du im <a href="' + LQ_LOGIN + '#meisterin">Meisterin-Bereich →</a>';
@@ -5174,7 +5175,7 @@ function htSeiteFuellen() {
 function htStarten() {
   if (!HT) HT = htVorschlag();
   if (!HT.thema) { zeige('progress'); return; }
-  if (HT.thema === HT_ENGLISCH) { window.location.href = 'https://mirjamwalenta-a11y.github.io/lernquiz.greathairday/englisch-salon.html?v=20261116s'; return; }
+  if (HT.thema === HT_ENGLISCH) { window.location.href = 'https://mirjamwalenta-a11y.github.io/lernquiz.greathairday/englisch-salon.html?v=20261203c'; return; }
   stThemaUeben(HT.thema);
 }
 
@@ -5202,7 +5203,7 @@ function stWiederholenOeffnen() {
         b.onclick = function(){ stThemaUeben(x.th); };
       } else {
         b.textContent = 'Im Lernquiz →';
-        b.onclick = function(){ window.location.href = 'https://mirjamwalenta-a11y.github.io/lernquiz.greathairday/lernquiz.html?v=20261125a'; };
+        b.onclick = function(){ window.location.href = 'https://mirjamwalenta-a11y.github.io/lernquiz.greathairday/lernquiz.html?v=20261203c'; };
       }
       el.appendChild(txt); el.appendChild(b);
       box.appendChild(el);
@@ -5386,7 +5387,7 @@ async function lkLaden() {
 function lkUeben(th) {
   lkSchliessen();
   if ((FRAGEN[th] || []).length) stThemaUeben(th);
-  else window.location.href = 'https://mirjamwalenta-a11y.github.io/lernquiz.greathairday/lernquiz.html?v=20261125a';
+  else window.location.href = 'https://mirjamwalenta-a11y.github.io/lernquiz.greathairday/lernquiz.html?v=20261203c';
 }
 
 function lkTipp(th) {
@@ -6125,20 +6126,20 @@ var WW_ZIELE = {
   wiederholen: function(){ stWiederholenOeffnen(); },
   quiz: function(){ window.location.href = LQ_LOGIN; },
   lap: function(){ zeige('lap'); },
-  zwischenpruefung: function(){ window.location.href = PMT_BASIS + 'zwischenpruefung.html?v=20261130c#tab=praxis'; },
+  zwischenpruefung: function(){ window.location.href = PMT_BASIS + 'zwischenpruefung.html?v=20261203c#tab=praxis'; },
   regeln: function(){ regelnOeffnen(); },
   progress: function(){ zeige('progress'); },
-  fachbegriffe: function(){ window.location.href = 'fachbegriffe.html?v=20261120c'; },
+  fachbegriffe: function(){ window.location.href = 'fachbegriffe.html?v=20261203c'; },
   wasch: function(){ pmWaschOeffnen(); },
   farbe: function(){ pmFarbeOeffnen(); },
   straehnen: function(){ pmStraehnenOeffnen(); },
   colorist: function(){ pmColoristOeffnen(); },
   hoch: function(){ pmHochOeffnen(); },
-  werkzeug: function(){ window.location.href = PMT_BASIS + 'werkzeugkunde.html?v=20261116s'; },
-  schnittwerkstatt: function(){ window.location.href = PMT_BASIS + 'schnittwerkstatt.html?v=20261130a'; },
-  umformung: function(){ window.location.href = PMT_BASIS + 'umformung.html?v=20261125a'; },
-  makeup: function(){ window.location.href = PMT_BASIS + 'makeup.html?v=20261130b#labor'; },
-  pflege: function(){ window.location.href = PMT_BASIS + 'zwischenpruefung.html?v=20261130c#tab=praxis&part=schoen&sub=massage'; }
+  werkzeug: function(){ window.location.href = PMT_BASIS + 'werkzeugkunde.html?v=20261203c'; },
+  schnittwerkstatt: function(){ window.location.href = PMT_BASIS + 'schnittwerkstatt.html?v=20261203c'; },
+  umformung: function(){ window.location.href = PMT_BASIS + 'umformung.html?v=20261203c'; },
+  makeup: function(){ window.location.href = PMT_BASIS + 'makeup.html?v=20261203c#labor'; },
+  pflege: function(){ window.location.href = PMT_BASIS + 'zwischenpruefung.html?v=20261203c#tab=praxis&part=schoen&sub=massage'; }
 };
 function wwZeichnen(seite) {
   try {
@@ -6332,11 +6333,11 @@ zeige = function(seite) {
 </script>
 <script src="https://mirjamwalenta-a11y.github.io/index.greathairday/ghd-verzeichnis.js" data-verstecken-bei="#p-mlogin" data-unten="84" defer></script>  <!-- Alle Apps: Inhaltsverzeichnis -->
 <script src="vorlesen.js?v=20261116c" data-ziele="#quiz-bereich > p | #quiz-bereich .opt-btn ; #quiz-bereich .muster ; #lap-frage ; #lap-antwort-txt" defer></script>  <!-- 🔊 Vorlesen: Frage, Antworten, Erklärung -->
-<script src="fachbegriffe.js?v=20261118a" data-ziele="#quiz-bereich > p ; #quiz-bereich .muster ; #lap-frage ; #lap-antwort-txt" data-unter="#quiz-bereich > p ; #lap-frage" defer></script>  <!-- 📖 Fachbegriffe antippen: Erklärung + Übersetzung -->
-<script src="rechtliches-fuss.js?v=20261115" defer></script>  <!-- Links: Impressum, Datenschutz, Nutzungsbedingungen -->
+<script src="fachbegriffe.js?v=20261203b" data-ziele="#quiz-bereich > p ; #quiz-bereich .muster ; #lap-frage ; #lap-antwort-txt" data-unter="#quiz-bereich > p ; #lap-frage" defer></script>  <!-- 📖 Fachbegriffe antippen: Erklärung + Übersetzung -->
+<script src="rechtliches-fuss.js?v=20261203b" defer></script>  <!-- Links: Impressum, Datenschutz, Nutzungsbedingungen -->
 <script src="leichte-sprache-lt.js?v=20261116a"></script>  <!-- „Einfacher erklärt“ im Themen-Quiz und bei LAP-Fragen -->
 <script src="praxis-fotos.js?v=20261116d"></script>  <!-- Fotos im Praxis-Tagebuch (supabase/20261116_praxis_fotos.sql) -->
-<script src="woernis-tipps.js?v=20261125a"></script>
+<script src="woernis-tipps.js?v=20261203b"></script>
 <script src="woerni-impulse.js?v=20261125b"></script>  <!-- Wörni V1 (docs/woerni-v1.md) -->
 <script src="woerni-sortieren.js?v=20261125a"></script>  <!-- Wörni V1: „Kurz sortieren“ (docs/woerni-v1.md) -->
 <script src="woerni-diagnose.js?v=20261119b"></script>  <!-- Wörni: „Woran liegt's?“ – Fehlerdiagnose -->

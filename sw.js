@@ -6,7 +6,7 @@
 // Neue Seiten/Dateien dieser App hier bei `vorab` ergänzen.
 self.GHD_OFFLINE = {
   app: 'lernquiz',
-  version: '2026-11-30j',
+  version: '2026-12-03c',
   start: './lerntool.html',
   vorab: [
     './',
@@ -113,6 +113,7 @@ self.GHD_OFFLINE = {
     './leichte-sprache-lt.js',
     './leichte-sprache-zp.js',
     './lern-stil.css',
+    './barrierefrei.css',
     './fonts/poppins.css',
     './fonts/poppins/poppins-latin-400-italic.woff2',
     './fonts/poppins/poppins-latin-400-normal.woff2',
@@ -133,7 +134,7 @@ self.GHD_OFFLINE = {
     './manifest-lerntool.json',
     './manifest-lernen.json',
     './customcolor_logo_customcolor_background.png',
-    'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js',
+    './lib/supabase-2.120.0.js',
     'https://mirjamwalenta-a11y.github.io/abwesenheiten-ghd/icon-512.png'
   ]
 };

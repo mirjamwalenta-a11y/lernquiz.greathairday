@@ -14,7 +14,7 @@
 <style>
 :root{
   --bg:#F8F4EA; --surface:#FFFFFF; --surface-2:#F0E9D8; --ink:#211D17; --muted:#6B6455; --line:#E4DBC5;
-  --accent:#896C32; --accent-ink:#FFFFFF; --accent-soft:#F3EBD9; --copper:#896C32;
+  --accent:#896C32;--accent-text:#806530; --accent-ink:#FFFFFF; --accent-soft:#F3EBD9; --copper:#896C32;
   --good:#896C32; --good-soft:#F3EBD9; --warn:#B4602A; --warn-soft:#FBEDE3; --bad:#C44030; --bad-soft:#FDECEA;
   --shadow:none;
   --f-display:Poppins,system-ui,-apple-system,"Segoe UI",sans-serif;
@@ -53,7 +53,7 @@ nav.tabs svg{width:20px;height:20px;flex:none}
 .profile-chip .av{width:22px;height:22px;border-radius:50%;background:var(--accent);color:var(--accent-ink);display:grid;place-items:center;font-size:.75rem;flex:none}
 
 main{padding-block:24px 40px;display:flex;flex-direction:column;gap:28px}
-.eyebrow{text-transform:uppercase;letter-spacing:1.5px;font-size:10px;font-weight:700;color:var(--accent)}
+.eyebrow{text-transform:uppercase;letter-spacing:1.5px;font-size:10px;font-weight:700;color:var(--accent-text)}
 .lead{color:var(--muted);max-width:62ch}
 .stack{display:flex;flex-direction:column;gap:12px}
 .row{display:flex;gap:12px;flex-wrap:wrap;align-items:center}
@@ -69,7 +69,7 @@ main{padding-block:24px 40px;display:flex;flex-direction:column;gap:28px}
 .btn:hover{border-color:var(--accent)}
 .btn.primary{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
 .btn.primary:hover{filter:brightness(1.08)}
-.btn.ghost{background:none;border-color:transparent;color:var(--accent);padding-inline:8px}
+.btn.ghost{background:none;border-color:transparent;color:var(--accent-text);padding-inline:8px}
 .btn.danger{color:var(--bad);border-color:var(--bad)}
 .btn.block{width:100%}
 .btn:disabled{opacity:.5;cursor:not-allowed}
@@ -259,13 +259,13 @@ footer{padding-block:0 32px;color:var(--muted);font-size:.8rem}
   .answers button{transition:border-color .15s,background .15s}
 }
 </style>
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="lib/supabase-2.120.0.js"></script>
 <script src="https://mirjamwalenta-a11y.github.io/abwesenheiten-ghd/ghd-offline.js" data-schluessel="en_meisterin,m_eingeloggt"></script>  <!-- offline nutzbar: Service Worker, gemerkte Daten, Nachsync -->
 </head>
 <body>
 <header class="top">
   <div class="wrap">
-    <a class="back-link" href="lerntool.html?v=20261130a">← Lern-Tool</a>
+    <a class="back-link" href="lerntool.html?v=20261203c">← Lern-Tool</a>
     <nav class="tabs" id="tabs" aria-label="Bereiche"></nav>
     <button class="profile-chip" id="profileChip" data-a="profiles" aria-label="Lernprofil wechseln"></button>
   </div>
@@ -281,10 +281,10 @@ footer{padding-block:0 32px;color:var(--muted);font-size:.8rem}
    Eigene Formulierung. Verbindlich sind die Unterlagen der Landesinnung.
    Basiskompetenzen: eigene Seite zwischenpruefung.html
    ============================================================ */
-const BASIS_URL='zwischenpruefung.html?v=20261130c';
-const THEORIE_URL='lerntool.html?v=20261130a#seite=lap';
+const BASIS_URL='zwischenpruefung.html?v=20261203c';
+const THEORIE_URL='lerntool.html?v=20261203c#seite=lap';
 const PARTS = [
- { id:'herren', tools:[['Maschinenhaarschnitt ohne Aufsteckkämme','Klassischer Verlauf: Zonen, Werkzeug, Bewegung, Prüfungsfall','beratung-formwirkung.html?v=20261125a#view=maschine'],['Schnittwerkstatt','Grundformen, Winkel-Labor und Schnittzeichnung','schnittwerkstatt.html?v=20261130a#formen'],['Schnitt-Designer','Eigene Schnittzeichnung für deinen Herrenschnitt','schnittdesigner.html?v=20261130a'],['Beratung & Formwirkung','Welcher Schnitt passt zu welcher Kopf- und Gesichtsform','beratung-formwirkung.html?v=20261125a#view=pilot']], name:'Herrenservice', min:50, model:'am Herrenmodell',
+ { id:'herren', tools:[['Maschinenhaarschnitt ohne Aufsteckkämme','Klassischer Verlauf: Zonen, Werkzeug, Bewegung, Prüfungsfall','beratung-formwirkung.html?v=20261203c#view=maschine'],['Schnittwerkstatt','Grundformen, Winkel-Labor und Schnittzeichnung','schnittwerkstatt.html?v=20261203c#formen'],['Schnitt-Designer','Eigene Schnittzeichnung für deinen Herrenschnitt','schnittdesigner.html?v=20261203c'],['Beratung & Formwirkung','Welcher Schnitt passt zu welcher Kopf- und Gesichtsform','beratung-formwirkung.html?v=20261203c#view=pilot']], name:'Herrenservice', min:50, model:'am Herrenmodell',
    intro:'Fachgerechter Herrenhaarschnitt mit klassischem Verlauf und modernem Frisurenstyling. Die Arbeitsschritte sind wie bei einer echten Kundin oder einem echten Kunden im Salon.',
    aufgaben:[['Haarwäsche, Kopfmassage und Herrenhaarschnitt','ca. 30 Min.'],['Frisurenfinish','ca. 10 Min.']],
    sections:[
@@ -303,7 +303,7 @@ const PARTS = [
    mit:['Ein geeignetes Herrenmodell (siehe Modelle)','Sämtliche Werkzeuge, Materialien und Hilfsmittel'],
    tipp:'Die Prüfung spiegelt eine echte Kundensituation wider. Plane deine Arbeitsschritte so, wie du es im Salon tun würdest.'
  },
- { id:'damen', tools:[['Event-Make-up','Kriterien, Zeiteinteilung, Beispiele, Übung auf Zeit (20 Min.)','makeup.html?v=20261130b#event'],['Make-up-Labor','Licht, Schatten, Augen und Lippen selbst schminken','makeup.html?v=20261130b#labor'],['Hochstecken nach Gesichtsform','Varianten, Do’s & Don’ts, Styling-Guides','lerntool.html?v=20261130a#modul=hoch'],['Schnittwerkstatt','Grundformen und Schnittzeichnung','schnittwerkstatt.html?v=20261130a#formen'],['Schnitt-Designer','Eigene Schnittzeichnungen erstellen','schnittdesigner.html?v=20261130a'],['Make-up-Farben zum Farbtyp','Farben passend zum Typ und zum Thema','farbtyp.html?v=20261121a#makeup']], name:'Damenservice', min:90, model:'am Damenmodell',
+ { id:'damen', tools:[['Event-Make-up','Kriterien, Zeiteinteilung, Beispiele, Übung auf Zeit (20 Min.)','makeup.html?v=20261203c#event'],['Make-up-Labor','Licht, Schatten, Augen und Lippen selbst schminken','makeup.html?v=20261203c#labor'],['Hochstecken nach Gesichtsform','Varianten, Do’s & Don’ts, Styling-Guides','lerntool.html?v=20261203c#modul=hoch'],['Schnittwerkstatt','Grundformen und Schnittzeichnung','schnittwerkstatt.html?v=20261203c#formen'],['Schnitt-Designer','Eigene Schnittzeichnungen erstellen','schnittdesigner.html?v=20261203c'],['Make-up-Farben zum Farbtyp','Farben passend zum Typ und zum Thema','farbtyp.html?v=20261203c#makeup']], name:'Damenservice', min:90, model:'am Damenmodell',
    intro:'Eine stylische Hochsteckfrisur nach Themenvorgabe (siehe Einladungsschreiben), dazu ein passendes Abend- bzw. Event-Make-up.',
    aufgaben:[['Themenbezogene Hochsteckfrisur','ca. 60 Min.'],['Anlassbezogenes Make-up','ca. 20 Min.']],
    sections:[
@@ -321,7 +321,7 @@ const PARTS = [
    mit:['Ein geeignetes Damenmodell (siehe Modelle)','Ein unfrisierter Haarersatz (Haarteil) bzw. Strähnen','Zum vorgegebenen Thema passender Haarschmuck','Sämtliche Werkzeuge, Materialien und Hilfsmittel'],
    tipp:'Art, Form, Farbe und Menge des Haarschmucks sind deiner Kreativität überlassen. Wähle Haarschmuck, der das Thema unterstützt und die Hochsteckfrisur harmonisch ergänzt.'
  },
- { id:'farbe', tools:[['Farblabor','Mischen, Farbnummern, Auftragen, Rezeptur von Ist zu Soll','farblabor.html?v=20261116s'],['Farbtyp-Beratung','Typgerechte Haarfarben finden','farbtyp.html?v=20261121a'],['Schnittzeichnung (Schnittwerkstatt)','Schritt für Schritt, in den LAP-Farben','schnittwerkstatt.html?v=20261130a#zeichnung'],['Schnitt-Designer','Skizze für die Technikblätter 3a–3d','schnittdesigner.html?v=20261130a'],['Beratung & Formwirkung','Schnitt passend zu Gesichtsform und Typ planen','beratung-formwirkung.html?v=20261125a#view=pilot']], name:'Farbveränderung und Haarschnitt', min:160, model:'am Modell oder am Technikkopf (je nach Bundesland, siehe Einladungsschreiben)',
+ { id:'farbe', tools:[['Farblabor','Mischen, Farbnummern, Auftragen, Rezeptur von Ist zu Soll','farblabor.html?v=20261203c'],['Farbtyp-Beratung','Typgerechte Haarfarben finden','farbtyp.html?v=20261203c'],['Schnittzeichnung (Schnittwerkstatt)','Schritt für Schritt, in den LAP-Farben','schnittwerkstatt.html?v=20261203c#zeichnung'],['Schnitt-Designer','Skizze für die Technikblätter 3a–3d','schnittdesigner.html?v=20261203c'],['Beratung & Formwirkung','Schnitt passend zu Gesichtsform und Typ planen','beratung-formwirkung.html?v=20261203c#view=pilot']], name:'Farbveränderung und Haarschnitt', min:160, model:'am Modell oder am Technikkopf (je nach Bundesland, siehe Einladungsschreiben)',
    intro:'Auf Grundlage deiner Technikblätter und deiner Skizze erstellst du eine typgerechte Frisur mit sichtbarer Farbveränderung und einem modischen Haarschnitt.',
    aufgaben:[['Farbbehandlung mit verschiedenen Applikationstechniken','ca. 90 Min.'],['Modischer Damenhaarschnitt mit Frisurenstyling','ca. 60 Min.']],
    sections:[
@@ -451,7 +451,7 @@ let delPending=null;
 
 function go(tab,extra){V=Object.assign({tab},extra||{});render();window.scrollTo(0,0);}
 function renderTabs(){$('#tabs').innerHTML=TABS.map(([id,l])=>`<button data-a="tab" data-t="${id}" ${V.tab===id?'aria-current="page"':''}>${ICONS[id]}<span>${l}</span></button>`).join('');
-  const p=activeProfile();const n=p.name||'Profil';$('#profileChip').innerHTML=`<span class="av">${esc(n.charAt(0).toUpperCase())}</span><span>${esc(n)}</span>`;}
+  const p=activeProfile();const n=p.name||'Profil';$('#profileChip').innerHTML=`<span class="av" aria-hidden="true">${esc(n.charAt(0).toUpperCase())}</span><span>${esc(n)}</span>`;$('#profileChip').setAttribute('aria-label',n+' – Lernprofil wechseln');}
 function render(){renderTabs();const m=$('#main');
   let h='';if(V.profiles)h+=profilesHTML();
   h+=({start:startHTML,praxis:praxisHTML,modelle:modelleHTML,tag:tagHTML})[V.tab]();
@@ -583,7 +583,7 @@ document.addEventListener('change',e=>{const el=e.target,a=el.dataset&&el.datase
 render();
 </script>
 <script src="lern-leiste.js?v=20261121w" defer></script>  <!-- Leiste unten: Heute, Üben, Praxis, Fortschritt -->
-<script src="rechtliches-fuss.js?v=20261115" defer></script>  <!-- Links: Impressum, Datenschutz, Nutzungsbedingungen -->
+<script src="rechtliches-fuss.js?v=20261203b" defer></script>  <!-- Links: Impressum, Datenschutz, Nutzungsbedingungen -->
 <script src="lernzeit.js?v=20261130a" data-bereich="lap-praxis" defer></script>  <!-- Lernzeit: aktive Minuten (Bereich 'lap-praxis', supabase/20261130_lernzeit_lap_praxis.sql) -->
 </body>
 </html>

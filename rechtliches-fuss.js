@@ -43,7 +43,7 @@
     if (document.getElementById('recht-fuss')) return;
     var st = document.createElement('style');
     st.textContent =
-      '#recht-fuss{text-align:center;font:12px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif;padding:20px 16px 16px;color:#9A9188}' +
+      '#recht-fuss{text-align:center;font:12px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif;padding:20px 16px 16px;color:var(--muted,#6B6455)}' +
       '#recht-fuss a{color:inherit;text-decoration:none;margin:0 6px;white-space:nowrap}' +
       '#recht-fuss a:hover{color:#896C32;text-decoration:underline}' +
       '#recht-fuss .fb-zeile{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin:0 0 10px}' +
@@ -61,7 +61,8 @@
       '<div class="fb-zeile"><a class="fb" href="verzeichnis.html">🔎 A–Z-Verzeichnis</a><a class="fb" href="#" id="fb-link">💬 Feedback geben</a></div>' +
       '<div class="recht-zeile"><a href="rechtliches.html#impressum">Impressum</a>·' +
       '<a href="rechtliches.html#datenschutz">Datenschutz</a>·' +
-      '<a href="rechtliches.html#nutzungsbedingungen">Nutzungsbedingungen</a></div>' +
+      '<a href="rechtliches.html#nutzungsbedingungen">Nutzungsbedingungen</a>·' +
+      '<a href="rechtliches.html#barrierefreiheit">Barrierefreiheit</a></div>' +
       '<a href="#" id="fuss-pin" hidden>📴 Offline-PIN festlegen</a>';
     document.body.appendChild(f);
     // Link erst beim Antippen bauen, damit die aktuelle Seite (auch #Abschnitt) drinsteht

@@ -12,7 +12,7 @@
 <style>
 :root{
   --bg:#F8F4EA; --surface:#FFFFFF; --surface-2:#F0E9D8; --ink:#211D17; --muted:#6B6455; --line:#E4DBC5;
-  --accent:#896C32; --accent-soft:#F3EBD9; --accent-ink:#FFFFFF; --angle:#2E8540; --section:#3D64A8; --part:#C44030; --outline:#7B4FA6; /* LAP-Schnittskizze: Einteilung rot, Abteilung blau, Kämmrichtung/-winkel grün, Umriss der Längenanordnung violett */
+  --accent:#896C32;--accent-text:#806530; --accent-soft:#F3EBD9; --accent-ink:#FFFFFF; --angle:#2E8540; --section:#3D64A8; --part:#C44030; --outline:#7B4FA6; /* LAP-Schnittskizze: Einteilung rot, Abteilung blau, Kämmrichtung/-winkel grün, Umriss der Längenanordnung violett */
   --hair:#6E4428; --head:#F1E6DA; --head-line:#2C2C2C;
   --mono:ui-monospace,"SFMono-Regular",Menlo,Consolas,monospace;
   color-scheme:light;
@@ -27,7 +27,7 @@ h1{font-size:clamp(1.7rem,4.5vw,2.4rem);font-weight:600}
 h2{font-size:clamp(1.3rem,3vw,1.7rem);font-weight:600}
 h3{font-size:1.08rem;font-weight:600}
 p{margin:0;max-width:65ch}
-.tag{font-size:10px;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;color:var(--accent)}
+.tag{font-size:10px;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;color:var(--accent-text)}
 .muted{color:var(--muted)}
 .num{font-family:var(--mono);font-variant-numeric:tabular-nums}
 
@@ -55,7 +55,7 @@ section.block > header{display:grid;gap:6px}
 .chip{appearance:none;border:1px solid #D9CDAE;background:transparent;color:var(--muted);font:600 13px Poppins,system-ui;padding:8px 13px;border-radius:6px;cursor:pointer}
 .chip:hover{border-color:var(--accent);color:var(--accent)}
 .chip[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
-.chip small{font:500 11px var(--mono);opacity:.85;margin-left:4px}
+.chip small{font:500 11px var(--mono);margin-left:4px}
 .chip:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,a:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 .viewbar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between}
 
@@ -96,7 +96,8 @@ svg .lbl-g{fill:var(--accent);font-weight:600}
 [hidden]{display:none!important}
 .drawbox{display:grid;gap:12px}
 .bgroup{display:grid;gap:8px;padding-top:12px;border-top:1px solid var(--line)}
-.bgroup.locked{opacity:.4}
+.bgroup.locked > :not(h3){opacity:.4}
+.bgroup.locked h3{color:var(--muted)}
 .bgroup .chip:disabled{cursor:default}
 .fb{margin:0;font-size:14px}
 .fb.ok{color:var(--accent);font-weight:600}
@@ -119,7 +120,7 @@ ol.steps button[aria-current="step"]{border-color:var(--accent);background:var(-
 ol.steps button[aria-current="step"]::before{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
 .stepnav{display:flex;gap:8px}
 .btn{appearance:none;border:1px solid var(--accent);background:var(--accent);color:#fff;font:600 14px Poppins,system-ui;padding:10px 16px;border-radius:6px;cursor:pointer}
-.btn.ghost{background:transparent;color:var(--accent)}
+.btn.ghost{background:transparent;color:var(--accent-text)}
 .btn:disabled{opacity:.4;cursor:default}
 .note{font-size:13px;color:var(--muted);border-top:1px solid var(--line);padding-top:10px}
 .legend{display:flex;flex-wrap:wrap;gap:8px 16px;font-size:12px;color:var(--muted);padding:10px 14px;border-top:1px solid var(--line)}
@@ -157,14 +158,14 @@ select{width:100%;font:14px Poppins,system-ui;padding:10px 12px;border-radius:6p
 .q .why{font-size:13px;color:var(--muted)}
 .score{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
 .score .num{font-size:1.5rem;color:var(--accent)}
-footer{padding-block:40px 36px;color:#9A9180;font-size:12px;text-align:center}
+footer{padding-block:40px 36px;color:#6B6455;font-size:12px;text-align:center}
 </style>
-<link rel="stylesheet" href="lern-stil.css?v=20261107g">  <!-- gemeinsames Aussehen der Lern-Seiten -->
+<link rel="stylesheet" href="lern-stil.css?v=20261203b">  <!-- gemeinsames Aussehen der Lern-Seiten -->
 
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<script src="quiz-verlauf.js?v=20261115"></script>  <!-- Quiz-Ergebnis im Verlauf/Kompetenz des Lehrlings speichern -->
+<script src="lib/supabase-2.120.0.js"></script>
+<script src="quiz-verlauf.js?v=20261203b"></script>  <!-- Quiz-Ergebnis im Verlauf/Kompetenz des Lehrlings speichern -->
 <script src="woerni-impulse.js?v=20261125b"></script>  <!-- Wörni-Zeile für „Ich steh auf der Leitung“ -->
-<script src="woerni-leitung.js?v=20261126f"></script>  <!-- „Wörni, ich steh auf der Leitung“: Bild + Gegenfrage statt Lösung -->
+<script src="woerni-leitung.js?v=20261203b"></script>  <!-- „Wörni, ich steh auf der Leitung“: Bild + Gegenfrage statt Lösung -->
 <script src="woerni-texte-daten.js?v=20261126a"></script>  <!-- Änderungen der Meisterin an Wörni-Texten (lerntool_daten) -->
 <script src="https://mirjamwalenta-a11y.github.io/abwesenheiten-ghd/ghd-offline.js" data-schluessel="en_meisterin,m_eingeloggt"></script>  <!-- offline nutzbar: Service Worker, gemerkte Daten, Nachsync -->
 <link rel="apple-touch-icon" href="https://mirjamwalenta-a11y.github.io/abwesenheiten-ghd/icon-512.png">
@@ -173,7 +174,7 @@ footer{padding-block:40px 36px;color:#9A9180;font-size:12px;text-align:center}
 
 <div class="wrap">
   <header class="top">
-    <a class="back-link" href="lerntool.html?v=20261125a">← Lern-Tool</a>
+    <a class="back-link" href="lerntool.html?v=20261203c">← Lern-Tool</a>
     <span class="tag">greathairday · Praxis</span>
     <h1>Schnittwerkstatt ✂</h1>
     <p>Die vier Grundformen im Profil, von hinten und von oben, der Erhebungswinkel mit Kopfhaltung zum Ausprobieren, sechs Pony-Varianten und die Schnittzeichnung Schritt für Schritt. Am Übungsblatt baust du sie dann selbst.</p>
@@ -409,7 +410,7 @@ footer{padding-block:40px 36px;color:#9A9180;font-size:12px;text-align:center}
         <li>Gesichts-Baukasten: Gesichtsform, Augen (auch einseitig), Brauen, Nase, Mund und Mundwinkel, Frisur, Pony und Bart, mit Balance-Anzeige</li>
         <li>Wissen: das Kursmaterial zu Gesichtsformen und Formwirkung zum Nachlesen</li>
       </ul>
-      <div><a class="btn" href="beratung-formwirkung.html?v=20261125a" style="display:inline-block;text-decoration:none">Beratung &amp; Formwirkung öffnen</a></div>
+      <div><a class="btn" href="beratung-formwirkung.html?v=20261203c" style="display:inline-block;text-decoration:none">Beratung &amp; Formwirkung öffnen</a></div>
     </div>
   </section>
 
@@ -1215,11 +1216,11 @@ renderQuiz();
 })();
 </script>
 <script src="lern-leiste.js?v=20261121w" data-aktiv="praxis" defer></script>  <!-- Leiste unten: Heute, Üben, Praxis, Fortschritt -->
-<script src="woernis-tipps.js?v=20261125a"></script>  <!-- Wörnis Tipps -->
+<script src="woernis-tipps.js?v=20261203b"></script>  <!-- Wörnis Tipps -->
 <script>try{var w=document.getElementById('woerni-schneiden');if(w&&window.woerniTippHTML)w.innerHTML=woerniTippHTML('schneiden');}catch(e){}</script>
-<script src="fachbegriffe.js?v=20261118a" data-ziele="p ; li ; td ; dd ; .tip ; .wichtig ; .warnbox ; .meldung ; .auftrag ; .bg-aufl ; .bg-hinweis ; .callout ; .note ; .merksatz" data-gruppe="section, article, .panel, .card, .b, .page" data-max="3" data-unter="section.block > header > p:last-of-type | section.block" defer></script>  <!-- 📖 Fachbegriffe antippen: Erklärung + Übersetzung -->
+<script src="fachbegriffe.js?v=20261203b" data-ziele="p ; li ; td ; dd ; .tip ; .wichtig ; .warnbox ; .meldung ; .auftrag ; .bg-aufl ; .bg-hinweis ; .callout ; .note ; .merksatz" data-gruppe="section, article, .panel, .card, .b, .page" data-max="3" data-unter="section.block > header > p:last-of-type | section.block" defer></script>  <!-- 📖 Fachbegriffe antippen: Erklärung + Übersetzung -->
 <script src="vorlesen.js?v=20261116c" data-ziele="section.block > header h2 | ~ p ; article.panel ; .meldung ; .bg-aufl ; .tip ; .wichtig ; .warnbox" defer></script>  <!-- 🔊 Vorlesen pro Abschnitt -->
-<script src="rechtliches-fuss.js?v=20261115" defer></script>  <!-- Links: Impressum, Datenschutz, Nutzungsbedingungen -->
+<script src="rechtliches-fuss.js?v=20261203b" defer></script>  <!-- Links: Impressum, Datenschutz, Nutzungsbedingungen -->
 <script src="lernzeit.js?v=20261130a" data-bereich="schnittwerkstatt" defer></script>  <!-- Lernzeit: aktive Minuten für die Teilnahmebestätigung (supabase/20261130_lernzeit.sql) -->
 </body>
 </html>

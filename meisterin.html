@@ -9,7 +9,7 @@
 <link rel="stylesheet" href="fonts/poppins.css?v=20261112">  <!-- Schrift selbst gehostet, kein Google -->
 
 <meta name="theme-color" content="#1c1917">
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="lib/supabase-2.120.0.js"></script>
 <script src="meisterin-rolle.js?v=20261108a"></script>  <!-- Meisterin-Rolle: Server-Prüfung, ohne Netz zuletzt bestätigter Stand -->
 <script src="https://mirjamwalenta-a11y.github.io/abwesenheiten-ghd/ghd-offline.js" data-schluessel="en_meisterin,m_eingeloggt"></script>  <!-- offline nutzbar: Service Worker, gemerkte Daten, Nachsync -->
 <link rel="apple-touch-icon" href="https://mirjamwalenta-a11y.github.io/abwesenheiten-ghd/icon-512.png">
@@ -38,14 +38,14 @@ h1{font-size:26px;font-weight:600;color:#211D17;margin-bottom:4px}
 .nav-title{font-weight:600;color:#211D17;font-size:15px}
 .nav-title-w{font-weight:600;color:#F8F4EA;font-size:15px}
 .nav-desc{color:#6B6455;font-size:12px;margin-top:2px}
-.nav-desc-w{color:#9A9180;font-size:12px;margin-top:2px}
+.nav-desc-w{color:#6B6455;font-size:12px;margin-top:2px}
 /* STREAK */
 .streak-bar{background:#fff;border:1px solid #E4DBC5;border-radius:10px;padding:14px 16px;margin-bottom:12px;display:flex;align-items:center;gap:12px}
 .streak-feuer{font-size:28px}
 .streak-info{flex:1}
 .streak-zahl{font-size:20px;font-weight:700;color:#C4830A}
 .streak-text{font-size:11px;color:#6B6455;margin-top:1px}
-.streak-gesamt{font-size:11px;color:#9A9180;text-align:right;white-space:nowrap}
+.streak-gesamt{font-size:11px;color:#6B6455;text-align:right;white-space:nowrap}
 /* BADGES */
 .badge-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-bottom:4px}
 .badge-item{text-align:center;padding:10px 4px;border-radius:8px;border:1.5px solid #E4DBC5;background:#fff}
@@ -60,7 +60,7 @@ h1{font-size:26px;font-weight:600;color:#211D17;margin-bottom:4px}
 .frage-box{background:#2C2C2C;border-radius:10px;padding:20px;margin-bottom:14px}
 .frage-lang{font-size:10px;letter-spacing:1.5px;text-transform:uppercase;color:#896C32;margin-bottom:8px;font-weight:700}
 .frage-txt{font-size:16px;color:#F8F4EA;line-height:1.55;font-weight:500}
-.frage-meta{font-size:11px;color:#9A9180;margin-top:8px;font-style:italic}
+.frage-meta{font-size:11px;color:#6B6455;margin-top:8px;font-style:italic}
 .opt-btn{width:100%;padding:12px 14px;text-align:left;border:1.5px solid #E4DBC5;border-radius:8px;background:#fff;font-size:13px;cursor:pointer;font-family:Poppins,system-ui;color:#211D17;margin-bottom:8px;transition:all 0.15s;line-height:1.4}
 .opt-btn:disabled{cursor:default}
 .opt-btn.ric{border-color:#896C32;background:#F3EBD9;color:#2C2C2C;font-weight:600}
@@ -75,7 +75,7 @@ h1{font-size:26px;font-weight:600;color:#211D17;margin-bottom:4px}
 .score-sub{font-size:13px;color:#896C32;text-align:center}
 /* KARTEIKARTEN */
 .karte-vorder{background:#2C2C2C;border-radius:10px;padding:28px 20px;text-align:center;cursor:pointer;min-height:180px;display:flex;flex-direction:column;align-items:center;justify-content:center;margin-bottom:12px}
-.karte-hint{font-size:11px;color:#9A9180;margin-bottom:12px;text-transform:uppercase;letter-spacing:1px}
+.karte-hint{font-size:11px;color:#6B6455;margin-bottom:12px;text-transform:uppercase;letter-spacing:1px}
 .karte-wort{font-size:20px;font-weight:600;color:#F8F4EA;line-height:1.4}
 .karte-kontext{font-size:12px;color:#6B6455;margin-top:10px;font-style:italic}
 .karte-rueck{background:#F3EBD9;border:1.5px solid #896C32;border-radius:10px;padding:20px;text-align:center;margin-bottom:12px;min-height:100px;display:flex;flex-direction:column;align-items:center;justify-content:center}
@@ -109,6 +109,7 @@ h1{font-size:26px;font-weight:600;color:#211D17;margin-bottom:4px}
 /* THEMA CHIP */
 .thema-sel{width:100%;border:1px solid #E4DBC5;border-radius:6px;padding:10px 12px;font-size:14px;font-family:Poppins,system-ui;background:#F8F4EA;color:#211D17;outline:none;margin-bottom:14px}
 </style>
+<link rel="stylesheet" href="barrierefrei.css?v=20261203a">  <!-- Fokus sichtbar, Bewegung reduzieren -->
 </head>
 <body>
 <div class="wrap">
@@ -162,7 +163,7 @@ h1{font-size:26px;font-weight:600;color:#211D17;margin-bottom:4px}
   <div class="card">
     <div class="label" style="margin-bottom:12px">Meine Abzeichen</div>
     <div class="badge-grid" id="badge-grid"></div>
-    <div style="font-size:11px;color:#9A9180;margin-top:10px;text-align:center" id="naechstes-badge"></div>
+    <div style="font-size:11px;color:#6B6455;margin-top:10px;text-align:center" id="naechstes-badge"></div>
   </div>
 
   <!-- Navigation -->
@@ -203,7 +204,7 @@ h1{font-size:26px;font-weight:600;color:#211D17;margin-bottom:4px}
     </div>
   </button>
 
-  <button class="back-btn" style="text-align:center;width:100%;margin-top:16px;color:#D9CDAE" onclick="pinAbmelden()">Abmelden</button>
+  <button class="back-btn" style="text-align:center;width:100%;margin-top:16px;color:#6B6455" onclick="pinAbmelden()">Abmelden</button>
 </div>
 
 <!-- ══════════════════════════════════════════════════ -->
@@ -218,7 +219,7 @@ h1{font-size:26px;font-weight:600;color:#211D17;margin-bottom:4px}
   <div id="env-lehrling-tabs" style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px"></div>
 
   <div id="env-inhalt">
-    <div style="text-align:center;padding:40px 0;color:#9A9180;font-size:13px">Wird geladen…</div>
+    <div style="text-align:center;padding:40px 0;color:#6B6455;font-size:13px">Wird geladen…</div>
   </div>
 </div>
 
@@ -327,7 +328,7 @@ h1{font-size:26px;font-weight:600;color:#211D17;margin-bottom:4px}
 <div id="p-quiz" class="page">
   <button class="back-btn" id="quiz-back-btn">← Zurück</button>
   <div class="prog-wrap"><div class="prog-fill" id="prog-fill" style="width:0%"></div></div>
-  <div style="font-size:12px;color:#9A9180;margin-bottom:8px;display:flex;justify-content:space-between;align-items:center">
+  <div style="font-size:12px;color:#6B6455;margin-bottom:8px;display:flex;justify-content:space-between;align-items:center">
     <span id="quiz-nr">Frage 1</span>
     <span id="quiz-thema-label" style="color:#896C32;font-weight:600;font-size:11px;text-align:center;flex:1;padding:0 8px"></span>
     <span id="quiz-score-live">✓ 0</span>
@@ -348,7 +349,7 @@ h1{font-size:26px;font-weight:600;color:#211D17;margin-bottom:4px}
 <div id="p-karte" class="page">
   <button class="back-btn" onclick="zeige('englisch')">← Zurück</button>
   <div class="prog-wrap"><div class="prog-fill" id="karte-prog" style="width:0%"></div></div>
-  <div style="font-size:12px;color:#9A9180;margin-bottom:12px;display:flex;justify-content:space-between">
+  <div style="font-size:12px;color:#6B6455;margin-bottom:12px;display:flex;justify-content:space-between">
     <span id="karte-nr"></span><span id="karte-rest"></span>
   </div>
   <div class="karte-vorder" id="karte-vorder" onclick="karteUmdrehen()">
@@ -428,7 +429,7 @@ var EnVerlaufAktLehrling=null;
 
 async function ladeEnVerlauf(){
   zeige('en-verlauf');
-  document.getElementById('env-inhalt').innerHTML='<div style="text-align:center;padding:40px 0;color:#9A9180;font-size:13px">Wird geladen…</div>';
+  document.getElementById('env-inhalt').innerHTML='<div style="text-align:center;padding:40px 0;color:#6B6455;font-size:13px">Wird geladen…</div>';
   document.getElementById('env-lehrling-tabs').innerHTML='';
   if(!sb_m){
     document.getElementById('env-inhalt').innerHTML='<div style="text-align:center;padding:20px;color:#C44030;font-size:13px">Keine Verbindung zu Supabase.</div>';
@@ -438,7 +439,7 @@ async function ladeEnVerlauf(){
     // Alle Lehrlinge laden
     var {data:lehrlinge}=await sb_m.from('lehrlinge').select('id,name,lehrjahr').order('name');
     if(!lehrlinge||!lehrlinge.length){
-      document.getElementById('env-inhalt').innerHTML='<div style="text-align:center;padding:20px;color:#9A9180;font-size:13px">Noch keine Daten vorhanden.</div>';
+      document.getElementById('env-inhalt').innerHTML='<div style="text-align:center;padding:20px;color:#6B6455;font-size:13px">Noch keine Daten vorhanden.</div>';
       return;
     }
     // Tabs erstellen
@@ -463,7 +464,7 @@ async function ladeEnVerlauf(){
 
 async function zeigeEnVerlaufFuer(lehrling){
   var inhalt=document.getElementById('env-inhalt');
-  inhalt.innerHTML='<div style="text-align:center;padding:20px;color:#9A9180;font-size:13px">Lade '+lehrling.name+'…</div>';
+  inhalt.innerHTML='<div style="text-align:center;padding:20px;color:#6B6455;font-size:13px">Lade '+lehrling.name+'…</div>';
   try{
     var {data:sessions}=await sb_m.from('en_verlauf')
       .select('*')
@@ -472,7 +473,7 @@ async function zeigeEnVerlaufFuer(lehrling){
       .limit(20);
 
     if(!sessions||!sessions.length){
-      inhalt.innerHTML='<div class="card"><p style="font-size:13px;color:#9A9180;text-align:center">'+lehrling.name+' hat noch keine Englisch-Sessions.</p></div>';
+      inhalt.innerHTML='<div class="card"><p style="font-size:13px;color:#6B6455;text-align:center">'+lehrling.name+' hat noch keine Englisch-Sessions.</p></div>';
       return;
     }
 
@@ -519,7 +520,7 @@ async function zeigeEnVerlaufFuer(lehrling){
       var farbe=s.prozent>=80?'#896C32':s.prozent>=60?'#C4A830':'#C44030';
       html+='<div style="display:flex;justify-content:space-between;align-items:center;padding:9px 0;border-bottom:1px solid #E4DBC5;">';
       html+='<div><div style="font-size:12px;font-weight:600;color:#2C2C2C">'+( s.kategorie||'Alle')+' · '+(s.modus||'Quiz')+'</div>';
-      html+='<div style="font-size:11px;color:#9A9180;margin-top:2px">'+s.datum+' · '+s.richtig+'/'+s.gesamt+' richtig</div></div>';
+      html+='<div style="font-size:11px;color:#6B6455;margin-top:2px">'+s.datum+' · '+s.richtig+'/'+s.gesamt+' richtig</div></div>';
       html+='<div style="font-size:18px;font-weight:700;color:'+farbe+'">'+s.prozent+'%</div>';
       html+='</div>';
     });
@@ -1142,6 +1143,6 @@ window.addEventListener('DOMContentLoaded',function(){
 });
 </script>
 </div>
-<script src="rechtliches-fuss.js?v=20261115" defer></script>  <!-- Links: Impressum, Datenschutz, Nutzungsbedingungen -->
+<script src="rechtliches-fuss.js?v=20261203b" defer></script>  <!-- Links: Impressum, Datenschutz, Nutzungsbedingungen -->
 </body>
 </html>
