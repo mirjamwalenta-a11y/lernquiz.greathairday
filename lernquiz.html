@@ -15,7 +15,7 @@
 <script src="meisterin-rolle.js?v=20261108a"></script>  <!-- Meisterin-Rolle: Server-Prüfung, ohne Netz zuletzt bestätigter Stand -->
 <script src="lern-verlauf.js?v=20261115b"></script>  <!-- Zurück-Taste des Handys: Schritt für Schritt innerhalb der App -->
 <script src="lern-themen.js?v=20261107e"></script>
-<script src="kompetenzen.js?v=20261205b"></script>  <!-- Kompetenz-Landkarte V2: 18 Kompetenzen -->
+<script src="kompetenzen.js?v=20261205c"></script>  <!-- Kompetenz-Landkarte V2: 18 Kompetenzen -->
 <script src="kompetenz-stand.js?v=20261119a"></script>  <!-- gemeinsame Rechnung für Lernstand (Lehrling und Meisterin) -->
 <script src="leistung-stand.js?v=20261205a"></script>  <!-- Bedarfsliste: wann ist eine Leistung erreicht (Lehrling und Meisterin) -->
 <script src="salon-regeln.js?v=20261120a"></script>  <!-- Stand der Verhaltensregeln (Bestätigung im Meisterin-Bereich) -->
@@ -2728,11 +2728,23 @@ var BD_AMPEL={gedeckt:{f:'#5B8A4A',t:'gedeckt'},teilweise:{f:'#C4A830',t:'teilwe
 // Erste Bedarfsliste (Entscheidung der Inhaberin, 2026-12-04) – zum Übernehmen per Knopf
 var BD_VORSCHLAG=[
   {leistung:'Haare waschen',praxis_check:'waesche',kompetenz_id:'pflege',mit_zeit:true},
+  {leistung:'Basismassage',praxis_check:'basismassage',kompetenz_id:'pflege',mit_zeit:true},
   {leistung:'Kopfmassage',praxis_check:'kopfmassage',kompetenz_id:'pflege',mit_zeit:true},
   {leistung:'Hygiene',praxis_check:'hygiene',kompetenz_id:'hygiene',mit_zeit:false},
   {leistung:'Haare färben',praxis_check:'farbe',kompetenz_id:'farbe',mit_zeit:true},
   {leistung:'Strähnentechniken',praxis_check:'blond',kompetenz_id:'blond',mit_zeit:true}
 ];
+// Übliche Sollzeit je Praxis-Check (Inhaberin, 2026-12-04). Nur ein Vorschlag
+// im Eingabefeld – gilt erst, wenn die Meisterin „Sollzeiten speichern“ tippt.
+var BD_SOLL_STANDARD={waesche:5,basismassage:5,kopfmassage:20};
+// Vorschläge, die in einer bestehenden Liste noch fehlen (gleicher Name oder gleicher Check)
+function bdVorschlagWeg(){ try{ return JSON.parse(localStorage.getItem('ghd_bd_vorschlag_weg')||'[]'); }catch(e){ return []; } }
+function bdVorschlagFehlt(bd){
+  var weg=bdVorschlagWeg();
+  return BD_VORSCHLAG.filter(function(v){
+    return weg.indexOf(v.leistung)<0&&!bd.bedarf.some(function(b){ return String(b.leistung).trim().toLowerCase()===v.leistung.toLowerCase()||(v.praxis_check&&b.praxis_check===v.praxis_check); });
+  });
+}
 function bdPxName(id){ var b=PX_BEHANDLUNGEN.filter(function(x){return x.id===id;})[0]; return b?b.name:id; }
 function bdFehlt(e){ return /salon_bedarf|sollzeiten|dauer_minuten|zeit_freigabe|does not exist|schema cache|42P01|PGRST20/i.test(String((e&&(e.message||e.code))||e||'')); }
 
@@ -2830,10 +2842,20 @@ function bedarfZeichnen(){
   if(!bd.bedarf.length){
     h+='<div class="paz-karte"><div class="lab">Noch keine Bedarfsliste</div>'+
       '<p class="mb-sub" style="font-size:13px">Deine erste Liste: '+BD_VORSCHLAG.map(function(v){return escHtml(v.leistung);}).join(', ')+'. Du kannst sie danach jederzeit ändern und ergänzen.</p>'+
-      '<button class="btn btn-d" id="bd-vorschlag">Diese fünf Leistungen übernehmen</button></div>';
+      '<button class="btn btn-d" id="bd-vorschlag">Diese '+BD_VORSCHLAG.length+' Leistungen übernehmen</button></div>';
+  } else {
+    var fehlt=bdVorschlagFehlt(bd);
+    if(fehlt.length) h+='<div class="lab" style="margin-bottom:6px">Neu vorgeschlagen</div>'+fehlt.map(function(v){
+      var n=v.praxis_check?bdPxName(v.praxis_check):'', i=BD_VORSCHLAG.indexOf(v);
+      return '<div class="tb-e"><div class="tb-w">'+escHtml(v.leistung)+'</div>'+
+        '<div class="tb-d">'+(n?'Praxis-Check: '+escHtml(n)+' · ':'')+(v.mit_zeit?'Genauigkeit und Zeit':'nur Genauigkeit')+
+          (BD_SOLL_STANDARD[v.praxis_check]&&v.mit_zeit?' · übliche Sollzeit '+BD_SOLL_STANDARD[v.praxis_check]+' Min.':'')+'</div>'+
+        '<div class="tb-knoepfe"><button class="tb-los" data-bd-vj="'+i+'">✓ Übernehmen</button>'+
+        '<button class="tb-edit" data-bd-vn="'+i+'">Nicht übernehmen</button></div></div>';
+    }).join('')+'<div style="height:8px"></div>';
   }
   bd.bedarf.forEach(function(b){
-    var st=L.map(function(l){return {l:l,s:bdStand(bd,l,b)};});
+    var st=L.map(function(l){return {l:l,s:bdStand(bd,l,b)};}), vorschlagDa=false;
     var n=st.filter(function(x){return x.s.erreicht;}).length, a=BD_AMPEL[GHD_LEISTUNG.ampel(n,L.length)];
     var k=b.kompetenz_id?mbkKomp(b.kompetenz_id):null;
     var info=(b.praxis_check?'Praxis-Check: '+bdPxName(b.praxis_check):'Ohne Praxis-Check – zählt, wenn „'+(k?k.name:b.kompetenz_id)+'“ bestätigt ist')+
@@ -2844,6 +2866,7 @@ function bedarfZeichnen(){
       h+='<div style="overflow-x:auto"><table class="ber-tab"><thead><tr><th>Lehrling</th>'+(b.mit_zeit?'<th class="r">Sollzeit</th>':'')+'<th>Stand</th></tr></thead><tbody>'+
         st.map(function(x){
           var soll=(bd.soll[x.l.id]||{})[b.id]||'';
+          if(!soll&&b.mit_zeit&&BD_SOLL_STANDARD[b.praxis_check]){ soll=BD_SOLL_STANDARD[b.praxis_check]; vorschlagDa=true; }
           var farbe=x.s.erreicht?'#5B8A4A':x.s.nahDran?'#A08A20':'#6B6455';
           return '<tr><td>'+escHtml(x.l.name)+'<small>'+escHtml(ljText(x.l))+'</small></td>'+
             (b.mit_zeit?'<td class="r"><input type="number" min="1" max="480" inputmode="numeric" aria-label="Sollzeit in Minuten für '+escHtml(x.l.name)+'" data-bd-soll="'+escHtml(b.id)+'" data-bd-l="'+escHtml(String(x.l.id))+'" value="'+escHtml(String(soll))+'" style="width:64px;margin:0;padding:6px 8px;font-size:13px"><small>Min.</small></td>':'')+
@@ -2851,7 +2874,8 @@ function bedarfZeichnen(){
             bdZielZelle(bd,x,b)+
             (b.praxis_check&&!x.s.erreicht?'<div><button class="tb-edit" style="margin-top:4px;padding:4px 10px" data-bd-px="'+escHtml(b.praxis_check)+'" data-bd-l="'+escHtml(String(x.l.id))+'">✂ Praxis-Check</button></div>':'')+
             '</td></tr>';
-        }).join('')+'</tbody></table></div>';
+        }).join('')+'</tbody></table></div>'+
+        (vorschlagDa?'<div class="tb-d" style="margin:4px 0 0">Übliche Sollzeit vorgeschlagen ('+BD_SOLL_STANDARD[b.praxis_check]+' Min.) – gilt erst nach „Sollzeiten speichern“.</div>':'');
     } else h+='<p class="mb-sub" style="font-size:12px">Gerade kein aktiver Lehrling.</p>';
     h+='<div class="tb-knoepfe">'+(b.mit_zeit&&L.length?'<button class="tb-los" style="margin:0;padding:8px 14px;border-radius:6px;border:none;background:#896C32;color:#fff;font:600 12px Poppins,system-ui;cursor:pointer" data-bd-speichern="'+escHtml(b.id)+'">Sollzeiten speichern</button>':'')+
       '<button class="tb-edit" data-bd-edit="'+escHtml(b.id)+'">✎ Bearbeiten</button>'+
@@ -2870,6 +2894,19 @@ function bedarfZeichnen(){
     if(r.error){ vb.disabled=false; alert('Konnte nicht gespeichert werden: '+r.error.message); return; }
     zeigeBedarf();
   });
+  box.querySelectorAll('[data-bd-vj]').forEach(function(btn){btn.addEventListener('click',async function(){
+    var v=BD_VORSCHLAG[+btn.dataset.bdVj]; if(!v) return;
+    btn.disabled=true;
+    var r=await sb.from('salon_bedarf').insert(Object.assign({reihenfolge:BD.bedarf.length},v));
+    if(r.error){ btn.disabled=false; alert('Konnte nicht gespeichert werden: '+r.error.message); return; }
+    zeigeBedarf();
+  });});
+  box.querySelectorAll('[data-bd-vn]').forEach(function(btn){btn.addEventListener('click',function(){
+    var v=BD_VORSCHLAG[+btn.dataset.bdVn]; if(!v) return;
+    var weg=bdVorschlagWeg(); weg.push(v.leistung);
+    try{ localStorage.setItem('ghd_bd_vorschlag_weg',JSON.stringify(weg)); }catch(e){}
+    bedarfZeichnen();
+  });});
   document.getElementById('bd-neu').addEventListener('click',function(){bedarfForm(null);});
   box.querySelectorAll('[data-bd-edit]').forEach(function(btn){btn.addEventListener('click',function(){
     bedarfForm(BD.bedarf.filter(function(b){return b.id===btn.dataset.bdEdit;})[0]);
@@ -4439,11 +4476,23 @@ var PX_BEHANDLUNGEN=[
     'Pflege und Handmassage',
     'Lack sauber aufgetragen (falls gewünscht)',
     'Arbeitsplatz gereinigt']},
-  // Kopfmassage nach den Griffen im Lern-Tool (lerntool.html, PMW_PHASEN):
-  // Basismassage, vitalisierend, beruhigend, Entspannungsmassage
-  // (Entscheidung der Inhaberin, 2026-12-04). Zusatzgriffe der Art, die nicht gemacht wurde, bleiben offen.
-  {id:'kopfmassage',name:'Kopfmassage',th:'Haarwäsche & Kopfmassage',
-   abschnitte:[[0,'Vorher'],[1,'Basismassage · die 4 Griffe, auch bei vitalisierend und beruhigend'],[5,'Vitalisierend · nur wenn gewählt'],[8,'Beruhigend · nur wenn gewählt'],[11,'Entspannungsmassage · nur wenn gewählt (5 Schritte)'],[16,'Während der ganzen Massage']],punkte:[
+  // Kopfmassage nach den Griffen im Lern-Tool (lerntool.html, PMW_PHASEN).
+  // Entscheidung der Inhaberin (2026-12-04): Basismassage 5 Min. als eigener
+  // Check; vitalisierend, beruhigend und Entspannungsmassage (20 Min.) hier.
+  // Griffe der Art, die nicht gemacht wurde, bleiben offen.
+  {id:'basismassage',name:'Basismassage',th:'Haarwäsche & Kopfmassage',
+   abschnitte:[[0,'Vorher'],[1,'Die 4 Griffe in der richtigen Reihenfolge'],[5,'Während der ganzen Massage']],punkte:[
+    'Kopfhaut angesehen: keine Massage bei Wunden, Entzündungen oder Kopfhauterkrankungen, nach Farbe oder Blondierung nur sehr sanft',
+    '1 Greifbewegung: obere Halswirbelsäule, 3 Druckpunkte je Seite, Hände im Wechsel, eine Hand stützt die Stirn',
+    '2 Kreisende Bewegungen: Finger steil aufgesetzt, vom Nacken bis zur Stirnkontur und zurück, gleichmäßig, 3×',
+    '3 Druckpunktmassage (Vier-Punkt-System): vom Nacken über Ohrkontur und Schläfen zur Stirnkontur, Druck langsam steigern, 3×',
+    '4 Ausstreichgriff: kreisend von der Stirn bis zum Nacken, Druck an den Nervenpunkten, über die Seitenstränge ausstreichen, kräftiger Griff an der Schulter, 3×',
+    'Reihenfolge eingehalten, Abschluss mit dem Ausstreichgriff',
+    'Mit den Fingerkuppen gearbeitet, nie mit den Fingernägeln',
+    'Fließend übergegangen, nicht abrupt abgebrochen',
+    'Nach dem Druck gefragt und ihn angepasst']},
+  {id:'kopfmassage',name:'Kopfmassage (vitalisierend, beruhigend, Entspannung)',th:'Haarwäsche & Kopfmassage',
+   abschnitte:[[0,'Vorher'],[1,'Basis-Griffe · bei vitalisierend und beruhigend'],[5,'Vitalisierend · nur wenn gewählt'],[8,'Beruhigend · nur wenn gewählt'],[11,'Entspannungsmassage · nur wenn gewählt (5 Schritte)'],[16,'Während der ganzen Massage']],punkte:[
     'Kopfhaut angesehen: keine Massage bei Wunden, Entzündungen oder Kopfhauterkrankungen, nach Farbe oder Blondierung nur sehr sanft',
     '1 Greifbewegung: obere Halswirbelsäule, 3 Druckpunkte je Seite, Hände im Wechsel, eine Hand stützt die Stirn',
     '2 Kreisende Bewegungen: Finger steil aufgesetzt, vom Nacken bis zur Stirnkontur und zurück, gleichmäßig, 3×',
