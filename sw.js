@@ -6,7 +6,7 @@
 // Neue Seiten/Dateien dieser App hier bei `vorab` ergänzen.
 self.GHD_OFFLINE = {
   app: 'lernquiz',
-  version: '2026-12-04f',
+  version: '2026-12-05a',
   start: './lerntool.html',
   vorab: [
     './',
@@ -86,6 +86,7 @@ self.GHD_OFFLINE = {
     './lern-themen.js',
     './kompetenzen.js',
     './kompetenz-stand.js',
+    './leistung-stand.js',
     './woernis-tipps.js',
     './woerni-impulse.js',
     './woerni-sortieren.js',
