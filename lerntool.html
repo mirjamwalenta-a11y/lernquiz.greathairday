@@ -5254,7 +5254,7 @@ function stLeiste(seite) {
 // Plan: docs/kompetenz-landkarte-v2.md
 // Liest nur eigene Daten des Lehrlings (kompetenz, praxis_eintraege,
 // pruefgespraeche, farb_plaene) – was gelesen werden darf, regelt die RLS.
-var LK = {praxis: [], gespraeche: [], geladenFuer: null};
+var LK = {praxis: [], gespraeche: [], geladenFuer: null, team: null};
 var LK_STAND = {
   bestaetigt: {cls:'lk-sitzt',    text:'✓ bestätigt',         leg:'bestätigt'},
   salon:      {cls:'lk-wartet',   text:'● im Salon gemacht',  leg:'auf dem Weg'},
@@ -5278,6 +5278,15 @@ var LK_THEMA_RANG = {unsicher:0, wackelt:1, faellig:2, offen:3, wartet:4, sitzt:
 function lkStand(d) { return GHD_STAND.themaStand(d); }   // Ampel eines Quiz-Themas
 function lkEl(tag, cls, text) { var e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; }
 function lkKomp(id) { return (window.GHD_KOMPETENZEN || []).filter(function(k){ return k.id === id; })[0]; }
+
+// Team-Zahlen nur zeigen, wenn es mindestens 2 Lehrlinge gibt – sonst wären
+// es nur die eigenen Daten. Liefert das Datum der letzten Rechnung oder null.
+function lkTeamStand() {
+  if (!LK.team) return null;
+  var z = LK.team[Object.keys(LK.team)[0]];
+  if (!z || z.lehrlinge < 2) return null;
+  try { return new Date(z.aktualisiert_am).toLocaleDateString('de-AT', {day:'numeric', month:'short'}); } catch (e) { return null; }
+}
 
 function lkAlle() {
   return GHD_STAND.alleKompetenzen({komp: ST.komp, praxis: LK.praxis, gespraeche: LK.gespraeche, farbPlaene: FFL.an ? FFL.plaene : []});
@@ -5351,6 +5360,8 @@ function lkZeichnen() {
   var leg = lkEl('div', 'lk-legende');
   LK_LEGENDE.forEach(function(x){ var sp = lkEl('span', x[1]); sp.appendChild(lkEl('i', 'lk-punkt')); sp.appendChild(document.createTextNode(x[0])); leg.appendChild(sp); });
   g.appendChild(leg);
+  var tz = lkTeamStand();
+  if (tz) g.appendChild(lkEl('div', 'lk-legende', '👥 Im Team (ohne Namen, Stand ' + tz + '): Tippe eine Kompetenz an und sieh, wie viele Lehrlinge schon so weit sind.'));
   box.appendChild(g);
 
   // Als Nächstes: Warnungen, dann bereit für die Meisterin, dann begonnene Themen
@@ -5391,6 +5402,14 @@ async function lkDatenLaden() {
   ].map(function(x){ return Promise.resolve(x).catch(function(e){ return {error:e}; }); }));
   LK.praxis = r[0].error ? [] : (r[0].data || []);
   LK.gespraeche = r[1].error ? [] : (r[1].data || []);
+  // Team-Zahlen ohne Namen (supabase/20261204_team_kompetenz_stand.sql) –
+  // die Meisterin-App schreibt nur Summen, nie Namen oder einzelne Ergebnisse.
+  // Ohne Migration bzw. offline: kein Team-Block.
+  try {
+    var tr = await sb2.from('team_kompetenz_stand').select('*');
+    LK.team = null;
+    if (!tr.error && tr.data && tr.data.length) { LK.team = {}; tr.data.forEach(function(z){ LK.team[z.kompetenz_id] = z; }); }
+  } catch (e) { LK.team = null; }
   LK.geladenFuer = id;
 }
 
@@ -5438,6 +5457,15 @@ function lkOeffnen(s) {
 
   var themen = document.getElementById('lk-s-themen');
   themen.innerHTML = '';
+  var tm = lkTeamStand() ? LK.team[s.id] : null;
+  if (tm) {
+    themen.appendChild(lkEl('div', 'label', 'Im Team (ohne Namen)'));
+    var tt = [tm.bestaetigt + ' von ' + tm.lehrlinge + ' Lehrlingen bestätigt'];
+    if (tm.unterwegs) tt.push(tm.unterwegs + ' auf dem Weg');
+    if (tm.begonnen) tt.push(tm.begonnen + ' begonnen');
+    if (tm.offen) tt.push(tm.offen + ' noch offen');
+    themen.appendChild(lkEl('div', 'lk-legende', tt.join(' · ')));
+  }
   if (s.wissen.themen.length) {
     themen.appendChild(lkEl('div', 'label', 'Quiz-Themen'));
     s.wissen.themen.forEach(function(t){

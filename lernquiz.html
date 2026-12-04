@@ -497,6 +497,7 @@ div.mb-wb-p{cursor:default}
         <button class="mb-k" data-mb-bereich="s-b-inhalte"><div class="mb-ic">❓</div><b>Fragen &amp; Lernpläne</b><small>Quiz-Fragen, Lernpläne, Lerntipps, Englisch, Wörni-Texte</small></button>
         <button class="mb-k" data-mb-bereich="s-b-selbst"><div class="mb-ic">🏠</div><b>Selbst ansehen</b><small>Wie Lehrlinge es sehen, Mein Lernbereich</small></button>
         <a class="mb-k mb-breit" href="https://mirjamwalenta-a11y.github.io/lernquiz.greathairday/schnuppertag.html?v=20261203c"><div class="mb-ic">🌱</div><div><b>Schnuppertag &amp; Probezeit</b><small>Bewerber, Eignungstest, Probezeiten mit Wochen, Zielen und Wochenquiz</small></div></a>
+        <button class="mb-k mb-breit" id="btn-mb-team"><div class="mb-ic">👥</div><div><b>Team-Übersicht</b><small>Wer kann was – alle Lehrlinge, alle Kompetenzen auf einen Blick</small></div></button>
         <button class="mb-k mb-breit" id="btn-mb-rm"><div class="mb-ic">💬</div><div><b>Rückmeldungen der Lehrlinge</b><small>Was die App deinen Lehrlingen bringt – mit freigegebenen Zitaten</small></div></button>
         <button class="mb-k mb-breit" id="btn-mb-er"><div class="mb-ic">🏆</div><div><b>Einreichungen &amp; Projekte</b><small>Staatspreis, Mercur: fünf Abschnitte, Belege und ein kritischer Wettbewerbs-Check</small></div></button>
       </div>
@@ -687,6 +688,15 @@ div.mb-wb-p{cursor:default}
   </div>
 </div>
 
+<div id="s-team" class="seite">
+  <div style="padding-top:4px">
+    <button class="mb-zurueck" data-mb-zurueck>← Meisterin-Bereich</button>
+    <div class="mb-tag">greathairday · Meisterin</div>
+    <h2 class="mb-h">👥 Team-Übersicht</h2>
+    <p class="mb-sub">Wer kann was: jede Kompetenz mit dem Stand jedes Lehrlings – dieselbe Rechnung wie im Lern-Tool. Namen siehst nur du; deine Lehrlinge sehen im Lern-Tool nur die Zahlen.</p>
+    <div id="team-inhalt"><div class="laden">Wird geladen…</div></div>
+  </div>
+</div>
 <div id="s-rueckmeldungen" class="seite">
   <div style="padding-top:4px">
     <button class="mb-zurueck" data-mb-zurueck>← Meisterin-Bereich</button>
@@ -2481,13 +2491,13 @@ async function ladeDashboard(){
   liste.innerHTML='<div class="laden">Wird geladen…</div>';
   var {data:lehrlinge}=await sb.from('lehrlinge').select('*').order('name');
   if(!lehrlinge||!lehrlinge.length){
-    MB_AKTIVE=[];hbox.innerHTML='';stats.innerHTML='';
+    MB_AKTIVE=[];MB_TEAM={lehrlinge:[],kompetenzVon:{}};hbox.innerHTML='';stats.innerHTML='';
     heute.innerHTML='<div class="lab">Heute zu tun</div><h3>Noch keine Lehrlinge</h3><p>Leg unten deinen ersten Lehrling an.</p>';
     liste.innerHTML='';return;
   }
   var ids=lehrlinge.map(function(l){return l.id;});
   // Ein Abruf für alle statt einer pro Lehrling
-  var kompRes={data:[]},verlRes={data:[]},ptRes={data:[]},ffRes={data:[]},kxPraxis=[],kxGespr=[],kxFarb=[],rgVon=null;
+  var kompRes={data:[]},verlRes={data:[]},ptRes={data:[]},ffRes={data:[]},kxPraxis=[],kxGespr=[],kxFarb=[],rgVon=null,teamDatenOk=false;
   try{
     var r=await Promise.all([
       sb.from('kompetenz').select('*').in('lehrling_id',ids),
@@ -2504,6 +2514,8 @@ async function ladeDashboard(){
       Promise.resolve(rgAktuell()?sb.from('regeln_bestaetigung').select('lehrling_id,bestaetigt_am').in('lehrling_id',ids).eq('stand',rgAktuell()):{error:true}).catch(function(){return {error:true};})
     ]);
     if(r[7]&&!r[7].error){ rgVon={}; (r[7].data||[]).forEach(function(x){rgVon[x.lehrling_id]=x.bestaetigt_am;}); }
+    // Team-Zahlen nur melden, wenn Quiz, Praxis und Prüfgespräche wirklich geladen sind (sonst würden Nullen gute Zahlen überschreiben)
+    teamDatenOk=!!(r[0]&&!r[0].error&&r[4]&&!r[4].error&&r[5]&&!r[5].error);
     kompRes=r[0];verlRes=r[1];ptRes=r[2]&&!r[2].error?r[2]:{data:[]};ffRes=r[3]&&!r[3].error?r[3]:{data:[]};
     kxPraxis=r[4]&&!r[4].error?r[4].data||[]:[];kxGespr=r[5]&&!r[5].error?r[5].data||[]:[];kxFarb=r[6]&&!r[6].error?r[6].data||[]:[];
   }catch(e){}
@@ -2533,6 +2545,9 @@ async function ladeDashboard(){
   var pausierte=echte.filter(function(l){return l.aktiv===false&&!l.ausgeschieden_am;});
   var tests=lehrlinge.filter(function(l){return l.nur_test===true;});
   MB_AKTIVE=aktive;
+  // Team-Übersicht: nur echte, aktive Lehrlinge (ohne Stylistinnen, Entscheidung der Inhaberin)
+  MB_TEAM={lehrlinge:aktive.filter(function(l){return !istStylistin(l)&&!l.ausgeschieden_am;}),kompetenzVon:kompetenzVon};
+  if(teamDatenOk) teamStandMelden(MB_TEAM);
   function karte(l){
     var v=letztesVon[l.id];
     var info=ljText(l)+(v?' · zuletzt aktiv '+letztesWann(v.erstellt_am)+' · letztes Quiz '+Math.round(v.punkte/v.gesamt)+'/10':' · noch kein Quiz');
@@ -2616,6 +2631,76 @@ async function ladeDashboard(){
 }
 var DETAIL_START_TAB=null;
 var DETAIL_START_KLICK=null;
+
+// ── TEAM-ÜBERSICHT (Skill-System, Etappe 1) ─────────────────────────────────
+// Wer kann was: je Kompetenz der Stand jedes aktiven Lehrlings (ohne
+// Stylistinnen). Rechnet nichts Neues – nimmt den Stand, den ladeDashboard()
+// mit kompetenz-stand.js schon für alle Lehrlinge berechnet hat.
+// Lesen darf das nur die Meisterin: die Daten kommen aus den bestehenden
+// Tabellen über ihre RLS-Rechte (ist_meisterin()).
+var MB_TEAM=null, TEAM_LJ=null;
+// Gruppen für die Zahlen im Lern-Tool: „genauer ansehen“ zählt dort als „begonnen“
+var TEAM_ZAEHL={bestaetigt:'bestaetigt',salon:'unterwegs',anwenden:'unterwegs',wissen:'unterwegs',begonnen:'begonnen',warnung:'begonnen',offen:'offen'};
+
+// Summen je Kompetenz in public.team_kompetenz_stand schreiben – nur Zahlen,
+// keine Namen (supabase/20261204_team_kompetenz_stand.sql). Daraus zeigt das
+// Lern-Tool den Lehrlingen „x von n bestätigt“. Schreiben darf nur die
+// Meisterin (RLS). Ohne Migration oder offline: still nichts.
+async function teamStandMelden(team){
+  if(!ISTMEISTERIN||!team||!window.GHD_KOMPETENZEN||!window.GHD_STAND) return;
+  var jetzt=new Date().toISOString();
+  var zeilen=GHD_KOMPETENZEN.map(function(k){
+    var z={kompetenz_id:k.id,lehrlinge:0,bestaetigt:0,unterwegs:0,begonnen:0,offen:0,aktualisiert_am:jetzt};
+    team.lehrlinge.forEach(function(l){
+      var s=(team.kompetenzVon[l.id]||[]).filter(function(x){return x.id===k.id;})[0];
+      z.lehrlinge++; z[TEAM_ZAEHL[s?s.stand:'offen']||'offen']++;
+    });
+    return z;
+  });
+  try{ await sb.from('team_kompetenz_stand').upsert(zeilen,{onConflict:'kompetenz_id'}); }catch(e){}
+}
+
+async function zeigeTeam(lj){
+  if(!ISTMEISTERIN) return;
+  TEAM_LJ=lj||null;
+  if(!document.getElementById('s-team').classList.contains('aktiv')) zeige('s-team');
+  var box=document.getElementById('team-inhalt');
+  if(!MB_TEAM){ box.innerHTML='<div class="laden">Wird geladen…</div>'; try{ await ladeDashboard(); }catch(e){} }
+  if(!MB_TEAM||!window.GHD_STAND){ box.innerHTML='<p class="mb-sub">Die Übersicht konnte nicht geladen werden. Bitte später noch einmal versuchen.</p>'; return; }
+  var alle=MB_TEAM.lehrlinge;
+  if(!alle.length){ box.innerHTML='<p class="mb-sub">Gerade kein aktiver Lehrling.</p>'; return; }
+  var jahre=[]; alle.forEach(function(l){ var j=l.lehrjahr?String(l.lehrjahr):''; if(j&&jahre.indexOf(j)<0) jahre.push(j); }); jahre.sort();
+  if(TEAM_LJ&&jahre.indexOf(TEAM_LJ)<0) TEAM_LJ=null;
+  var sicht=TEAM_LJ?alle.filter(function(l){return String(l.lehrjahr)===TEAM_LJ;}):alle;
+  function standVon(l,id){ return (MB_TEAM.kompetenzVon[l.id]||[]).filter(function(x){return x.id===id;})[0]; }
+  var h='';
+  if(jahre.length>1) h+='<div class="tb-filter"><button data-teamlj="" aria-pressed="'+(!TEAM_LJ)+'">Alle</button>'+
+    jahre.map(function(j){return '<button data-teamlj="'+escHtml(j)+'" aria-pressed="'+(TEAM_LJ===j)+'">'+escHtml(j)+'. Lehrjahr</button>';}).join('')+'</div>';
+  // Legende wie bei den Lehrlingskarten
+  h+='<div class="mb-ampel-txt" style="margin-bottom:12px">'+MBK_LEG.map(function(x){
+    var st=MBK_STAND[x[2][0]];
+    return '<span><b style="color:'+x[1]+'">'+escHtml(st.z.trim())+'</b> '+escHtml(x[0])+'</span>';
+  }).join('')+'</div>';
+  MBK_GRUPPEN.forEach(function(gr){
+    h+='<div class="paz-karte"><div class="lab">'+escHtml(gr[0])+'</div><div style="overflow-x:auto"><table class="ber-tab"><thead><tr><th>Kompetenz</th>'+
+      sicht.map(function(l){return '<th class="r">'+escHtml(l.name)+'<small>'+escHtml(ljText(l))+'</small></th>';}).join('')+
+      '<th class="r">Bestätigt</th></tr></thead><tbody>';
+    gr[1].forEach(function(id){
+      var k=mbkKomp(id); if(!k) return;
+      var n=0;
+      h+='<tr><td>'+escHtml(k.name)+'</td>'+sicht.map(function(l){
+        var s=standVon(l,id), st=MBK_STAND[s?s.stand:'offen']||MBK_STAND.offen;
+        if(s&&s.stand==='bestaetigt') n++;
+        return '<td class="r" title="'+escHtml(l.name+': '+st.t)+'"><b style="color:'+st.f+'" aria-label="'+escHtml(st.t)+'">'+escHtml(st.z.trim())+'</b></td>';
+      }).join('')+'<td class="r"><b>'+n+' / '+sicht.length+'</b></td></tr>';
+    });
+    h+='</tbody></table></div></div>';
+  });
+  h+='<p class="ber-meth">Stand jetzt, gerechnet wie die Kompetenz-Landkarte im Lern-Tool (① Weiß ich · ② Kann ich anwenden · ③ Im Salon gemacht · ④ Bestätigt). '+
+    'Deine Lehrlinge sehen im Lern-Tool nur „x von n bestätigt“ je Kompetenz, ohne Namen – erst ab 2 Lehrlingen.</p>';
+  box.innerHTML=h;
+  box.querySelectorAll('[data-teamlj]').forEach(function(b){ b.addEventListener('click',function(){ zeigeTeam(b.dataset.teamlj||null); }); });
+}
 
 // Knöpfe in „Heute zu tun“ und den Zahlen-Kacheln
 document.addEventListener('click',function(e){
@@ -4979,6 +5064,7 @@ window.addEventListener('DOMContentLoaded',function(){
   document.getElementById('btn-lf-back').addEventListener('click',function(){ladeDashboard();zeige(MB_BEREICH||'s-dashboard');});
   document.getElementById('btn-mb-bericht').addEventListener('click',function(){zeigeBericht();});
   document.getElementById('btn-mb-rm').addEventListener('click',function(){zeigeRueckmeldungen();});
+  document.getElementById('btn-mb-team').addEventListener('click',function(){zeigeTeam(null);});
   document.getElementById('btn-mb-er').addEventListener('click',function(){zeigeEinreichungen();});
   document.getElementById('btn-er-back').addEventListener('click',async function(){if(await einreichungenVerlassenOk()){ladeDashboard();zeige('s-dashboard');}});
   document.getElementById('btn-mb-fz').addEventListener('click',zeigeFarbZeiten);
