@@ -283,10 +283,11 @@ $('#aufbauSvg').innerHTML=tresse(40,40,240,9,160)+
 const BILD=[
   // 1 Abteilung
   kopf+straehnen(40,96,92,228,9)+'<rect x="138" y="30" width="44" height="12" rx="4" fill="'+SOFT+'" stroke="'+ACC+'" stroke-width="2"/>'+
-  '<path d="M58 126 Q160 98 262 126" stroke="'+ACC+'" stroke-width="3" stroke-dasharray="8 5" fill="none"/>'+straehnen(128,196,60,260,10)+
-  T(160,100,'leicht gerundet, der Kopfform nach')+T(160,14,'Oberkopf abgesteckt'),
+  '<path d="M58 106 Q160 138 262 106" stroke="'+ACC+'" stroke-width="3" stroke-dasharray="8 5" fill="none"/>'+
+  [...Array(21)].map((_,k)=>{const x=60+k*10,t=(x-58)/204,y=(1-t)*(1-t)*106+2*t*(1-t)*138+t*t*106+6;return '<path d="M'+x+' '+y.toFixed(1)+' Q'+(x+3)+' '+((y+196)/2).toFixed(1)+' '+(x-2)+' 196" stroke="'+MUT+'" stroke-width="1.6" fill="none"/>';}).join('')+
+  T(160,100,'leichter Bogen')+T(160,14,'Oberkopf abgesteckt'),
   // 2 Zuschneiden
-  kopf+'<path d="M58 126 Q160 98 262 126" stroke="'+LINE+'" stroke-width="2" fill="none"/>'+tresse(30,126,260,10,0)+
+  kopf+tresse(30,126,260,10,0)+
   '<path d="M78 112 V160 M242 112 V160" stroke="'+ACC+'" stroke-width="2" stroke-dasharray="4 4"/>'+
   T(78,176,'kürzen')+T(242,176,'kürzen')+T(160,200,'vor dem Haaransatz enden'),
   // 3 Einziehen
@@ -334,7 +335,7 @@ renderVor();
 
 /* ---------- Schritt für Schritt ---------- */
 const STEPS=[
-  ['Abteilung ziehen','Teile mit dem Stielkamm eine schmale Partie ab und stecke alles darüber weg. Die Abteilung ist nicht ganz gerade, sondern leicht abgerundet: Sie folgt der Rundung des Kopfes. Wichtig ist, dass sie gleichmäßig und auf beiden Seiten gleich verläuft.','Eine ganz gerade Linie passt nicht zur Kopfform, dann steht die Tresse an den Seiten ab. Ist die Abteilung schief, sitzt auch die Tresse schief und schaut später beim Hochstecken heraus.'],
+  ['Abteilung ziehen','Teile mit dem Stielkamm eine schmale Partie ab und stecke alles darüber weg. Die Abteilung ist nicht ganz gerade, sondern ein leichter Bogen: in der Mitte etwas tiefer, zu den Seiten leicht nach oben. So folgt sie der Rundung des Kopfes. Wichtig ist, dass sie gleichmäßig und auf beiden Seiten gleich verläuft.','Eine ganz gerade Linie passt nicht zur Kopfform, dann steht die Tresse an den Seiten ab. Ist die Abteilung schief, sitzt auch die Tresse schief und schaut später beim Hochstecken heraus.'],
   ['Tresse anpassen','Halte die Tresse an die Abteilung und schneide sie in der Breite zu. Sie soll links und rechts ein Stück vor dem Haaransatz aufhören, damit sie nicht hervorschaut.','Butterfly-Tressen darfst du kürzen, es lösen sich keine Haare. Schneide lieber zuerst etwas zu breit und dann nach.'],
   ['Strähnen einziehen','Lege die Tresse knapp unter die Abteilung. Hol mit dem Häkchen eine Strähne Eigenhaar in Wuchsrichtung durch eine Öffnung. Dann ziehst du eine zweite Strähne von der anderen Seite durch die Öffnung daneben.','Die Strähnengröße entscheidet: Zu viel Haar wird schwer und ziept, zu wenig Haar rutscht wieder heraus.'],
   ['Mit Ringen verschließen','Die beiden Strähnen treffen sich zwischen den Öffnungen. Schieb dort zwei Microringe auf und drück sie mit der Zange flach zusammen. So entsteht ein fester Befestigungspunkt.','Der Punkt sitzt ein paar Millimeter unter der Kopfhaut, nie direkt darauf. Sonst zieht und drückt es.'],
