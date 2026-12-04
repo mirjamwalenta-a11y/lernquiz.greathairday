@@ -1,0 +1,465 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="robots" content="noindex, nofollow">  <!-- nicht in Suchmaschinen: erreichbar nur über den Link -->
+<script src="https://mirjamwalenta-a11y.github.io/abwesenheiten-ghd/ghd-sitzung.js"></script>  <!-- automatisch abmelden nach 15 min ohne Bedienung; Antippen hier zählt für alle Lern-Seiten -->
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="theme-color" content="#1c1917">
+<title>Haarverlängerung: Butterfly-Tressen · A Great Hair Day</title>
+<link rel="stylesheet" href="fonts/poppins.css?v=20261112">  <!-- Schrift selbst gehostet, kein Google -->
+<!--
+  Haarverlängerung mit Butterfly-Tressen (Microringe): Grundlagen, Vorbereitung,
+  Schritt für Schritt, Menge, Nachsetzen/Pflege, Fehler-Detektiv, Wissens-Check.
+  Aussehen 1:1 wie werkzeugkunde.html (gleiche Farben, Schrift, Bausteine),
+  keine neuen Styles. Keine neue Tabelle: Quiz-Ergebnis über quiz-verlauf.js,
+  Haken der Vorbereitung nur lokal im Browser (localStorage).
+-->
+
+<style>
+:root{
+  --bg:#F8F4EA; --surface:#FFFFFF; --surface-2:#F0E9D8; --ink:#211D17; --muted:#6B6455; --line:#E4DBC5;
+  --accent:#896C32;--accent-text:#806530; --accent-soft:#F3EBD9; --accent-ink:#FFFFFF; --warn:#B8336A; --warn-soft:#FBEFF4;
+  --mono:ui-monospace,"SFMono-Regular",Menlo,Consolas,monospace;
+  color-scheme:light;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+@media (prefers-reduced-motion: reduce){html{scroll-behavior:auto}*{animation:none!important;transition:none!important}}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.55 Poppins,system-ui,-apple-system,"Segoe UI",sans-serif;-webkit-font-smoothing:antialiased}
+[hidden]{display:none!important}
+.wrap{max-width:1120px;margin:0 auto;padding-inline:16px}
+h1,h2,h3{line-height:1.15;text-wrap:balance;margin:0}
+h1{font-size:clamp(1.7rem,4.5vw,2.4rem);font-weight:600}
+h2{font-size:clamp(1.3rem,3vw,1.7rem);font-weight:600}
+h3{font-size:1.08rem;font-weight:600}
+p{margin:0;max-width:65ch}
+.tag{font-size:10px;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;color:var(--accent-text)}
+.muted{color:var(--muted)}
+header.top{padding-block:20px 18px;display:grid;gap:8px}
+.back-link{justify-self:start;color:var(--muted);font-size:13px;text-decoration:none}
+.back-link:hover{color:var(--accent)}
+header.top p{color:var(--muted)}
+nav.tabs{position:sticky;top:env(safe-area-inset-top,0px);z-index:10;background:rgba(248,244,234,.94);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+nav.tabs .wrap{display:flex;gap:4px;overflow-x:auto;padding-block:8px;scrollbar-width:none}
+nav.tabs a{flex:none;color:var(--ink);text-decoration:none;font-weight:600;font-size:13px;padding:7px 11px;border-radius:6px}
+nav.tabs a:hover{background:var(--accent-soft);color:var(--accent)}
+section.block{padding-block:36px 4px;display:grid;gap:16px;scroll-margin-top:56px}
+section.block > header{display:grid;gap:6px}
+.grid2{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:16px;align-items:start}
+@media (max-width:860px){.grid2{grid-template-columns:minmax(0,1fr)}}
+.panel{background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:18px;display:grid;gap:12px}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{appearance:none;border:1px solid #D9CDAE;background:transparent;color:var(--muted);font:600 13px Poppins,system-ui;padding:8px 13px;border-radius:6px;cursor:pointer}
+.chip:hover{border-color:var(--accent);color:var(--accent)}
+.chip[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+button:focus-visible,a:focus-visible,input:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.tools{display:grid;grid-template-columns:repeat(auto-fill,minmax(118px,1fr));gap:8px}
+.tool{appearance:none;hyphens:auto;overflow-wrap:anywhere;background:var(--surface);border:1.5px solid var(--line);border-radius:8px;padding:10px 8px 12px;display:grid;justify-items:center;gap:6px;cursor:pointer;font:600 13px Poppins,system-ui;color:var(--ink);text-align:center}
+.tool:hover{border-color:var(--accent)}
+.tool[aria-pressed="true"]{border-color:var(--accent);background:var(--accent-soft)}
+.tool svg{width:64px;height:64px}
+.ico{fill:none;stroke:var(--ink);stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
+.ico .acc{stroke:var(--accent)}
+.ico .fillacc{fill:var(--accent-soft);stroke:var(--accent)}
+.detail-head{display:flex;gap:14px;align-items:center}
+.detail-head svg{width:84px;height:84px;flex:none;background:var(--accent-soft);border-radius:10px;padding:6px}
+dl.facts{display:grid;grid-template-columns:auto 1fr;gap:8px 14px;margin:0;font-size:14px}
+dl.facts dt{font-size:10px;font-weight:700;letter-spacing:1px;text-transform:uppercase;color:var(--muted);padding-top:3px}
+dl.facts dd{margin:0}
+dd.safe{color:var(--warn)}
+.tip{background:var(--accent-soft);border:1px solid var(--accent);border-radius:8px;padding:10px 12px;font-size:14px}
+.svgbox{background:var(--surface);border:1px solid var(--line);border-radius:8px;overflow:hidden}
+.svgbox svg{display:block;width:100%;height:auto}
+.part{cursor:pointer}
+.part circle{fill:var(--surface);stroke:var(--accent);stroke-width:2}
+.part text{font:700 13px Poppins,system-ui;fill:var(--accent);text-anchor:middle;dominant-baseline:central}
+.part.on circle{fill:var(--accent)}
+.part.on text{fill:#fff}
+.plist{list-style:none;margin:0;padding:0;display:grid;gap:4px}
+.plist button{appearance:none;width:100%;text-align:left;border:1px solid transparent;background:none;font:600 14px Poppins,system-ui;color:var(--ink);padding:7px 10px;border-radius:6px;cursor:pointer;display:flex;gap:10px;align-items:center}
+.plist button span{width:1.8em;height:1.8em;border-radius:50%;border:1.5px solid var(--accent);color:var(--accent);display:grid;place-items:center;font-size:12px;flex:none}
+.plist button[aria-current="true"]{background:var(--accent-soft);border-color:var(--accent)}
+.plist button[aria-current="true"] span{background:var(--accent);color:#fff}
+.checks{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:12px}
+.checks label{display:flex;gap:10px;align-items:flex-start;font-size:14px;padding:6px 0;border-top:1px solid var(--line)}
+.checks input{accent-color:var(--accent);width:18px;height:18px;margin-top:2px;flex:none}
+.checks label.done{color:var(--muted);text-decoration:line-through}
+.bar{height:6px;border-radius:3px;background:var(--surface-2);overflow:hidden}
+.bar i{display:block;height:100%;background:var(--accent);transition:width .3s}
+.btn{appearance:none;border:1px solid var(--accent);background:var(--accent);color:#fff;font:600 14px Poppins,system-ui;padding:10px 16px;border-radius:6px;cursor:pointer}
+.btn.ghost{background:transparent;color:var(--accent-text)}
+.game-opts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+@media (min-width:600px){.game-opts{grid-template-columns:repeat(4,minmax(0,1fr))}}
+.game-opts .tool:disabled{cursor:default}
+.tool.right{border-color:var(--accent);background:var(--accent-soft)}
+.tool.wrong{border-color:#C44030;background:#FDECEA}
+.scen{font-size:17px;font-weight:600}
+.fb{margin:0;font-size:14px}
+.fb.ok{color:var(--accent);font-weight:600}
+.fb.no{color:#C44030}
+.quiz{display:grid;gap:12px}
+.q{background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:16px;display:grid;gap:10px}
+.q h3{font-size:15px}
+.q .opts{display:grid;gap:6px}
+.q button{appearance:none;text-align:left;border:1.5px solid var(--line);background:#fff;color:var(--ink);font:14px Poppins,system-ui;padding:10px 13px;border-radius:8px;cursor:pointer}
+.q button:hover:not(:disabled){border-color:var(--accent)}
+.q button:disabled{cursor:default}
+.q button.right{border-color:var(--accent);background:var(--accent-soft);font-weight:600}
+.q button.wrong{border-color:#C44030;background:#FDECEA;color:#C44030}
+.q button.sel{border-color:var(--accent);box-shadow:0 0 0 1px var(--accent)}
+.q .sicher-frage{font-size:12px;color:var(--muted);text-align:center;margin:8px 0 6px}
+.q .sicher-knoepfe{display:flex;gap:8px}
+.q button.pruef{flex:1;text-align:center;font-weight:600}
+.q button.pruef.s{background:var(--accent);border-color:var(--accent);color:#fff}
+.q .why.geraten{color:#B4602A}
+.q .why.sicherfalsch{color:#C44030}
+.q .why{font-size:13px;color:var(--muted)}
+.score{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+.score .num{font:600 1.5rem var(--mono);color:var(--accent)}
+footer{padding-block:40px 36px;color:#6B6455;font-size:12px;text-align:center}
+</style>
+<link rel="stylesheet" href="lern-stil.css?v=20261203b">  <!-- gemeinsames Aussehen der Lern-Seiten -->
+
+<script src="lib/supabase-2.120.0.js"></script>
+<script src="quiz-verlauf.js?v=20261203b"></script>  <!-- Quiz-Ergebnis im Verlauf/Kompetenz des Lehrlings speichern -->
+<script src="https://mirjamwalenta-a11y.github.io/abwesenheiten-ghd/ghd-offline.js" data-schluessel="en_meisterin,m_eingeloggt"></script>  <!-- offline nutzbar: Service Worker, gemerkte Daten, Nachsync -->
+<link rel="apple-touch-icon" href="https://mirjamwalenta-a11y.github.io/abwesenheiten-ghd/icon-512.png">
+</head>
+<body>
+
+<div class="wrap">
+  <header class="top">
+    <a class="back-link" href="lerntool.html?v=20261203c">← Lern-Tool</a>
+    <span class="tag">greathairday · Praxis</span>
+    <h1>Haarverlängerung: Butterfly-Tressen 🦋</h1>
+    <p>Wie du eine Butterfly-Tresse mit Microringen einarbeitest: Material, Vorbereitung, jeder Handgriff einzeln, die richtige Menge, Nachsetzen und Pflege. Am Ende kannst du dein Wissen prüfen.</p>
+  </header>
+</div>
+
+<nav class="tabs" aria-label="Bereiche">
+  <div class="wrap">
+    <a href="#grundlagen">Grundlagen</a>
+    <a href="#vorbereitung">Vorbereitung</a>
+    <a href="#schritte">Schritt für Schritt</a>
+    <a href="#menge">Menge planen</a>
+    <a href="#danach">Nachsetzen &amp; Pflege</a>
+    <a href="#detektiv">Fehler-Detektiv</a>
+    <a href="#quiz">Wissens-Check</a>
+  </div>
+</nav>
+
+<main class="wrap">
+
+  <section class="block" id="grundlagen">
+    <header>
+      <span class="tag">Teil 1</span>
+      <h2>Was ist eine Butterfly-Tresse?</h2>
+      <p class="muted">Eine Methode, die ohne Nadel, Kleber und Wärme auskommt. Deshalb ist sie schonend für das Eigenhaar und gut zu lernen.</p>
+    </header>
+    <div class="grid2">
+      <article class="panel">
+        <dl class="facts">
+          <dt>Aufbau</dt><dd>Ein Band aus Echthaar (Tresse). Entlang der Naht sind schon kleine Öffnungen eingestanzt.</dd>
+          <dt>Befestigung</dt><dd>Strähnen vom Eigenhaar werden durch die Öffnungen gezogen und mit Microringen verschlossen. Es wird nichts eingenäht, geklebt oder erhitzt.</dd>
+          <dt>Vorteile</dt><dd>Liegt flach am Kopf. Die Tresse lässt sich in der Breite zuschneiden, ohne dass Haare herausfallen. Beim Nachsetzen wird sie wiederverwendet.</dd>
+          <dt>Wofür</dt><dd>Zum Verdichten von dünnem Haar oder für mehr Länge und Fülle.</dd>
+        </dl>
+        <p class="tip"><strong>Praxis-Tipp:</strong> Vor jeder Haarverlängerung kommt die Beratung: Farbe am Eigenhaar abgleichen, Länge besprechen, Kopfhaut und Zustand des Haares anschauen.</p>
+      </article>
+      <div class="svgbox"><svg id="aufbauSvg" viewBox="0 0 320 210" role="img" aria-label="Butterfly-Tresse: Band mit eingestanzten Öffnungen, darunter das lange Haar"></svg></div>
+    </div>
+  </section>
+
+  <section class="block" id="vorbereitung">
+    <header>
+      <span class="tag">Teil 2</span>
+      <h2>Material &amp; Vorbereitung</h2>
+      <p class="muted">Leg alles bereit, bevor die Kundin Platz nimmt. Hake ab, was erledigt ist.</p>
+    </header>
+    <div class="panel">
+      <div class="bar" aria-hidden="true"><i id="vorBar" style="width:0"></i></div>
+      <p id="vorOut" class="muted" style="font-size:13px"></p>
+      <div class="checks" id="vorChecks"></div>
+      <button class="btn ghost" id="vorReset" style="justify-self:start">Alle Haken entfernen</button>
+    </div>
+  </section>
+
+  <section class="block" id="schritte">
+    <header>
+      <span class="tag">Teil 3</span>
+      <h2>Schritt für Schritt</h2>
+      <p class="muted">Tippe einen Schritt an. Die Zeichnung zeigt dir, worauf es ankommt.</p>
+    </header>
+    <div class="grid2">
+      <div class="svgbox"><svg id="stepSvg" viewBox="0 0 320 210" role="img" aria-label="Zeichnung zum gewählten Schritt"></svg></div>
+      <div class="panel">
+        <ul class="plist" id="stepList"></ul>
+        <div id="stepInfo" aria-live="polite"></div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap">
+          <button class="btn ghost" id="stepPrev">← Zurück</button>
+          <button class="btn" id="stepNext">Weiter →</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="block" id="menge">
+    <header>
+      <span class="tag">Teil 4</span>
+      <h2>Wie viel Haar braucht die Kundin?</h2>
+      <p class="muted">Eine Packung enthält 50 Gramm. Wähle aus, was sich die Kundin wünscht.</p>
+    </header>
+    <div class="panel">
+      <div class="chips" role="group" aria-label="Wunsch der Kundin" id="mengeChips"></div>
+      <div class="score"><span class="num" id="mengeNum"></span><span class="muted" id="mengeText"></span></div>
+      <p class="tip"><strong>Faustregel:</strong> Lieber mit etwas zu wenig beginnen. Eine Reihe kannst du jederzeit ergänzen, eine zu schwere Verlängerung belastet das Eigenhaar.</p>
+    </div>
+  </section>
+
+  <section class="block" id="danach">
+    <header>
+      <span class="tag">Teil 5</span>
+      <h2>Nachsetzen, Färben &amp; Pflege</h2>
+      <p class="muted">Eine Haarverlängerung braucht regelmäßig Betreuung. Das erklärst du der Kundin gleich beim ersten Termin.</p>
+    </header>
+    <div class="checks" id="danachKarten"></div>
+  </section>
+
+  <section class="block" id="detektiv">
+    <header>
+      <span class="tag">Teil 6</span>
+      <h2>Fehler-Detektiv</h2>
+      <p class="muted">Eine Kundin kommt mit einem Problem zurück. Was ist beim Einsetzen oder bei der Pflege schiefgelaufen?</p>
+    </header>
+    <div class="q">
+      <div style="display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap"><span class="tag" id="detStep"></span><span class="tag" id="detScore"></span></div>
+      <p class="scen" id="detScen"></p>
+      <div class="opts" id="detOpts"></div>
+      <p class="fb" id="detFb"></p>
+    </div>
+    <button class="btn" id="detNext" hidden style="justify-self:start">Nächster Fall</button>
+  </section>
+
+  <section class="block" id="quiz">
+    <header>
+      <span class="tag">Teil 7</span>
+      <h2>Wissens-Check</h2>
+      <p class="muted">Fragen zu Butterfly-Tressen. Wähle eine Antwort und sag, wie sicher du bist.</p>
+    </header>
+    <div class="score panel"><span class="num" id="scoreOut">0 / 0</span><span class="muted" id="scoreText">Noch keine Antwort.</span><span class="muted" id="scoreSpeicher" style="font-size:12px"></span><button class="btn ghost" id="quizReset">Neu starten</button></div>
+    <div class="quiz" id="quizBox"></div>
+  </section>
+
+  <footer>Haarverlängerung · greathairday Lern-Tool · Herstellerangaben und die Vorgaben im Salon gehen immer vor.</footer>
+</main>
+
+<script>
+(function(){
+'use strict';
+const $=s=>document.querySelector(s);
+
+/* ---------- Zeichnungen (viewBox 0 0 320 210), nur Farben der Seite ---------- */
+const INK='#211D17',MUT='#6B6455',ACC='#896C32',SOFT='#F3EBD9',LINE='#E4DBC5';
+const T=(x,y,t,a)=>'<text x="'+x+'" y="'+y+'" font-family="Poppins,system-ui" font-size="12" fill="'+MUT+'" stroke="#fff" stroke-width="5" stroke-linejoin="round" paint-order="stroke" text-anchor="'+(a||'middle')+'">'+t+'</text>';
+// Tresse: Band mit Öffnungen, darunter Haar
+function tresse(x,y,w,n,haar){
+  let s='';
+  if(haar)for(let i=x+6;i<x+w-4;i+=7)s+='<path d="M'+i+' '+(y+12)+' q'+(i%3-1)*3+' 40 '+(i%5-2)+' '+haar+'" stroke="'+MUT+'" stroke-width="1.3" fill="none"/>';
+  s+='<rect x="'+x+'" y="'+y+'" width="'+w+'" height="14" rx="7" fill="'+SOFT+'" stroke="'+ACC+'" stroke-width="2"/>';
+  for(let i=0;i<n;i++){const cx=x+w/(n+1)*(i+1);s+='<circle cx="'+cx+'" cy="'+(y+7)+'" r="3.5" fill="#fff" stroke="'+ACC+'" stroke-width="1.5"/>';}
+  return s;
+}
+const ring=(x,y)=>'<rect x="'+(x-5)+'" y="'+(y-4)+'" width="10" height="8" rx="3" fill="#fff" stroke="'+ACC+'" stroke-width="2"/>';
+const kopf='<path d="M40 200 C40 70 90 22 160 22 C230 22 280 70 280 200" fill="none" stroke="'+INK+'" stroke-width="2.5"/>';
+function straehnen(y0,y1,von,bis,schritt){let s='';for(let x=von;x<=bis;x+=schritt)s+='<path d="M'+x+' '+y0+' Q'+(x+3)+' '+((y0+y1)/2)+' '+(x-2)+' '+y1+'" stroke="'+MUT+'" stroke-width="1.6" fill="none"/>';return s;}
+
+$('#aufbauSvg').innerHTML=tresse(40,40,240,9,160)+
+  '<path d="M64 30 v-10 M88 30 v-10" stroke="'+ACC+'" stroke-width="1.5"/>'+T(76,14,'Öffnungen')+
+  T(160,205,'Butterfly-Tresse von vorne');
+
+const BILD=[
+  // 1 Abteilung
+  kopf+straehnen(40,100,92,228,9)+'<rect x="138" y="30" width="44" height="12" rx="4" fill="'+SOFT+'" stroke="'+ACC+'" stroke-width="2"/>'+
+  '<path d="M58 118 L262 118" stroke="'+ACC+'" stroke-width="3" stroke-dasharray="8 5"/>'+straehnen(124,196,60,260,10)+
+  T(160,112,'gerade Abteilung')+T(160,14,'Oberkopf abgesteckt'),
+  // 2 Zuschneiden
+  kopf+'<path d="M58 118 L262 118" stroke="'+LINE+'" stroke-width="2"/>'+tresse(30,126,260,10,0)+
+  '<path d="M78 112 V160 M242 112 V160" stroke="'+ACC+'" stroke-width="2" stroke-dasharray="4 4"/>'+
+  T(78,176,'kürzen')+T(242,176,'kürzen')+T(160,200,'vor dem Haaransatz enden'),
+  // 3 Einziehen
+  tresse(40,96,240,4,0)+
+  '<path d="M126 20 Q130 60 136 103" stroke="'+MUT+'" stroke-width="2.5" fill="none"/><path d="M192 20 Q188 60 184 103" stroke="'+MUT+'" stroke-width="2.5" fill="none"/>'+
+  '<path d="M184 103 Q183 125 181 150" stroke="'+MUT+'" stroke-width="2.5" fill="none"/>'+
+  '<path d="M136 103 L118 160 q-4 10 6 10" stroke="'+ACC+'" stroke-width="3" fill="none" stroke-linecap="round"/>'+
+  T(100,190,'Häkchen zieht die Strähne')+T(160,14,'Strähne links · Strähne rechts'),
+  // 4 Ringe
+  '<path d="M20 30 H300" stroke="'+INK+'" stroke-width="2.5"/>'+T(300,22,'Kopfhaut','end')+
+  '<path d="M60 36 V60 M54 42 L60 36 L66 42 M54 54 L60 60 L66 54" stroke="'+ACC+'" stroke-width="1.5" fill="none"/>'+T(70,52,'Abstand','start')+
+  tresse(40,64,240,4,0)+
+  '<path d="M130 30 Q133 50 136 71 M190 30 Q187 50 184 71" stroke="'+MUT+'" stroke-width="2.5" fill="none"/>'+
+  '<path d="M136 71 Q150 95 157 120 M184 71 Q170 95 163 120" stroke="'+MUT+'" stroke-width="2.5" fill="none"/>'+ring(160,124)+ring(160,136)+
+  '<path d="M160 142 V200" stroke="'+MUT+'" stroke-width="2.5"/>'+
+  '<path d="M172 120 L232 104 M172 140 L232 156" stroke="'+INK+'" stroke-width="3" stroke-linecap="round"/>'+T(250,190,'Zange drückt flach'),
+  // 5 Reihe
+  tresse(30,60,260,10,0)+
+  [0,2,4,6,8].map(k=>{const a=30+260/11*(k+1),b=30+260/11*(k+2),m=(a+b)/2;
+    return '<path d="M'+(a-4)+' 22 Q'+(a-2)+' 45 '+a+' 67 Q'+(a+4)+' 78 '+m+' 86 M'+(b+4)+' 22 Q'+(b+2)+' 45 '+b+' 67 Q'+(b-4)+' 78 '+m+' 86" stroke="'+MUT+'" stroke-width="2" fill="none"/>'+ring(m,90);}).join('')+
+  straehnen(100,180,40,280,8)+T(160,200,'gleichmäßige Abstände über die ganze Breite'),
+  // 6 Prüfen
+  kopf+'<rect x="68" y="122" width="184" height="10" rx="5" fill="'+SOFT+'" stroke="'+ACC+'" stroke-width="1.5" stroke-dasharray="4 3"/>'+
+  straehnen(34,196,52,268,7)+'<circle cx="270" cy="40" r="18" fill="'+SOFT+'" stroke="'+ACC+'" stroke-width="2"/><path d="M261 40 l6 6 l11 -12" stroke="'+ACC+'" stroke-width="3" fill="none"/>'+
+  T(160,206,'Tresse ganz verdeckt')
+];
+
+/* ---------- Vorbereitung ---------- */
+const VOR=[
+  ['Material',['Butterfly-Tresse in passender Farbe und Länge','Microringe im Farbton des Eigenhaars am Ansatz','Microring-Zange und Einzieh-Häkchen','Stielkamm für saubere Abteilungen','Abteilklammern','Schere zum Zuschneiden der Tresse']],
+  ['Haar der Kundin',['Frisch gewaschen und ganz trocken','Keine Kur, kein Öl, kein Silikon in den Längen – sonst rutschen die Ringe','Gründlich durchgekämmt, ohne Knoten','Oberkopf abgesteckt, nur eine Partie ist offen']],
+  ['Plan',['Unterste Reihe: ein paar Zentimeter über dem Nackenhaaransatz','Weitere Reihen nach oben, jeweils mit ein paar Zentimetern Abstand','Menge mit der Kundin abgestimmt (Teil 4)']]
+];
+const VKEY='haarverlaengerung-vorbereitung';let vs={};try{vs=JSON.parse(localStorage.getItem(VKEY)||'{}')||{};}catch(e){vs={};}
+function renderVor(){
+  const box=$('#vorChecks');box.innerHTML='';let n=0,d=0;
+  VOR.forEach(([t,items],i)=>{const col=document.createElement('div');col.innerHTML='<h3 style="margin-bottom:6px">'+t+'</h3>';
+    items.forEach((it,j)=>{const id='v'+i+'_'+j;n++;if(vs[id])d++;const l=document.createElement('label');l.className=vs[id]?'done':'';l.innerHTML='<input type="checkbox" id="'+id+'"'+(vs[id]?' checked':'')+'><span>'+it+'</span>';
+      l.querySelector('input').onchange=e=>{vs[id]=e.target.checked;try{localStorage.setItem(VKEY,JSON.stringify(vs));}catch(err){}renderVor();};col.appendChild(l);});
+    box.appendChild(col);});
+  $('#vorBar').style.width=(n?d/n*100:0)+'%';$('#vorOut').textContent=d+' von '+n+' erledigt';
+}
+$('#vorReset').onclick=()=>{vs={};try{localStorage.removeItem(VKEY);}catch(e){}renderVor();};
+renderVor();
+
+/* ---------- Schritt für Schritt ---------- */
+const STEPS=[
+  ['Abteilung ziehen','Teile mit dem Stielkamm eine schmale, waagrechte Partie ab und stecke alles darüber weg. Die Linie muss von einer Seite zur anderen gerade laufen.','Ist die Abteilung schief, sitzt auch die Tresse schief und schaut später beim Hochstecken heraus.'],
+  ['Tresse anpassen','Halte die Tresse an die Abteilung und schneide sie in der Breite zu. Sie soll links und rechts ein Stück vor dem Haaransatz aufhören, damit sie nicht hervorschaut.','Butterfly-Tressen darfst du kürzen, es lösen sich keine Haare. Schneide lieber zuerst etwas zu breit und dann nach.'],
+  ['Strähnen einziehen','Lege die Tresse knapp unter die Abteilung. Hol mit dem Häkchen eine Strähne Eigenhaar in Wuchsrichtung durch eine Öffnung. Dann ziehst du eine zweite Strähne von der anderen Seite durch die Öffnung daneben.','Die Strähnengröße entscheidet: Zu viel Haar wird schwer und ziept, zu wenig Haar rutscht wieder heraus.'],
+  ['Mit Ringen verschließen','Die beiden Strähnen treffen sich zwischen den Öffnungen. Schieb dort zwei Microringe auf und drück sie mit der Zange flach zusammen. So entsteht ein fester Befestigungspunkt.','Der Punkt sitzt ein paar Millimeter unter der Kopfhaut, nie direkt darauf. Sonst zieht und drückt es.'],
+  ['Reihe fertigstellen','Arbeite dich in gleichmäßigen Abständen über die ganze Breite der Tresse. Jeder Befestigungspunkt trägt einen Teil des Gewichts.','Bei feinem Eigenhaar setzt du mehr Befestigungspunkte. So verteilt sich das Gewicht und keine Stelle wird überlastet.'],
+  ['Kontrollieren','Lass die obere Partie herunter. Die Tresse muss vollständig verdeckt sein. Zieh vorsichtig an der Tresse: Sie hält fest, ohne an der Kopfhaut zu ziehen.','Frag die Kundin, ob irgendwo etwas drückt oder ziept. Lieber jetzt einen Ring neu setzen als später.']
+];
+let st=0;
+function pickStep(i){
+  st=i;$('#stepSvg').innerHTML=BILD[i];
+  $('#stepList').innerHTML='';STEPS.forEach(([n],j)=>{const li=document.createElement('li'),b=document.createElement('button');b.innerHTML='<span>'+(j+1)+'</span>'+n;b.setAttribute('aria-current',i===j);b.onclick=()=>pickStep(j);li.appendChild(b);$('#stepList').appendChild(li);});
+  $('#stepInfo').innerHTML='<h3>'+(i+1)+'. '+STEPS[i][0]+'</h3><p style="margin-top:6px">'+STEPS[i][1]+'</p><p class="tip" style="margin-top:10px"><strong>Darauf achten:</strong> '+STEPS[i][2]+'</p>';
+  $('#stepPrev').disabled=i===0;$('#stepNext').textContent=i===STEPS.length-1?'Von vorne':'Weiter →';
+}
+$('#stepPrev').onclick=()=>{if(st>0)pickStep(st-1);};
+$('#stepNext').onclick=()=>pickStep(st===STEPS.length-1?0:st+1);
+pickStep(0);
+
+/* ---------- Menge planen ---------- */
+const MENGE=[
+  ['dicht','Nur mehr Dichte','50 – 100 g','1 bis 2 Packungen, also 1 bis 2 Reihen. Die Länge bleibt, das Haar wirkt voller.'],
+  ['lang','Länge und Fülle','150 – 200 g','3 bis 4 Packungen, verteilt auf 3 bis 4 Reihen. Das reicht den meisten Kundinnen für ein natürliches Ergebnis.']
+];
+let mg='dicht';
+function renderMenge(){
+  const b=$('#mengeChips');b.innerHTML='';
+  MENGE.forEach(([k,l])=>{const x=document.createElement('button');x.className='chip';x.textContent=l;x.setAttribute('aria-pressed',k===mg);x.onclick=()=>{mg=k;renderMenge();};b.appendChild(x);});
+  const M=MENGE.find(m=>m[0]===mg);$('#mengeNum').textContent=M[2];$('#mengeText').textContent=M[3];
+}
+renderMenge();
+
+/* ---------- Nachsetzen, Färben, Pflege ---------- */
+const DANACH=[
+  ['Nachsetzen (Move-up)',['Das Eigenhaar wächst, die Befestigungen rutschen dadurch nach unten.','Nach etwa 4 bis 8 Wochen wird nachgesetzt: Ringe mit der Zange öffnen, Tresse lösen und wieder nah an der Kopfhaut einarbeiten.','Die Tresse wird wiederverwendet, nur die Ringe sind neu.']],
+  ['Färben',['Die Tresse ist Echthaar und lässt sich heller und dunkler färben.','Färben gehört in den Salon, nicht zu Hause.','Immer zuerst an einer kleinen Strähne testen, damit das Ergebnis gleichmäßig wird.']],
+  ['Pflege-Tipps für die Kundin',['Behutsam bürsten: an den Spitzen beginnen und nach oben arbeiten.','Milde, feuchtigkeitsspendende Produkte verwenden.','Spülung und Kur nur in die Längen, nicht an die Ringe.','Zum Schlafen einen lockeren Zopf machen.']]
+];
+$('#danachKarten').innerHTML=DANACH.map(([t,items])=>'<article class="panel"><h3>'+t+'</h3><ul style="margin:0;padding-left:18px;display:grid;gap:6px;font-size:14px">'+items.map(x=>'<li>'+x+'</li>').join('')+'</ul></article>').join('');
+
+/* ---------- Fehler-Detektiv ---------- */
+const URS={
+  schief:'Die Abteilung war nicht gerade',
+  pflege:'Kur oder Öl war beim Einsetzen im Haar',
+  kopfhaut:'Die Ringe sitzen direkt auf der Kopfhaut',
+  wenig:'Zu wenige Befestigungspunkte',
+  ringpflege:'Spülung kommt an die Befestigungen',
+  moveup:'Das Nachsetzen ist überfällig',
+  dick:'Zu viel Haar pro Strähne'
+};
+const DET=[
+  ['Wenn die Kundin einen Zopf macht, sieht man an einer Seite die Tresse.','schief',['schief','wenig','moveup'],'Eine schiefe Abteilung führt zu einer schiefen Tresse. Die Linie muss von Seite zu Seite gerade sein.'],
+  ['Schon nach wenigen Tagen rutschen mehrere Ringe heraus.','pflege',['kopfhaut','pflege','dick'],'Rückstände von Kur oder Öl machen das Haar glatt, die Ringe finden keinen Halt. Darum nur sauberes, trockenes Haar.'],
+  ['Die Kundin hat am Abend Kopfweh und spürt jeden Ring.','kopfhaut',['kopfhaut','schief','moveup'],'Die Befestigung braucht ein paar Millimeter Abstand zur Kopfhaut.'],
+  ['Das feine Eigenhaar der Kundin ist an einzelnen Stellen dünn und strapaziert.','wenig',['dick','wenig','pflege'],'Bei wenigen Punkten hängt das ganze Gewicht an wenigen Strähnen. Bei feinem Haar mehr Punkte setzen.'],
+  ['Die Ringe verfilzen und lösen sich, obwohl sie gut gesetzt waren. Die Kundin pflegt ihr Haar sehr gründlich.','ringpflege',['ringpflege','schief','wenig'],'Spülung und Kur gehören in die Längen. An den Ringen machen sie das Haar glatt.'],
+  ['Die Befestigungen sitzen inzwischen drei Zentimeter unter der Kopfhaut und schauen heraus.','moveup',['kopfhaut','moveup','dick'],'Das Eigenhaar ist gewachsen. Nach 4 bis 8 Wochen wird die Tresse wieder nach oben gesetzt.'],
+  ['An einigen Stellen ziept es, und die Befestigungen stehen dick vom Kopf ab.','dick',['dick','pflege','moveup'],'Zu viel Haar in einer Strähne macht die Befestigung schwer und klobig. Die Strähnen gleich groß und passend wählen.']
+];
+let di=0,ds=0;
+function renderDet(){
+  const D=DET[di];$('#detStep').textContent='Fall '+(di+1)+' von '+DET.length;$('#detScore').textContent=ds+' richtig';
+  $('#detScen').textContent=D[0];$('#detFb').textContent='';$('#detFb').className='fb';$('#detNext').hidden=true;
+  const box=$('#detOpts');box.innerHTML='';
+  D[2].forEach(k=>{const b=document.createElement('button');b.textContent=URS[k];
+    b.onclick=()=>{const ok=k===D[1];if(ok)ds++;box.querySelectorAll('button').forEach(x=>{x.disabled=true;});b.classList.add(ok?'right':'wrong');if(!ok)box.children[D[2].indexOf(D[1])].classList.add('right');
+      $('#detFb').textContent=(ok?'Richtig! ':'Nicht ganz. ')+D[3];$('#detFb').className='fb '+(ok?'ok':'no');$('#detScore').textContent=ds+' richtig';
+      $('#detNext').hidden=false;$('#detNext').textContent=di===DET.length-1?'Nochmal spielen':'Nächster Fall';};box.appendChild(b);});
+}
+$('#detNext').onclick=()=>{if(di===DET.length-1){di=0;ds=0;}else di++;renderDet();};
+renderDet();
+
+/* ---------- Quiz ---------- */
+const QUIZ=[
+  ['Womit wird eine Butterfly-Tresse befestigt?',['Mit Nadel und Faden','Mit Microringen','Mit Kleber','Mit Wärme'],1,'Das Eigenhaar wird durch die Öffnungen gezogen und mit Microringen verschlossen.'],
+  ['Wie muss das Haar vor dem Einsetzen sein?',['Feucht mit etwas Kur','Sauber, trocken und ohne Öl oder Kur','Frisch geglättet mit Hitzeschutz','Egal, Hauptsache gekämmt'],1,'Pflegerückstände machen das Haar glatt, dann rutschen die Ringe.'],
+  ['Wo setzt du die unterste Reihe?',['Direkt am Nackenhaaransatz','Ein paar Zentimeter über dem Nackenhaaransatz','In der Mitte des Hinterkopfs','Am Scheitel'],1,'So bleibt die Tresse verdeckt und es ziept nicht am Ansatz.'],
+  ['Warum muss die Abteilung ganz gerade sein?',['Damit es schneller geht','Sonst sitzt die Tresse schief und schaut hervor','Wegen der Farbe','Das ist nicht wichtig'],1,'Die Tresse folgt der Abteilung. Eine schiefe Linie sieht man beim Hochstecken.'],
+  ['Wie weit schneidest du die Tresse in der Breite zu?',['Gar nicht, sie bleibt immer ganz','Bis genau an den Haaransatz','Bis ein Stück vor dem Haaransatz','So kurz wie möglich'],2,'Endet sie knapp vor dem Haaransatz, bleibt sie seitlich unsichtbar.'],
+  ['Wo sitzt der Befestigungspunkt?',['Direkt auf der Kopfhaut','Ein paar Millimeter von der Kopfhaut entfernt','In den Spitzen','Mitten in den Längen'],1,'Direkt auf der Kopfhaut zieht und drückt es.'],
+  ['Die Kundin hat sehr feines Haar. Was machst du?',['Weniger Befestigungspunkte','Mehr Befestigungspunkte','Dickere Strähnen nehmen','Die Tresse festkleben'],1,'Mehr Punkte verteilen das Gewicht, das schont das feine Haar.'],
+  ['Eine Kundin möchte nur mehr Dichte, keine Länge. Wie viel Haar ist üblich?',['50 bis 100 Gramm','150 bis 200 Gramm','300 Gramm','10 Gramm'],0,'Zum Verdichten reichen meist ein bis zwei Packungen zu je 50 Gramm.'],
+  ['Wann wird nachgesetzt?',['Nach einer Woche','Nach etwa 4 bis 8 Wochen','Nach einem Jahr','Nie'],1,'Das Eigenhaar wächst, die Befestigungen wandern nach unten.'],
+  ['Was wird beim Nachsetzen ausgetauscht?',['Die ganze Tresse','Nur die Microringe','Nichts','Das Eigenhaar'],1,'Die Tresse wird wiederverwendet, die Ringe sind neu.'],
+  ['Welcher Pflege-Tipp stimmt?',['Spülung direkt an die Ringe','Vom Ansatz nach unten fest durchbürsten','Spülung nur in die Längen, nachts ein lockerer Zopf','Offen schlafen ist am besten'],2,'An den Ringen macht Spülung das Haar glatt, ein lockerer Zopf verhindert Knoten.'],
+  ['Die Kundin möchte die Verlängerung färben. Was ist richtig?',['Geht nicht, die Tresse ist Kunsthaar','Im Salon färben und vorher an einer kleinen Strähne testen','Zu Hause mit Tönung','Nur heller ist möglich'],1,'Das Echthaar lässt sich heller und dunkler färben, am besten mit Strähnentest im Salon.']
+];
+// Wie in der Werkzeugkunde: erst Antwort wählen, dann „Sicher“ oder „Geraten“.
+let answers={};
+function mischen(a){for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;}
+function renderQuiz(){
+  const box=$('#quizBox');box.innerHTML='';
+  QUIZ.forEach((q,i)=>{const d=document.createElement('div');d.className='q';
+    d.innerHTML='<h3>'+(i+1)+'. '+q[0]+'</h3><div class="opts"></div><div class="sicher" hidden><p class="sicher-frage">Wie sicher bist du dir?</p><div class="sicher-knoepfe"><button class="pruef s">Sicher – prüfen</button><button class="pruef g">Geraten – prüfen</button></div></div><p class="why" hidden></p>';
+    const opts=d.querySelector('.opts'),why=d.querySelector('.why'),sz=d.querySelector('.sicher');let wahl=null;
+    mischen(q[1].map((_,j)=>j)).forEach(j=>{const b=document.createElement('button');b.textContent=q[1][j];b.dataset.j=j;
+      b.onclick=()=>{wahl=j;opts.querySelectorAll('button').forEach(x=>x.classList.remove('sel'));b.classList.add('sel');sz.hidden=false;};
+      opts.appendChild(b);});
+    sz.querySelectorAll('.pruef').forEach(p=>p.onclick=()=>{
+      if(wahl===null)return;
+      const sicher=p.classList.contains('s'),ok=wahl===q[2];
+      answers[i]={j:wahl,sicher};sz.hidden=true;
+      opts.querySelectorAll('button').forEach(x=>{x.disabled=true;x.classList.remove('sel');if(+x.dataset.j===q[2])x.classList.add('right');else if(+x.dataset.j===wahl)x.classList.add('wrong');});
+      why.hidden=false;
+      why.textContent=(ok&&!sicher?'Richtig – aber geraten. Richtig geraten zählt noch nicht als gewusst. ':!ok&&sicher?'Nicht ganz – obwohl du dir sicher warst. ':ok?'Richtig. ':'Nicht ganz. ')+q[3];
+      if(ok&&!sicher)why.classList.add('geraten');if(!ok&&sicher)why.classList.add('sicherfalsch');
+      score();});
+    box.appendChild(d);});
+  score();
+}
+let quizGespeichert=false;
+function score(){const e=Object.entries(answers),n=e.length;
+  const r=e.filter(([i,a])=>QUIZ[i][2]===a.j&&a.sicher).length;
+  const ger=e.filter(([i,a])=>QUIZ[i][2]===a.j&&!a.sicher).length,sf=e.filter(([i,a])=>QUIZ[i][2]!==a.j&&a.sicher).length;
+  $('#scoreOut').textContent=r+' / '+QUIZ.length;
+  $('#scoreText').textContent=n===0?'Noch keine Antwort.':n<QUIZ.length?n+' von '+QUIZ.length+' beantwortet.':(r>=QUIZ.length*.8?'Stark! Du weißt, wie Butterfly-Tressen funktionieren.':r>=QUIZ.length*.5?'Gute Basis. Schau dir die Schritte in Teil 3 noch einmal an.':'Geh Teil 1 bis 5 noch einmal durch und versuch es dann wieder.')+
+    (ger?' '+ger+'× richtig geraten.':'')+(sf?' '+sf+'× sicher, aber falsch – schau dir diese Fragen nochmal an.':'');
+  if(n===0){quizGespeichert=false;$('#scoreSpeicher').textContent='';}
+  else if(n===QUIZ.length&&!quizGespeichert&&window.ghdQuizSpeichernAntworten){quizGespeichert=true;
+    ghdQuizSpeichernAntworten(e.map(([i,a])=>{const ok=QUIZ[i][2]===a.j;return {thema:'Haarverlängerung',korrekt:ok&&a.sicher,geraten:ok&&!a.sicher,sicherFalsch:!ok&&a.sicher};}),'scoreSpeicher');}
+}
+$('#quizReset').onclick=()=>{answers={};renderQuiz();};
+renderQuiz();
+})();
+</script>
+<script src="lern-leiste.js?v=20261121w" data-aktiv="praxis" defer></script>  <!-- Leiste unten: Heute, Üben, Praxis, Fortschritt -->
+<script src="fachbegriffe.js?v=20261203b" data-ziele="p ; li ; td ; dd ; .tip" data-gruppe="section, article, .panel" data-max="3" data-unter="section.block > header > p:last-of-type | section.block" defer></script>  <!-- 📖 Fachbegriffe antippen: Erklärung + Übersetzung -->
+<script src="vorlesen.js?v=20261116c" data-ziele="section.block > header h2 | ~ p ; article.panel ; .tip" defer></script>  <!-- 🔊 Vorlesen pro Abschnitt -->
+<script src="rechtliches-fuss.js?v=20261203b" defer></script>  <!-- Links: Impressum, Datenschutz, Nutzungsbedingungen -->
+<script src="lernzeit.js?v=20261130a" data-bereich="sonstiges" defer></script>  <!-- Lernzeit: zählt vorerst unter „Sonstiges“ (eigener Bereich bräuchte eine Änderung an lernzeit_melden()) -->
+</body>
+</html>
