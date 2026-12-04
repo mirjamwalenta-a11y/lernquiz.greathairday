@@ -15,7 +15,7 @@
 <script src="meisterin-rolle.js?v=20261108a"></script>  <!-- Meisterin-Rolle: Server-Prüfung, ohne Netz zuletzt bestätigter Stand -->
 <script src="lern-verlauf.js?v=20261115b"></script>  <!-- Zurück-Taste des Handys: Schritt für Schritt innerhalb der App -->
 <script src="lern-themen.js?v=20261107e"></script>
-<script src="kompetenzen.js?v=20261130a"></script>  <!-- Kompetenz-Landkarte V2: 18 Kompetenzen -->
+<script src="kompetenzen.js?v=20261205a"></script>  <!-- Kompetenz-Landkarte V2: 18 Kompetenzen -->
 <script src="kompetenz-stand.js?v=20261119a"></script>  <!-- gemeinsame Rechnung für Lernstand (Lehrling und Meisterin) -->
 <script src="leistung-stand.js?v=20261205a"></script>  <!-- Bedarfsliste: wann ist eine Leistung erreicht (Lehrling und Meisterin) -->
 <script src="salon-regeln.js?v=20261120a"></script>  <!-- Stand der Verhaltensregeln (Bestätigung im Meisterin-Bereich) -->
@@ -2729,7 +2729,7 @@ var BD_AMPEL={gedeckt:{f:'#5B8A4A',t:'gedeckt'},teilweise:{f:'#C4A830',t:'teilwe
 var BD_VORSCHLAG=[
   {leistung:'Haare waschen',praxis_check:'waesche',kompetenz_id:'pflege',mit_zeit:true},
   {leistung:'Kopfmassage',praxis_check:'waesche',kompetenz_id:'pflege',mit_zeit:true},
-  {leistung:'Hygiene',praxis_check:null,kompetenz_id:'hygiene',mit_zeit:false},
+  {leistung:'Hygiene',praxis_check:'hygiene',kompetenz_id:'hygiene',mit_zeit:false},
   {leistung:'Haare färben',praxis_check:'farbe',kompetenz_id:'farbe',mit_zeit:true},
   {leistung:'Strähnentechniken',praxis_check:'blond',kompetenz_id:'blond',mit_zeit:true}
 ];
@@ -4439,6 +4439,20 @@ var PX_BEHANDLUNGEN=[
     'Pflege und Handmassage',
     'Lack sauber aufgetragen (falls gewünscht)',
     'Arbeitsplatz gereinigt']},
+  // Hygiene nach der Salon-Checkliste (Morgens, Untertags, Abends). Nur in der
+  // Praxis prüfbar, ohne Zeitmessung (zählt nur Genauigkeit). Die Punkte
+  // stammen aus der Checkliste der Inhaberin (2026-12-04).
+  {id:'hygiene',name:'Hygiene & Checkliste',th:'Hygiene & Schutzmaßnahmen',ohneZeit:true,
+   abschnitte:[[0,'Morgens · Morgencheck (wer zuerst im Salon ist)'],[3,'Untertags'],[6,'Abends · Abendcheck (wer zuletzt geht)']],punkte:[
+    'Chemiebereich: Lager geprüft (Farben, fehlende Produkte), Folien, Küchenrolle, Müllsäcke, Watte, Dauerwell-Wickler und Gummis kontrolliert',
+    'Damenbereich: Schneidemäntel kontrolliert, Handtücher zusammengelegt und eingeräumt, Rezeption in Ordnung',
+    'Küche und WC: WC-Papier, Papierhandtücher und Seife aufgefüllt, Waschbecken gereinigt, Getränke aufgefüllt, Boden kontrolliert',
+    'Nach jedem Gast Ablage abgewischt und aufgekehrt',
+    'Farbschalen gleich nach dem Benutzen abgewaschen, nicht mehr gebrauchte Farbtuben weggeräumt',
+    'Küche sauber gehalten: Essensreste weg, Geschirr eingeräumt, Mikrowelle nach dem Benutzen gereinigt, Ablage abgewischt',
+    'Chemiebereich: Färbemäntel kontrolliert, Müll ausgeleert, Sessel abgewischt, aufgekehrt',
+    'Küche, WC und Trockner: Müll ausgeleert, aufgekehrt, Staubsauger ausgeleert, Trockner-Sieb ausgewaschen',
+    'Boden auf Farbflecken kontrolliert']},
   {id:'makeup',name:'Make-up',th:'Make-up & Visagistik',punkte:[
     'Hände desinfiziert, Pinsel und Schwämmchen sauber',
     'Wunsch und Anlass erfragt (Tag, Abend, Braut, Foto)',
@@ -4567,7 +4581,9 @@ function pxVorschlag(){
 function zeigePraxisListe(){
   var html='<div class="meta"><span>'+escHtml(PX.b.name)+'</span><span>'+escHtml(PX.b.th)+'</span></div>'+
     '<div style="font-size:11px;color:#6B6455;margin-bottom:10px">Tippe ✓ wenn richtig gemacht, ✗ wenn nicht. Was nicht vorkam, einfach offen lassen.</div>';
+  var abschnitt={}; (PX.b.abschnitte||[]).forEach(function(a){abschnitt[a[0]]=a[1];});
   PX.punkte.forEach(function(p,i){
+    if(abschnitt[i]) html+='<div class="lab" style="margin:'+(i?'12px':'0')+' 0 6px">'+escHtml(abschnitt[i])+'</div>';
     var rand=p.ok===true?'#896C32':p.ok===false?'#C44030':'#DDD8D0';
     html+='<div style="display:flex;align-items:center;gap:8px;background:#fff;border:1.5px solid '+rand+';border-radius:10px;padding:8px 10px;margin-bottom:6px">'+
       '<div style="flex:1;font-size:13px;color:#2C2C2C;line-height:1.35">'+escHtml(p.punkt)+'</div>'+
@@ -4578,7 +4594,7 @@ function zeigePraxisListe(){
   html+='<div style="display:flex;gap:8px;margin:8px 0 14px"><input id="px-neu" placeholder="Eigenen Punkt ergänzen" style="margin:0;flex:1">'+
     '<button class="btn btn-h" id="px-neu-btn" style="width:auto;margin:0;padding:8px 14px">+</button></div>';
   var v=pxVorschlag();
-  html+='<div class="lab">Dauer der Behandlung (optional)</div><div id="px-zeit"></div>'+
+  html+=(PX.b.ohneZeit?'':'<div class="lab">Dauer der Behandlung (optional)</div><div id="px-zeit"></div>')+
     '<div class="lab" style="margin-top:8px">Notiz (optional – sieht auch der Lehrling)</div>'+
     '<textarea id="px-notiz" rows="2" placeholder="z. B. Abteilungen sauber, Einwirkzeit vergessen"></textarea>'+
     '<div class="lab" style="margin-top:14px">Wie sicher war die Behandlung?'+(v?' <span style="text-transform:none;letter-spacing:0;color:#896C32">Vorschlag: '+PX_LABEL[v]+'</span>':'')+'</div>'+

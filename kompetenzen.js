@@ -28,7 +28,7 @@
   window.GHD_KOMPETENZEN = [
     {id:'hygiene', name:'Hygiene & Arbeitssicherheit',
      themen:['Hygiene & Schutzmaßnahmen','Unfallverhütung & Arbeitssicherheit'],
-     module:[], anwenden:null, praxis:[], praxisCheck:[]},
+     module:[], anwenden:null, praxis:[], praxisCheck:['hygiene']},
 
     {id:'diagnose', name:'Haar- & Kopfhautdiagnose',
      themen:['Haarkunde & Haarstruktur','Hautkunde'],
