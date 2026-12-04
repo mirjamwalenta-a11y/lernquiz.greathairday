@@ -2845,9 +2845,14 @@ function bedarfZeichnen(){
       '<button class="btn btn-d" id="bd-vorschlag">Diese '+BD_VORSCHLAG.length+' Leistungen übernehmen</button></div>';
   } else {
     var fehlt=bdVorschlagFehlt(bd);
-    if(fehlt.length) h+='<div class="paz-karte"><div class="lab">Neu vorgeschlagen</div>'+
-      '<p class="mb-sub" style="font-size:13px">'+fehlt.map(function(v){var n=v.praxis_check?bdPxName(v.praxis_check):''; return escHtml(v.leistung)+(n&&n!==v.leistung?' ('+escHtml(n)+')':'');}).join(', ')+'</p>'+
-      '<button class="btn btn-d" id="bd-vorschlag-neu">Übernehmen</button><button class="btn btn-h" id="bd-vorschlag-nein">Nicht übernehmen</button></div>';
+    if(fehlt.length) h+='<div class="lab" style="margin-bottom:6px">Neu vorgeschlagen</div>'+fehlt.map(function(v){
+      var n=v.praxis_check?bdPxName(v.praxis_check):'', i=BD_VORSCHLAG.indexOf(v);
+      return '<div class="tb-e"><div class="tb-w">'+escHtml(v.leistung)+'</div>'+
+        '<div class="tb-d">'+(n?'Praxis-Check: '+escHtml(n)+' · ':'')+(v.mit_zeit?'Genauigkeit und Zeit':'nur Genauigkeit')+
+          (BD_SOLL_STANDARD[v.praxis_check]&&v.mit_zeit?' · übliche Sollzeit '+BD_SOLL_STANDARD[v.praxis_check]+' Min.':'')+'</div>'+
+        '<div class="tb-knoepfe"><button class="tb-los" data-bd-vj="'+i+'">✓ Übernehmen</button>'+
+        '<button class="tb-edit" data-bd-vn="'+i+'">Nicht übernehmen</button></div></div>';
+    }).join('')+'<div style="height:8px"></div>';
   }
   bd.bedarf.forEach(function(b){
     var st=L.map(function(l){return {l:l,s:bdStand(bd,l,b)};}), vorschlagDa=false;
@@ -2889,19 +2894,19 @@ function bedarfZeichnen(){
     if(r.error){ vb.disabled=false; alert('Konnte nicht gespeichert werden: '+r.error.message); return; }
     zeigeBedarf();
   });
-  var vn=document.getElementById('bd-vorschlag-neu');
-  if(vn) vn.addEventListener('click',async function(){
-    vn.disabled=true;
-    var r=await sb.from('salon_bedarf').insert(bdVorschlagFehlt(BD).map(function(v,i){return Object.assign({reihenfolge:BD.bedarf.length+i},v);}));
-    if(r.error){ vn.disabled=false; alert('Konnte nicht gespeichert werden: '+r.error.message); return; }
+  box.querySelectorAll('[data-bd-vj]').forEach(function(btn){btn.addEventListener('click',async function(){
+    var v=BD_VORSCHLAG[+btn.dataset.bdVj]; if(!v) return;
+    btn.disabled=true;
+    var r=await sb.from('salon_bedarf').insert(Object.assign({reihenfolge:BD.bedarf.length},v));
+    if(r.error){ btn.disabled=false; alert('Konnte nicht gespeichert werden: '+r.error.message); return; }
     zeigeBedarf();
-  });
-  var vx=document.getElementById('bd-vorschlag-nein');
-  if(vx) vx.addEventListener('click',function(){
-    var weg=bdVorschlagWeg(); bdVorschlagFehlt(BD).forEach(function(v){weg.push(v.leistung);});
+  });});
+  box.querySelectorAll('[data-bd-vn]').forEach(function(btn){btn.addEventListener('click',function(){
+    var v=BD_VORSCHLAG[+btn.dataset.bdVn]; if(!v) return;
+    var weg=bdVorschlagWeg(); weg.push(v.leistung);
     try{ localStorage.setItem('ghd_bd_vorschlag_weg',JSON.stringify(weg)); }catch(e){}
     bedarfZeichnen();
-  });
+  });});
   document.getElementById('bd-neu').addEventListener('click',function(){bedarfForm(null);});
   box.querySelectorAll('[data-bd-edit]').forEach(function(btn){btn.addEventListener('click',function(){
     bedarfForm(BD.bedarf.filter(function(b){return b.id===btn.dataset.bdEdit;})[0]);
