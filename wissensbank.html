@@ -70,7 +70,7 @@ mark{background:var(--soft);color:inherit;border-radius:3px;padding:0 1px}
 (function () {
   var SB_URL = 'https://wrxlaltgtgkdomklgrlj.supabase.co';
   var SB_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6IndyeGxhbHRndGdrZG9ta2xncmxqIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODQyNDYwMzYsImV4cCI6MjA5OTgyMjAzNn0.Bw8ch-EJb_cLYTwxHdpjUJWgoCjje3Jc32pB0yiBS8g';
-  var LOGIN = 'https://mirjamwalenta-a11y.github.io/lernquiz.greathairday/lernquiz.html?v=20261205h&zurueck=wissensbank.html';
+  var LOGIN = 'https://mirjamwalenta-a11y.github.io/lernquiz.greathairday/lernquiz.html?v=20261206b&zurueck=wissensbank.html';
 
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]; }); }
   function norm(s) { return String(s == null ? '' : s).toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, ''); }
@@ -107,16 +107,25 @@ mark{background:var(--soft);color:inherit;border-radius:3px;padding:0 1px}
 
   function zeichnen() {
     var worte = q.split(/\s+/).filter(Boolean);
-    var treffer = ARTIKEL.filter(function (a) {
-      return (!kategorie || a.kategorie === kategorie) && worte.every(function (w) { return a.s.indexOf(w) >= 0; });
-    });
+    function finde(ws) {
+      return ARTIKEL.filter(function (a) {
+        return (!kategorie || a.kategorie === kategorie) && ws.every(function (w) { return a.s.indexOf(w) >= 0; });
+      });
+    }
+    var treffer = finde(worte), aehnlich = false;
+    // Kein genauer Treffer (z. B. Tippfehler „Reklmat“ aus „Frag Wörni“): nach dem Wortanfang suchen
+    if (!treffer.length && worte.length) {
+      var anfaenge = worte.map(function (w) { return w.length > 4 ? w.slice(0, 4) : w; });
+      treffer = finde(anfaenge);
+      aehnlich = treffer.length > 0;
+    }
     // Titel-Treffer zuerst, sonst alphabetisch
     if (worte.length) treffer.sort(function (a, b) {
       var ta = worte.every(function (w) { return norm(a.titel).indexOf(w) >= 0; }) ? 0 : 1;
       var tb = worte.every(function (w) { return norm(b.titel).indexOf(w) >= 0; }) ? 0 : 1;
       return ta - tb || a.titel.localeCompare(b.titel, 'de');
     });
-    listeEl.innerHTML = treffer.length ? '<ul>' + treffer.map(function (a) {
+    listeEl.innerHTML = treffer.length ? (aehnlich ? '<p class="leer">Kein genauer Treffer. Diese Artikel passen vielleicht:</p>' : '') + '<ul>' + treffer.map(function (a) {
       return '<li class="e"><div class="kopf"><span class="n">' + markiere(a.titel) + '</span>' +
         (a.kategorie ? '<span class="w">' + markiere(a.kategorie) + '</span>' : '') + '</div>' +
         '<details' + (worte.length || treffer.length === 1 ? ' open' : '') + '><summary>Artikel lesen</summary>' +
@@ -138,8 +147,12 @@ mark{background:var(--soft);color:inherit;border-radius:3px;padding:0 1px}
       return;
     }
     // Nur lesen, nur freigegebene Artikel. Keine Namen oder E-Mails der Verfasser:innen.
+    // Zuerst über wissensbank_lesen() (supabase/20261206_wissensbank_lehrling_lesen.sql):
+    // damit sehen auch Lehrlinge die freigegebenen Artikel. Gibt es die Funktion
+    // noch nicht, wie bisher direkt aus der Tabelle lesen.
     var r;
-    try {
+    try { r = await sb.rpc('wissensbank_lesen'); } catch (e) { r = { error: e }; }
+    if (r.error) try {
       r = await sb.from('wissensbank_artikel')
         .select('id,titel,kategorie,inhalt')
         .eq('status', 'freigegeben')
