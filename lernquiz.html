@@ -494,7 +494,7 @@ div.mb-wb-p{cursor:default}
         <button class="mb-k" data-mb-bereich="s-b-praxis"><div class="mb-ic">💆</div><b>Praxis</b><small>Praxis-Module mit Farbe und Schnitt &amp; Form, Praxis-Check, Tagebuch, Ausbildungsbericht</small></button>
         <button class="mb-k" data-mb-bereich="s-b-pruefung"><div class="mb-ic">🎓</div><b>Prüfung</b><small>Basiskompetenzen, Prüfgespräch, LAP-Fragen, Betriebs-Quiz</small></button>
         <button class="mb-k" data-mb-bereich="s-b-inhalte"><div class="mb-ic">❓</div><b>Fragen &amp; Lernpläne</b><small>Quiz-Fragen, Lernpläne, Lerntipps, Englisch, Wörni-Texte</small></button>
-        <button class="mb-k" data-mb-bereich="s-b-selbst"><div class="mb-ic">🏠</div><b>Selbst ansehen</b><small>Wie Lehrlinge es sehen, Mein Lernbereich, Wörni fragen</small></button>
+        <button class="mb-k" data-mb-bereich="s-b-selbst"><div class="mb-ic">🏠</div><b>Selbst ansehen</b><small>Wie Lehrlinge es sehen, Mein Lernbereich, Wörni fragen, Wörnis Sprüche &amp; Tipps</small></button>
         <a class="mb-k mb-breit" href="https://mirjamwalenta-a11y.github.io/lernquiz.greathairday/schnuppertag.html?v=20261203c"><div class="mb-ic">🌱</div><div><b>Schnuppertag &amp; Probezeit</b><small>Bewerber, Eignungstest, Probezeiten mit Wochen, Zielen und Wochenquiz</small></div></a>
         <button class="mb-k mb-breit" data-mb-bereich="s-b-team"><div class="mb-ic">👥</div><div><b>Team</b><small>Team-Übersicht, Bedarf &amp; Sollzeiten, Rückmeldungen der Lehrlinge</small></div></button>
         <button class="mb-k mb-breit" id="btn-mb-er"><div class="mb-ic">🏆</div><div><b>Einreichungen &amp; Projekte</b><small>Staatspreis, Mercur: fünf Abschnitte, Belege und ein kritischer Wettbewerbs-Check</small></div></button>
@@ -620,6 +620,7 @@ div.mb-wb-p{cursor:default}
       <a class="mb-k" href="https://mirjamwalenta-a11y.github.io/lernquiz.greathairday/lerntool.html?v=20261205b"><div class="mb-ic">🏠</div><b>Wie Lehrlinge es sehen</b><small>Lern-Startseite</small></a>
       <a class="mb-k" href="https://mirjamwalenta-a11y.github.io/lernquiz.greathairday/meisterin.html?v=20261203c"><div class="mb-ic">📚</div><b>Mein Lernbereich</b><small>Eigene Fragen, Englisch, Abzeichen</small></a>
       <a class="mb-k mb-breit" href="https://mirjamwalenta-a11y.github.io/lernquiz.greathairday/lerntool.html?v=20261206a#woerni"><div class="mb-ic">💬</div><div><b>Wörni fragen</b><small>Frag Wörni, Kurz sortieren, Woran liegt’s? – so sehen es Lehrlinge</small></div></a>
+      <button class="mb-k mb-breit" id="btn-mb-wtp"><div class="mb-ic">💡</div><div><b>Wörnis Sprüche &amp; Tipps</b><small>„Wörni sagt“ auf der Startseite und Wörnis Tipps in den Lernbereichen – ansehen, bearbeiten, löschen, neue anlegen</small></div></button>
     </div>
   </div>
 </div>
@@ -641,6 +642,16 @@ div.mb-wb-p{cursor:default}
     <h2 class="mb-h">⏱ Farb-Zeiten</h2>
     <p class="mb-sub">Trag die Zeiten aus der Gebrauchsanweisung eurer Farbe ein. Sie gelten im Farblabor (Timer, Rezeptur, Auftragen, Spiele) und auf dem Spickzettel.</p>
     <div id="fz-inhalt"><div class="laden">Wird geladen…</div></div>
+  </div>
+</div>
+
+<div id="s-woernis-tipps" class="seite">
+  <div style="padding-top:4px">
+    <button class="mb-zurueck" id="btn-wtp-back">← Selbst ansehen</button>
+    <div class="mb-tag">greathairday · Meisterin</div>
+    <h2 class="mb-h">💡 Wörnis Sprüche &amp; Tipps</h2>
+    <p class="mb-sub">Sprüche erscheinen als „Wörni sagt“ auf der Startseite des Lern-Tools, jeden Tag ein anderer. Tipps erscheinen als „Wörnis Tipp“ im jeweiligen Lernbereich; gibt es mehrere für einen Bereich, wechseln sie täglich. Änderungen gelten für alle Lehrlinge, spätestens beim nächsten Öffnen. Mit „Original wiederherstellen“ machst du sie rückgängig.</p>
+    <div id="wtp-inhalt"><div class="laden">Wird geladen…</div></div>
   </div>
 </div>
 
@@ -5528,6 +5539,8 @@ window.addEventListener('DOMContentLoaded',function(){
   document.getElementById('btn-mb-fz').addEventListener('click',zeigeFarbZeiten);
   document.getElementById('btn-mb-fn').addEventListener('click',zeigeFarbNummern);
   document.getElementById('btn-fn-back').addEventListener('click',function(){ladeDashboard();zeige(MB_BEREICH||'s-dashboard');});
+  document.getElementById('btn-mb-wtp').addEventListener('click',function(){if(window.zeigeWoernisTipps)zeigeWoernisTipps();});
+  document.getElementById('btn-wtp-back').addEventListener('click',function(){zeige(MB_BEREICH||'s-dashboard');});
   document.getElementById('btn-mb-wt').addEventListener('click',function(){if(window.zeigeWoerniTexte)zeigeWoerniTexte();});
   document.getElementById('btn-wt-back').addEventListener('click',function(){ladeDashboard();zeige(MB_BEREICH||'s-dashboard');});
   document.getElementById('btn-fz-back').addEventListener('click',function(){ladeDashboard();zeige(MB_BEREICH||'s-dashboard');});
@@ -5960,7 +5973,9 @@ async function claudeAnfrage(system, userText, maxTokens) {
 <script src="woerni-leitung.js?v=20261203b"></script>  <!-- „Wörni, ich steh auf der Leitung“: Bild + Gegenfrage statt Lösung -->
 <script src="paare-finden.js?v=20261203b"></script>  <!-- Paare aus „Paare finden“ (für „Wörni-Texte prüfen“) -->
 <script src="woerni-texte-daten.js?v=20261126a"></script>  <!-- Änderungen der Meisterin an Wörni-Texten (lerntool_daten) -->
-<script src="woerni-texte-pruefen.js?v=20261126b"></script>  <!-- Meisterin: Wörni-Texte prüfen und bearbeiten -->
+<script src="woerni-texte-pruefen.js?v=20261126b"></script>
+<script src="woernis-tipps.js?v=20261207a"></script>  <!-- Wörnis Sprüche & Tipps (mit Änderungen der Meisterin aus lerntool_daten) -->
+<script src="woernis-tipps-pruefen.js?v=20261207a"></script>  <!-- Meisterin: Wörnis Sprüche & Tipps bearbeiten -->  <!-- Meisterin: Wörni-Texte prüfen und bearbeiten -->
 <script src="praxis-fotos.js?v=20261116d"></script>  <!-- Fotos im Praxis-Tagebuch (supabase/20261116_praxis_fotos.sql) -->
 <script src="einreichungen.js?v=20261203b"></script>  <!-- Meisterin: Einreichungen & Projekte (supabase/20261122_einreichungen.sql) -->
 <script src="fachbegriffe.js?v=20261203b" data-ziele="#q-txt ; #q-feedback" data-unter="#q-txt" defer></script>  <!-- 📖 Fachbegriffe antippen: Erklärung + Übersetzung -->

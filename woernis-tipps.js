@@ -153,9 +153,108 @@ window.WOERNIS_TIPPS = [
     var tag = Math.floor((Date.now() - new Date().getTimezoneOffset() * 60000) / 86400000);
     return karte(s[tag % s.length], 'Wörni sagt');
   };
-  // Tipp zu einem Lern-Modul (der erste passende)
+  // Tipp zu einem Lern-Modul. Gibt es mehrere (von der Meisterin ergänzt), wechselt er täglich.
   window.woerniTippHTML = function (modul) {
-    var t = window.WOERNIS_TIPPS.filter(function (x) { return x.art === 'tipp' && x.modul === modul; })[0];
-    return t ? karte(t, 'Wörnis Tipp') : '';
+    var l = window.WOERNIS_TIPPS.filter(function (x) { return x.art === 'tipp' && x.modul === modul; });
+    if (!l.length) return '';
+    var tag = Math.floor((Date.now() - new Date().getTimezoneOffset() * 60000) / 86400000);
+    return karte(l[tag % l.length], 'Wörnis Tipp');
   };
+})();
+
+// ── Änderungen der Meisterin (seit 2026-12-07) ──────────────────────────────
+// Meisterin-Bereich › Selbst ansehen › „Wörnis Sprüche & Tipps“ (woernis-tipps-pruefen.js)
+// ändert, ergänzt oder löscht Einträge. Gespeichert als Änderung in public.lerntool_daten:
+//   typ 'woernis_tipps', schluessel = id eines Grundeintrags oder „neu:<Zeitstempel>“
+//   wert = JSON {art, modul, titel, text} oder {"geloescht":true}
+// Rechte (CLAUDE.md, Regeln 1 und 3): lesen alle Angemeldeten (lerntool_daten_lesen),
+// schreiben nur die Meisterin, serverseitig über ist_meisterin() (lerntool_daten_meisterin).
+// Keine neue Tabelle. Ohne Anmeldung oder offline: zuletzt geladener Stand (localStorage).
+(function () {
+  var SB_URL = 'https://wrxlaltgtgkdomklgrlj.supabase.co';
+  var SB_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6IndyeGxhbHRndGdrZG9ta2xncmxqIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODQyNDYwMzYsImV4cCI6MjA5OTgyMjAzNn0.Bw8ch-EJb_cLYTwxHdpjUJWgoCjje3Jc32pB0yiBS8g';
+  var KEY = 'ghd-woernis-tipps', TYP = 'woernis_tipps';
+  var MODULE = ['beratung', 'umformung', 'farbe', 'schneiden', 'waschen', 'hoch', 'pruefung'];
+  var L = window.WOERNIS_TIPPS;
+  var ORIG = L.map(function (t) { return Object.assign({}, t); });
+  var stand = lesen();
+
+  function lesen() { try { var d = JSON.parse(localStorage.getItem(KEY) || 'null'); return d && typeof d === 'object' ? d : {}; } catch (e) { return {}; } }
+  function merken() { try { localStorage.setItem(KEY, JSON.stringify(stand)); } catch (e) {} }
+  function client() {
+    try { return window.sb2 || window.__ghdSb || (window.supabase && (window.__ghdSb = window.supabase.createClient(SB_URL, SB_KEY))); } catch (e) { return null; }
+  }
+  function gueltig(w) {
+    return w && (w.art === 'spruch' || (w.art === 'tipp' && MODULE.indexOf(w.modul) >= 0)) &&
+      typeof w.titel === 'string' && w.titel.trim() && typeof w.text === 'string' && w.text.trim();
+  }
+
+  function anwenden() {
+    var neu = [];
+    ORIG.forEach(function (t) {
+      var w = stand[t.id];
+      if (w && w.geloescht) return;
+      if (gueltig(w)) { neu.push({ id: t.id, art: w.art, modul: w.art === 'tipp' ? w.modul : '', titel: w.titel, text: w.text, bild: t.bild, geaendert: true }); return; }
+      neu.push(t);
+    });
+    Object.keys(stand).sort().forEach(function (k) {
+      var w = stand[k];
+      if (k.indexOf('neu:') === 0 && !w.geloescht && gueltig(w)) neu.push({ id: k, art: w.art, modul: w.art === 'tipp' ? w.modul : '', titel: w.titel, text: w.text, neu: true });
+    });
+    L.length = 0;
+    neu.forEach(function (t) { L.push(t); });
+  }
+
+  // Nur mit Anmeldung laden: ohne Sitzung liefert die Tabelle nichts, der gemerkte Stand bleibt.
+  function laden(fertig) {
+    var c = client();
+    if (!c || !c.from || !c.auth) { if (fertig) fertig(false); return; }
+    c.auth.getSession().then(function (r) {
+      if (!r || !r.data || !r.data.session) { if (fertig) fertig(false); return; }
+      return c.from('lerntool_daten').select('schluessel,wert').eq('typ', TYP).then(function (r2) {
+        if (!r2 || r2.error || !r2.data) { if (fertig) fertig(false); return; }
+        var n = {};
+        r2.data.forEach(function (z) { try { n[z.schluessel] = JSON.parse(z.wert); } catch (e) {} });
+        var vorher = JSON.stringify(stand);
+        stand = n; merken(); anwenden();
+        if (vorher !== JSON.stringify(stand)) {
+          try { if (typeof window.woerniStartFuellen === 'function') window.woerniStartFuellen(); } catch (e) {}
+        }
+        if (fertig) fertig(true);
+      });
+    }).catch(function () { if (fertig) fertig(false); });
+  }
+
+  // Speichern (nur Meisterin, RLS prüft serverseitig). wert = Objekt oder null (= Änderung entfernen)
+  function speichern(schluessel, wert) {
+    var c = client();
+    if (!c || !c.from) return Promise.reject(new Error('Keine Verbindung'));
+    var tab = c.from('lerntool_daten');
+    var weiter = function (r) {
+      if (r && r.error) throw r.error;
+      if (wert === null) delete stand[schluessel]; else stand[schluessel] = wert;
+      merken(); anwenden();
+      return true;
+    };
+    if (wert === null) return tab.delete().eq('typ', TYP).eq('schluessel', schluessel).then(weiter);
+    var text = JSON.stringify(wert);
+    return tab.select('schluessel').eq('typ', TYP).eq('schluessel', schluessel).limit(1).then(function (r) {
+      if (r && r.error) throw r.error;
+      var da = r && r.data && r.data.length;
+      return (da ? tab.update({ wert: text }).eq('typ', TYP).eq('schluessel', schluessel)
+                 : tab.insert({ typ: TYP, schluessel: schluessel, wert: text })).then(weiter);
+    });
+  }
+
+  window.WOERNIS_TIPPS_DATEN = {
+    MODULE: MODULE,
+    laden: laden,
+    speichern: speichern,
+    stand: function () { return stand; },
+    original: function (id) { return ORIG.filter(function (t) { return t.id === id; })[0] || null; }
+  };
+
+  anwenden();   // zuerst den gemerkten Stand
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', function () { laden(); });
+  else laden();
 })();
