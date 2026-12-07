@@ -91,6 +91,17 @@ mark{background:var(--soft);color:inherit;border-radius:3px;padding:0 1px}
     return e;
   }
 
+  // Kurzschema wie „Häufige Situationen“ im Handbuch: Zeilen, die mit „Sofort tun:“,
+  // „Nicht tun:“, „Selbst entscheiden:“ oder „Meisterin holen:“ beginnen, bekommen das
+  // Stichwort fett in der Akzentfarbe der Seite (keine neuen Farben).
+  var SCHEMA = /^(Sofort tun|Nicht tun|Selbst entscheiden|Meisterin holen):\s*/;
+  function inhaltHTML(t) {
+    return String(t).split('\n').map(function (z) {
+      var m = z.match(SCHEMA);
+      return m ? '<b style="color:var(--accent-text)">' + markiere(m[1]) + ':</b> ' + markiere(z.slice(m[0].length)) : markiere(z);
+    }).join('\n');
+  }
+
   function kategorienZeichnen() {
     var set = {};
     ARTIKEL.forEach(function (a) { if (a.kategorie) set[a.kategorie] = 1; });
@@ -129,7 +140,7 @@ mark{background:var(--soft);color:inherit;border-radius:3px;padding:0 1px}
       return '<li class="e"><div class="kopf"><span class="n">' + markiere(a.titel) + '</span>' +
         (a.kategorie ? '<span class="w">' + markiere(a.kategorie) + '</span>' : '') + '</div>' +
         '<details' + (worte.length || treffer.length === 1 ? ' open' : '') + '><summary>Artikel lesen</summary>' +
-        '<div class="inhalt">' + markiere(a.inhalt) + '</div></details></li>';
+        '<div class="inhalt">' + inhaltHTML(a.inhalt) + '</div></details></li>';
     }).join('') + '</ul>'
       : (ARTIKEL.length
         ? '<p class="leer">Nichts gefunden. Probier ein anderes Wort.</p>'
