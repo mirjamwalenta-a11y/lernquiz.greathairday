@@ -6528,7 +6528,41 @@ zeige = function(seite) {
     if (unter && !pg.querySelector('.woerni')) { var wt = woerniTippHTML(WT_MODUL); if (wt) unter.insertAdjacentHTML('afterend', wt); }
   } catch (e) {} }
   wwZeichnen(seite);
+  woerniEinmal(seite);
 };
+// Wörni nur einmal zeigen: Stehen zwei Wörni-Kästen direkt untereinander (z. B. „Wörni:“-Zeile
+// und „Wörnis Tipp“), bekommt nur der erste das Wörni-Bild und das „Wörni:“. Die Texte bleiben alle.
+function woerniEinmal(seite) {
+  try {
+    var pg = document.getElementById('p-' + seite);
+    if (!pg) return;
+    var oben = function(el){ while (el.parentNode && el.parentNode !== pg) el = el.parentNode; return el; };
+    var sichtbar = function(el){ return el.offsetParent !== null || el.getClientRects().length > 0; };
+    var vorher = null;
+    pg.querySelectorAll('.woerni-zeile, aside.woerni').forEach(function(k){
+      if (k.parentNode && k.parentNode.closest && k.parentNode.closest('.woerni-zeile, aside.woerni')) return;
+      var bild = k.querySelector('.wz-bild'), wer = k.querySelector('.wz-wer');
+      if (bild) bild.style.display = '';
+      if (wer) wer.style.display = '';
+      k.style.paddingLeft = '';
+      if (!sichtbar(k)) return;
+      var direkt = false;
+      if (vorher) {
+        var a = oben(vorher), b = oben(k);
+        if (a === b) direkt = true;
+        else { var n = a.nextElementSibling; while (n && n !== b && !sichtbar(n)) n = n.nextElementSibling; direkt = n === b; }
+      }
+      if (direkt) {
+        if (bild) bild.style.display = 'none';
+        if (wer) wer.style.display = 'none';
+        // Zeile unter den Text der vorigen Wörni-Zeile einrücken, damit sie als Fortsetzung lesbar ist
+        var vb = vorher.querySelector('.wz-bild'), vt = vb && vb.nextElementSibling;
+        if (k.classList.contains('woerni-zeile') && vt) k.style.paddingLeft = Math.max(0, Math.round(vt.getBoundingClientRect().left - k.getBoundingClientRect().left)) + 'px';
+      }
+      vorher = k;
+    });
+  } catch (e) {}
+}
 
 (function(){
   // Zurück von einer anderen Seite (Spickzettel, Farblabor, Farbkompass …): wieder
