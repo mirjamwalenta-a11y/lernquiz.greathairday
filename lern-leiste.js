@@ -16,7 +16,7 @@
   var aktiv = (skript && skript.getAttribute('data-aktiv')) || '';
   aktiv = {ueben: 'lernen', fortschritt: 'meinweg'}[aktiv] || aktiv;
   var versteckenBei = (skript && skript.getAttribute('data-verstecken-bei')) || '';
-  var ZIEL = 'lerntool.html?v=20261208d';
+  var ZIEL = 'lerntool.html?v=20261208e';
 
   var KNOEPFE = [
     {id: 'heute', ic: '🏠', t: 'Heute', h: ''},
