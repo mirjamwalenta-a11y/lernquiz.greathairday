@@ -3638,9 +3638,12 @@ function lfmForm(fall){
   var von=document.getElementById('lf-von');
   if(von) von.onchange=async function(){
     var wrap=document.getElementById('lf-px-wrap'), sel=document.getElementById('lf-px');
-    wrap.hidden=!von.value; sel.innerHTML='<option value="">–</option>'; if(!von.value) return;
+    wrap.hidden=!von.value; sel.innerHTML='<option value="">Wird geladen…</option>'; if(!von.value) return;
     var r=await sb.from('praxis_eintraege').select('id,datum,bereich,details,meisterin_notiz').eq('lehrling_id',von.value).order('datum',{ascending:false}).limit(30);
     if(r.error) r=await sb.from('praxis_eintraege').select('id,datum,bereich,details').eq('lehrling_id',von.value).order('datum',{ascending:false}).limit(30);
+    // Sagen, warum die Liste leer ist – sonst wirkt das Feld kaputt
+    var nameVon=von.options[von.selectedIndex]?von.options[von.selectedIndex].textContent:'';
+    sel.innerHTML='<option value="">'+(r.error?'– Praxis-Einträge konnten nicht geladen werden –':!(r.data||[]).length?'– '+escHtml(nameVon)+' hat noch keine Praxis-Einträge –':'– keinen Eintrag verknüpfen –')+'</option>';
     (r.data||[]).forEach(function(e){var op=document.createElement('option');op.value=e.id;op.textContent=ptTag(String(e.datum).slice(0,10))+' · '+e.bereich+(e.details?' · '+String(e.details).slice(0,40):'');op._e=e;sel.appendChild(op);});
     sel.onchange=function(){
       var e=sel.options[sel.selectedIndex]&&sel.options[sel.selectedIndex]._e, sit=document.getElementById('lf-sit');
