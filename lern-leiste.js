@@ -1,11 +1,12 @@
 // Leiste unten für die Lern-Seiten (Schnittwerkstatt, Werkzeugkunde,
-// Englisch, Schnitt-Designer, Beratung & Formwirkung): dieselben vier Ziele
-// wie im Lern-Tool – Heute, Üben, Praxis, Fortschritt. Die Knöpfe führen ins
-// Lern-Tool (lerntool.html#ueben usw.), das dort die passende Seite öffnet.
+// Englisch, Schnitt-Designer, Beratung & Formwirkung): dieselben fünf Ziele
+// wie im Lern-Tool – Heute, Lernen, Praxis, Mein Weg, Mehr. Die Knöpfe führen ins
+// Lern-Tool (lerntool.html#lernen usw.), das dort die passende Seite öffnet.
 //
 // Einbinden:
 //   <script src="lern-leiste.js?v=…" data-aktiv="praxis" defer></script>
-//   data-aktiv           welcher Knopf markiert ist: heute | ueben | praxis | fortschritt (optional)
+//   data-aktiv           welcher Knopf markiert ist: heute | lernen | praxis | meinweg | mehr (optional;
+//                        die alten Namen ueben und fortschritt gelten weiter als lernen bzw. meinweg)
 //   data-verstecken-bei  CSS-Selektor; solange dieses Element sichtbar ist,
 //                        wird die Leiste ausgeblendet (z. B. ein eigenes
 //                        Eingabefeld, das selbst unten klebt)
@@ -13,14 +14,16 @@
 (function () {
   var skript = document.currentScript;
   var aktiv = (skript && skript.getAttribute('data-aktiv')) || '';
+  aktiv = {ueben: 'lernen', fortschritt: 'meinweg'}[aktiv] || aktiv;
   var versteckenBei = (skript && skript.getAttribute('data-verstecken-bei')) || '';
-  var ZIEL = 'lerntool.html?v=20261205b';
+  var ZIEL = 'lerntool.html?v=20261208a';
 
   var KNOEPFE = [
     {id: 'heute', ic: '🏠', t: 'Heute', h: ''},
-    {id: 'ueben', ic: '❓', t: 'Üben', h: '#ueben'},
+    {id: 'lernen', ic: '❓', t: 'Lernen', h: '#lernen'},
     {id: 'praxis', ic: '💆', t: 'Praxis', h: '#praxis'},
-    {id: 'fortschritt', ic: '📊', t: 'Fortschritt', h: '#fortschritt'}
+    {id: 'meinweg', ic: '📊', t: 'Mein Weg', h: '#meinweg'},
+    {id: 'mehr', ic: '☰', t: 'Mehr', h: '#mehr'}
   ];
 
   var css =
