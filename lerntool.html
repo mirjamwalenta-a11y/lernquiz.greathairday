@@ -355,7 +355,13 @@ body.mit-leiste .leiste{display:flex}
   </div>
 
   <!-- Hinweise: es erscheint immer nur der erste sichtbare (CSS .st-wh ~ .st-wh).
-       Vorrang: Farb-Fall der Meisterin → Lernfall-Einwilligung → Wiederholen → Meinung zur App -->
+       Vorrang: Offener Lernfall → Farb-Fall der Meisterin → Lernfall-Einwilligung → Wiederholen → Meinung zur App -->
+  <a class="st-wh" id="st-rf" hidden href="#lernfall" onclick="rfOeffnen();return false;">
+    <span class="st-wh-ic">📝</span>
+    <span class="st-wh-text"><b id="st-rf-titel">Offener Lernfall</b><small id="st-rf-text"></small></span>
+    <span class="st-wh-los">Ausfüllen →</span>
+  </a>
+
   <a class="st-wh" id="st-ff" hidden href="#farbfaelle" onclick="fflOeffnen();return false;">
     <span class="st-wh-ic">📬</span>
     <span class="st-wh-text"><b id="st-ff-titel"></b><small id="st-ff-text"></small></span>
@@ -368,7 +374,7 @@ body.mit-leiste .leiste{display:flex}
     <span class="st-wh-los">Ansehen →</span>
   </a>
 
-  <a class="st-wh" id="st-wh" hidden href="https://mirjamwalenta-a11y.github.io/lernquiz.greathairday/lernquiz.html?v=20261208b#wiederholen">
+  <a class="st-wh" id="st-wh" hidden href="https://mirjamwalenta-a11y.github.io/lernquiz.greathairday/lernquiz.html?v=20261208c#wiederholen">
     <span class="st-wh-ic">🔁</span>
     <span class="st-wh-text"><b id="st-wh-titel"></b><small>Was du noch nicht sicher wusstest – kurz wiederholen</small></span>
     <span class="st-wh-los">Los →</span>
@@ -395,7 +401,7 @@ body.mit-leiste .leiste{display:flex}
     <button class="st-stat" onclick="zeige('progress')"><b id="st-n-offen">–</b><small id="st-l-offen">Themen noch offen</small></button>
   </div>
   <div class="st-hinweis" id="st-login-hinweis" style="display:none">
-    Im <a href="https://mirjamwalenta-a11y.github.io/lernquiz.greathairday/lernquiz.html?v=20261208b">Lernquiz einloggen</a>, dann siehst du hier deinen Lernstand.
+    Im <a href="https://mirjamwalenta-a11y.github.io/lernquiz.greathairday/lernquiz.html?v=20261208c">Lernquiz einloggen</a>, dann siehst du hier deinen Lernstand.
   </div>
 
   <!-- Prüfung nur situationsbezogen: in der Phase „LAP-Endspurt“ (Wörni-Phase aus Lehrbeginn, woerni-begleiter.js) -->
@@ -423,7 +429,7 @@ body.mit-leiste .leiste{display:flex}
   <div class="ww-platz" id="ww-b-ueben"></div>  <!-- Wörni: womit fängst du an? (woerni-weg.js) -->
   <div class="st-grid">
     <button class="st-kachel st-breit" onclick="lfOeffnen()"><div class="st-ic">📚</div><div><div class="st-t">Aus Fehlern lernen</div><div class="st-d">Echte Situationen aus dem Salon – was würdest du tun?</div></div></button>
-    <button class="st-kachel" onclick="window.location.href='https://mirjamwalenta-a11y.github.io/lernquiz.greathairday/lernquiz.html?v=20261208b'"><div class="st-ic">❓</div><div class="st-t">Quiz</div><div class="st-d">Schnell-Check oder Lerneinheit</div></button>
+    <button class="st-kachel" onclick="window.location.href='https://mirjamwalenta-a11y.github.io/lernquiz.greathairday/lernquiz.html?v=20261208c'"><div class="st-ic">❓</div><div class="st-t">Quiz</div><div class="st-d">Schnell-Check oder Lerneinheit</div></button>
     <button class="st-kachel" onclick="zeige('quiz')"><div class="st-ic">🎯</div><div class="st-t">Themen-Quiz</div><div class="st-d">Ein Thema gezielt üben</div></button>
     <button class="st-kachel st-breit" onclick="stWiederholenOeffnen()"><div class="st-ic">🔁</div><div><div class="st-t">Wiederholen</div><div class="st-d" id="st-wdh-desc">Was noch wackelt</div></div></button>
     <button class="st-kachel st-breit" onclick="paareOeffnen()"><div class="st-ic">🧩</div><div><div class="st-t">Paare finden</div><div class="st-d">Fachbegriff und Situation aus dem Salon zusammenbringen</div></div></button>
@@ -470,6 +476,7 @@ body.mit-leiste .leiste{display:flex}
   <div class="st-grid">
     <button class="st-kachel st-breit" onclick="zeige('progress')"><div class="st-ic">📊</div><div><div class="st-t">Fortschritt</div><div class="st-d">Kompetenz-Landkarte: was sitzt, was noch offen ist</div></div></button>
     <button class="st-kachel st-breit" onclick="probezeitOeffnen()"><div class="st-ic">🌱</div><div><div class="st-t">Probezeit</div><div class="st-d">Wozu die ersten drei Monate da sind und was dir hilft · Probezeit-Plan mit Monatszielen</div></div></button>
+    <button class="st-kachel st-breit" onclick="rfOeffnen()"><div class="st-ic">📝</div><div><div class="st-t">Lernfall</div><div class="st-d">Eine Situation aus dem Salon kurz durchdenken: was war, was du nächstes Mal anders machst, was du jetzt übst</div></div></button>
     <button class="st-kachel st-breit" onclick="zeige('rueckmeldung')"><div class="st-ic">💬</div><div><div class="st-t">Deine Meinung zur App</div><div class="st-d">Was hilft dir, was fehlt dir?</div></div></button>
   </div>
 </div>
@@ -640,6 +647,15 @@ body.mit-leiste .leiste{display:flex}
   <h1>📚 Aus Fehlern lernen</h1>
   <p class="sub">Echte Situationen aus dem Salon, ohne Namen. Was würdest du tun?</p>
   <div id="lf-inhalt"></div>
+</div>
+
+<!-- ── LERNFALL (Reflexion, Tabelle lernfall_reflexionen) ── -->
+<div id="p-lernfall" class="page">
+  <button class="back-btn" onclick="ltZurueck()">← Zurück</button>
+  <div class="tag">greathairday · Mein Weg</div>
+  <h1>📝 Lernfall</h1>
+  <p class="sub">Eine Situation kurz durchdenken: was war, woran es lag, was du nächstes Mal anders machst und was du jetzt übst. Deine Meisterin ordnet ein und schließt ab.</p>
+  <div id="rf-inhalt"></div>
 </div>
 
 <!-- ── FARB-FÄLLE ── -->
@@ -981,7 +997,7 @@ body.mit-leiste .leiste{display:flex}
 </div>
 
 <div id="p-admin" class="page">
-  <a class="back-btn" href="https://mirjamwalenta-a11y.github.io/lernquiz.greathairday/lernquiz.html?v=20261208b" style="display:inline-block;text-decoration:none">&#8592; Meisterin-Bereich im Lernquiz</a>
+  <a class="back-btn" href="https://mirjamwalenta-a11y.github.io/lernquiz.greathairday/lernquiz.html?v=20261208c" style="display:inline-block;text-decoration:none">&#8592; Meisterin-Bereich im Lernquiz</a>
   <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:4px">
     <div><div class="tag">Admin</div><h1 style="margin-bottom:0">Admin-Bereich</h1></div>
     <button onclick="adminLogout()" style="background:none;border:1.5px solid #E4DBC5;border-radius:6px;padding:6px 12px;font-size:12px;color:#6B6455;cursor:pointer;font-family:Poppins,system-ui">Abmelden</button>
@@ -4911,7 +4927,7 @@ var ST_WOCHENZIEL = 3;          // Standard, falls lehrlinge.wochenziel (noch) f
 function stWochenziel() { var z = ST.lehrling && parseInt(ST.lehrling.wochenziel, 10); return z >= 1 && z <= 7 ? z : ST_WOCHENZIEL; }
 var ST_SITZT_NACH_TAGEN = GHD_STAND.SITZT_NACH_TAGEN;
 var ST_LJ_KEY = 'lt_lehrjahr';
-var LQ_LOGIN = 'https://mirjamwalenta-a11y.github.io/lernquiz.greathairday/lernquiz.html?v=20261208b';
+var LQ_LOGIN = 'https://mirjamwalenta-a11y.github.io/lernquiz.greathairday/lernquiz.html?v=20261208c';
 // Hinweis, wenn kein Lehrling angemeldet ist: Meisterin → Meisterin-Bereich, sonst → Login
 function stOhneLehrling(text) {
   if (ST.meisterin) return 'Du bist als Meisterin angemeldet. Den Lernstand deiner Lehrlinge siehst du im <a href="' + LQ_LOGIN + '#meisterin">Meisterin-Bereich →</a>';
@@ -5047,6 +5063,7 @@ function stZeichnen() {
     document.getElementById('st-wz').hidden = true;
     document.getElementById('st-wh').hidden = true;
     document.getElementById('st-ff').hidden = true;
+    document.getElementById('st-rf').hidden = true;
     document.getElementById('st-rm').hidden = true;
     document.getElementById('st-wdh-desc').textContent = 'Was noch wackelt';
     return;
@@ -5060,6 +5077,7 @@ function stZeichnen() {
   var wh = document.getElementById('st-wh'), whN = ST.whFaellig || 0;
   wh.hidden = !whN;
   if (whN) document.getElementById('st-wh-titel').textContent = whN + (whN === 1 ? ' Frage heute fällig' : ' Fragen heute fällig');
+  rfBanner();
   fflBanner();
   lfBanner();
   document.getElementById('st-rm').hidden = !rmFaellig();
@@ -5110,6 +5128,7 @@ async function stLaden() {
     ST.verlauf = res[1].data || [];
     await rmLaden();
     await fflLaden();
+    try { await rfLaden(); } catch (e) {}
     try { await lfLaden(); } catch (e) {}
     try { await lkDatenLaden(); } catch (e) {}   // Praxis-Tagebuch + Ergebnisse der Meisterin (Landkarte, „Heute für dich“)
   } catch (e) {
@@ -5272,7 +5291,7 @@ function stWiederholenOeffnen() {
         b.onclick = function(){ stThemaUeben(x.th); };
       } else {
         b.textContent = 'Im Lernquiz →';
-        b.onclick = function(){ window.location.href = 'https://mirjamwalenta-a11y.github.io/lernquiz.greathairday/lernquiz.html?v=20261208b'; };
+        b.onclick = function(){ window.location.href = 'https://mirjamwalenta-a11y.github.io/lernquiz.greathairday/lernquiz.html?v=20261208c'; };
       }
       el.appendChild(txt); el.appendChild(b);
       box.appendChild(el);
@@ -5296,7 +5315,7 @@ function stThemaUeben(thema) {
 var ST_LEISTE_PRAXIS = /^(praxis|pm-|farbfaelle$)/;
 // Welche Taste der Leiste zu einer Seite gehört (Heute · Lernen · Praxis · Mein Weg · Mehr)
 var ST_LEISTE_LERNEN = /^(b-ueben|quiz|wiederholen|paare|lernfaelle|lernplan|fortschritt|themen)$/;
-var ST_LEISTE_MEINWEG = /^(b-meinweg|progress|probezeit|rueckmeldung)$/;
+var ST_LEISTE_MEINWEG = /^(b-meinweg|progress|probezeit|rueckmeldung|lernfall)$/;
 var ST_LEISTE_MEHR = /^(mehr|b-pruefung|lap|b-nachschlagen|b-woerni|woerni|sortieren|diagnose|regeln)$/;
 function stLeiste(seite) {
   var ohne = seite === 'mlogin' || seite.indexOf('admin') === 0;
@@ -5618,7 +5637,7 @@ async function lkLaden() {
 function lkUeben(th) {
   lkSchliessen();
   if ((FRAGEN[th] || []).length) stThemaUeben(th);
-  else window.location.href = 'https://mirjamwalenta-a11y.github.io/lernquiz.greathairday/lernquiz.html?v=20261208b';
+  else window.location.href = 'https://mirjamwalenta-a11y.github.io/lernquiz.greathairday/lernquiz.html?v=20261208c';
 }
 
 function lkTipp(th) {
@@ -5824,6 +5843,125 @@ function lfFall(f, liste) {
   var z = lkEl('button', 'btn-ghost', '← Alle Lernfälle'); z.style.width = '100%';
   z.onclick = function(){ lfZeichnen(); window.scrollTo(0, 0); };
   box.appendChild(z);
+}
+
+// ── LERNFALL (Reflexion, Lehrling) ──────────────────────────────────────────
+// Kurzer Ablauf zu einer Situation aus dem Salon: Lehrling oder Meisterin startet,
+// der Lehrling beantwortet vier Felder (→ reflektiert), die Meisterin ordnet ein
+// und schließt ab. Tabelle lernfall_reflexionen; was gelesen und geändert werden
+// darf (nur eigene Fälle, abschließen nur die Meisterin), regelt der Server:
+// supabase/20261208_lernfall_reflexion.sql. Nicht verwechseln mit „Aus Fehlern
+// lernen“ (lernfaelle, lf…).
+var RF = {an: false, faelle: [], offen: null};
+var RF_BEREICHE = ['Farbe', 'Schnitt', 'Beratung', 'Hygiene', 'Organisation', 'Verhalten', 'Sonstiges'];
+var RF_URSACHEN = ['Ich wusste es nicht sicher', 'Ich war unsicher in der Anwendung', 'Ich habe es in dem Moment übersehen', 'Ich war zu schnell',
+  'Ich habe nicht nachgefragt', 'Ich war unkonzentriert', 'Ich habe einen Schritt ausgelassen', 'Sonstiges'];
+var RF_UEBEN = ['Ich übe den Ablauf noch einmal', 'Ich lasse es mir noch einmal zeigen', 'Ich schaue die passende Lernseite an', 'Ich übe es im Praxis-Modul',
+  'Ich frage aktiv nach Feedback', 'Ich mache es beim nächsten Mal bewusst mit Kontrolle', 'Sonstiges'];
+var RF_STATUS = {offen: ['offen', '#A08A20'], reflektiert: ['bei deiner Meisterin', '#6B6455'], abgeschlossen: ['✓ abgeschlossen', '#2F7D55']};
+async function rfLaden() {
+  RF.an = false;
+  if (!ST.lehrling) return;
+  try {
+    var r = await sb2.from('lernfall_reflexionen').select('*').eq('lehrling_id', ST.lehrling.id).order('erstellt_am', {ascending: false}).limit(100);
+    if (r.error) return;
+    RF.faelle = r.data || []; RF.an = true;
+  } catch (e) {}
+}
+function rfDatum(iso) { var t = String(iso).slice(0, 10).split('-'); return (+t[2]) + '.' + (+t[1]) + '.'; }
+function rfFrist(f) { return !f.frist ? '' : f.frist === stISO(new Date()) ? 'Bitte heute beantworten' : 'Bitte bis ' + rfDatum(f.frist) + ' beantworten'; }
+function rfOffene() {
+  return !RF.an ? [] : RF.faelle.filter(function(f){ return f.status === 'offen'; })
+    .sort(function(a, b){ return String(a.frist || '9999').localeCompare(String(b.frist || '9999')); });
+}
+function rfBanner() {
+  var b = document.getElementById('st-rf'); if (!b) return;
+  var o = rfOffene();
+  b.hidden = !o.length;
+  if (!o.length) return;
+  document.getElementById('st-rf-titel').textContent = o.length === 1 ? 'Offener Lernfall' : o.length + ' offene Lernfälle';
+  document.getElementById('st-rf-text').textContent = [o[0].bereich, rfFrist(o[0])].filter(Boolean).join(' · ');
+}
+async function rfOeffnen() {
+  zeige('lernfall');
+  var box = document.getElementById('rf-inhalt');
+  box.innerHTML = '<div class="st-hinweis">Wird geladen…</div>';
+  if (!ST.geladen) await stLaden();
+  if (!ST.lehrling) { box.innerHTML = '<div class="st-hinweis">' + stOhneLehrling('deine Lernfälle') + '</div>'; return; }
+  await rfLaden();
+  rfBanner();
+  if (!RF.an) { box.innerHTML = '<div class="st-hinweis">Der Lernfall ist noch nicht eingerichtet – die Meisterin muss ihn einmal freischalten.</div>'; return; }
+  var REIHE = {offen: 0, reflektiert: 1, abgeschlossen: 2};
+  var liste = RF.faelle.slice().sort(function(a, b){ return (REIHE[a.status] - REIHE[b.status]) || String(b.erstellt_am).localeCompare(String(a.erstellt_am)); });
+  box.innerHTML = '<button class="btn-primary" id="rf-neu" style="margin-bottom:14px">+ Neuen Lernfall starten</button>' +
+    (!liste.length ? '<div class="st-hinweis">Noch keine Lernfälle. Wenn etwas nicht so gelaufen ist wie geplant, kannst du es hier kurz durchdenken – oder deine Meisterin startet einen Lernfall mit dir.</div>' : '') +
+    liste.map(function(f){
+      var st = RF_STATUS[f.status] || ['', ''];
+      var einordnung = [f.meisterin_einordnung ? 'Worum es geht: ' + f.meisterin_einordnung : '', f.meisterin_naechster_schritt ? 'Nächster Schritt: ' + f.meisterin_naechster_schritt : ''].filter(Boolean).join(' · ');
+      return '<div class="ffl-k"><div class="ffl-kopf"><b>' + fflEsc(f.bereich) + '</b><span style="color:' + st[1] + '">' + st[0] + '</span></div>' +
+        '<div class="ffl-d">' + fflEsc(rfDatum(f.erstellt_am)) + (f.gestartet_von === 'meisterin' ? ' · von deiner Meisterin gestartet' : '') + (f.status === 'offen' && f.frist ? ' · ' + fflEsc(rfFrist(f)) : '') + '</div>' +
+        (f.situation ? '<div class="ffl-d" style="color:#211D17">' + fflEsc(f.situation) + '</div>' : '') +
+        (f.naechstes_mal ? '<div class="ffl-d">Nächstes Mal: ' + fflEsc(f.naechstes_mal) + '</div>' : '') +
+        (f.status === 'abgeschlossen' && (einordnung || f.meisterin_kommentar) ? '<div class="ffl-rueck">' + fflEsc(einordnung) + (f.meisterin_kommentar ? (einordnung ? '<br>' : '') + '💬 ' + fflEsc(f.meisterin_kommentar) : '') + '</div>' : '') +
+        (f.status === 'offen' ? '<button class="btn-primary" style="margin-top:10px" data-rf="' + fflEsc(f.id) + '">Ausfüllen →</button>' :
+          f.status === 'reflektiert' ? '<button class="pt-weg" style="margin-top:8px" data-rf="' + fflEsc(f.id) + '">Antworten ändern</button>' : '') + '</div>';
+    }).join('');
+  document.getElementById('rf-neu').onclick = function(){ rfForm(null); };
+  box.querySelectorAll('[data-rf]').forEach(function(b){ b.onclick = function(){ rfForm(b.dataset.rf); }; });
+}
+function rfAuswahl(id, werte, akt) {
+  return '<select id="' + id + '"><option value="">Bitte wählen …</option>' + werte.map(function(w){
+    return '<option' + (w === akt ? ' selected' : '') + '>' + fflEsc(w) + '</option>'; }).join('') + '</select>';
+}
+function rfForm(id) {
+  var f = id ? RF.faelle.filter(function(x){ return String(x.id) === id; })[0] : null;
+  if (id && !f) return;
+  RF.offen = f;
+  var bereichFrei = !f || f.gestartet_von === 'lehrling';
+  var box = document.getElementById('rf-inhalt');
+  box.innerHTML = '<button class="back-btn" onclick="rfOeffnen()">← Alle Lernfälle</button>' +
+    (f && f.gestartet_von === 'meisterin' ? '<div class="ffl-k"><div class="ffl-kopf"><b>' + fflEsc(f.bereich) + '</b>' + (f.frist && f.status === 'offen' ? '<span style="color:#896C32">' + fflEsc(rfFrist(f)) + '</span>' : '') + '</div><div class="ffl-d">Von deiner Meisterin gestartet</div></div>' : '') +
+    '<div class="pt-f">' +
+    (bereichFrei ? '<label for="rf-bereich">Bereich</label>' + rfAuswahl('rf-bereich', RF_BEREICHE, f ? f.bereich : '') : '') +
+    '<label for="rf-situation">Was ist passiert? <span class="ffl-hinweis">Beschreibe nur die Situation. Nicht erklären, nicht entschuldigen.</span></label>' +
+    '<textarea id="rf-situation" rows="2" maxlength="500">' + fflEsc(f ? f.situation : '') + '</textarea>' +
+    '<label for="rf-ursache">Woran lag es am ehesten?</label>' + rfAuswahl('rf-ursache', RF_URSACHEN, f ? f.ursache : '') +
+    '<input id="rf-ursache-s" maxlength="200" placeholder="Woran genau?" value="' + fflEsc(f ? f.ursache_sonstiges : '') + '"' + (f && f.ursache === 'Sonstiges' ? '' : ' hidden') + '>' +
+    '<label for="rf-naechstes">Was machst du nächstes Mal anders? <span class="ffl-hinweis">Schreibe eine konkrete Handlung. Kein allgemeines „besser aufpassen“.</span></label>' +
+    '<textarea id="rf-naechstes" rows="2" maxlength="500">' + fflEsc(f ? f.naechstes_mal : '') + '</textarea>' +
+    '<label for="rf-ueben">Was übst du jetzt konkret?</label>' + rfAuswahl('rf-ueben', RF_UEBEN, f ? f.uebeschritt : '') +
+    '<input id="rf-ueben-s" maxlength="200" placeholder="Was genau?" value="' + fflEsc(f ? f.uebeschritt_sonstiges : '') + '"' + (f && f.uebeschritt === 'Sonstiges' ? '' : ' hidden') + '>' +
+    '<div id="rf-fehler" class="pt-fehler" aria-live="polite"></div>' +
+    '<button class="btn-primary" id="rf-senden" style="margin-top:14px">An die Meisterin schicken →</button></div>';
+  [['rf-ursache', 'rf-ursache-s'], ['rf-ueben', 'rf-ueben-s']].forEach(function(z){
+    document.getElementById(z[0]).onchange = function(){ var s = document.getElementById(z[1]); s.hidden = this.value !== 'Sonstiges'; if (!s.hidden) s.focus(); };
+  });
+  document.getElementById('rf-senden').onclick = rfSenden;
+  window.scrollTo(0, 0);
+}
+async function rfSenden() {
+  var f = RF.offen, fe = document.getElementById('rf-fehler'); fe.textContent = '';
+  var wert = function(id){ var el = document.getElementById(id); return el ? el.value.trim() : ''; };
+  var d = {situation: wert('rf-situation').slice(0, 500), ursache: wert('rf-ursache'), naechstes_mal: wert('rf-naechstes').slice(0, 500), uebeschritt: wert('rf-ueben'), status: 'reflektiert'};
+  d.ursache_sonstiges = d.ursache === 'Sonstiges' ? wert('rf-ursache-s').slice(0, 200) : null;
+  d.uebeschritt_sonstiges = d.uebeschritt === 'Sonstiges' ? wert('rf-ueben-s').slice(0, 200) : null;
+  if (document.getElementById('rf-bereich')) { d.bereich = wert('rf-bereich'); if (!d.bereich) { fe.textContent = 'Bitte wähle einen Bereich.'; return; } }
+  if (!d.situation) { fe.textContent = 'Bitte beschreib kurz, was passiert ist.'; return; }
+  if (!d.ursache) { fe.textContent = 'Bitte wähle, woran es am ehesten lag.'; return; }
+  if (d.ursache === 'Sonstiges' && !d.ursache_sonstiges) { fe.textContent = 'Bitte schreib kurz, woran es lag.'; return; }
+  if (!d.naechstes_mal) { fe.textContent = 'Bitte schreib, was du nächstes Mal anders machst.'; return; }
+  if (!d.uebeschritt) { fe.textContent = 'Bitte wähle, was du jetzt übst.'; return; }
+  if (d.uebeschritt === 'Sonstiges' && !d.uebeschritt_sonstiges) { fe.textContent = 'Bitte schreib kurz, was du übst.'; return; }
+  var b = document.getElementById('rf-senden'); b.disabled = true; b.textContent = 'Wird geschickt…';
+  try {
+    var r = f ? await sb2.from('lernfall_reflexionen').update(d).eq('id', f.id)
+              : await sb2.from('lernfall_reflexionen').insert(Object.assign({lehrling_id: ST.lehrling.id, gestartet_von: 'lehrling'}, d));
+    if (r.error) throw r.error;
+    rfOeffnen();
+  } catch (e) {
+    fe.textContent = 'Konnte nicht geschickt werden' + (navigator.onLine === false ? ' – keine Internetverbindung.' : '.');
+    b.disabled = false; b.textContent = 'An die Meisterin schicken →';
+  }
 }
 
 // ── FARB-FÄLLE (Lehrling) ───────────────────────────────────────────────────
@@ -6497,7 +6635,7 @@ var LT_BEREICH_KEY = 'lerntool-bereich';
 var LT_BEREICH = (function(){ try { return sessionStorage.getItem(LT_BEREICH_KEY); } catch (e) { return null; } })();
 function ltBereichSetzen(b) { LT_BEREICH = b; try { sessionStorage.setItem(LT_BEREICH_KEY, b); } catch (e) {} }
 // Ohne gemerkten Bereich: der Bereich, zu dem die Seite gehört
-var LT_HEIMAT = {progress: 'b-meinweg', probezeit: 'b-meinweg', rueckmeldung: 'b-meinweg',
+var LT_HEIMAT = {progress: 'b-meinweg', probezeit: 'b-meinweg', rueckmeldung: 'b-meinweg', lernfall: 'b-meinweg',
   lernplan: 'b-ueben', fortschritt: 'b-ueben', quiz: 'b-ueben', wiederholen: 'b-ueben', paare: 'b-ueben', lernfaelle: 'b-ueben', themen: 'b-ueben',
   lap: 'b-pruefung', woerni: 'b-woerni', sortieren: 'b-woerni', diagnose: 'b-woerni'};
 function ltZurueck() {
@@ -6570,7 +6708,7 @@ function woerniEinmal(seite) {
   try {
     var gemerkt = !location.hash && window.ghdVerlaufGemerkt && ghdVerlaufGemerkt();
     var PM_OEFFNEN = {'pm-wasch': pmWaschOeffnen, 'pm-farbe': pmFarbeOeffnen, 'pm-straehnen': pmStraehnenOeffnen, 'pm-colorist': pmColoristOeffnen, 'pm-wissen': pmWissenOeffnen, 'pm-hoch': pmHochOeffnen,
-      'probezeit': probezeitOeffnen, 'regeln': regelnOeffnen};
+      'probezeit': probezeitOeffnen, 'regeln': regelnOeffnen, 'lernfall': rfOeffnen};
     if (gemerkt && gemerkt !== 'home' && PM_OEFFNEN[gemerkt]) PM_OEFFNEN[gemerkt]();
     else if (gemerkt && gemerkt !== 'home' && /^(b-|mehr$|praxis$|lernplan$|fortschritt$|progress$|rueckmeldung$)/.test(gemerkt) && document.getElementById('p-' + gemerkt)) zeige(gemerkt);
     else ltVerlaufMerken(((document.querySelector('.page.ak') || {}).id || 'p-home').slice(2));
@@ -6604,7 +6742,7 @@ function woerniEinmal(seite) {
   }
   // Sprungziele aus der Leiste der anderen Lern-Seiten (lern-leiste.js)
   // Seit 2026-12-08: #lernen, #meinweg, #mehr. Alte Ziele (#ueben, #fortschritt) funktionieren weiter.
-  var sprung = {'#lernen': function(){ zeige('b-ueben'); }, '#meinweg': function(){ zeige('b-meinweg'); }, '#mehr': function(){ zeige('mehr'); }, '#ueben': function(){ pmtOeffnen(); }, '#praxis': function(){ zeige('praxis'); }, '#fortschritt': function(){ zeige('progress'); }, '#farbfaelle': function(){ fflOeffnen(); }, '#rueckmeldung': function(){ zeige('rueckmeldung'); }}[location.hash];
+  var sprung = {'#lernen': function(){ zeige('b-ueben'); }, '#meinweg': function(){ zeige('b-meinweg'); }, '#mehr': function(){ zeige('mehr'); }, '#ueben': function(){ pmtOeffnen(); }, '#praxis': function(){ zeige('praxis'); }, '#fortschritt': function(){ zeige('progress'); }, '#farbfaelle': function(){ fflOeffnen(); }, '#lernfall': function(){ rfOeffnen(); }, '#rueckmeldung': function(){ zeige('rueckmeldung'); }}[location.hash];
   // Direktlinks aus dem A–Z-Verzeichnis: #seite=b-farbe, #modul=wasch (nur feste Ziele)
   var hz = new URLSearchParams(location.hash.slice(1));
   var SEITEN = ['b-ueben', 'b-pruefung', 'b-nachschlagen', 'b-meinweg', 'b-woerni', 'mehr', 'praxis', 'quiz', 'lernplan', 'fortschritt', 'progress', 'lap'];
