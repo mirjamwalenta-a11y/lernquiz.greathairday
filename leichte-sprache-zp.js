@@ -252,7 +252,7 @@ window.LEICHT_ZP = {
   // ── Make-up ───────────────────────────────────────────────────────────
   'makeup-svs1w5': 'Am Kieferknochen testen. Die Farbe soll mit Gesicht und Hals verschmelzen. Sichtbare Ränder sind ein Fehler.',
   'makeup-1y8ghfg': 'Die Ränder zu Haaransatz, Hals und Ohren genau ausstreichen. Das steht in den Regeln für die Prüfung.',
-  'makeup-1h2azv4': 'Mindestens 2 Farben. Zum Beispiel Grundfarbe, Akzent und Highlight. Dazu Kajal oder Eyeliner und Wimperntusche.',
+  'makeup-1h2azv4': 'Du betonst die Augen. Zum Beispiel mit Lidschatten, Kajal oder Eyeliner und Wimperntusche. 2 oder 3 Lidschatten-Farben sehen schön aus. Eine feste Zahl gibt es aber nicht.',
   'makeup-13lk305': 'Maskeneffekt heißt: Die Ränder der Grundierung sind nicht verblendet. Darum an Hals und Haaransatz gut verblenden.',
   'makeup-8wf8qd': 'Das Make-up passt zum Typ, zur Kleidung und zum Anlass. Passt es nicht zusammen, ist das ein Fehler.',
   'makeup-1dn5s7e': 'Mit Schwämmchen oder Pinsel. Dann an Hals und Haaransatz verblenden.',
