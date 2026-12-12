@@ -149,6 +149,9 @@ footer{padding-block:40px 36px;color:#6B6455;font-size:12px;text-align:center}
 ul.rm{margin:4px 0 8px;padding-left:18px;font-size:14px;display:grid;gap:4px}
 .formen-liste{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:12px}
 .formen-liste>.panel{align-content:start}
+/* Beispielfotos Tages-/Event-Make-up: alle Karten und Fotos gleich groß */
+.foto-raster{grid-template-columns:repeat(auto-fill,minmax(250px,1fr))}
+.event-foto{display:block;width:100%;aspect-ratio:4/3;object-fit:cover;object-position:center 35%;border-radius:8px}
 a.btn{display:inline-block;text-decoration:none}
 </style>
 <link rel="stylesheet" href="lern-stil.css?v=20261203b">  <!-- gemeinsames Aussehen der Lern-Seiten -->
@@ -352,13 +355,13 @@ a.btn{display:inline-block;text-decoration:none}
       <h3>Zum Vergleich: Tages-Make-up</h3>
       <p class="muted">So sieht ein Tages-Make-up aus, wie bei den Basiskompetenzen: natürlich, typgerecht, weich verblendet.</p>
     </header>
-    <div class="formen-liste" id="tag-fotos"></div>
+    <div class="formen-liste foto-raster" id="tag-fotos"></div>
     <header style="margin-top:24px">
       <span class="tag">Beispiele</span>
       <h3>Event-Make-up</h3>
       <p class="muted">So darf es beim Damenservice aussehen: deutlich intensiver, mit klarem Schwerpunkt und Effekten.</p>
     </header>
-    <div class="formen-liste" id="event-fotos"></div>
+    <div class="formen-liste foto-raster" id="event-fotos"></div>
     <div class="chips" style="margin-top:12px">
       <button class="btn" id="event-uhr-knopf">⏱ Event-Make-up auf Zeit üben (20 Min.)</button>
     </div>
@@ -1337,7 +1340,7 @@ renderQuiz();
   [['tag-fotos','tag','Tages-Make-up'],['event-fotos','event','Event-Make-up']].forEach(([id, gruppe, art]) => {
     const box = document.getElementById(id), liste = EVENT_FOTOS.filter(f => f.gruppe === gruppe);
     if (box) box.innerHTML = liste.length
-      ? liste.map(f => `<article class="panel"><h3>${esc(f.titel)}</h3><img src="bilder/makeup/event/${esc(f.datei)}" alt="${esc(art+' '+f.titel+': '+f.text)}" loading="lazy" style="width:100%;height:auto;border-radius:8px"><span class="ki-zeile">KI-generiert</span><p class="muted" style="font-size:13px">${esc(f.text)}</p></article>`).join('')
+      ? liste.map(f => `<article class="panel"><h3>${esc(f.titel)}</h3><img src="bilder/makeup/event/${esc(f.datei)}" alt="${esc(art+' '+f.titel+': '+f.text)}" loading="lazy" class="event-foto"><span class="ki-zeile">KI-generiert</span><p class="muted" style="font-size:13px">${esc(f.text)}</p></article>`).join('')
       : '<p class="muted">Die Beispielfotos folgen in Kürze.</p>';
   });
   const SEK = 20*60; let u = null;
