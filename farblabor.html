@@ -657,7 +657,7 @@ body.nur-mischen #mischen{padding-top:8px}
     <header>
       <span class="tag2">Teil 11</span>
       <h2>Strähnen-Designer</h2>
-      <p class="muted">Gestalte Strähnen selbst: Technik, Breite, Abstand und Farbe wählen. Das Foto zeigt das Ergebnis am Übungskopf, die Skizze zeigt, wo du abteilst und die Folien oder Partien setzt.</p>
+      <p class="muted">Gestalte Strähnen selbst: Technik, Breite, Abstand und Farbe wählen. Das Foto zeigt das Ergebnis am Übungskopf, daneben siehst du eine Abteilung auf der Folie: so fein oder breit, so dicht oder locker, wie du abwebst.</p>
     </header>
     <div class="panel">
       <div class="rp-modus" style="margin:0"><button type="button" id="sdFrei" class="an" aria-pressed="true">Frei gestalten</button><button type="button" id="sdAuf" aria-pressed="false">Kundinnen-Aufträge</button></div>
@@ -675,8 +675,9 @@ body.nur-mischen #mischen{padding-top:8px}
           <p class="muted" style="font-size:12px" id="sdFotoText"></p>
         </div>
         <div style="display:grid;gap:8px">
-          <div class="rp-modus" id="sdAnsicht" style="margin:0"></div>
+          <span class="tag2">Auf der Folie: eine Abteilung</span>
           <div id="sdSkizze"></div>
+          <p class="muted" style="font-size:12px" id="sdSkizzeText"></p>
         </div>
       </div>
       <div class="wahl">
@@ -699,7 +700,7 @@ body.nur-mischen #mischen{padding-top:8px}
       <div class="reihe" style="justify-content:center">
         <button class="btn" id="sdPruefen" hidden>Prüfen ✓</button>
         <button class="btn" id="sdWeiter" hidden>Nächster Auftrag →</button>
-        <button class="btn ghost" id="sdBild">🖼 Skizze als Bild speichern</button>
+        <button class="btn ghost" id="sdBild">🖼 Als Bild speichern</button>
       </div>
       <div class="meldung" id="sdMeldung" hidden></div>
       <p class="muted punkte-info" id="sdSpeicher"></p>
@@ -2566,21 +2567,16 @@ function sdFarbe(th,ref){
   if(r.f)c=lerp(c,rgb(r.f),r.t); if(r.kuehl)c=lerp(c,neutralTon(th),.65);
   return hex(c);
 }
-// Kopfschemata (Strichzeichnungen 864 × 1152) und Beispielfotos am Übungskopf: bilder/straehnen/
-const SD_BILD='bilder/straehnen/', SD_VB=[80,120,704,939];
-const SD_ANSICHT=[
-  {k:'hinten',n:'Hinterkopf',clip:'M335 742 C300 700 255 650 240 560 C205 470 200 300 300 232 C360 192 505 192 565 232 C665 300 662 470 628 560 C612 650 568 700 532 742 C480 752 390 752 335 742 Z',y0:240,y1:735,mx:432,face:''},
-  {k:'oben',n:'Oberkopf',clip:'M242 386 C300 402 330 350 432 348 C532 350 570 402 622 386 C688 460 690 700 610 850 C530 930 340 930 258 850 C178 700 180 460 242 386 Z',y0:380,y1:910,mx:432,face:'M246 392 C300 404 330 356 432 354 C532 356 570 404 618 392'},
-  {k:'seite',n:'Seite',clip:'M198 300 C262 288 332 328 345 425 L408 562 L452 560 C470 495 560 470 592 520 C602 600 560 690 632 760 C705 640 782 520 765 400 C735 255 600 182 450 182 C330 184 240 232 198 300 Z',y0:200,y1:755,mx:0,face:'M206 300 C266 292 330 332 343 426 L404 560'},
-  {k:'vorne',n:'Vorne',clip:'M232 482 C200 380 222 232 432 182 C642 232 664 380 634 482 L624 470 C622 380 600 322 432 306 C264 322 244 380 242 470 Z',y0:200,y1:480,mx:432,face:'M250 478 C248 380 268 326 432 312 C596 326 616 380 616 478'}
-];
+// Beispielfotos am Übungskopf (bilder/straehnen/) und Nahansicht „Auf der Folie“:
+// eine Abteilung, abgewebte Strähnen auf der Folie. Breite, Abstand, Farbe und Ansatz wirken direkt.
+const SD_BILD='bilder/straehnen/';
 const SD_FOTOS={folie:[['foto-folie','Nachher']],baby:[['foto-baby','Nachher']],balayage:[['foto-balayage','Nachher']],
   low:[['foto-low','Nachher']],face:[['foto-face-vorne','Vorne'],['foto-face-hinten','Hinten']]};
 const SD_FOTOTEXT={folie:'Foliensträhnen: klar sichtbare helle Strähnen vom Ansatz bis in die Spitzen.',baby:'Babylights: sehr feine, dichte Strähnen, wirkt wie von der Sonne aufgehellt.',
   balayage:'Balayage: oben natürlich, nach unten immer heller, weicher Übergang am Ansatz.',low:'Lowlights: dunklere Strähnen zwischen den hellen bringen Tiefe.',
   face:'Face Framing: Das Helle sitzt vorne ums Gesicht, von hinten sieht man es kaum.'};
-let sdAns=0,sdFoto=1;
-function sdStdAnsicht(){sdAns=SD_TECH[sd.tech].k==='face'?3:0;sdFoto=1;}
+let sdFoto=1;
+function sdStdAnsicht(){sdFoto=1;}
 function sdFotoZeige(){
   const t=SD_TECH[sd.tech].k, liste=[['foto-vorher','Vorher']].concat(SD_FOTOS[t]);
   if(sdFoto>=liste.length)sdFoto=1;
@@ -2588,45 +2584,61 @@ function sdFotoZeige(){
   const f=liste[sdFoto], img=$('#sdFoto');
   img.src=SD_BILD+f[0]+'.jpg?v=1';
   img.alt=sdFoto?'Übungskopf mit '+SD_TECH[sd.tech].n+' ('+f[1]+')':'Übungskopf vorher, Naturhaar mittelblond';
-  $('#sdFotoText').textContent=(sdFoto?SD_FOTOTEXT[t]:'Vorher: Naturhaar mittelblond.')+' Beispielfoto am Übungskopf. Breite, Abstand und Farbe siehst du in der Skizze.';
+  $('#sdFotoText').textContent=(sdFoto?SD_FOTOTEXT[t]:'Vorher: Naturhaar mittelblond.')+' Beispielfoto am Übungskopf.';
 }
-// Overlay für eine Ansicht: Folien, Balayage-Partien oder Face-Framing-Partie (ohne Hintergrundbild)
-function sdOverlay(){
-  const A=SD_ANSICHT[sdAns], t=SD_TECH[sd.tech].k, hl=sdFarbe(sd.ziel,sd.ref), id='sdc'+sdAns;
-  let h='<defs><clipPath id="'+id+'"><path d="'+A.clip+'"/></clipPath></defs>';
-  const linie='stroke="#211D17" stroke-opacity=".55" stroke-width="2.5" stroke-dasharray="9 7" fill="none"';
-  if(t==='face'){
-    if(A.face)h+='<path d="'+A.face+'" stroke="'+hl+'" stroke-opacity=".85" stroke-width="'+[22,38,54][sd.breite]+'" stroke-linecap="round" fill="none" clip-path="url(#'+id+')"/>'+
-      '<path d="'+A.face+'" stroke="#211D17" stroke-width="2" fill="none" stroke-dasharray="9 7" stroke-opacity=".6"/>';
-    return h;
-  }
-  h+='<g clip-path="url(#'+id+')">';
+// Zufall mit festem Startwert: gleiche Einstellung → gleiches Bild
+function sdZufall(s){return ()=>{s=(s*16807)%2147483647;return (s-1)/2147483646;};}
+// Ein einzelnes Haar als leicht geschwungene Linie
+function sdHaar(x,y0,y1,farbe,r,breite){
+  const dx=(r()-.5)*3, ende=y1-r()*14;
+  return '<path d="M'+x.toFixed(1)+' '+y0+' C'+(x+dx).toFixed(1)+' '+(y0+(ende-y0)*.35).toFixed(0)+' '+(x-dx).toFixed(1)+' '+(y0+(ende-y0)*.7).toFixed(0)+' '+(x+dx*.6).toFixed(1)+' '+ende.toFixed(0)+'" stroke="'+farbe+'" stroke-width="'+(breite||1.3)+'" fill="none" stroke-linecap="round"/>';
+}
+function sdFolieSVG(){
+  const T=SD_TECH[sd.tech], t=T.k, basis=PIG[sd.natur-1].haar, hl=sdFarbe(sd.ziel,sd.ref), id='sf'+Date.now();
+  const w=[4,9,16][sd.breite], gap=w*[1.1,2.4,4.2][sd.abstand];
+  const weich=sd.ansatz===1, RAND=70, UNTEN=304, r=sdZufall(7+sd.breite*13+sd.abstand*31+sd.tech*57);
+  const dunkel=hex(lerp(rgb(basis),[0,0,0],.25)), hell=hex(lerp(rgb(basis),[255,255,255],.15));
+  const gr=(n,a,b)=>'<linearGradient id="'+n+id+'" gradientUnits="userSpaceOnUse" x1="0" y1="'+RAND+'" x2="0" y2="'+UNTEN+'"><stop offset="'+a+'" stop-color="'+hl+'" stop-opacity="0"/><stop offset="'+b+'" stop-color="'+hl+'" stop-opacity="1"/></linearGradient>';
+  let h='<svg viewBox="0 0 400 320" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Eine Abteilung auf der Folie: '+esc(T.n)+'" style="width:100%;height:auto;display:block"><defs>'+
+    (weich?gr('h',0,.45):'<linearGradient id="h'+id+'" gradientUnits="userSpaceOnUse" x1="0" y1="'+RAND+'" x2="0" y2="'+UNTEN+'"><stop offset="0" stop-color="'+hl+'" stop-opacity=".8"/><stop offset=".05" stop-color="'+hl+'" stop-opacity="1"/></linearGradient>')+
+    [0,1,2,3,4].map(k=>gr('b'+k,.12+k*.12,.45+k*.1)).join('')+
+    '<linearGradient id="o'+id+'" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset=".8" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#fff" stop-opacity=".9"/></linearGradient>'+
+    '<linearGradient id="f'+id+'" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#F4F2EE"/><stop offset=".5" stop-color="#DEDBD4"/><stop offset="1" stop-color="#F0EEEA"/></linearGradient></defs>';
+  // Haar oberhalb der Folie: die ganze Abteilung kommt vom Ansatz, natur
+  const oben=y=>{let s='<rect x="36" y="0" width="330" height="'+(y-6)+'" fill="'+basis+'"/>';for(let x=36;x<366;x+=1.6)s+=sdHaar(x+(r()-.5),0,y,r()<.25?dunkel:r()<.2?hell:basis,r);return s;};
   if(t==='balayage'){
-    const sp=[90,120,160][sd.abstand], sw=[14,24,36][sd.breite];
-    for(let y=A.y0-40;y<A.y1;y+=sp){
-      if(A.mx){h+='<path d="M'+A.mx+' '+y+' L'+(A.mx-300)+' '+(y+170)+' M'+A.mx+' '+y+' L'+(A.mx+300)+' '+(y+170)+'" '+linie+'/>';
-        [-1,1].forEach(s=>{for(let k=.25;k<1;k+=.25){const x=A.mx+s*300*k,yy=y+170*k;
-          h+='<path d="M'+(x-sw*.2)+' '+(yy+8)+' L'+(x+sw*.2)+' '+(yy+8)+' L'+(x+sw*.6)+' '+(yy+sp*.9)+' L'+(x-sw*.6)+' '+(yy+sp*.9)+' Z" fill="'+hl+'" fill-opacity=".85" stroke="#211D17" stroke-opacity=".35"/>';}});}
-      else{h+='<path d="M180 '+y+' L800 '+(y+260)+'" '+linie+'/>';
-        for(let x=240;x<800;x+=110){const yy=y+(x-180)*260/620;
-          h+='<path d="M'+(x-sw*.2)+' '+(yy+8)+' L'+(x+sw*.2)+' '+(yy+8)+' L'+(x+sw*.6)+' '+(yy+sp*.9)+' L'+(x-sw*.6)+' '+(yy+sp*.9)+' Z" fill="'+hl+'" fill-opacity=".85" stroke="#211D17" stroke-opacity=".35"/>';}}
-    }
+    // Balayage: keine Folie, die ganze Abteilung hängt frei; freihand nach unten immer mehr Farbe
+    const pw=[12,22,34][sd.breite], pg=pw*[.5,1.2,2.2][sd.abstand], mitten=[];
+    for(let c=46+pw/2;c<356;c+=pw+pg)mitten.push(c);
+    h+='<rect x="36" y="0" width="330" height="'+(UNTEN-16)+'" fill="'+basis+'"/>';
+    for(let x=36;x<366;x+=1.6){const xx=x+(r()-.5), z=r(), f=z<.25?dunkel:z<.45?hell:basis;
+      h+=sdHaar(xx,0,UNTEN,f,r);
+      const d=Math.min(...mitten.map(c=>Math.abs(c-xx)))/(pw*.75);
+      if(d<1){const r2=sdZufall(Math.round(xx*100));h+=sdHaar(xx,0,UNTEN,'url(#b'+Math.min(4,Math.floor(d*5))+id+')',r2,1.8);}}
   } else {
-    const sp=t==='baby'?[34,46,62][sd.abstand]:[50,70,96][sd.abstand], fw=[16,30,46][sd.breite], gap=fw*[.5,1,1.8][sd.abstand], fh=A.k==='oben'?12:Math.min(sp-12,30);
-    let r=0;
-    for(let y=A.y0;y<A.y1;y+=sp,r++){
-      h+='<path d="M120 '+y+' H780" stroke="#211D17" stroke-opacity=".35" stroke-width="1.5" stroke-dasharray="6 6"/>';
-      const off=r%2?(fw+gap)/2:0;
-      for(let x=140+off;x<780;x+=fw+gap)h+='<rect x="'+x.toFixed(1)+'" y="'+(y+3)+'" width="'+fw+'" height="'+fh+'" rx="3" fill="'+hl+'" stroke="#211D17" stroke-opacity=".55" stroke-width="1.5"/>';
+    h+=oben(RAND+8);
+    // Folie mit umgeschlagener Kante, darauf nur die abgewebten Strähnen
+    h+='<rect x="52" y="'+RAND+'" width="296" height="'+(UNTEN-RAND-2)+'" rx="3" fill="url(#f'+id+')" stroke="#B9AE98"/>'+
+       '<path d="M60 '+(RAND+20)+' L340 '+(RAND+120)+'" stroke="#fff" stroke-opacity=".5" stroke-width="18"/>'+
+       '<rect x="46" y="'+(RAND-8)+'" width="308" height="16" rx="8" fill="#F7F6F3" stroke="#B9AE98"/>';
+    for(let x0=66+w/2;x0<=336-w/2;x0+=w+gap){
+      const x=x0+(r()-.5)*gap*.3, n=Math.max(3,Math.round(w/1.2));
+      for(let i=0;i<n;i++){const xx=x-w/2+(i+.5)*w/n+(r()-.5), z=r();
+        if(t==='low')h+=sdHaar(xx,RAND-12,UNTEN-6,z<.3?hex(lerp(rgb(hl),[0,0,0],.2)):hl,r);
+        else{const rr=sdZufall(Math.round(xx*97));h+=sdHaar(xx,RAND-12,UNTEN-6,z<.3?dunkel:basis,rr);h+=sdHaar(xx,RAND-12,UNTEN-6,'url(#h'+id+')',sdZufall(Math.round(xx*97)));}}
     }
   }
-  return h+'</g>';
+  return h+'</svg>';
+}
+function sdFolieText(){
+  const t=SD_TECH[sd.tech].k;
+  if(t==='balayage')return 'Balayage: keine Folie. Die Farbe wird freihand aufgetragen, oben wenig, nach unten immer mehr.';
+  const b=['sehr fein','mittel','breit'][sd.breite], a=['dicht nebeneinander','mit mittlerem Abstand','mit viel Abstand'][sd.abstand];
+  return 'Eine Abteilung auf der Folie: Die Strähnen sind '+b+' abgewebt, '+a+'. Das Haar dazwischen bleibt hinter der Folie natur.'+(t==='low'?' Bei Lowlights kommt auf die Folie eine dunklere Farbe.':'');
 }
 function sdSkizze(){
-  rpKnoepfe('sdAnsicht',SD_ANSICHT.map(a=>a.n),sdAns,i=>{sdAns=i;sdSkizze();});
-  const A=SD_ANSICHT[sdAns];
-  $('#sdSkizze').innerHTML='<svg viewBox="'+SD_VB.join(' ')+'" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Abteilungsskizze '+esc(A.n)+': '+esc(SD_TECH[sd.tech].n)+'" style="width:100%;height:auto;display:block">'+
-    '<image href="'+SD_BILD+'schema-'+A.k+'.jpg?v=1" x="0" y="0" width="864" height="1152"/>'+sdOverlay()+'</svg>';
+  $('#sdSkizze').innerHTML=sdFolieSVG();
+  $('#sdSkizzeText').textContent=sdFolieText();
 }
 function sdHinweise(){
   const T=SD_TECH[sd.tech], d=sd.ziel-sd.natur, z=PIG[sd.ziel-1], L=[];
@@ -2660,7 +2672,6 @@ function sdZeige(){
   rpKnoepfe('sdAnsatz',SD_ANSATZ,sd.ansatz,i=>{sd.ansatz=i;sdZeige();});
   $('#sdNatur').querySelectorAll('button').forEach(b=>b.disabled=auf);
   $('#sdNaturLab').textContent=auf?'4 · Haar der Kundin (vorgegeben)':'4 · Naturhaar (Tonhöhe)';
-  $('#sdAbstand').querySelectorAll('button').forEach(b=>b.disabled=SD_TECH[sd.tech].k==='face');
   sdFotoZeige();sdSkizze();sdHinweise();
 }
 // ── Kundinnen-Aufträge ──
@@ -2716,22 +2727,20 @@ $('#sdWeiter').onclick=()=>{
   $('#sdMeldung').hidden=true;$('#sdWeiter').textContent='↻ Neue Runde';
   punkteSpeichern(sdErg,'sdSpeicher');
 };
-// Skizze als Bild (PNG) speichern: Foto + Kopfschema mit Abteilungen + Angaben
+// Als Bild (PNG) speichern: Foto + Abteilung auf der Folie + Angaben
 $('#sdBild').onclick=async()=>{
-  const T=SD_TECH[sd.tech], A=SD_ANSICHT[sdAns], c=document.createElement('canvas'), W=1200, H=900; c.width=W;c.height=H;
+  const T=SD_TECH[sd.tech], c=document.createElement('canvas'), W=1200, H=900; c.width=W;c.height=H;
   const g=c.getContext('2d'); g.fillStyle='#FFFFFF';g.fillRect(0,0,W,H);
   const lade=src=>new Promise((ok,nein)=>{const i=new Image();i.onload=()=>ok(i);i.onerror=nein;i.src=src;});
   try{
-    const ov='<svg xmlns="http://www.w3.org/2000/svg" width="'+SD_VB[2]+'" height="'+SD_VB[3]+'" viewBox="'+SD_VB.join(' ')+'">'+sdOverlay()+'</svg>';
-    const [foto,schema,over]=await Promise.all([lade($('#sdFoto').src),lade(SD_BILD+'schema-'+A.k+'.jpg?v=1'),lade('data:image/svg+xml;charset=utf-8,'+encodeURIComponent(ov))]);
-    const bw=480,bh=640,y=80,sw=Math.round(bh*SD_VB[2]/SD_VB[3]);
-    g.drawImage(foto,40,y,bw,bh);
-    g.drawImage(schema,SD_VB[0],SD_VB[1],SD_VB[2],SD_VB[3],640,y,sw,bh);
-    g.drawImage(over,640,y,sw,bh);
-    g.fillStyle='#211D17';g.font='600 32px Poppins,sans-serif';g.fillText('Strähnen-Plan: '+T.n+' · '+A.n,40,52);
-    g.font='22px Poppins,sans-serif';g.fillStyle='#6B6455';
+    const svg=sdFolieSVG().replace('<svg ','<svg width="400" height="320" ');
+    const [foto,folie]=await Promise.all([lade($('#sdFoto').src),lade('data:image/svg+xml;charset=utf-8,'+encodeURIComponent(svg))]);
+    g.drawImage(foto,40,80,480,640);
+    g.drawImage(folie,560,180,600,480);
+    g.fillStyle='#211D17';g.font='600 32px Poppins,sans-serif';g.fillText('Strähnen-Plan: '+T.n,40,52);
+    g.font='22px Poppins,sans-serif';g.fillStyle='#6B6455';g.fillText('Auf der Folie: eine Abteilung',560,160);
     [(T.k==='low'?'Haar':'Naturhaar')+': Tonhöhe '+sd.natur+' · Strähnen: Tonhöhe '+sd.ziel+' '+SD_REFLEX[sd.ref].n,
-     'Breite: '+SD_BREITE[sd.breite]+(T.k==='face'?'':' · Abstand: '+SD_ABSTAND[sd.abstand])+' · Ansatz: '+SD_ANSATZ[sd.ansatz],
+     'Breite: '+SD_BREITE[sd.breite]+' · Abstand: '+SD_ABSTAND[sd.abstand]+' · Ansatz: '+SD_ANSATZ[sd.ansatz],
      'greathairday Farblabor · Lernhilfe, Angaben des Herstellers beachten'].forEach((z,i)=>g.fillText(z,40,775+i*36));
     c.toBlob(b=>{const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='straehnen-plan-'+T.k+'.png';document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove();},1000);});
   }catch(e){const m=$('#sdMeldung');m.hidden=false;m.className='meldung info';m.textContent='Das Bild konnte auf diesem Gerät nicht erstellt werden. Mach stattdessen ein Bildschirmfoto.';}
