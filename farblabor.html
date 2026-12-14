@@ -657,7 +657,7 @@ body.nur-mischen #mischen{padding-top:8px}
     <header>
       <span class="tag2">Teil 11</span>
       <h2>Strähnen-Designer</h2>
-      <p class="muted">Gestalte Strähnen selbst: Technik, Breite, Abstand und Farbe wählen. Das Foto zeigt das Ergebnis am Übungskopf, daneben siehst du eine Abteilung auf der Folie: so fein oder breit, so dicht oder locker, wie du abwebst.</p>
+      <p class="muted">Gestalte Strähnen selbst: Technik, Breite, Abstand und Farbe wählen. Das Foto zeigt das Ergebnis am Übungskopf, daneben die Passée und die Abteilungen am Kopf, so wie im Lern-Tool unter „Strähnentechniken &amp; Balayage“.</p>
     </header>
     <div class="panel">
       <div class="rp-modus" style="margin:0"><button type="button" id="sdFrei" class="an" aria-pressed="true">Frei gestalten</button><button type="button" id="sdAuf" aria-pressed="false">Kundinnen-Aufträge</button></div>
@@ -675,7 +675,7 @@ body.nur-mischen #mischen{padding-top:8px}
           <p class="muted" style="font-size:12px" id="sdFotoText"></p>
         </div>
         <div style="display:grid;gap:8px">
-          <span class="tag2">Auf der Folie: eine Abteilung</span>
+          <span class="tag2">Passée &amp; Abteilungen</span>
           <div id="sdSkizze"></div>
           <p class="muted" style="font-size:12px" id="sdSkizzeText"></p>
         </div>
@@ -2586,59 +2586,76 @@ function sdFotoZeige(){
   img.alt=sdFoto?'Übungskopf mit '+SD_TECH[sd.tech].n+' ('+f[1]+')':'Übungskopf vorher, Naturhaar mittelblond';
   $('#sdFotoText').textContent=(sdFoto?SD_FOTOTEXT[t]:'Vorher: Naturhaar mittelblond.')+' Beispielfoto am Übungskopf.';
 }
-// Zufall mit festem Startwert: gleiche Einstellung → gleiches Bild
-function sdZufall(s){return ()=>{s=(s*16807)%2147483647;return (s-1)/2147483646;};}
-// Ein einzelnes Haar als leicht geschwungene Linie
-function sdHaar(x,y0,y1,farbe,r,breite){
-  const dx=(r()-.5)*3, ende=y1-r()*14;
-  return '<path d="M'+x.toFixed(1)+' '+y0+' C'+(x+dx).toFixed(1)+' '+(y0+(ende-y0)*.35).toFixed(0)+' '+(x-dx).toFixed(1)+' '+(y0+(ende-y0)*.7).toFixed(0)+' '+(x+dx*.6).toFixed(1)+' '+ende.toFixed(0)+'" stroke="'+farbe+'" stroke-width="'+(breite||1.3)+'" fill="none" stroke-linecap="round"/>';
+// Skizzen wie im Lern-Tool (Strähnentechniken & Balayage, nach den Schulungsunterlagen des Salons):
+// Passée als Dreieck (oben Ansatz, unten Spitzen) und Hinterkopf mit roten Abteilungslinien.
+// Hier mit den gewählten Farben: Grund = Naturhaar, hell = Strähnenfarbe.
+const SDP={rot:'#C8312B',linie:'#211D17'};
+let sdUid=0;
+function sdPassee(art,o){
+  o=o||{};const id='sdp'+(++sdUid),G=o.grund,H=o.hell;let h='',i,x;
+  const form='M6 6 H114 L60 164 Z';
+  let defs='<clipPath id="'+id+'c"><path d="'+form+'"/></clipPath><filter id="'+id+'b" x="-40%" y="-40%" width="180%" height="180%"><feGaussianBlur stdDeviation="7"/></filter>';
+  const weich=(d,f)=>'<path d="'+d+'" fill="'+f+'" filter="url(#'+id+'b)"/>';
+  const streifen=(n,b,f,start)=>{let s='';for(i=0;i<n;i++){x=12+96*(i+.5)/n;const y0=6+158*start,x0=x+(60-x)*start;
+    s+='<path d="M'+x0.toFixed(1)+' '+y0.toFixed(1)+' L60 160" stroke="'+f+'" stroke-width="'+b+'" fill="none"/>';}return s;};
+  if(art==='v')h='<rect width="120" height="170" fill="'+H+'"/>'+weich(o.start?'M14 -6 H106 L60 120 Z':'M24 -6 H96 L60 96 Z',G);
+  else if(art==='streifen')h='<rect width="120" height="170" fill="'+G+'"/>'+streifen(o.n,o.b,H,o.start||0);
+  else if(art==='low')h='<rect width="120" height="170" fill="'+G+'"/>'+streifen(o.n,o.b,H,o.start||0);
+  const inhalt='<defs>'+defs+'</defs><g clip-path="url(#'+id+'c)">'+h+'</g><path d="'+form+'" fill="none" stroke="'+SDP.linie+'" stroke-opacity=".25"/>';
+  if(o.x!==undefined)return '<svg x="'+o.x+'" y="'+o.y+'" width="'+o.w+'" height="'+(o.w*170/120)+'" viewBox="0 0 120 170">'+inhalt+'</svg>';
+  return '<svg viewBox="0 0 120 170" xmlns="http://www.w3.org/2000/svg" style="width:'+(o.breite||120)+'px;height:auto;display:block;margin:0 auto" role="img" aria-label="Passée-Skizze">'+inhalt+'</svg>';
 }
-function sdFolieSVG(){
-  const T=SD_TECH[sd.tech], t=T.k, basis=PIG[sd.natur-1].haar, hl=sdFarbe(sd.ziel,sd.ref), id='sf'+Date.now();
-  const w=[4,9,16][sd.breite], gap=w*[1.1,2.4,4.2][sd.abstand];
-  const weich=sd.ansatz===1, RAND=70, UNTEN=304, r=sdZufall(7+sd.breite*13+sd.abstand*31+sd.tech*57);
-  const dunkel=hex(lerp(rgb(basis),[0,0,0],.25)), hell=hex(lerp(rgb(basis),[255,255,255],.15));
-  const gr=(n,a,b)=>'<linearGradient id="'+n+id+'" gradientUnits="userSpaceOnUse" x1="0" y1="'+RAND+'" x2="0" y2="'+UNTEN+'"><stop offset="'+a+'" stop-color="'+hl+'" stop-opacity="0"/><stop offset="'+b+'" stop-color="'+hl+'" stop-opacity="1"/></linearGradient>';
-  let h='<svg viewBox="0 0 400 320" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Eine Abteilung auf der Folie: '+esc(T.n)+'" style="width:100%;height:auto;display:block"><defs>'+
-    (weich?gr('h',0,.45):'<linearGradient id="h'+id+'" gradientUnits="userSpaceOnUse" x1="0" y1="'+RAND+'" x2="0" y2="'+UNTEN+'"><stop offset="0" stop-color="'+hl+'" stop-opacity=".8"/><stop offset=".05" stop-color="'+hl+'" stop-opacity="1"/></linearGradient>')+
-    [0,1,2,3,4].map(k=>gr('b'+k,.12+k*.12,.45+k*.1)).join('')+
-    '<linearGradient id="o'+id+'" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset=".8" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#fff" stop-opacity=".9"/></linearGradient>'+
-    '<linearGradient id="f'+id+'" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#F4F2EE"/><stop offset=".5" stop-color="#DEDBD4"/><stop offset="1" stop-color="#F0EEEA"/></linearGradient></defs>';
-  // Haar oberhalb der Folie: die ganze Abteilung kommt vom Ansatz, natur
-  const oben=y=>{let s='<rect x="36" y="0" width="330" height="'+(y-6)+'" fill="'+basis+'"/>';for(let x=36;x<366;x+=1.6)s+=sdHaar(x+(r()-.5),0,y,r()<.25?dunkel:r()<.2?hell:basis,r);return s;};
-  if(t==='balayage'){
-    // Balayage: keine Folie, die ganze Abteilung hängt frei; freihand nach unten immer mehr Farbe
-    const pw=[12,22,34][sd.breite], pg=pw*[.5,1.2,2.2][sd.abstand], mitten=[];
-    for(let c=46+pw/2;c<356;c+=pw+pg)mitten.push(c);
-    h+='<rect x="36" y="0" width="330" height="'+(UNTEN-16)+'" fill="'+basis+'"/>';
-    for(let x=36;x<366;x+=1.6){const xx=x+(r()-.5), z=r(), f=z<.25?dunkel:z<.45?hell:basis;
-      h+=sdHaar(xx,0,UNTEN,f,r);
-      const d=Math.min(...mitten.map(c=>Math.abs(c-xx)))/(pw*.75);
-      if(d<1){const r2=sdZufall(Math.round(xx*100));h+=sdHaar(xx,0,UNTEN,'url(#b'+Math.min(4,Math.floor(d*5))+id+')',r2,1.8);}}
-  } else {
-    h+=oben(RAND+8);
-    // Folie mit umgeschlagener Kante, darauf nur die abgewebten Strähnen
-    h+='<rect x="52" y="'+RAND+'" width="296" height="'+(UNTEN-RAND-2)+'" rx="3" fill="url(#f'+id+')" stroke="#B9AE98"/>'+
-       '<path d="M60 '+(RAND+20)+' L340 '+(RAND+120)+'" stroke="#fff" stroke-opacity=".5" stroke-width="18"/>'+
-       '<rect x="46" y="'+(RAND-8)+'" width="308" height="16" rx="8" fill="#F7F6F3" stroke="#B9AE98"/>';
-    for(let x0=66+w/2;x0<=336-w/2;x0+=w+gap){
-      const x=x0+(r()-.5)*gap*.3, n=Math.max(3,Math.round(w/1.2));
-      for(let i=0;i<n;i++){const xx=x-w/2+(i+.5)*w/n+(r()-.5), z=r();
-        if(t==='low')h+=sdHaar(xx,RAND-12,UNTEN-6,z<.3?hex(lerp(rgb(hl),[0,0,0],.2)):hl,r);
-        else{const rr=sdZufall(Math.round(xx*97));h+=sdHaar(xx,RAND-12,UNTEN-6,z<.3?dunkel:basis,rr);h+=sdHaar(xx,RAND-12,UNTEN-6,'url(#h'+id+')',sdZufall(Math.round(xx*97)));}}
-    }
-  }
-  return h+'</svg>';
+function sdHinterkopf(innen){
+  return '<svg viewBox="0 0 200 260" xmlns="http://www.w3.org/2000/svg" style="width:100%;max-width:240px;height:auto;display:block;margin:0 auto" role="img" aria-label="Hinterkopf mit Abteilungen">'+
+    '<g fill="none" stroke="'+SDP.linie+'" stroke-width="1.4" stroke-linecap="round">'+
+      '<path d="M100 18 C146 18 162 56 162 104 C162 136 154 156 144 168"/><path d="M100 18 C54 18 38 56 38 104 C38 136 46 156 56 168"/>'+
+      '<path d="M160 96 q12 -4 12 14 q0 18 -12 26"/><path d="M40 96 q-12 -4 -12 14 q0 18 12 26"/>'+
+      '<path d="M56 168 Q100 196 144 168" stroke-dasharray="5 4"/><path d="M72 182 q-4 30 -8 70"/><path d="M128 182 q4 30 8 70"/>'+
+    '</g>'+innen+'</svg>';
 }
-function sdFolieText(){
-  const t=SD_TECH[sd.tech].k;
-  if(t==='balayage')return 'Balayage: keine Folie. Die Farbe wird freihand aufgetragen, oben wenig, nach unten immer mehr.';
-  const b=['sehr fein','mittel','breit'][sd.breite], a=['dicht nebeneinander','mit mittlerem Abstand','mit viel Abstand'][sd.abstand];
-  return 'Eine Abteilung auf der Folie: Die Strähnen sind '+b+' abgewebt, '+a+'. Das Haar dazwischen bleibt hinter der Folie natur.'+(t==='low'?' Bei Lowlights kommt auf die Folie eine dunklere Farbe.':'');
+// Schräge Abteilungen beidseitig zur Mitte (Fischgrät); Abstand der Linien nach „Abstand“
+function sdLinien(schritt,wechsel){
+  let s='<g stroke="'+SDP.rot+'" stroke-width="1.6" fill="none"><path d="M100 20 V186"/><path d="M52 52 V156"/><path d="M148 52 V156"/>',k=0;
+  for(let y=66;y<=160;y+=schritt,k++){const st=wechsel&&k%2?' stroke-dasharray="7 3 2 3"':'';
+    s+='<path d="M100 '+y+' L54 '+(y-12)+'"'+st+'/><path d="M100 '+y+' L146 '+(y-12)+'"'+st+'/>';}
+  return s+'</g>';
+}
+// Seitenansicht mit schrägen Abteilungen zum Gesicht (Contouring / Face Framing)
+function sdKontur(passee){
+  return '<svg viewBox="0 0 220 220" xmlns="http://www.w3.org/2000/svg" style="width:100%;max-width:240px;height:auto;display:block;margin:0 auto" role="img" aria-label="Face Framing in der Seitenansicht">'+
+    '<g fill="none" stroke="'+SDP.linie+'" stroke-width="1.4" stroke-linecap="round">'+
+      '<path d="M44 128 C26 70 70 22 128 24 C180 26 204 74 190 128 C186 146 176 158 166 166"/>'+
+      '<path d="M44 128 C40 140 32 146 36 154 L30 162 q8 4 8 10 q0 18 26 22 q18 2 30 -8"/>'+
+      '<path d="M132 120 q14 -6 16 10 q2 18 -14 22"/><path d="M100 186 q10 16 4 34"/><path d="M166 166 q6 26 26 54"/>'+
+      '<path d="M60 70 C80 92 112 98 128 96" stroke-dasharray="5 4"/></g>'+
+    '<g stroke="'+SDP.rot+'" stroke-width="1.6" fill="none"><path d="M140 34 V150"/>'+
+      '<path d="M140 50 L104 70"/><path d="M140 64 L108 84"/><path d="M140 78 L112 96"/><path d="M140 92 L116 108"/></g>'+
+    '<g transform="rotate(28 118 96)">'+passee+'</g></svg>';
+}
+// Breite → Strähnen-Dicke (0,15 / 0,35 / 0,6 cm), Abstand → Anzahl Strähnen in ca. 10 cm (12 / 7 / 4);
+// mittel/mittel entspricht den Foliensträhnen im Lern-Tool (ca. 6 Strähnen à 0,35 cm)
+const SD_DICKE=[.15,.35,.6], SD_ANZAHL=[12,7,4];
+function sdPasseeOpt(){
+  const t=SD_TECH[sd.tech].k, basis=PIG[sd.natur-1].haar, hl=sdFarbe(sd.ziel,sd.ref);
+  const o={grund:basis,hell:hl,n:SD_ANZAHL[sd.abstand],b:SD_DICKE[sd.breite]*9.6,start:sd.ansatz===1?.28:0};
+  if(t==='baby'){o.n=Math.max(o.n,10);o.b=Math.min(o.b,1.5);}
+  return [t==='balayage'?'v':t==='low'?'low':'streifen',o];
 }
 function sdSkizze(){
-  $('#sdSkizze').innerHTML=sdFolieSVG();
+  const t=SD_TECH[sd.tech].k, [art,o]=sdPasseeOpt(), schritt=[8,10,14][sd.abstand];
+  const klein=(x,dreh)=>'<g transform="rotate('+dreh+' '+(x+18)+' 184)">'+sdPassee(art,Object.assign({},o,{x:x,y:184,w:36}))+'</g>';
+  const kopf=t==='face'?sdKontur(sdPassee(art,Object.assign({},o,{x:96,y:96,w:44})))
+    :sdHinterkopf(sdLinien(schritt,t==='baby')+klein(64,14)+klein(100,-14));
+  $('#sdSkizze').innerHTML='<div class="kreis-box" style="gap:10px;align-items:end"><div>'+sdPassee(art,Object.assign({breite:130},o))+'</div><div>'+kopf+'</div></div>';
   $('#sdSkizzeText').textContent=sdFolieText();
+}
+function sdFolieText(){
+  const t=SD_TECH[sd.tech].k, d=String(SD_DICKE[sd.breite]).replace('.',','), n=SD_ANZAHL[sd.abstand];
+  const anteil=Math.min(100,Math.round(n*SD_DICKE[sd.breite]/10*100));
+  const pass='Links eine Passée: oben der Ansatz, unten die Spitzen. Braun ist die Grundfarbe, hell die Strähnenfarbe. ';
+  if(t==='balayage')return pass+'Balayage als V: die Außenkanten werden heller, in der Mitte bleibt die Grundfarbe. Rechts die schrägen Abteilungen zur Mitte (Fischgrät).';
+  if(t==='face')return pass+'Rechts die Seitenansicht: schräge Abteilungen zum Gesicht, Helligkeit nur vorne an der Kontur.';
+  return pass+'Strähnen ca. '+d+' cm dick, '+n+' in einer Partie von ca. 10 cm: '+(anteil>=100?'fast alles':'ca. '+anteil+' %')+(t==='low'?' dunkler':' hell')+(sd.ansatz===1?', unterlegt (nicht vom Ansatz)':', vom Scheitel')+'. Rechts der Hinterkopf mit schrägen Abteilungen zur Mitte'+(t==='baby'?', Babylights auf den strichpunktierten Linien':'')+'.';
 }
 function sdHinweise(){
   const T=SD_TECH[sd.tech], d=sd.ziel-sd.natur, z=PIG[sd.ziel-1], L=[];
@@ -2733,12 +2750,14 @@ $('#sdBild').onclick=async()=>{
   const g=c.getContext('2d'); g.fillStyle='#FFFFFF';g.fillRect(0,0,W,H);
   const lade=src=>new Promise((ok,nein)=>{const i=new Image();i.onload=()=>ok(i);i.onerror=nein;i.src=src;});
   try{
-    const svg=sdFolieSVG().replace('<svg ','<svg width="400" height="320" ');
-    const [foto,folie]=await Promise.all([lade($('#sdFoto').src),lade('data:image/svg+xml;charset=utf-8,'+encodeURIComponent(svg))]);
+    const [art,o]=sdPasseeOpt(), svgs=[...$('#sdSkizze').querySelectorAll(':scope .kreis-box > div > svg')];
+    const bild=s=>{const c=s.cloneNode(true);const vb=c.viewBox.baseVal;c.setAttribute('width',vb.width);c.setAttribute('height',vb.height);c.removeAttribute('style');return lade('data:image/svg+xml;charset=utf-8,'+encodeURIComponent(new XMLSerializer().serializeToString(c)));};
+    const [foto,p1,p2]=await Promise.all([lade($('#sdFoto').src),bild(svgs[0]),bild(svgs[1])]);
     g.drawImage(foto,40,80,480,640);
-    g.drawImage(folie,560,180,600,480);
+    g.drawImage(p1,570,200,230,326);
+    g.drawImage(p2,820,170,340,340*p2.height/p2.width);
     g.fillStyle='#211D17';g.font='600 32px Poppins,sans-serif';g.fillText('Strähnen-Plan: '+T.n,40,52);
-    g.font='22px Poppins,sans-serif';g.fillStyle='#6B6455';g.fillText('Auf der Folie: eine Abteilung',560,160);
+    g.font='22px Poppins,sans-serif';g.fillStyle='#6B6455';g.fillText('Passée und Abteilungen',570,160);
     [(T.k==='low'?'Haar':'Naturhaar')+': Tonhöhe '+sd.natur+' · Strähnen: Tonhöhe '+sd.ziel+' '+SD_REFLEX[sd.ref].n,
      'Breite: '+SD_BREITE[sd.breite]+' · Abstand: '+SD_ABSTAND[sd.abstand]+' · Ansatz: '+SD_ANSATZ[sd.ansatz],
      'greathairday Farblabor · Lernhilfe, Angaben des Herstellers beachten'].forEach((z,i)=>g.fillText(z,40,775+i*36));
