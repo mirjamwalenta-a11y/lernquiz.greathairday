@@ -151,7 +151,7 @@ section.block > header{display:grid;gap:6px}
 .wahl-liste button.wrong{border-color:var(--bad);background:var(--bad-soft);color:var(--bad)}
 
 /* ── Spiel ── */
-#atFall button,#msMenge button,#msWo button,#msVerh button,#msWeiss button,#rpWeiss button,#rpGef button{font-family:Poppins,system-ui;font-size:13px}
+#atFall button,#msMenge button,#msWo button,#msVerh button,#msWeiss button,#rpWeiss button,#rpGef button,#sdTechnik button,#sdBreite button,#sdAbstand button,#sdReflex button,#sdAnsatz button{font-family:Poppins,system-ui;font-size:13px}
 .at-zwei{display:grid;grid-template-columns:150px 1fr;gap:12px;align-items:center}
 .at-zwei .fb-bild.gross{width:130px}
 .at-schritte{display:grid;gap:8px}
@@ -327,7 +327,8 @@ body.nur-mischen #mischen{padding-top:8px}
     <a href="#auftragen">8 · Auftragen</a>
     <a href="#spiel">9 · Spiel</a>
     <a href="#beratung">10 · Beratung</a>
-    <a href="#quiz">11 · Quiz</a>
+    <a href="#straehnen">11 · Strähnen</a>
+    <a href="#quiz">12 · Quiz</a>
   </div>
 </nav>
 
@@ -651,10 +652,62 @@ body.nur-mischen #mischen{padding-top:8px}
     <p class="muted rp-hinweis">Lernhilfe. Im Salon gelten die Angaben des Farbherstellers, und bei Unsicherheit entscheidet die Meisterin.</p>
   </section>
 
-  <!-- ═════════ 11 QUIZ ═════════ -->
-  <section class="block" id="quiz">
+  <!-- ═════════ 11 STRÄHNEN-DESIGNER ═════════ -->
+  <section class="block" id="straehnen">
     <header>
       <span class="tag2">Teil 11</span>
+      <h2>Strähnen-Designer</h2>
+      <p class="muted">Gestalte Strähnen selbst: Technik, Breite, Abstand und Farbe wählen, das Ergebnis sofort am Kopf sehen. Daneben siehst du die passende Abteilungsskizze und den Ablauf.</p>
+    </header>
+    <div class="panel">
+      <div class="rp-modus" style="margin:0"><button type="button" id="sdFrei" class="an" aria-pressed="true">Frei gestalten</button><button type="button" id="sdAuf" aria-pressed="false">Kundinnen-Aufträge</button></div>
+      <div id="sdAufBox" hidden style="display:grid;gap:10px">
+        <div class="spiel-kopf">
+          <div class="fortschritt" id="sdFort" style="flex:1;min-width:140px" aria-hidden="true"></div>
+          <span class="punkte" id="sdPunkte">0 ★</span>
+        </div>
+        <div id="sdAufText"></div>
+      </div>
+      <div class="kreis-box">
+        <div class="at-kopf" id="sdKopf"></div>
+        <div class="at-kopf" id="sdSkizze"></div>
+      </div>
+      <div class="wahl">
+        <div class="lab">1 · Technik</div>
+        <div class="knoepfe" id="sdTechnik"></div>
+        <div class="lab">2 · Breite der Strähnen</div>
+        <div class="knoepfe" id="sdBreite"></div>
+        <div class="lab">3 · Abstand</div>
+        <div class="knoepfe" id="sdAbstand"></div>
+        <div class="lab" id="sdNaturLab">4 · Naturhaar (Tonhöhe)</div>
+        <div class="knoepfe" id="sdNatur"></div>
+        <div class="lab">5 · Strähnen-Tonhöhe</div>
+        <div class="knoepfe" id="sdZiel"></div>
+        <div class="lab">6 · Reflex</div>
+        <div class="knoepfe" id="sdReflex"></div>
+        <div class="lab">7 · Am Ansatz</div>
+        <div class="knoepfe" id="sdAnsatz"></div>
+      </div>
+      <div class="at-schritte" id="sdInfo" aria-live="polite"></div>
+      <div class="reihe" style="justify-content:center">
+        <button class="btn" id="sdPruefen" hidden>Prüfen ✓</button>
+        <button class="btn" id="sdWeiter" hidden>Nächster Auftrag →</button>
+        <button class="btn ghost" id="sdBild">🖼 Skizze als Bild speichern</button>
+      </div>
+      <div class="meldung" id="sdMeldung" hidden></div>
+      <p class="muted punkte-info" id="sdSpeicher"></p>
+    </div>
+    <div class="panel">
+      <h3 id="sdAblaufTitel">Ablauf</h3>
+      <div class="at-schritte" id="sdAblauf"></div>
+    </div>
+    <p class="muted rp-hinweis">Lernhilfe. Einwirkzeit, Oxidant und Aufheller immer laut Hersteller, bei Unsicherheit entscheidet die Meisterin.</p>
+  </section>
+
+  <!-- ═════════ 12 QUIZ ═════════ -->
+  <section class="block" id="quiz">
+    <header>
+      <span class="tag2">Teil 12</span>
       <h2>Wissens-Check</h2>
       <p class="muted">Antwort antippen, dann sagen, ob du dir sicher bist. Die Erklärung erscheint sofort.</p>
     </header>
@@ -2481,6 +2534,208 @@ function ksNaechste(){
   const w=$('#ksWeiter');w.hidden=false;w.textContent='Nochmal spielen ↻';w.onclick=ksNeu;
 }
 ksNeu();
+
+// ═════════ Teil 11: Strähnen-Designer ═════════
+// Kopf von vorne: je Seite SD_N Haarbänder zwischen Haaransatz (innen) und Außenkontur.
+// Ein Band ist hell (Strähne) oder bleibt Naturhaar, je nach Technik, Breite und Abstand.
+const SD_TECH=[
+  {k:'folie',n:'Foliensträhnen',breite:1,abstand:1,ansatz:0,d:3,
+   ablauf:['Haar in Partien abteilen, meist mit Kreuzscheitel','Hinten unten beginnen: dünne Abteilung, die Strähnen mit dem Stielkamm abweben','Folie unterlegen, Aufheller knapp am Ansatz beginnend bis in die Spitzen auftragen, Folie falten','Reihe für Reihe nach oben arbeiten, den Abstand gleichmäßig halten','Einwirkzeit laut Hersteller, Aufhellung zwischendurch kontrollieren','Ausspülen, bei Bedarf tonen, pflegen']},
+  {k:'baby',n:'Babylights',breite:0,abstand:0,ansatz:0,d:2,
+   ablauf:['Sehr dünne Abteilungen (Slices) ziehen','Ganz feine Strähnen abweben, nur wenige Haare pro Strähne','Viele kleine Folien dicht nebeneinander setzen','Meist nur ein bis zwei Stufen heller, damit es natürlich wirkt','Einwirkzeit laut Hersteller, Aufhellung kontrollieren','Ausspülen, tonen für einen weichen Übergang, pflegen']},
+  {k:'balayage',n:'Balayage',breite:2,abstand:1,ansatz:1,d:3,
+   ablauf:['Haar in Partien abteilen, oft in V- oder Dreiecks-Abteilungen','Aufheller freihand mit Pinsel oder Hand auftragen','Am Ansatz wenig, nach unten immer mehr: Der Übergang läuft weich aus','Spitzen und Konturen ums Gesicht etwas kräftiger','Einwirkzeit laut Hersteller, Aufhellung kontrollieren','Ausspülen, tonen, pflegen']},
+  {k:'face',n:'Face Framing',breite:1,abstand:0,ansatz:0,d:3,
+   ablauf:['Vorne am Haaransatz eine Partie rund ums Gesicht abteilen','Die Breite der Partie bestimmt, wie stark der Effekt ist','Aufheller vom Ansatz an auftragen, mit Folie oder freihand','Das übrige Haar bleibt natur oder wird nur leicht betont','Einwirkzeit laut Hersteller, Aufhellung kontrollieren','Ausspülen, tonen, pflegen']},
+  {k:'low',n:'Lowlights',breite:1,abstand:1,ansatz:0,d:-2,
+   ablauf:['Abteilen wie bei Foliensträhnen','Strähnen abweben und Folie unterlegen','Statt Aufheller eine Farbe auftragen, die dunkler ist als das Haar','Zwischen den hellen Partien verteilen: Das bringt Tiefe','Einwirkzeit laut Hersteller','Ausspülen, pflegen']}
+];
+const SD_BREITE=['fein','mittel','breit'], SD_ABSTAND=['dicht','mittel','weit'], SD_ANSATZ=['vom Ansatz','weich auslaufend'];
+const SD_REFLEX=[{n:'Natur'},{n:'Gold',f:'#D2A43A',t:.3},{n:'Kupfer',f:'#D9661C',t:.35},{n:'Kühl',kuehl:1}];
+const SD_N=26;
+const sd={tech:0,breite:1,abstand:1,natur:6,ziel:9,ref:0,ansatz:0};
+let sdModus='frei';
+function sdFarbe(th,ref){
+  let c=rgb(PIG[th-1].haar); const r=SD_REFLEX[ref];
+  if(r.f)c=lerp(c,rgb(r.f),r.t); if(r.kuehl)c=lerp(c,neutralTon(th),.65);
+  return hex(c);
+}
+// Catmull-Rom: weiche Kurve durch Stützpunkte, als Punktliste
+function sdKurve(p,n){
+  const out=[];
+  for(let i=0;i<p.length-1;i++){const p0=p[Math.max(0,i-1)],p1=p[i],p2=p[i+1],p3=p[Math.min(p.length-1,i+2)];
+    for(let j=0;j<n;j++){const t=j/n,t2=t*t,t3=t2*t;
+      out.push([0,1].map(k=>.5*((2*p1[k])+(-p0[k]+p2[k])*t+(2*p0[k]-5*p1[k]+4*p2[k]-p3[k])*t2+(-p0[k]+3*p1[k]-3*p2[k]+p3[k])*t3)));}}
+  out.push(p[p.length-1]);return out;
+}
+const SD_INNEN=sdKurve([[118,30],[92,50],[72,100],[70,150],[76,205],[84,268]],8);
+const SD_AUSSEN=sdKurve([[118,17],[64,30],[40,90],[34,160],[30,220],[28,272]],8);
+function sdLinie(u,rechts){return SD_INNEN.map((a,i)=>{const b=SD_AUSSEN[i],x=a[0]+(b[0]-a[0])*u,y=a[1]+(b[1]-a[1])*u;return [rechts?240-x:x,y];});}
+const sdPfad=pts=>pts.map((p,i)=>(i?'L':'M')+p[0].toFixed(1)+' '+p[1].toFixed(1)).join('');
+function sdMuster(){
+  const t=SD_TECH[sd.tech].k, a=[];
+  if(t==='face'){const n=[3,5,7][sd.breite];for(let i=0;i<SD_N;i++)a.push(i<n);return a;}
+  const w=[1,2,3][sd.breite], gap=Math.round(w*[1,2,3.5][sd.abstand]), per=w+gap;
+  for(let i=0;i<SD_N;i++)a.push(((i+per-1)%per)<w);
+  return a;
+}
+function sdKopf(){
+  const id='sd'+Date.now(), basis=PIG[sd.natur-1].haar, hl=sdFarbe(sd.ziel,sd.ref), t=SD_TECH[sd.tech].k, muster=sdMuster();
+  const weich=sd.ansatz===1;
+  let h='<svg viewBox="0 0 240 300" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Kopf von vorne mit '+esc(SD_TECH[sd.tech].n)+'"><defs>'+
+    '<linearGradient id="h'+id+'" gradientUnits="userSpaceOnUse" x1="0" y1="18" x2="0" y2="272">'+
+      (weich?'<stop offset=".3" stop-color="'+hl+'" stop-opacity="0"/><stop offset=".62" stop-color="'+hl+'" stop-opacity="1"/>':'<stop offset="0" stop-color="'+hl+'" stop-opacity=".9"/><stop offset=".08" stop-color="'+hl+'" stop-opacity="1"/>')+'</linearGradient>'+
+    '<linearGradient id="e'+id+'" gradientUnits="userSpaceOnUse" x1="0" y1="18" x2="0" y2="272"><stop offset=".76" stop-color="'+hl+'" stop-opacity="0"/><stop offset="1" stop-color="'+hl+'" stop-opacity=".5"/></linearGradient>'+
+    '<radialGradient id="g'+id+'" cx=".5" cy=".18" r=".45"><stop offset="0" stop-color="#fff" stop-opacity=".22"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient></defs>';
+  // Haar hinten, Schultern, Hals, Gesicht
+  const aussenL=sdLinie(1,false), aussenR=sdLinie(1,true).reverse();
+  h+='<path d="'+sdPfad(aussenL)+sdPfad(aussenR).replace('M','L')+'Z" fill="'+basis+'"/>';
+  h+='<path d="M28 300 Q36 240 98 230 L142 230 Q204 240 212 300 Z" fill="#F0E9D8" stroke="#E4DBC5"/>';
+  h+='<rect x="100" y="160" width="40" height="76" rx="14" fill="#E9DCC4"/><ellipse cx="120" cy="116" rx="46" ry="66" fill="#E9DCC4"/>';
+  // Haarbänder je Seite
+  [false,true].forEach(re=>{
+    for(let i=0;i<SD_N;i++){
+      const a=sdLinie(i/SD_N,re), b=sdLinie((i+1)/SD_N,re).reverse(), d=sdPfad(a)+sdPfad(b).replace('M','L')+'Z';
+      h+='<path d="'+d+'" fill="'+basis+'" stroke="#000" stroke-opacity=".1" stroke-width=".4"/>';
+      if(muster[i])h+='<path d="'+d+'" fill="url(#h'+id+')"/>';
+      else if(t==='balayage')h+='<path d="'+d+'" fill="url(#e'+id+')"/>';
+    }
+  });
+  h+='<path d="'+sdPfad(aussenL)+sdPfad(aussenR).replace('M','L')+'Z" fill="url(#g'+id+')" stroke="#000" stroke-opacity=".18"/>';
+  h+='<path d="M118 18 L118 31" stroke="#000" stroke-opacity=".3"/></svg>';
+  $('#sdKopf').innerHTML=h;
+}
+function sdSkizze(){
+  const t=SD_TECH[sd.tech].k, hl=sdFarbe(sd.ziel,sd.ref);
+  const hw=y=>86*Math.sqrt(Math.max(0,1-Math.pow((y-138)/108,2)));
+  let h='<svg viewBox="0 0 240 262" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Abteilungsskizze von oben"><g font-family="Poppins,sans-serif" font-size="10" fill="#6B6455" text-anchor="middle"><text x="120" y="14">Stirn / Gesicht</text><text x="120" y="259">Hinterkopf / Nacken</text></g>'+
+    '<ellipse cx="120" cy="138" rx="86" ry="108" fill="#E9DCC4" stroke="#896C32" stroke-width="2"/>'+
+    '<defs><clipPath id="sdClip"><ellipse cx="120" cy="138" rx="85" ry="107"/></clipPath></defs>'+
+    '<path d="M120 30 V246" stroke="#211D17" stroke-width="1.5" stroke-dasharray="5 4"/><g clip-path="url(#sdClip)">';
+  if(t==='face'){
+    const bw=[10,16,22][sd.breite], rx=86-bw/2-1, ry=108-bw/2-1;
+    const bogen=(a0,a1)=>{let d='';for(let k=0;k<=16;k++){const w=(a0+(a1-a0)*k/16)*Math.PI/180;d+=(k?'L':'M')+(120+rx*Math.cos(w)).toFixed(1)+' '+(138+ry*Math.sin(w)).toFixed(1);}return d;};
+    h+='<path d="'+bogen(-94,-150)+'" stroke="'+hl+'" stroke-width="'+bw+'" stroke-linecap="round" fill="none"/><path d="'+bogen(-86,-30)+'" stroke="'+hl+'" stroke-width="'+bw+'" stroke-linecap="round" fill="none"/>';
+  } else if(t==='balayage'){
+    const sp=[26,34,46][sd.abstand], sw=[4,7,10][sd.breite];
+    for(let y=56;y<232;y+=sp){const w=hw(y+sp*.6)*.92;
+      h+='<path d="M120 '+y+' L'+(120-w)+' '+(y+sp*.6)+' M120 '+y+' L'+(120+w)+' '+(y+sp*.6)+'" stroke="#211D17" stroke-opacity=".45" stroke-dasharray="3 3"/>';
+      [-1,1].forEach(s=>{for(let k=.3;k<.95;k+=.32){const x=120+s*w*k,yy=y+sp*.6*k;h+='<path d="M'+x.toFixed(1)+' '+(yy+3).toFixed(1)+' L'+(x+s*4).toFixed(1)+' '+(yy+sp*.45).toFixed(1)+'" stroke="'+hl+'" stroke-width="'+sw+'" stroke-linecap="round" opacity=".9"/>';}});}
+  } else {
+    const sp=t==='baby'?[10,14,20][sd.abstand]:[16,22,32][sd.abstand], fw=[7,13,19][sd.breite], gap=fw*[.5,1,1.8][sd.abstand];
+    let r=0;
+    for(let y=50;y<232;y+=sp,r++){const w=hw(y)-8, off=r%2?(fw+gap)/2:0;
+      for(let x=120-w+off;x+fw<=120+w;x+=fw+gap)h+='<rect x="'+x.toFixed(1)+'" y="'+(y-3)+'" width="'+fw+'" height="6" rx="1.5" fill="'+hl+'" stroke="#fff" stroke-width=".8"/>';}
+  }
+  h+='</g></svg>';
+  $('#sdSkizze').innerHTML=h;
+}
+function sdHinweise(){
+  const T=SD_TECH[sd.tech], d=sd.ziel-sd.natur, z=PIG[sd.ziel-1], L=[];
+  const zeile=(sym,txt)=>'<div><span class="rp-n'+(sym==='✓'?' gut':'')+'">'+sym+'</span><span>'+txt+'</span></div>';
+  if(T.k==='low'){
+    if(d>=0)L.push(zeile('!','Lowlights sind <b>dunkler</b> als das Haar. Wähl eine tiefere Strähnen-Tonhöhe.'));
+    else{L.push(zeile('✓','Die Strähnen sind '+(-d)+' '+(d===-1?'Stufe':'Stufen')+' dunkler. Das bringt Tiefe und Bewegung.'));
+      if(d<=-3&&sd.natur>=8)L.push(zeile('!','Mehr als zwei Stufen dunkler auf hellem Haar: vorher <b>vorpigmentieren</b>, sonst wird es grünlich-matt.'));}
+  } else if(d<=0) L.push(zeile('!','Für helle Strähnen muss die Strähnen-Tonhöhe <b>höher</b> sein als das Naturhaar.'));
+  else{
+    L.push(zeile(d<=2?'✓':'i',(d<=2?'Kleiner Kontrast: natürlich und sonnengeküsst.':d<=4?'Deutlicher Kontrast: Die Strähnen sind klar sichtbar.':'Sehr starker Kontrast: wirkt plakativ.')+' ('+d+' '+(d===1?'Stufe':'Stufen')+' heller)'));
+    L.push(zeile('i','Beim Aufhellen auf Tonhöhe '+sd.ziel+' kommt der Untergrund '+'<span class="chip"><i class="punkt" style="background:'+z.uf+'"></i>'+esc(z.u)+'</span>'+' zum Vorschein. '+(SD_REFLEX[sd.ref].f?'Ein warmer Reflex darf ihn mitspielen lassen.':'Für ein '+(SD_REFLEX[sd.ref].kuehl?'kühles':'natürliches')+' Ergebnis tonst du mit '+chip(z.g)+' (siehe Teil 3).')));
+    if(d>=4)L.push(zeile('i','Großer Sprung: Dafür braucht es meist eine Blondierung. Eine aufhellende Farbe schafft laut Hersteller nur wenige Stufen.'));
+  }
+  if(sd.breite===2&&sd.abstand===2&&Math.abs(d)>=3&&T.k!=='face')L.push(zeile('!','<b>Zebra-Gefahr:</b> Breite Strähnen mit großem Abstand und starkem Kontrast wirken streifig.'));
+  if(sd.breite===0&&sd.abstand===0&&d>=4&&T.k!=='face')L.push(zeile('!','Sehr fein und dicht mit starkem Kontrast: Das wirkt fast wie eine komplette Aufhellung und braucht sehr viele Folien.'));
+  if(T.k==='balayage'&&sd.ansatz===0)L.push(zeile('!','Balayage lebt vom weichen Übergang. Stell „Am Ansatz“ auf <b>weich auslaufend</b>.'));
+  if(sd.ansatz===0&&Math.abs(d)>=3&&T.k!=='balayage')L.push(zeile('i','Harte Ansatzlinie: Beim Nachwachsen fällt der Ansatz bald auf. Weich auslaufend wächst unauffälliger heraus.'));
+  $('#sdInfo').innerHTML=L.join('');
+  $('#sdAblaufTitel').textContent='Ablauf: '+T.n;
+  $('#sdAblauf').innerHTML=T.ablauf.map((x,i)=>zeile(String(i+1),esc(x))).join('');
+}
+function sdZeige(){
+  const auf=sdModus==='auf';
+  rpKnoepfe('sdTechnik',SD_TECH.map(x=>x.n),sd.tech,i=>{const T=SD_TECH[i];sd.tech=i;sd.breite=T.breite;sd.abstand=T.abstand;sd.ansatz=T.ansatz;sd.ziel=Math.max(1,Math.min(10,sd.natur+T.d));sdZeige();});
+  rpKnoepfe('sdBreite',SD_BREITE,sd.breite,i=>{sd.breite=i;sdZeige();});
+  rpKnoepfe('sdAbstand',SD_ABSTAND,sd.abstand,i=>{sd.abstand=i;sdZeige();});
+  rpKnoepfe('sdNatur',PIG.map(p=>p.th),sd.natur-1,i=>{if(auf)return;sd.natur=i+1;sdZeige();},true);
+  rpKnoepfe('sdZiel',PIG.map(p=>p.th),sd.ziel-1,i=>{sd.ziel=i+1;sdZeige();},true);
+  rpKnoepfe('sdReflex',SD_REFLEX.map(r=>r.n),sd.ref,i=>{sd.ref=i;sdZeige();});
+  rpKnoepfe('sdAnsatz',SD_ANSATZ,sd.ansatz,i=>{sd.ansatz=i;sdZeige();});
+  $('#sdNatur').querySelectorAll('button').forEach(b=>b.disabled=auf);
+  $('#sdNaturLab').textContent=auf?'4 · Haar der Kundin (vorgegeben)':'4 · Naturhaar (Tonhöhe)';
+  $('#sdAbstand').querySelectorAll('button').forEach(b=>b.disabled=SD_TECH[sd.tech].k==='face');
+  sdKopf();sdSkizze();sdHinweise();
+}
+// ── Kundinnen-Aufträge ──
+const SD_AUF=[
+ {n:'Lisa, 26',w:'Ich will natürlich aussehen, so als wäre ich den ganzen Sommer draußen gewesen.',natur:7,
+  pruef:(T,d)=>[T.k!=='baby'&&'Für den natürlichen Sommer-Look passen feine <b>Babylights</b> am besten.',(d<1||d>2)&&'Natürlich heißt: nur <b>1 bis 2 Stufen</b> heller.',sd.breite!==0&&'Babylights sind <b>fein</b>.'],
+  gut:'Feine Babylights, nur ein bis zwei Stufen heller: wie von der Sonne aufgehellt.'},
+ {n:'Sophie, 33',w:'Sonnig und karamellig, und der Ansatz soll weich herauswachsen.',natur:5,
+  pruef:(T,d)=>[T.k!=='balayage'&&'Ein weicher Ansatz, der unauffällig herauswächst: Das ist ein <b>Balayage</b>.',sd.ansatz!==1&&'Am Ansatz <b>weich auslaufend</b>, sonst sieht man bald eine Linie.',SD_REFLEX[sd.ref].n!=='Gold'&&'Karamell ist warm: Reflex <b>Gold</b>.',(d<2||d>4)&&'Für Karamell aus Tonhöhe 5: etwa <b>2 bis 4 Stufen</b> heller.'],
+  gut:'Balayage mit warmem Gold, weich auslaufend: sonnig und pflegeleicht.'},
+ {n:'Nina, 30',w:'Nur ums Gesicht etwas Helles, das soll mich frischer aussehen lassen.',natur:6,
+  pruef:(T,d)=>[T.k!=='face'&&'Helles nur rund ums Gesicht: Das ist <b>Face Framing</b>.',d<2&&'Damit es auffrischt, mindestens <b>2 Stufen</b> heller.'],
+  gut:'Face Framing: Das Licht ums Gesicht wirkt sofort frischer.'},
+ {n:'Frau Kern, 45',w:'Ich bin rundum so hell, das wirkt flach. Ich hätte gern mehr Tiefe.',natur:9,
+  pruef:(T,d)=>[T.k!=='low'&&'Mehr Tiefe heißt: dunklere Strähnen einarbeiten, also <b>Lowlights</b>.',(d>-1||d<-3)&&'Für Tiefe ohne harten Kontrast: <b>1 bis 3 Stufen</b> dunkler.',sd.breite===2&&sd.abstand===2&&'Breit und weit wirkt streifig. Wähl feiner oder dichter.'],
+  gut:'Lowlights, ein paar Stufen dunkler: Das Blond bekommt Tiefe und wirkt voller.'},
+ {n:'Tamara, 38',w:'Klassische Strähnen, man soll sie richtig sehen, aber bitte keine Zebrastreifen.',natur:6,
+  pruef:(T,d)=>[T.k!=='folie'&&'Klassisch und klar sichtbar: <b>Foliensträhnen</b>.',(d<3||d>4)&&'„Richtig sehen“ heißt: etwa <b>3 bis 4 Stufen</b> heller.',sd.breite===2&&sd.abstand===2&&'Breit und weit gibt genau die Zebrastreifen, die sie nicht will.',sd.ansatz!==0&&'Foliensträhnen beginnen knapp <b>am Ansatz</b>.'],
+  gut:'Foliensträhnen mit deutlichem Kontrast, aber gleichmäßig verteilt: klar sichtbar, ohne Zebra.'}
+];
+let sdA=0,sdP=0,sdFehler=0,sdErg=[];
+function sdAuftrag(){
+  const a=SD_AUF[sdA];sdFehler=0;
+  sd.natur=a.natur;sd.tech=0;sd.breite=1;sd.abstand=1;sd.ansatz=0;sd.ref=0;sd.ziel=Math.min(10,a.natur+3);
+  $('#sdFort').innerHTML=SD_AUF.map((_,i)=>'<span class="'+(i<sdA?'ok':i===sdA?'jetzt':'')+'"></span>').join('');
+  $('#sdPunkte').textContent=sdP+' ★';
+  $('#sdAufText').innerHTML='<div class="auftrag"><span class="tag2">Auftrag '+(sdA+1)+' von '+SD_AUF.length+' · '+esc(a.n)+'</span><div class="bg-zitat">„'+esc(a.w)+'“</div><span class="muted" style="font-size:13px">Ihr Haar: Tonhöhe '+a.natur+' ('+esc(PIG[a.natur-1].n)+'). Gestalte die Strähnen und tippe auf „Prüfen“.</span></div>';
+  $('#sdMeldung').hidden=true;$('#sdPruefen').hidden=false;$('#sdWeiter').hidden=true;
+  sdZeige();
+}
+function sdModusSetzen(m){
+  sdModus=m;const auf=m==='auf';
+  $('#sdFrei').className=auf?'':'an';$('#sdFrei').setAttribute('aria-pressed',!auf);
+  $('#sdAuf').className=auf?'an':'';$('#sdAuf').setAttribute('aria-pressed',auf);
+  $('#sdAufBox').hidden=!auf;$('#sdPruefen').hidden=!auf;$('#sdWeiter').hidden=true;$('#sdMeldung').hidden=true;
+  if(auf){sdA=0;sdP=0;sdErg=[];$('#sdSpeicher').textContent='';sdAuftrag();}else sdZeige();
+}
+$('#sdFrei').onclick=()=>sdModusSetzen('frei');
+$('#sdAuf').onclick=()=>sdModusSetzen('auf');
+$('#sdPruefen').onclick=()=>{
+  const a=SD_AUF[sdA],T=SD_TECH[sd.tech],d=sd.ziel-sd.natur,f=a.pruef(T,d).filter(Boolean),m=$('#sdMeldung');m.hidden=false;
+  if(f.length){sdFehler++;m.className='meldung schlecht';m.innerHTML='<b>Noch nicht ganz.</b><br>'+f.map(x=>'• '+x).join('<br>');return;}
+  const erst=!sdFehler;if(erst)sdP++;sdErg.push({thema:'Farbenlehre & Coloration',korrekt:erst});
+  $('#sdPunkte').textContent=sdP+' ★';
+  m.className='meldung gut';m.innerHTML='<b>'+(erst?'★ Perfekt!':'Geschafft!')+'</b> '+esc(a.gut);
+  $('#sdPruefen').hidden=true;$('#sdWeiter').hidden=false;$('#sdWeiter').textContent=sdA===SD_AUF.length-1?'Auswertung →':'Nächster Auftrag →';
+};
+$('#sdWeiter').onclick=()=>{
+  if($('#sdWeiter').textContent.indexOf('Neue')>=0){sdModusSetzen('auf');return;}
+  if(sdA<SD_AUF.length-1){sdA++;sdAuftrag();return;}
+  $('#sdFort').innerHTML=SD_AUF.map(()=>'<span class="ok"></span>').join('');
+  $('#sdAufText').innerHTML='<div class="auftrag"><b>Alle '+SD_AUF.length+' Aufträge gestaltet! 🎉</b><span>'+sdP+' von '+SD_AUF.length+' auf Anhieb richtig.</span></div>';
+  $('#sdMeldung').hidden=true;$('#sdWeiter').textContent='↻ Neue Runde';
+  punkteSpeichern(sdErg,'sdSpeicher');
+};
+// Skizze als Bild (PNG) speichern: Kopf + Abteilungsskizze + Angaben
+$('#sdBild').onclick=async()=>{
+  const T=SD_TECH[sd.tech], c=document.createElement('canvas'), W=1000, H=760; c.width=W;c.height=H;
+  const g=c.getContext('2d'); g.fillStyle='#FFFFFF';g.fillRect(0,0,W,H);
+  const lade=svg=>new Promise((ok,nein)=>{const i=new Image();i.onload=()=>ok(i);i.onerror=nein;i.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(new XMLSerializer().serializeToString(svg));});
+  try{
+    const [k,s]=await Promise.all([lade($('#sdKopf svg')),lade($('#sdSkizze svg'))]);
+    g.drawImage(k,40,70,400,500);g.drawImage(s,520,90,440,480);
+    g.fillStyle='#211D17';g.font='600 30px Poppins,sans-serif';g.fillText('Strähnen-Plan: '+T.n,40,48);
+    g.font='20px Poppins,sans-serif';g.fillStyle='#6B6455';
+    const zeilen=['Naturhaar: Tonhöhe '+sd.natur+' · Strähnen: Tonhöhe '+sd.ziel+' '+SD_REFLEX[sd.ref].n,
+      'Breite: '+SD_BREITE[sd.breite]+(T.k==='face'?'':' · Abstand: '+SD_ABSTAND[sd.abstand])+' · Ansatz: '+SD_ANSATZ[sd.ansatz],
+      'greathairday Farblabor · Lernhilfe, Angaben des Herstellers beachten'];
+    zeilen.forEach((z,i)=>g.fillText(z,40,630+i*36));
+    c.toBlob(b=>{const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='straehnen-plan-'+T.k+'.png';document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove();},1000);});
+  }catch(e){const m=$('#sdMeldung');m.hidden=false;m.className='meldung info';m.textContent='Das Bild konnte auf diesem Gerät nicht erstellt werden. Mach stattdessen ein Bildschirmfoto.';}
+};
+sdZeige();
 
 // Farb-Zeiten der Meisterin laden (laut Gebrauchsanweisung) und Anzeigen auffrischen
 function fzAnwenden(){
