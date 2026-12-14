@@ -26,7 +26,8 @@
 --  * Das lässt sich nicht rückgängig machen.
 --
 -- Wie lange diese Zahlen ohne Namen bleiben dürfen, legt die
--- Datenschutzerklärung fest (rechtliches.html, Löschfristen – offen).
+-- Datenschutzerklärung fest: 1 Jahr nach dem Ausscheiden, automatisch
+-- über supabase/20261214_loeschfristen.sql.
 --
 -- Keine neue Tabelle. Neue Spalte lehrlinge.ausgeschieden_am: die
 -- bestehenden Tabellen-Rechte und RLS-Regeln gelten für sie mit.
