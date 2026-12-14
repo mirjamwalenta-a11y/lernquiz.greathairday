@@ -2654,9 +2654,13 @@ function sdPasseeOpt(){
 }
 function sdSkizze(){
   const t=SD_TECH[sd.tech].k, [art,o]=sdPasseeOpt(), schritt=[8,10,14][sd.abstand];
-  const klein=(x,dreh)=>'<g transform="rotate('+dreh+' '+(x+18)+' 184)">'+sdPassee(art,Object.assign({},o,{x:x,y:184,w:36}))+'</g>';
-  const kopf=t==='face'?sdKontur(art,o)
-    :sdHinterkopf(sdLinien(schritt,t==='baby')+klein(64,14)+klein(100,-14));
+  // Eine Folie, die mit der Oberkante genau auf einer Abteilung sitzt (links der Mitte);
+  // bei Babylights auf einer strichpunktierten Babylight-Linie
+  const k=t==='baby'?3:2, y=66+k*schritt, A=[54,y-12], B=[100,y];
+  const wink=Math.atan2(B[1]-A[1],B[0]-A[0])*180/Math.PI, w=Math.hypot(B[0]-A[0],B[1]-A[1]);
+  const folie='<g transform="rotate('+wink.toFixed(1)+' '+A[0]+' '+A[1]+')">'+sdPassee(art,Object.assign({},o,{x:A[0],y:A[1],w:w,h:236-A[1]}))+'</g>'+
+    '<path d="M'+A[0]+' '+A[1]+' L'+B[0]+' '+B[1]+'" stroke="'+SDP.rot+'" stroke-width="3" stroke-linecap="round"/>';
+  const kopf=t==='face'?sdKontur(art,o):sdHinterkopf(sdLinien(schritt,t==='baby')+folie);
   $('#sdSkizze').innerHTML='<div class="kreis-box" style="gap:10px;align-items:end"><div>'+sdPassee(art,Object.assign({breite:130},o))+'</div><div>'+kopf+'</div></div>';
   $('#sdSkizzeText').textContent=sdFolieText();
 }
@@ -2664,9 +2668,9 @@ function sdFolieText(){
   const t=SD_TECH[sd.tech].k, d=String(SD_DICKE[sd.breite]).replace('.',','), n=SD_ANZAHL[sd.abstand];
   const anteil=Math.min(100,Math.round(n*SD_DICKE[sd.breite]/10*100));
   const pass='Links eine Passée: oben der Ansatz, unten die Spitzen. Braun ist die Grundfarbe, hell die Strähnenfarbe. ';
-  if(t==='balayage')return pass+'Balayage als V: die Außenkanten werden heller, in der Mitte bleibt die Grundfarbe. Rechts die schrägen Abteilungen zur Mitte (Fischgrät).';
+  if(t==='balayage')return pass+'Balayage als V: die Außenkanten werden heller, in der Mitte bleibt die Grundfarbe. Rechts die schrägen Abteilungen zur Mitte (Fischgrät). Die Passée sitzt genau in einer Abteilung (dick rot), hier eine gezeigt.';
   if(t==='face')return pass+'Rechts die Seitenansicht: Nur die schmale Konturpartie am vorderen Haaransatz (gestrichelt) wird abgeteilt. Darin wird entlang der Stirnkontur abgeteilt (rot, hier eine Abteilung). Die Folie sitzt genau in dieser Abteilung, die Strähne fällt am Gesicht entlang. Der restliche Kopf bleibt natur.';
-  return pass+'Strähnen ca. '+d+' cm dick, '+n+' in einer Partie von ca. 10 cm: '+(anteil>=100?'fast alles':'ca. '+anteil+' %')+(t==='low'?' dunkler':' hell')+(sd.ansatz===1?', unterlegt (nicht vom Ansatz)':', vom Scheitel')+'. Rechts der Hinterkopf mit schrägen Abteilungen zur Mitte'+(t==='baby'?', Babylights auf den strichpunktierten Linien':'')+'.';
+  return pass+'Strähnen ca. '+d+' cm dick, '+n+' in einer Partie von ca. 10 cm: '+(anteil>=100?'fast alles':'ca. '+anteil+' %')+(t==='low'?' dunkler':' hell')+(sd.ansatz===1?', unterlegt (nicht vom Ansatz)':', vom Scheitel')+'. Rechts der Hinterkopf mit schrägen Abteilungen zur Mitte'+(t==='baby'?', Babylights auf den strichpunktierten Linien':'')+'. Die Folie sitzt genau in einer Abteilung (dick rot), hier eine gezeigt.';
 }
 function sdHinweise(){
   const T=SD_TECH[sd.tech], d=sd.ziel-sd.natur, z=PIG[sd.ziel-1], L=[];
