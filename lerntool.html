@@ -3945,7 +3945,8 @@ var PMC_WUENSCHE = [
   {w:'Färben nach einer Dauerwelle', r:['sauer']},
   {w:'Neutralisation nach einer Blondierung', r:['sauer']},
   {w:'Ausgleich nach einer Blondierung', r:['ox','int']},
-  {w:'50 % Weißhaarabdeckung', r:['int']},
+  {w:'50 % Weiß ganz abdecken', r:['ox'], e:'Bei 50 % Weiß deckt nur oxidative Haarfarbe voll ab (siehe Weißtabelle im Haardetektiv).'},
+  {w:'50 % Weiß nur kaschieren (weicher Übergang statt voller Abdeckung)', r:['int'], e:'Die Intensivtönung mildert das Weiß (ca. 30–70 % Abdeckung) und ist schonender. Das Weiß bleibt leicht sichtbar, dafür gibt es kaum einen Nachwuchseffekt.'},
   {w:'Nachpigmentierung', r:['sauer']},
   {w:'Neutralisation nach Blondiersträhnen', r:['int','sauer']}
 ];
@@ -4160,7 +4161,7 @@ function pmcTrainer() {
   });
   if (PMC.geprueft) {
     var ok = Object.keys(PMC_PROD3).every(function(k){ return !!PMC.wahl[k] === (w.r.indexOf(k) >= 0); });
-    html += '<div class="'+(ok ? 'fb-g' : 'fb-r')+'" style="font-size:13px;line-height:1.5"><strong>'+(ok ? 'Richtig!' : 'Nicht ganz.')+'</strong> Empfohlen: '+w.r.map(function(k){ return PMC_PROD3[k]; }).join(' oder ')+'.</div>' +
+    html += '<div class="'+(ok ? 'fb-g' : 'fb-r')+'" style="font-size:13px;line-height:1.5"><strong>'+(ok ? 'Richtig!' : 'Nicht ganz.')+'</strong> Empfohlen: '+w.r.map(function(k){ return PMC_PROD3[k]; }).join(' oder ')+'.'+(w.e ? ' '+w.e : '')+'</div>' +
       '<div class="pm-zeile"><button class="btn-primary" onclick="PMC.wi=(PMC.wi+1)%'+n+';PMC.wahl={};PMC.geprueft=false;pmcTrainer()">Nächster Wunsch →</button></div>';
   } else {
     html += '<div class="pm-zeile"><button class="btn-primary" onclick="PMC.geprueft=true;pmcTrainer()">Prüfen</button></div>';
