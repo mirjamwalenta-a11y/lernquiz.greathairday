@@ -151,7 +151,7 @@ section.block > header{display:grid;gap:6px}
 .wahl-liste button.wrong{border-color:var(--bad);background:var(--bad-soft);color:var(--bad)}
 
 /* ── Spiel ── */
-#atFall button,#msMenge button,#msWo button,#msVerh button,#msWeiss button,#rpWeiss button,#rpGef button,#sdTechnik button,#sdBreite button,#sdAbstand button,#sdReflex button,#sdAnsatz button,#oxZiel button,#oxHaar button,#oxWahl button,#ozArt button,#ozZeit button,#omLook button,#omRefA button,#omRefM button,#omRefS button,#mbBoard button,#hsWahl button,#hsDStruktur button,#tbWeiss button,#tbZiel button,#tbHaar button,#tfProdukt button,#kaLies button,#alAmpel button,#feTh button,#feRef button,#rrNat button,#rrOx button,#rrMenge button{font-family:Poppins,system-ui;font-size:13px}
+#atFall button,#msMenge button,#msWo button,#msVerh button,#msWeiss button,#rpWeiss button,#rpGef button,#sdTechnik button,#sdBreite button,#sdAbstand button,#sdReflex button,#sdAnsatz button,#oxZiel button,#oxHaar button,#oxWahl button,#ozArt button,#ozZeit button,#omLook button,#omRefA button,#omRefM button,#omRefS button,#mbBoard button,#hsWahl button,#hsDStruktur button,#tbWeiss button,#tbZiel button,#tbHaar button,#tfProdukt button,#kaLies button,#alAmpel button,#feTh button,#feRef button,#rrNat button,#rrOx button,#rrMenge button,#mkArt button,#mkMenge button,#mkVerh button,#mkFolien button,#mkExtra button,#mkRest button,#mkProWoche button{font-family:Poppins,system-ui;font-size:13px}
 .at-zwei{display:grid;grid-template-columns:150px 1fr;gap:12px;align-items:center}
 .at-zwei .fb-bild.gross{width:130px}
 .at-schritte{display:grid;gap:8px}
@@ -340,7 +340,8 @@ body.nur-mischen #mischen{padding-top:8px}
     <a href="#rennen">21 · Rennen</a>
     <a href="#fallakte">22 · Fallakte</a>
     <a href="#challenge">23 · Challenge</a>
-    <a href="#quiz">24 · Quiz</a>
+    <a href="#kosten">24 · Kosten</a>
+    <a href="#quiz">25 · Quiz</a>
   </div>
 </nav>
 
@@ -1205,10 +1206,59 @@ body.nur-mischen #mischen{padding-top:8px}
     </div>
   </section>
 
-  <!-- ═════════ 24 QUIZ ═════════ -->
-  <section class="block" id="quiz">
+  <!-- ═════════ 24 MATERIALKOSTEN-RECHNER ═════════ -->
+  <section class="block" id="kosten">
     <header>
       <span class="tag2">Teil 24</span>
+      <h2>Materialkosten-Rechner</h2>
+      <p class="muted">Was kostet eine Färbung an Material? Rechne Farbe, Oxidant, Folien und Pflege zusammen und sieh, wie viel Geld zu viel angemischte Farbe im Jahr kostet.</p>
+    </header>
+    <div class="panel">
+      <h3>Rechner</h3>
+      <div class="wahl">
+        <div class="lab">1 · Was wird gemacht?</div>
+        <div class="knoepfe" id="mkArt"></div>
+        <div class="lab" id="mkMengeLab">2 · Wie viel Farbe?</div>
+        <div class="knoepfe" id="mkMenge"></div>
+        <div class="lab" id="mkVerhLab" hidden>Mischverhältnis laut Hersteller</div>
+        <div class="knoepfe" id="mkVerh" hidden></div>
+        <div class="lab" id="mkFolienLab" hidden>Wie viele Folien?</div>
+        <div class="knoepfe" id="mkFolien" hidden></div>
+        <div class="lab">3 · Dazu</div>
+        <div class="knoepfe" id="mkExtra"></div>
+      </div>
+      <label class="bg-ein"><span class="bg-frage">Preis der Behandlung für die Kundin (€, optional)</span><input class="bg-feld" style="min-height:0" id="mkPreis" type="number" inputmode="decimal" min="0" step="1" placeholder="z. B. 65"></label>
+      <div class="at-schritte" id="mkPosten" aria-live="polite"></div>
+      <div class="meldung info" id="mkSumme"></div>
+    </div>
+    <div class="panel">
+      <h3>Preise</h3>
+      <p class="muted" style="font-size:14px">Eingetragen sind <b>Beispielpreise</b>. Frag die Meisterin nach euren echten Einkaufspreisen und trag sie hier ein. Sie werden nur auf diesem Gerät gespeichert.</p>
+      <div id="mkPreise" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px"></div>
+      <div class="reihe" style="justify-content:center"><button class="btn ghost" id="mkPreiseReset">↺ Beispielpreise</button></div>
+    </div>
+    <div class="panel">
+      <h3>Reste-Rechner: Was kostet zu viel Farbe?</h3>
+      <div class="wahl">
+        <div class="lab">Pro Färbung zu viel angemischt</div>
+        <div class="knoepfe" id="mkRest"></div>
+        <div class="lab">Färbungen pro Woche im Salon</div>
+        <div class="knoepfe" id="mkProWoche"></div>
+      </div>
+      <div class="meldung schlecht" id="mkRestErg"></div>
+      <div class="at-schritte" id="mkSparTipps"></div>
+    </div>
+    <div class="panel">
+      <h3>Warum kostet die Färbung mehr als das Material?</h3>
+      <div class="at-schritte" id="mkWarum"></div>
+    </div>
+    <p class="muted rp-hinweis">Lernhilfe mit Beispielpreisen. Echte Preise und Mengen legt die Meisterin fest, die Farbmenge richtet sich nach Haarlänge und Haarmenge (Teil 5).</p>
+  </section>
+
+  <!-- ═════════ 25 QUIZ ═════════ -->
+  <section class="block" id="quiz">
+    <header>
+      <span class="tag2">Teil 25</span>
       <h2>Wissens-Check</h2>
       <p class="muted">Antwort antippen, dann sagen, ob du dir sicher bist. Die Erklärung erscheint sofort.</p>
     </header>
@@ -4455,6 +4505,72 @@ $('#tcNochmal').onclick=()=>tcStart(true);
     $('#tcNochmal').hidden=false;tcWoche();}
   else tcStart(false);
 })();
+
+// ═════════ Teil 24: Materialkosten-Rechner ═════════
+// Nur Beispielpreise im Code (keine echten Einkaufspreise des Salons öffentlich). Eigene Preise nur auf dem Gerät.
+// Mengen wie Teil 5: Farbe nach Haarlänge 30–60 g, Oxidant 1 : 1,5; Blondierung laut Hersteller.
+const MK_KEY='farblabor-preise';
+const MK_BEISPIEL={farbe:[60,8.00,'Haarfarbe','Tube (g)'],ox:[1000,7.50,'Oxidant','Flasche (ml)'],pulver:[500,25.00,'Blondierpulver','Dose (g)'],folie:[100,6.00,'Folien','Packung (Stück)'],handschuhe:[100,9.00,'Handschuhe','Packung (Paar)'],schutz:[1,0.20,'Schutzcreme','pro Anwendung'],kur:[1,1.20,'Pflegekur / saurer Abschluss','pro Anwendung'],shampoo:[1,0.30,'Shampoo','pro Wäsche']};
+let MK_P={};
+function mkPreiseLaden(){MK_P=JSON.parse(JSON.stringify(MK_BEISPIEL));try{const g=JSON.parse(localStorage.getItem(MK_KEY)||'null');if(g)Object.keys(g).forEach(k=>{if(MK_P[k]&&isFinite(g[k])&&g[k]>=0)MK_P[k][1]=+g[k];});}catch(e){}}
+const mkEinzel=k=>MK_P[k][1]/MK_P[k][0];
+const mkEuro=v=>v.toLocaleString('de-AT',{style:'currency',currency:'EUR'});
+const MK_ART=['Ansatz färben','Ganzer Kopf färben','Folienssträhnen (Blondierung)'];
+const MK={art:0,menge:1,verh:0,folien:2,extra:[true,true,true],rest:1,woche:2};
+const MK_MENGEN=[[20,30,40,50,60],[30,40,50,60,80],[20,30,40,50,60]];
+const MK_EXTRA=['Schutzcreme','Shampoo','Pflegekur / saurer Abschluss'];
+function mkZeige(){
+  const blond=MK.art===2, mengen=MK_MENGEN[MK.art];
+  rpKnoepfe('mkArt',MK_ART,MK.art,i=>{MK.art=i;MK.menge=i===0?1:i===1?2:2;mkZeige();});
+  $('#mkMengeLab').textContent=blond?'2 · Wie viel Blondierpulver?':'2 · Wie viel Farbe? (kurz 30–40 g, mittel 40–50 g, lang 50–60 g)';
+  rpKnoepfe('mkMenge',mengen.map(g=>g+' g'),MK.menge,i=>{MK.menge=i;mkZeige();});
+  $('#mkVerhLab').hidden=$('#mkVerh').hidden=$('#mkFolienLab').hidden=$('#mkFolien').hidden=!blond;
+  if(blond){rpKnoepfe('mkVerh',['1 : 1,5','1 : 2'],MK.verh,i=>{MK.verh=i;mkZeige();});rpKnoepfe('mkFolien',[10,20,30,40,60],MK.folien,i=>{MK.folien=i;mkZeige();});}
+  rpKnoepfe('mkExtra',MK_EXTRA.map((x,i)=>(MK.extra[i]?'✓ ':'')+x),-1,i=>{MK.extra[i]=!MK.extra[i];mkZeige();});
+  $('#mkExtra').querySelectorAll('button').forEach((b,i)=>{if(MK.extra[i]){b.className='an';b.setAttribute('aria-pressed','true');}});
+  const g=mengen[MK.menge], ml=Math.round(g*(blond?[1.5,2][MK.verh]:1.5)), posten=[];
+  if(blond)posten.push(['Blondierpulver',g+' g',g*mkEinzel('pulver')]);else posten.push(['Haarfarbe',g+' g',g*mkEinzel('farbe')]);
+  posten.push(['Oxidant',ml+' ml ('+(blond?['1 : 1,5','1 : 2'][MK.verh]:'1 : 1,5')+')',ml*mkEinzel('ox')]);
+  if(blond){const f=[10,20,30,40,60][MK.folien];posten.push(['Folien',f+' Stück',f*mkEinzel('folie')]);}
+  posten.push(['Handschuhe','1 Paar',mkEinzel('handschuhe')]);
+  if(MK.extra[0])posten.push(['Schutzcreme','1 Anwendung',mkEinzel('schutz')]);
+  if(MK.extra[1])posten.push(['Shampoo','1 Wäsche',mkEinzel('shampoo')]);
+  if(MK.extra[2])posten.push(['Pflegekur / saurer Abschluss','1 Anwendung',mkEinzel('kur')]);
+  const summe=posten.reduce((s,x)=>s+x[2],0);
+  $('#mkPosten').innerHTML=posten.map((x,i)=>kaZeile(String(i+1),'<b>'+esc(x[0])+':</b> '+esc(x[1])+' = <b>'+mkEuro(x[2])+'</b>')).join('');
+  const preis=parseFloat(($('#mkPreis').value||'').replace(',','.'));
+  $('#mkSumme').innerHTML='<b>Material gesamt: '+mkEuro(summe)+'</b>'+(preis>0?'<br>Das sind <b>'+Math.round(summe/preis*100)+' %</b> vom Preis der Behandlung ('+mkEuro(preis)+'). Der Rest bezahlt Arbeitszeit, Lohn, Miete und mehr (siehe unten).':'');
+}
+$('#mkPreis').oninput=mkZeige;
+function mkPreiseZeige(){
+  $('#mkPreise').innerHTML=Object.keys(MK_P).map(k=>'<label class="bg-ein"><span class="bg-frage">'+esc(MK_P[k][2])+' · '+esc(MK_P[k][3])+(MK_P[k][0]>1?' '+MK_P[k][0]:'')+'</span><input class="bg-feld" style="min-height:0" type="number" inputmode="decimal" min="0" step="0.01" data-k="'+k+'" value="'+MK_P[k][1].toFixed(2)+'" aria-label="Preis in Euro"></label>').join('');
+  $('#mkPreise').querySelectorAll('input').forEach(inp=>inp.oninput=()=>{const v=parseFloat(inp.value.replace(',','.'));if(!isFinite(v)||v<0)return;MK_P[inp.dataset.k][1]=v;
+    try{const o={};Object.keys(MK_P).forEach(k=>{if(MK_P[k][1]!==MK_BEISPIEL[k][1])o[k]=MK_P[k][1];});localStorage.setItem(MK_KEY,JSON.stringify(o));}catch(e){}
+    mkZeige();mkRestZeige();});
+}
+$('#mkPreiseReset').onclick=()=>{try{localStorage.removeItem(MK_KEY);}catch(e){}mkPreiseLaden();mkPreiseZeige();mkZeige();mkRestZeige();};
+const MK_REST=[5,10,20,30], MK_WOCHE=[5,10,20,40];
+function mkRestZeige(){
+  rpKnoepfe('mkRest',MK_REST.map(g=>g+' g'),MK.rest,i=>{MK.rest=i;mkRestZeige();});
+  rpKnoepfe('mkProWoche',MK_WOCHE,MK.woche,i=>{MK.woche=i;mkRestZeige();});
+  const g=MK_REST[MK.rest], n=MK_WOCHE[MK.woche], proF=g*mkEinzel('farbe')+g*1.5*mkEinzel('ox'), jahr=proF*n*48;
+  $('#mkRestErg').innerHTML='<b>'+g+' g Farbe + '+Math.round(g*1.5)+' ml Oxidant zu viel</b> kosten '+mkEuro(proF)+' pro Färbung.<br>Bei '+n+' Färbungen pro Woche sind das <b>'+mkEuro(proF*n)+' pro Woche</b> und rund <b>'+mkEuro(jahr)+' im Jahr</b> (48 Arbeitswochen), die im Müll landen.';
+}
+$('#mkSparTipps').innerHTML=[
+ ['1','<b>Menge nach Haar:</b> kurz 30–40 g, mittel 40–50 g, lang 50–60 g, je nach Haarmenge (Teil 5). Lieber etwas nachmischen als zu viel.'],
+ ['2','<b>Abwiegen statt schätzen:</b> Farbe und Oxidant mit Waage und Messbecher.'],
+ ['3','<b>Erst kurz vor dem Auftragen mischen.</b> Angemischte Farbe kann man nicht aufheben, Reste werden entsorgt.'],
+ ['4','<b>Tuben gut verschließen</b> und angebrochene Tuben zuerst verbrauchen.']
+].map(x=>kaZeile(x[0],x[1])).join('');
+$('#mkWarum').innerHTML=[
+ ['€','Das Material ist nur ein Teil. Mit dem Preis der Behandlung bezahlt der Salon auch:'],
+ ['1','<b>Arbeitszeit und Lohn:</b> Beratung, Auftragen, Einwirkzeit betreuen, Waschen, Föhnen.'],
+ ['2','<b>Miete, Strom, Wasser und Heizung.</b>'],
+ ['3','<b>Ausbildung, Werkzeug, Handtücher, Wäsche und Reinigung.</b>'],
+ ['4','<b>Steuern, Versicherungen und Abgaben.</b>'],
+ ['i','Darum zählt jedes Gramm: Was an Material verschwendet wird, fehlt dem Salon, auch wenn es pro Färbung wenig wirkt.']
+].map(x=>kaZeile(x[0],x[1])).join('');
+mkPreiseLaden();mkPreiseZeige();mkZeige();mkRestZeige();
 
 // Farb-Zeiten der Meisterin laden (laut Gebrauchsanweisung) und Anzeigen auffrischen
 function fzAnwenden(){
