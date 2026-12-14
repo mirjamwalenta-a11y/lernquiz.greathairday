@@ -1220,10 +1220,21 @@
   // vor dem Dreh noch offen ist. Keine neue KI, nichts wird zusätzlich gespeichert.
   function reEsc(s) { return s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'); }
   function zitatOhneZeichen(z) { return String(z || '').replace(/^[\s„“"»«'…]+|[\s„“"»«'…]+$/g, ''); }
+  // Tolerant: die KI zitiert oft nicht ganz wörtlich (gekürzt mit „…“, andere
+  // Anführungszeichen oder Striche, Groß/klein, Satzzeichen am Ende).
   function zitatMuster(z) {
-    z = zitatOhneZeichen(z);
+    z = zitatOhneZeichen(z).replace(/[.!?,;:]+$/, '');
     if (z.length < 8) return null;
-    return new RegExp(z.split(/\s+/).map(reEsc).join('\\s+'));
+    function zeichen(c) {
+      if (/[„“”"»«‚‘’']/.test(c)) return '[„“”"»«‚‘’\']';
+      if (/[-–—]/.test(c)) return '[-–—]';
+      return reEsc(c);
+    }
+    var teile = z.split(/\s*(?:…|\.\.\.|\[\s*…\s*\]|\(\s*…\s*\))\s*/).filter(function (t) { return t.trim().length >= 3; });
+    if (!teile.length) return null;
+    return new RegExp(teile.map(function (t) {
+      return t.trim().split(/\s+/).map(function (w) { return w.split('').map(zeichen).join(''); }).join('\\s+');
+    }).join('[\\s\\S]*?') + '[.!?…]?', 'i');
   }
   function pitchFelder() {
     return PITCH_TEILE.map(function (t) { return {key: t.key, name: t.name, id: 'er-p-' + t.key, max: 1200}; })
@@ -1248,7 +1259,20 @@
     }
     var st = j && j.schwach && String(j.schwach.vorschlag || '').trim() ? stelleFinden(j.schwach.zitat) : null;
     if (!st) {
-      box.innerHTML = j && j.schwach && zitatMuster(j.schwach.zitat) ? '<div class="tb-d" style="margin-top:6px">Die zitierte Stelle steht so nicht mehr im Pitch.</div>' : '';
+      if (!(j && j.schwach && String(j.schwach.vorschlag || '').trim())) { box.innerHTML = ''; return; }
+      box.innerHTML = '<div class="tb-knoepfe" style="margin-top:6px"><button class="tb-edit" id="er-p-jury-kopie">Vorschlag kopieren</button><span class="tb-d" id="er-p-jury-kopie-info" aria-live="polite"></span></div>' +
+        '<div class="tb-d" style="margin-top:2px">Die zitierte Stelle ist im Pitch nicht eindeutig zu finden (geändert, gekürzt zitiert oder über zwei Teile). Vorschlag kopieren und selbst an der richtigen Stelle einfügen.</div>';
+      $('er-p-jury-kopie').onclick = function () {
+        var t = String(j.schwach.vorschlag).trim(), info = $('er-p-jury-kopie-info');
+        function ok() { info.textContent = '✓ kopiert'; setTimeout(function () { info.textContent = ''; }, 1800); }
+        function alt() {
+          var ta = document.createElement('textarea'); ta.value = t; ta.style.position = 'fixed'; ta.style.opacity = '0';
+          document.body.appendChild(ta); ta.select();
+          try { document.execCommand('copy'); ok(); } catch (e) { info.textContent = 'Kopieren ging nicht, bitte markieren und kopieren.'; }
+          ta.remove();
+        }
+        if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(t).then(ok, alt); else alt();
+      };
       return;
     }
     box.innerHTML = '<div class="tb-knoepfe" style="margin-top:6px"><button class="tb-edit" id="er-p-jury-nimm">Vorschlag in „' + esc(st.name) + '“ übernehmen</button></div>' +
@@ -1258,7 +1282,10 @@
       if (!el || !re || !re.test(el.value)) { juryUebernahmeZeigen(); return; }
       if (!confirm('In „' + st.name + '“ wird ersetzt:\n„' + zitatOhneZeichen(j.schwach.zitat) + '“\n\ndurch:\n„' + vor + '“\n\nDer übrige Text bleibt, wie er ist.')) return;
       var alt = el.value;
-      el.value = alt.replace(re, function () { return vor; }).slice(0, st.max);
+      el.value = alt.replace(re, function (treffer) {
+        var ende = (treffer.match(/[.!?…]$/) || [''])[0];
+        return vor + (ende && !/[.!?…]$/.test(vor) ? ende : '');
+      }).slice(0, st.max);
       ER.juryZurueck = {v: v, id: st.id, name: st.name, alt: alt, neu: el.value};
       ER.geaendert = true; pitchAktualisieren();
     };
