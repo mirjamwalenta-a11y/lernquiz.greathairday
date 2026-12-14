@@ -2549,10 +2549,12 @@ async function ladeDashboard(){
       // Praxis-Tagebuch: unbestätigte Einträge (ohne Migration → einfach keine Anzeige)
       Promise.resolve(sb.from('praxis_eintraege').select('lehrling_id,bereich,dauer_min').in('lehrling_id',ids).eq('bestaetigt',false)).catch(function(){return {data:[]};}),
       // Farb-Fälle: Pläne, die auf Rückmeldung warten (ohne Migration → keine Anzeige)
-      // dazu Farb-Kreationen aus dem Moodboard (supabase/20261214_farb_kreationen.sql; ohne Migration → nur die Pläne)
+      // dazu Farb-Kreationen aus dem Moodboard (supabase/20261214_farb_kreationen.sql) und Karten der
+      // Farbkartei (supabase/20261214_farbkartei.sql); ohne Migration → nur die Pläne
       Promise.all([Promise.resolve(sb.from('farb_plaene').select('lehrling_id').eq('status','offen')),
-        Promise.resolve(sb.from('farb_kreationen').select('lehrling_id').eq('status','offen')).catch(function(){return {data:[]};})])
-        .then(function(a){ if(a[0].error) return a[0]; return {data:(a[0].data||[]).concat(a[1]&&!a[1].error?a[1].data||[]:[])}; }).catch(function(){return {data:[]};}),
+        Promise.resolve(sb.from('farb_kreationen').select('lehrling_id').eq('status','offen')).catch(function(){return {data:[]};}),
+        Promise.resolve(sb.from('farbkartei').select('lehrling_id').eq('status','offen')).catch(function(){return {data:[]};})])
+        .then(function(a){ if(a[0].error) return a[0]; return {data:(a[0].data||[]).concat(a[1]&&!a[1].error?a[1].data||[]:[],a[2]&&!a[2].error?a[2].data||[]:[])}; }).catch(function(){return {data:[]};}),
       // Für die Kompetenzen: alle Praxis-Einträge, Prüfgespräche/Praxis-Checks und passende Farb-Pläne
       Promise.resolve(berAlle(function(){return sb.from('praxis_eintraege').select('id,lehrling_id,bereich').in('lehrling_id',ids).order('id');})).catch(function(){return {data:[]};}),
       Promise.resolve(berAlle(function(){return sb.from('pruefgespraeche').select('id,lehrling_id,art,thema,frage_id,ergebnis,datum,erstellt_am').in('lehrling_id',ids).order('id');})).catch(function(){return {data:[]};}),
@@ -3244,6 +3246,11 @@ async function zeigeFarbFaelle(){
   var faelle=r[1].data||[], plaene=r[2].data||[];
   var kr=null; try{ kr=await sb.from('farb_kreationen').select('*').order('erstellt_am',{ascending:false}).limit(200); }catch(e){}
   var kreationen=kr&&!kr.error?(kr.data||[]):null;
+  // Digitale Farbkartei (Farblabor Teil 25) – nur wenn die Tabelle da ist
+  var kk=null; try{ kk=await sb.from('farbkartei').select('*').order('erstellt_am',{ascending:false}).limit(200); }catch(e){}
+  var kartei=kk&&!kk.error?(kk.data||[]):null, kFotos={};
+  if(kartei&&kartei.length&&window.Farbkartei){ try{ kFotos=await Farbkartei.fotos(sb,kartei.slice(0,60).map(function(k){return k.id;})); }catch(e){} }
+  FK_FOTOS=kFotos;
   var offen=plaene.filter(function(p){return p.status==='offen';});
   var h='<button class="mb-neu" id="ff-neu-k" style="margin:0 0 14px">+ Neuer Farb-Fall</button><div id="ff-form" hidden></div>';
   if(offen.length){
@@ -3259,6 +3266,13 @@ async function zeigeFarbFaelle(){
     kb.slice(0,10).forEach(function(k){var st=FF_STATUS[k.status]||['',''];
       h+='<div class="tb-e"><div class="tb-k"><span>'+escHtml(ptTag(String(k.erstellt_am).slice(0,10)))+' · <b>'+escHtml(name[k.lehrling_id]||'')+'</b></span><span>'+escHtml(k.farbe)+'</span></div>'+
         '<div class="tb-w">'+escHtml(k.titel)+' · '+escHtml(FK_BOARD[k.board]||k.board)+'</div><div class="tb-d"><b style="color:'+st[1]+'">'+st[0]+'</b>'+(k.rueckmeldung?' – „'+escHtml(k.rueckmeldung)+'“':'')+'</div></div>';});
+  }
+  if(kartei){
+    var kao=kartei.filter(function(k){return k.status==='offen';}), kab=kartei.filter(function(k){return k.status!=='offen';});
+    h+='<div class="lab" style="margin-top:16px">Farbkartei der Lehrlinge'+(kao.length?' – warten auf dich ('+kao.length+')':'')+'</div>';
+    if(!kartei.length) h+='<p class="mb-sub">Noch keine Karteikarten. Die Lehrlinge legen sie im Farblabor unter „25 · Kartei“ an.</p>';
+    kao.forEach(function(k){h+=fzKarte(k,name,kFotos[k.id]||[],true);});
+    kab.slice(0,10).forEach(function(k){h+=fzKarte(k,name,kFotos[k.id]||[],false);});
   }
   h+='<div class="lab" style="margin-top:16px">Alle Fälle</div>';
   if(!faelle.length) h+='<p class="mb-sub">Noch keine Farb-Fälle. Schick deinem Lehrling einen echten Fall aus dem Salon – ohne Namen und ohne Foto der Kundin.</p>';
@@ -3280,12 +3294,46 @@ async function zeigeFarbFaelle(){
     var u=await sb.from('farb_plaene').update({status:st,rueckmeldung:notiz,bewertet_am:new Date().toISOString()}).eq('id',id);
     if(u&&u.error){b.disabled=false;alert('Konnte nicht gespeichert werden: '+u.error.message);return;}
     zeigeFarbFaelle();};});
+  box.querySelectorAll('[data-fzbew]').forEach(function(b){b.onclick=async function(){
+    var id=b.dataset.fzbew, st=b.dataset.st, notiz=(document.getElementById('fz-notiz-'+id).value||'').trim().slice(0,500)||null;
+    b.disabled=true;
+    var u=await sb.from('farbkartei').update({status:st,rueckmeldung:notiz,bewertet_am:new Date().toISOString()}).eq('id',id);
+    if(u&&u.error){b.disabled=false;alert('Konnte nicht gespeichert werden: '+u.error.message);return;}
+    zeigeFarbFaelle();};});
+  box.querySelectorAll('[data-fzfweg]').forEach(function(b){b.onclick=async function(){
+    if(!confirm('Dieses Foto löschen? Zum Beispiel, wenn ein Gesicht zu sehen ist.')) return;
+    var f=null; Object.keys(FK_FOTOS).forEach(function(k){(FK_FOTOS[k]||[]).forEach(function(x){if(x.id===b.dataset.fzfweg) f=x;});});
+    if(!f) return; b.disabled=true;
+    try{ await Farbkartei.loeschen(sb,[f]); }catch(e){ b.disabled=false; alert('Das Foto konnte nicht gelöscht werden.'); return; }
+    zeigeFarbFaelle();};});
   box.querySelectorAll('[data-fkbew]').forEach(function(b){b.onclick=async function(){
     var id=b.dataset.fkbew, st=b.dataset.st, notiz=(document.getElementById('fk-notiz-'+id).value||'').trim().slice(0,500)||null;
     b.disabled=true;
     var u=await sb.from('farb_kreationen').update({status:st,rueckmeldung:notiz,bewertet_am:new Date().toISOString()}).eq('id',id);
     if(u&&u.error){b.disabled=false;alert('Konnte nicht gespeichert werden: '+u.error.message);return;}
     zeigeFarbFaelle();};});
+}
+// Karteikarte der Digitalen Farbkartei (Farblabor Teil 25): Rezeptur und Ergebnis
+// vom Übungskopf, bis zu 2 Fotos (farbkartei.js), Rückmeldung wie bei den Plänen
+var FK_FOTOS={};
+var FZ_TECHNIK={ansatz:'Ansatz',ganzer_kopf:'Ganzer Kopf',straehnen:'Strähnen',toenung:'Tönung'};
+var FZ_KOPF={uebungskopf:'Übungskopf',modell:'Modell (ohne Gesicht)'};
+var FZ_ERG={getroffen:'getroffen',zu_hell:'zu hell',zu_dunkel:'zu dunkel',zu_warm:'zu warm',zu_kuehl:'zu kühl',ungleich:'ungleichmäßig'};
+function fzKarte(k,name,fotos,offen){
+  var id=escHtml(String(k.id)), hex=/^#[0-9A-Fa-f]{6}$/.test(k.farbe_hex||'')?k.farbe_hex:'#ccc', st=FF_STATUS[k.status]||['',''];
+  var rez=[k.farbe,k.farbe_g?k.farbe_g+' g':'',k.oxidant?'Oxidant '+k.oxidant+' %'+(k.oxidant_ml?' · '+k.oxidant_ml+' ml':''):'',k.einwirkzeit?k.einwirkzeit+' Min':''].filter(Boolean).join(' · ');
+  var bilder=(fotos||[]).map(function(f){return '<span style="display:inline-grid;gap:4px;justify-items:center;margin:6px 6px 0 0">'+
+    '<a href="'+escHtml(f.url)+'" target="_blank" rel="noopener"><img src="'+escHtml(f.url)+'" alt="Foto vom Ergebnis" loading="lazy" style="width:56px;height:56px;object-fit:cover;border-radius:8px;border:1px solid #E4DBC5;display:block"></a>'+
+    '<button class="tb-edit" data-fzfweg="'+escHtml(String(f.id))+'">Foto löschen</button></span>';}).join('');
+  return '<div class="tb-e'+(offen?' ff-plan':'')+'"><div class="tb-k"><span>'+escHtml(ptTag(String(k.datum||'').slice(0,10)))+' · <b>'+escHtml(name[k.lehrling_id]||'')+'</b></span><span>'+escHtml(k.farbe)+'</span></div>'+
+    '<div class="tb-w"><span style="display:inline-block;width:14px;height:14px;border-radius:50%;vertical-align:-2px;margin-right:6px;background:'+hex+'"></span>'+escHtml((FZ_TECHNIK[k.technik]||k.technik)+' · '+(FZ_KOPF[k.kopf]||k.kopf))+'</div>'+
+    '<div class="tb-d">Naturhaar Tonhöhe '+escHtml(String(k.ausgang_th))+' · '+escHtml(String(k.weiss))+' % Weiß · Rezeptur: '+escHtml(rez)+'</div>'+
+    '<div class="tb-d">Ergebnis: <b>'+escHtml(FZ_ERG[k.ergebnis]||k.ergebnis)+'</b>'+(k.notiz?' – „'+escHtml(k.notiz)+'“':'')+'</div>'+
+    (bilder?'<div>'+bilder+'</div>':'')+
+    (offen?'<label class="pte-l" for="fz-notiz-'+id+'">Deine Rückmeldung</label><textarea id="fz-notiz-'+id+'" rows="2" maxlength="500" placeholder="z. B. Gut dokumentiert – nächstes Mal die Spitzen kürzer einwirken lassen."></textarea>'+
+      '<div class="ff-bew"><button data-fzbew="'+id+'" data-st="passt" class="g">✓ Passt</button><button data-fzbew="'+id+'" data-st="fast" class="t">~ Fast</button><button data-fzbew="'+id+'" data-st="nochmal" class="n">✗ Nochmal</button></div>'
+     :'<div class="tb-d"><b style="color:'+st[1]+'">'+st[0]+'</b>'+(k.rueckmeldung?' – „'+escHtml(k.rueckmeldung)+'“':'')+'</div>')+
+  '</div>';
 }
 // Farb-Kreation (Moodboard im Farblabor): Board, Farbe, Plan der App und Begründung des Lehrlings
 var FK_BOARD={herbst:'Herbstlaub',karamell:'Karamell & Honig',rose:'Rosé-Gold',winter:'Winter-Eis',schoko:'Schokolade & Espresso',beere:'Kirsche & Beere'};
@@ -4692,6 +4740,11 @@ async function zeigeDetailLehrling(lehrling){
       try{ await PraxisFotos.lehrlingLeeren(sb,lehrling.id); }
       catch(e){ alert('Die Praxis-Fotos konnten nicht gelöscht werden, es wurde nichts gelöscht'+(navigator.onLine===false?' (keine Internetverbindung).':'.')); return; }
     }
+    // Ebenso die Fotos der Farbkartei (supabase/20261214_farbkartei.sql)
+    if(window.Farbkartei){
+      try{ await Farbkartei.lehrlingLeeren(sb,lehrling.id); }
+      catch(e){ alert('Die Fotos der Farbkartei konnten nicht gelöscht werden, es wurde nichts gelöscht'+(navigator.onLine===false?' (keine Internetverbindung).':'.')); return; }
+    }
     // Konto zuerst am Server sperren – das Löschen der Zeile allein beendet die Anmeldung nicht
     try{ await sb.rpc('lehrling_zugang_sperren',{target_user_id: lehrling.user_id, gesperrt: true}); }catch(e){}
     var del=await sb.from('lehrlinge').delete().eq('id',lehrling.id);
@@ -4713,7 +4766,7 @@ async function lehrlingAusscheiden(lehrling,knopf){
     '• Der Name wird zu „Ehemalige:r Lehrling '+new Date().getFullYear()+'“.\n'+
     '• Das Konto wird gelöscht, die Anmeldung geht nicht mehr.\n'+
     '• Notizen, Details und „kontrolliert von“ werden geleert.\n'+
-    '• Die Fotos im Praxis-Tagebuch werden gelöscht.\n'+
+    '• Die Fotos im Praxis-Tagebuch und in der Farbkartei werden gelöscht.\n'+
     '• Quiz-Ergebnisse, Themenstand, Praxisstunden und Prüfgespräch-Ergebnisse bleiben ohne Namen erhalten und zählen im Ausbildungsbericht.\n\n'+
     'Brauchst du einen Praxis-Nachweis mit Namen? Dann vorher unter „Praxis“ → „Auszug & Nachweis“ drucken.\n\n'+
     'Das lässt sich nicht rückgängig machen.')) return;
@@ -4723,6 +4776,10 @@ async function lehrlingAusscheiden(lehrling,knopf){
   if(window.PraxisFotos){
     try{ await PraxisFotos.lehrlingLeeren(sb,lehrling.id); }
     catch(e){ knopf.disabled=false; knopf.textContent='🎓 Ausgeschieden'; alert('Die Praxis-Fotos konnten nicht gelöscht werden, es wurde nichts geändert'+(navigator.onLine===false?' (keine Internetverbindung).':'.')); return; }
+  }
+  if(window.Farbkartei){
+    try{ await Farbkartei.lehrlingLeeren(sb,lehrling.id); }
+    catch(e){ knopf.disabled=false; knopf.textContent='🎓 Ausgeschieden'; alert('Die Fotos der Farbkartei konnten nicht gelöscht werden, es wurde nichts geändert'+(navigator.onLine===false?' (keine Internetverbindung).':'.')); return; }
   }
   var r; try{ r=await sb.rpc('lehrling_ausscheiden',{p_lehrling_id:String(lehrling.id)}); }catch(e){ r={error:e}; }
   if(r.error){
@@ -6375,7 +6432,8 @@ async function claudeAnfrage(system, userText, maxTokens) {
 <script src="woerni-texte-pruefen.js?v=20261126b"></script>
 <script src="woernis-tipps.js?v=20261207a"></script>  <!-- Wörnis Sprüche & Tipps (mit Änderungen der Meisterin aus lerntool_daten) -->
 <script src="woernis-tipps-pruefen.js?v=20261207a"></script>  <!-- Meisterin: Wörnis Sprüche & Tipps bearbeiten -->  <!-- Meisterin: Wörni-Texte prüfen und bearbeiten -->
-<script src="praxis-fotos.js?v=20261116d"></script>  <!-- Fotos im Praxis-Tagebuch (supabase/20261116_praxis_fotos.sql) -->
+<script src="praxis-fotos.js?v=20261116d"></script>
+<script src="farbkartei.js?v=20261214a"></script>  <!-- Fotos der Farbkartei (supabase/20261214_farbkartei.sql) -->  <!-- Fotos im Praxis-Tagebuch (supabase/20261116_praxis_fotos.sql) -->
 <script src="einreichungen.js?v=20261203b"></script>  <!-- Meisterin: Einreichungen & Projekte (supabase/20261122_einreichungen.sql) -->
 <script src="fachbegriffe.js?v=20261203b" data-ziele="#q-txt ; #q-feedback" data-unter="#q-txt" defer></script>  <!-- 📖 Fachbegriffe antippen: Erklärung + Übersetzung -->
 <script src="rechtliches-fuss.js?v=20261203b" defer></script>  <!-- Links: Impressum, Datenschutz, Nutzungsbedingungen -->
