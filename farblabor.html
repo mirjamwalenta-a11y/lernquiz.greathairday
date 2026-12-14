@@ -151,7 +151,7 @@ section.block > header{display:grid;gap:6px}
 .wahl-liste button.wrong{border-color:var(--bad);background:var(--bad-soft);color:var(--bad)}
 
 /* ── Spiel ── */
-#atFall button,#msMenge button,#msWo button,#msVerh button,#msWeiss button,#rpWeiss button,#rpGef button,#sdTechnik button,#sdBreite button,#sdAbstand button,#sdReflex button,#sdAnsatz button,#oxZiel button,#oxHaar button,#oxWahl button,#ozArt button,#ozZeit button{font-family:Poppins,system-ui;font-size:13px}
+#atFall button,#msMenge button,#msWo button,#msVerh button,#msWeiss button,#rpWeiss button,#rpGef button,#sdTechnik button,#sdBreite button,#sdAbstand button,#sdReflex button,#sdAnsatz button,#oxZiel button,#oxHaar button,#oxWahl button,#ozArt button,#ozZeit button,#omLook button,#omRefA button,#omRefM button,#omRefS button{font-family:Poppins,system-ui;font-size:13px}
 .at-zwei{display:grid;grid-template-columns:150px 1fr;gap:12px;align-items:center}
 .at-zwei .fb-bild.gross{width:130px}
 .at-schritte{display:grid;gap:8px}
@@ -329,7 +329,8 @@ body.nur-mischen #mischen{padding-top:8px}
     <a href="#beratung">10 · Beratung</a>
     <a href="#straehnen">11 · Strähnen</a>
     <a href="#oxidant">12 · Oxidant</a>
-    <a href="#quiz">13 · Quiz</a>
+    <a href="#ombre">13 · Ombré</a>
+    <a href="#quiz">14 · Quiz</a>
   </div>
 </nav>
 
@@ -765,10 +766,62 @@ body.nur-mischen #mischen{padding-top:8px}
     <p class="muted rp-hinweis">Lernhilfe. Oxidant, Mischverhältnis und Einwirkzeit immer laut Anleitung der Farblinie, bei Unsicherheit entscheidet die Meisterin.</p>
   </section>
 
-  <!-- ═════════ 13 QUIZ ═════════ -->
-  <section class="block" id="quiz">
+  <!-- ═════════ 13 OMBRÉ-STUDIO ═════════ -->
+  <section class="block" id="ombre">
     <header>
       <span class="tag2">Teil 13</span>
+      <h2>Ombré- &amp; Farbverlauf-Studio</h2>
+      <p class="muted">Gib Ansatz, Mitte und Spitzen je eine Farbnummer. Die Strähne zeigt den Verlauf. Die App warnt bei zu harten Übergängen und plant, was in welcher Zone gemacht wird.</p>
+    </header>
+    <div class="panel">
+      <div class="rp-modus" style="margin:0"><button type="button" id="omFrei" class="an" aria-pressed="true">Frei gestalten</button><button type="button" id="omAuf" aria-pressed="false">Kundinnen-Aufträge</button></div>
+      <div id="omAufBox" hidden style="display:grid;gap:10px">
+        <div class="spiel-kopf">
+          <div class="fortschritt" id="omFort" style="flex:1;min-width:140px" aria-hidden="true"></div>
+          <span class="punkte" id="omPunkte">0 ★</span>
+        </div>
+        <div id="omAufText"></div>
+      </div>
+      <div class="kreis-box">
+        <div id="omStrang" style="width:100%;max-width:170px;margin:0 auto"></div>
+        <div class="at-schritte" id="omZonen"></div>
+      </div>
+      <div class="wahl">
+        <div class="lab">1 · Look als Vorlage</div>
+        <div class="knoepfe" id="omLook"></div>
+        <div class="lab" id="omNaturLab">2 · Naturhaar (Tonhöhe)</div>
+        <div class="knoepfe" id="omNatur"></div>
+        <div class="lab">3 · Ansatz: Tonhöhe und Reflex</div>
+        <div class="knoepfe" id="omThA"></div>
+        <div class="knoepfe" id="omRefA"></div>
+        <div class="lab">4 · Mitte: Tonhöhe und Reflex</div>
+        <div class="knoepfe" id="omThM"></div>
+        <div class="knoepfe" id="omRefM"></div>
+        <div class="lab">5 · Spitzen: Tonhöhe und Reflex</div>
+        <div class="knoepfe" id="omThS"></div>
+        <div class="knoepfe" id="omRefS"></div>
+      </div>
+      <div class="at-schritte" id="omInfo" aria-live="polite"></div>
+      <div class="reihe" style="justify-content:center">
+        <button class="btn" id="omPruefen" hidden>Prüfen ✓</button>
+        <button class="btn" id="omWeiter" hidden>Nächster Auftrag →</button>
+      </div>
+      <div class="meldung" id="omMeldung" hidden></div>
+      <p class="muted punkte-info" id="omSpeicher"></p>
+    </div>
+    <div class="panel">
+      <h3>Plan pro Zone</h3>
+      <div class="at-schritte" id="omPlan"></div>
+      <h3>Ablauf</h3>
+      <div class="at-schritte" id="omAblauf"></div>
+    </div>
+    <p class="muted rp-hinweis">Lernhilfe. Oxidant, Aufheller und Einwirkzeit immer laut Anleitung der Farblinie, bei Unsicherheit entscheidet die Meisterin.</p>
+  </section>
+
+  <!-- ═════════ 14 QUIZ ═════════ -->
+  <section class="block" id="quiz">
+    <header>
+      <span class="tag2">Teil 14</span>
       <h2>Wissens-Check</h2>
       <p class="muted">Antwort antippen, dann sagen, ob du dir sicher bist. Die Erklärung erscheint sofort.</p>
     </header>
@@ -2990,6 +3043,135 @@ function ozZeige(){
   const m=$('#ozMeldung');m.className='meldung '+st.s;m.innerHTML=st.t;
 }
 oxZeige();ozZeige();
+
+// ═════════ Teil 13: Ombré- & Farbverlauf-Studio ═════════
+// Lernmodell: Ansatz, Mitte, Spitzen je eine Farbnummer. Mehr als 3 Stufen Sprung zwischen zwei Zonen = harter Übergang.
+// Aufhellung pro Zone wie in Teil 5/12: 1 Stufe 6 %, 2 Stufen 9 %, 3 Stufen 12 %, 4 Hellerfärbung, darüber Blondierung.
+const OM_ZONE=['Ansatz','Mitte','Spitzen'];
+const OM_REF=[['Natur','0'],['Gold','3'],['Kupfer','4'],['Rot','6'],['Asch','1'],['Irisé','2']];
+const OM_WARM='346', OM_KUEHL='12';
+const OM_LOOK=[
+ {n:'Ombré klassisch',natur:6,z:[[6,'0'],[8,'3'],[10,'3']]},
+ {n:'Sombré',natur:6,z:[[6,'0'],[7,'3'],[8,'3']]},
+ {n:'Kupfer-Ombré',natur:6,z:[[6,'0'],[7,'4'],[8,'4']]},
+ {n:'Kühles Eisblond',natur:6,z:[[6,'0'],[8,'1'],[10,'2']]},
+ {n:'Reverse Ombré',natur:9,z:[[9,'0'],[8,'3'],[7,'3']]}
+];
+const om={natur:6,z:[{th:6,h:'0'},{th:8,h:'3'},{th:10,h:'3'}]};let omModus='frei';
+const omFarbe=z=>nFarbe(z.th,z.h,'');
+const omNr=z=>nrText(z.th,z.h,'');
+const omRefN=h=>(OM_REF.find(r=>r[1]===h)||['Natur'])[0];
+const omZeile=(sym,txt)=>'<div><span class="rp-n'+(sym==='✓'?' gut':'')+'">'+sym+'</span><span>'+txt+'</span></div>';
+function omSpruenge(){return [om.z[1].th-om.z[0].th,om.z[2].th-om.z[1].th];}
+// Was passiert in einer Zone (bezogen auf das Naturhaar)?
+function omZonePlan(i){
+  const z=om.z[i], d=z.th-om.natur, nr='<b>'+omNr(z)+'</b>', p=PIG[z.th-1];
+  if(d<0)return 'Dunkler färben: '+nr+' mit 1,8–3 %.'+(d<=-3&&om.natur>=8?' Mehr als zwei Stufen dunkler auf hellem Haar: vorher <b>vorpigmentieren</b>.':'');
+  if(d===0)return z.h==='0'?'Bleibt <b>natur</b>, hier wird nichts aufgetragen.':'Ton in Ton: '+nr+' mit 1,8–3 %, bringt nur den Reflex.';
+  if(d<=3)return 'Färben '+d+(d===1?' Stufe':' Stufen')+' heller: '+nr+' mit '+['','6 %','9 %','12 %'][d]+'.';
+  if(d===4)return 'Hellerfärbung (High-Lift) mit 12 %, 4 Stufen heller. Mit der Meisterin absprechen.';
+  const kuehl=z.h==='0'||OM_KUEHL.includes(z.h);
+  return 'Blondieren auf Tonhöhe '+z.th+'. Der Untergrund '+'<span class="chip"><i class="punkt" style="background:'+p.uf+'"></i>'+esc(p.u)+'</span>'+' kommt durch, danach tonen'+(kuehl?' mit '+chip(p.g)+' für '+(z.h==='0'?'ein neutrales':'ein kühles')+' Ergebnis':' mit '+nr+', der warme Untergrund darf mitspielen')+'.';
+}
+function omHinweise(){
+  const L=[], a=om.z[0], m=om.z[1], s=om.z[2], [j1,j2]=omSpruenge(), ges=s.th-a.th;
+  if(j1*j2<0)L.push(['!','Die <b>Mitte bricht den Verlauf</b>: Sie sollte zwischen Ansatz und Spitzen liegen.']);
+  else if(ges>0)L.push(['✓',ges<=2?'<b>Sombré</b>: ein sanfter Verlauf mit wenig Kontrast ('+ges+(ges===1?' Stufe':' Stufen')+').':'<b>Ombré</b>: Verlauf von dunkel nach hell, '+ges+' Stufen.']);
+  else if(ges<0)L.push(['i','<b>Reverse Ombré</b>: oben hell, unten dunkler ('+(-ges)+(ges===-1?' Stufe':' Stufen')+').']);
+  else L.push(['i','Alle Zonen sind gleich hell. Das ist noch kein Verlauf.']);
+  [[j1,'Ansatz und Mitte'],[j2,'Mitte und Spitzen']].forEach(([j,wo])=>{if(Math.abs(j)>3)L.push(['!','<b>Zu harter Übergang</b> zwischen '+wo+': '+Math.abs(j)+' Stufen. Bau einen Zwischenton ein, höchstens 3 Stufen pro Übergang.']);});
+  if(a.th>om.natur)L.push(['!','Der <b>Ansatz ist heller als das Naturhaar</b>. In ein paar Wochen sieht man eine harte Linie. Beim Ombré bleibt der Ansatz natur.']);
+  else if(a.th<om.natur||a.h!=='0')L.push(['i','Der Ansatz wird gefärbt. Beim klassischen Ombré bleibt er natur, dann wächst nichts sichtbar heraus.']);
+  [[a,m,'Ansatz und Mitte'],[m,s,'Mitte und Spitzen']].forEach(([x,y,wo])=>{
+    const w=OM_WARM.includes(x.h)&&OM_KUEHL.includes(y.h)||OM_KUEHL.includes(x.h)&&OM_WARM.includes(y.h);
+    if(w)L.push(['!','<b>Warm neben kühl</b> ('+omRefN(x.h)+' und '+omRefN(y.h)+') zwischen '+wo+': Am Übergang wirkt das schnell fahl oder grünlich. Bleib in einer Farbfamilie oder nimm Natur als Brücke.']);});
+  if(s.th-om.natur>=5&&om.natur<=5)L.push(['i','Großer Sprung vom Naturhaar '+om.natur+' auf '+s.th+': Haarzustand prüfen und mit der Meisterin planen, eventuell in zwei Terminen.']);
+  return L;
+}
+function omAblauf(){
+  const hell=om.z.some(z=>z.th>om.natur), dunkel=om.z.some(z=>z.th<om.natur), blond=om.z.some(z=>z.th-om.natur>=5), A=[];
+  A.push('Abteilen wie bei der Balayage: schräge Abteilungen, Passées 0,3–2 cm (Lern-Tool: Strähnentechniken & Balayage).');
+  if(hell||dunkel)A.push('Jede Passée leicht antoupieren, damit der Übergang weich wird. Nur leicht, sonst wird er hart.');
+  A.push('Zuerst die <b>Spitzen</b> auftragen, sie bekommen am meisten Produkt und Zeit.');
+  if(om.z[1].th!==om.natur||om.z[1].h!=='0')A.push('Dann die <b>Mitte</b>: nach oben mit immer weniger Produkt ausstreichen, so verwischt der Übergang.');
+  if(om.z[0].th!==om.natur||om.z[0].h!=='0')A.push('Zuletzt den <b>Ansatz</b>, er braucht wegen der Körperwärme weniger Zeit.');
+  A.push(blond?'Laufend Sichtkontrolle, ausspülen, dann <b>tonen</b> (siehe Plan pro Zone).':'Einwirkzeit laut Gebrauchsanweisung, Sichtkontrolle, ausspülen.');
+  return A;
+}
+function omZeige(){
+  const auf=omModus==='auf';
+  rpKnoepfe('omLook',OM_LOOK.map(l=>l.n),-1,i=>{const L=OM_LOOK[i];if(!auf)om.natur=L.natur;
+    const d=auf?om.natur-L.natur:0;om.z=L.z.map(([th,h])=>({th:Math.max(1,Math.min(10,th+d)),h}));omZeige();});
+  rpKnoepfe('omNatur',PIG.map(p=>p.th),om.natur-1,i=>{if(auf)return;om.natur=i+1;omZeige();},true);
+  $('#omNatur').querySelectorAll('button').forEach(b=>b.disabled=auf);
+  $('#omNaturLab').textContent=auf?'2 · Naturhaar der Kundin (vorgegeben)':'2 · Naturhaar (Tonhöhe)';
+  ['A','M','S'].forEach((k,i)=>{
+    rpKnoepfe('omTh'+k,PIG.map(p=>p.th),om.z[i].th-1,x=>{om.z[i].th=x+1;omZeige();},true);
+    rpKnoepfe('omRef'+k,OM_REF.map(r=>r[0]),OM_REF.findIndex(r=>r[1]===om.z[i].h),x=>{om.z[i].h=OM_REF[x][1];omZeige();});});
+  $('#omStrang').innerHTML=straehneSVG({a:omFarbe(om.z[0]),l:omFarbe(om.z[1]),s:omFarbe(om.z[2]),mitText:true},'om');
+  const [j1,j2]=omSpruenge();
+  $('#omZonen').innerHTML=om.z.map((z,i)=>'<div><i class="punkt" style="background:'+omFarbe(z)+'"></i><span><b>'+OM_ZONE[i]+': '+omNr(z)+'</b><br><small class="muted">'+esc(beschreibung(z.th,z.h,''))+'</small></span></div>').join('')+
+    '<div><span class="rp-n'+(Math.abs(j1)<=3&&Math.abs(j2)<=3?' gut':'')+'">'+(Math.abs(j1)<=3&&Math.abs(j2)<=3?'✓':'!')+'</span><span>Übergänge: '+Math.abs(j1)+' und '+Math.abs(j2)+' Stufen'+'</span></div>';
+  $('#omInfo').innerHTML=omHinweise().map(x=>omZeile(x[0],x[1])).join('');
+  $('#omPlan').innerHTML=om.z.map((z,i)=>omZeile(String(i+1),'<b>'+OM_ZONE[i]+'</b>: '+omZonePlan(i))).join('');
+  $('#omAblauf').innerHTML=omAblauf().map((x,i)=>omZeile(String(i+1),x)).join('');
+}
+// ── Kundinnen-Aufträge ──
+const omMono=r=>{const [j1,j2]=omSpruenge();return r>0?j1>=0&&j2>=0:j1<=0&&j2<=0;};
+const omWeich=()=>omSpruenge().every(j=>Math.abs(j)<=3);
+const omAnsatzNatur=()=>om.z[0].th===om.natur&&om.z[0].h==='0';
+const OM_AUF=[
+ {n:'Emma, 22',w:'Ganz natürlich, als wäre es von der Sonne. Bitte kaum Kontrast.',natur:6,
+  pruef:()=>{const g=om.z[2].th-om.z[0].th;return [!omAnsatzNatur()&&'Der Ansatz bleibt <b>natur</b> (Tonhöhe '+om.natur+', Reflex Natur).',(g<1||g>2||!omMono(1))&&'Kaum Kontrast heißt <b>Sombré</b>: von oben nach unten nur 1 bis 2 Stufen heller.'];},
+  gut:'Ein Sombré: sanft, natürlich und wächst unsichtbar heraus.'},
+ {n:'Laura, 29',w:'Unten richtig hell, aber bitte ohne harte Kante.',natur:5,
+  pruef:()=>[!omAnsatzNatur()&&'Der Ansatz bleibt <b>natur</b>.',om.z[2].th<8&&'„Richtig hell“: die Spitzen mindestens auf <b>Tonhöhe 8</b>.',!omMono(1)&&'Der Verlauf geht von dunkel nach hell, die Mitte liegt dazwischen.',!omWeich()&&'Ohne harte Kante: höchstens <b>3 Stufen</b> pro Übergang, also einen Zwischenton in der Mitte.'],
+  gut:'Klassisches Ombré mit Zwischenton in der Mitte: hell, aber weich.'},
+ {n:'Selin, 34',w:'Warm und kupfrig wie Herbstlaub. Oben soll meine Farbe bleiben.',natur:7,
+  pruef:()=>[!omAnsatzNatur()&&'„Oben meine Farbe“: Der Ansatz bleibt <b>natur</b>.',(om.z[1].h!=='4'||om.z[2].h!=='4')&&'Kupfrig: Mitte und Spitzen bekommen den Reflex <b>Kupfer</b>.',(!omMono(1)||om.z[2].th<om.natur)&&'Der Verlauf soll nach unten heller oder gleich hell werden, nicht dunkler.',!omWeich()&&'Höchstens 3 Stufen pro Übergang.'],
+  gut:'Kupfer-Ombré: Der natürliche Ansatz geht weich in warmes Kupfer über.'},
+ {n:'Frau Weiss, 41',w:'Ich bin hellblond. Für den Herbst hätte ich die Spitzen gern dunkler.',natur:9,
+  pruef:()=>[!omAnsatzNatur()&&'Der Ansatz bleibt <b>natur</b>.',om.z[2].th>om.natur-2&&'Damit man es sieht: die Spitzen mindestens <b>2 Stufen dunkler</b>.',!omMono(-1)&&'Ein Reverse Ombré wird nach unten immer dunkler, die Mitte liegt dazwischen.',!omWeich()&&'Höchstens 3 Stufen pro Übergang.'],
+  gut:'Reverse Ombré: oben ihr Hellblond, nach unten warm und dunkler.'},
+ {n:'Kim, 26',w:'Kühles Eisblond in den Spitzen, bloß keine Gelbtöne.',natur:6,
+  pruef:()=>{const w=OM_WARM.includes(om.z[1].h)||OM_WARM.includes(om.z[2].h);return [!omAnsatzNatur()&&'Der Ansatz bleibt <b>natur</b>.',om.z[2].th<9&&'Eisblond: die Spitzen auf <b>Tonhöhe 9 oder 10</b>.',!OM_KUEHL.includes(om.z[2].h)&&'Kühl: In die Spitzen gehört <b>Asch oder Irisé</b>.',w&&'Kein warmer Reflex in Mitte oder Spitzen, sonst gibt es Gelbtöne oder einen fahlen Übergang.',!omWeich()&&'Höchstens 3 Stufen pro Übergang: Die Mitte braucht einen Zwischenton.'];},
+  gut:'Kühles Ombré: Zwischenton in der Mitte, Eisblond in den Spitzen, getont gegen das Gelb.'}
+];
+let omA=0,omP=0,omFehler=0,omErg=[];
+function omAuftrag(){
+  const a=OM_AUF[omA];omFehler=0;om.natur=a.natur;om.z=[0,0,0].map(()=>({th:a.natur,h:'0'}));
+  $('#omFort').innerHTML=OM_AUF.map((_,i)=>'<span class="'+(i<omA?'ok':i===omA?'jetzt':'')+'"></span>').join('');
+  $('#omPunkte').textContent=omP+' ★';
+  $('#omAufText').innerHTML='<div class="auftrag"><span class="tag2">Auftrag '+(omA+1)+' von '+OM_AUF.length+' · '+esc(a.n)+'</span><div class="bg-zitat">„'+esc(a.w)+'“</div><span class="muted" style="font-size:13px">Ihr Naturhaar: Tonhöhe '+a.natur+' ('+esc(PIG[a.natur-1].n)+'). Gestalte den Verlauf und tippe auf „Prüfen“.</span></div>';
+  $('#omMeldung').hidden=true;$('#omPruefen').hidden=false;$('#omWeiter').hidden=true;
+  omZeige();
+}
+function omModusSetzen(m){
+  omModus=m;const auf=m==='auf';
+  $('#omFrei').className=auf?'':'an';$('#omFrei').setAttribute('aria-pressed',!auf);
+  $('#omAuf').className=auf?'an':'';$('#omAuf').setAttribute('aria-pressed',auf);
+  $('#omAufBox').hidden=!auf;$('#omPruefen').hidden=!auf;$('#omWeiter').hidden=true;$('#omMeldung').hidden=true;
+  if(auf){omA=0;omP=0;omErg=[];$('#omSpeicher').textContent='';omAuftrag();}else omZeige();
+}
+$('#omFrei').onclick=()=>omModusSetzen('frei');
+$('#omAuf').onclick=()=>omModusSetzen('auf');
+$('#omPruefen').onclick=()=>{
+  const a=OM_AUF[omA],f=a.pruef().filter(Boolean),m=$('#omMeldung');m.hidden=false;
+  if(f.length){omFehler++;m.className='meldung schlecht';m.innerHTML='<b>Noch nicht ganz.</b><br>'+f.map(x=>'• '+x).join('<br>');return;}
+  const erst=!omFehler;if(erst)omP++;omErg.push({thema:'Farbenlehre & Coloration',korrekt:erst});
+  $('#omPunkte').textContent=omP+' ★';
+  m.className='meldung gut';m.innerHTML='<b>'+(erst?'★ Perfekt!':'Geschafft!')+'</b> '+esc(a.gut);
+  $('#omPruefen').hidden=true;$('#omWeiter').hidden=false;$('#omWeiter').textContent=omA===OM_AUF.length-1?'Auswertung →':'Nächster Auftrag →';
+};
+$('#omWeiter').onclick=()=>{
+  if($('#omWeiter').textContent.indexOf('Neue')>=0){omModusSetzen('auf');return;}
+  if(omA<OM_AUF.length-1){omA++;omAuftrag();return;}
+  $('#omFort').innerHTML=OM_AUF.map(()=>'<span class="ok"></span>').join('');
+  $('#omAufText').innerHTML='<div class="auftrag"><b>Alle '+OM_AUF.length+' Verläufe gestaltet! 🎉</b><span>'+omP+' von '+OM_AUF.length+' auf Anhieb richtig.</span></div>';
+  $('#omMeldung').hidden=true;$('#omWeiter').textContent='↻ Neue Runde';
+  punkteSpeichern(omErg,'omSpeicher');
+};
+omZeige();
 
 // Farb-Zeiten der Meisterin laden (laut Gebrauchsanweisung) und Anzeigen auffrischen
 function fzAnwenden(){
