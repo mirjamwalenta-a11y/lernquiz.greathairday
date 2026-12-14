@@ -1235,7 +1235,7 @@ body.nur-mischen #mischen{padding-top:8px}
     </div>
     <div class="panel">
       <h3>Preise</h3>
-      <p class="muted" style="font-size:14px">Eingetragen sind <b>Beispielpreise</b>. Frag die Meisterin nach euren echten Einkaufspreisen und trag sie hier ein. Sie werden nur auf diesem Gerät gespeichert.</p>
+      <p class="muted" style="font-size:14px" id="mkPreiseText">Eingetragen sind <b>Beispielpreise</b>. Frag die Meisterin nach euren echten Einkaufspreisen und trag sie hier ein. Sie werden nur auf diesem Gerät gespeichert.</p>
       <div id="mkPreise" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px"></div>
       <div class="reihe" style="justify-content:center"><button class="btn ghost" id="mkPreiseReset">↺ Beispielpreise</button></div>
     </div>
@@ -4568,8 +4568,20 @@ $('#tcNochmal').onclick=()=>tcStart(true);
 // Mengen wie Teil 5: Farbe nach Haarlänge 30–60 g, Oxidant 1 : 1,5; Blondierung laut Hersteller.
 const MK_KEY='farblabor-preise';
 const MK_BEISPIEL={farbe:[60,8.00,'Haarfarbe','Tube mit 60 g'],ox:[1000,7.50,'Oxidant','Flasche mit 1000 ml'],pulver:[500,25.00,'Blondierpulver','Dose mit 500 g'],folie:[100,6.00,'Folien','Packung mit 100 Stück'],handschuhe:[100,9.00,'Handschuhe','Packung mit 100 Paar'],schutz:[1,0.20,'Schutzcreme','eine Anwendung'],kur:[1,1.20,'Pflegekur / saurer Abschluss','eine Anwendung'],shampoo:[1,0.30,'Shampoo','eine Wäsche']};
-let MK_P={};
-function mkPreiseLaden(){MK_P=JSON.parse(JSON.stringify(MK_BEISPIEL));try{const g=JSON.parse(localStorage.getItem(MK_KEY)||'null');if(g)Object.keys(g).forEach(k=>{if(MK_P[k]&&isFinite(g[k])&&g[k]>=0)MK_P[k][1]=+g[k];});}catch(e){}}
+// Preise der Meisterin (Meisterin-Bereich → Materialpreise): lerntool_daten,
+// typ 'farb_einstellung', schluessel 'farb_einstellung|preise'. Lesen nur für
+// angemeldete Konten (RLS), daher nicht im öffentlichen Code. Zuletzt geladene
+// Werte bleiben für offline im Gerät (MK_SALON_KEY).
+const MK_SALON_KEY='ghd-farb-preise';
+let MK_P={}, MK_BASIS={}, MK_SALON=false;
+const mkPruefen=o=>{const z={};Object.keys(MK_BEISPIEL).forEach(k=>{const v=+(o||{})[k];if(isFinite(v)&&v>=0&&v<=1000)z[k]=v;});return z;};
+function mkBasis(salon){
+  MK_BASIS=JSON.parse(JSON.stringify(MK_BEISPIEL));
+  const z=mkPruefen(salon); MK_SALON=Object.keys(z).length>0;
+  Object.keys(z).forEach(k=>MK_BASIS[k][1]=z[k]);
+}
+try{mkBasis(JSON.parse(localStorage.getItem(MK_SALON_KEY)||'null'));}catch(e){mkBasis(null);}
+function mkPreiseLaden(){MK_P=JSON.parse(JSON.stringify(MK_BASIS));try{const g=JSON.parse(localStorage.getItem(MK_KEY)||'null');if(g)Object.keys(g).forEach(k=>{if(MK_P[k]&&isFinite(g[k])&&g[k]>=0)MK_P[k][1]=+g[k];});}catch(e){}}
 const mkEinzel=k=>MK_P[k][1]/MK_P[k][0];
 const mkEuro=v=>v.toLocaleString('de-AT',{style:'currency',currency:'EUR'});
 const MK_ART=['Ansatz färben','Ganzer Kopf färben','Folienssträhnen (Blondierung)'];
@@ -4602,10 +4614,26 @@ $('#mkPreis').oninput=mkZeige;
 function mkPreiseZeige(){
   $('#mkPreise').innerHTML=Object.keys(MK_P).map(k=>'<label class="bg-ein"><span class="bg-frage">'+esc(MK_P[k][2])+': Preis für '+esc(MK_P[k][3])+' (€)</span><input class="bg-feld" style="min-height:0" type="number" inputmode="decimal" min="0" step="0.01" data-k="'+k+'" value="'+MK_P[k][1].toFixed(2)+'" aria-label="Preis in Euro"></label>').join('');
   $('#mkPreise').querySelectorAll('input').forEach(inp=>inp.oninput=()=>{const v=parseFloat(inp.value.replace(',','.'));if(!isFinite(v)||v<0)return;MK_P[inp.dataset.k][1]=v;
-    try{const o={};Object.keys(MK_P).forEach(k=>{if(MK_P[k][1]!==MK_BEISPIEL[k][1])o[k]=MK_P[k][1];});localStorage.setItem(MK_KEY,JSON.stringify(o));}catch(e){}
+    try{const o={};Object.keys(MK_P).forEach(k=>{if(MK_P[k][1]!==MK_BASIS[k][1])o[k]=MK_P[k][1];});localStorage.setItem(MK_KEY,JSON.stringify(o));}catch(e){}
     mkZeige();mkRestZeige();});
 }
 $('#mkPreiseReset').onclick=()=>{try{localStorage.removeItem(MK_KEY);}catch(e){}mkPreiseLaden();mkPreiseZeige();mkZeige();mkRestZeige();};
+function mkPreiseText(){
+  $('#mkPreiseText').innerHTML=MK_SALON?'Eingetragen sind <b>die Preise eurer Meisterin</b>. Zum Ausprobieren kannst du sie hier ändern, das gilt nur auf diesem Gerät.'
+    :'Eingetragen sind <b>Beispielpreise</b>. Frag die Meisterin nach euren echten Einkaufspreisen und trag sie hier ein. Sie werden nur auf diesem Gerät gespeichert.';
+  $('#mkPreiseReset').textContent=MK_SALON?'↺ Preise der Meisterin':'↺ Beispielpreise';
+}
+mkPreiseText();
+(async()=>{try{
+  const c=window.ghdSupabase&&window.ghdSupabase(); if(!c)return;
+  // Ohne Anmeldung liefert RLS eine leere Liste: dann die zuletzt geladenen Preise behalten
+  const se=await c.auth.getSession(); if(!(se&&se.data&&se.data.session))return;
+  const r=await c.from('lerntool_daten').select('wert').eq('typ','farb_einstellung').eq('schluessel','farb_einstellung|preise').limit(1);
+  if(!r||r.error)return;
+  const w=r.data&&r.data[0]?mkPruefen(JSON.parse(r.data[0].wert)):null;
+  try{if(w)localStorage.setItem(MK_SALON_KEY,JSON.stringify(w));else localStorage.removeItem(MK_SALON_KEY);}catch(e){}
+  mkBasis(w);mkPreiseLaden();mkPreiseZeige();mkZeige();mkRestZeige();mkPreiseText();
+}catch(e){}})();
 const MK_REST=[5,10,20,30], MK_WOCHE=[5,10,20,40];
 function mkRestZeige(){
   rpKnoepfe('mkRest',MK_REST.map(g=>g+' g'),MK.rest,i=>{MK.rest=i;mkRestZeige();});

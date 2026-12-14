@@ -495,7 +495,7 @@ div.mb-wb-p{cursor:default}
         <button class="mb-k" data-mb-bereich="s-b-stand"><div class="mb-ic">📈</div><b>Ausbildungsstand</b><small>Kompetenzen, Bedarf &amp; Sollzeiten, Englisch-Verlauf, Probezeit</small></button>
         <button class="mb-k" data-mb-bereich="s-b-praxis"><div class="mb-ic">💆</div><b>Praxis</b><small>Praxis-Check, Praxis-Tagebuch, Heute im Salon anwenden, Lernmodule ansehen</small></button>
         <button class="mb-k" data-mb-bereich="s-b-pruefung"><div class="mb-ic">🎓</div><b>Prüfung</b><small>Basiskompetenzen, Prüfgespräch, LAP-Fragen, Betriebs-Quiz</small></button>
-        <button class="mb-k" data-mb-bereich="s-b-inhalte"><div class="mb-ic">✏️</div><b>Inhalte pflegen</b><small>Fragen, Lernpläne, Lerntipps, Lernfälle, Farb-Fälle, Farb-Zeiten, Farb-Nummern, Wörni-Texte</small></button>
+        <button class="mb-k" data-mb-bereich="s-b-inhalte"><div class="mb-ic">✏️</div><b>Inhalte pflegen</b><small>Fragen, Lernpläne, Lerntipps, Lernfälle, Farb-Fälle, Farb-Zeiten, Farb-Nummern, Materialpreise, Wörni-Texte</small></button>
         <button class="mb-k" data-mb-bereich="s-b-berichte"><div class="mb-ic">📊</div><b>Berichte &amp; Projekte</b><small>Ausbildungsbericht, Einreichungen &amp; Projekte</small></button>
       </div>
       <!-- Selbst ansehen: kleine Zusatzzeile statt eigenem Bereich (seit 2026-12-08) -->
@@ -584,6 +584,7 @@ div.mb-wb-p{cursor:default}
       <button class="mb-k mb-breit" id="btn-mb-ff"><div class="mb-ic">🎨</div><div><b>Farb-Fälle</b><small id="mb-ff-sub">Echte Fälle schicken – der Lehrling plant die Rezeptur</small></div></button>
       <button class="mb-k mb-breit" id="btn-mb-fz"><div class="mb-ic">⏱</div><div><b>Farb-Zeiten</b><small>Einwirkzeiten laut Gebrauchsanweisung – gelten im Farblabor und auf dem Spickzettel</small></div></button>
       <button class="mb-k mb-breit" id="btn-mb-fn"><div class="mb-ic">🔢</div><div><b>Farb-Nummern</b><small>Nummern eurer Farbkarte – daraus macht das Farblabor Beispiele wie „7.21“</small></div></button>
+      <button class="mb-k mb-breit" id="btn-mb-fp"><div class="mb-ic">💶</div><div><b>Materialpreise</b><small>Eure Einkaufspreise – damit rechnen alle angemeldeten Lehrlinge im Materialkosten-Rechner (Farblabor)</small></div></button>
       <a class="mb-k mb-breit" href="https://mirjamwalenta-a11y.github.io/lernquiz.greathairday/spickzettel.html?v=20261208a&amp;von=meisterin"><div class="mb-ic">🖨</div><div><b>Farb-Spickzettel</b><small>Alle Farb-Regeln auf einer A4-Seite zum Aufhängen</small></div></a>
       <button class="mb-k mb-breit" id="btn-mb-wt"><div class="mb-ic">🧩</div><div><b>Wörni-Texte prüfen</b><small>Hilfetexte „Ich steh auf der Leitung“ und Paare aus „Paare finden“ – durchlesen, bearbeiten, löschen, neue anlegen</small></div></button>
       <button class="mb-k mb-breit" id="btn-mb-wtp"><div class="mb-ic">💡</div><div><b>Wörnis Sprüche &amp; Tipps</b><small>„Wörni sagt“ auf der Startseite und Wörnis Tipps in den Lernbereichen – ansehen, bearbeiten, löschen, neue anlegen</small></div></button>
@@ -640,6 +641,16 @@ div.mb-wb-p{cursor:default}
     <h2 class="mb-h">🧩 Wörni-Texte prüfen</h2>
     <p class="mb-sub">Alle Texte, die Wörni den Lehrlingen zeigt: die Hilfe hinter „Ich steh auf der Leitung“ und die Paare aus „Paare finden“. Du kannst jeden Text bearbeiten oder löschen und neue anlegen. Änderungen gelten sofort für alle Lehrlinge; mit „Original wiederherstellen“ machst du sie rückgängig. Das Häkchen „Geprüft“ merkt sich nur dieses Gerät.</p>
     <div id="wt-inhalt"><div class="laden">Wird geladen…</div></div>
+  </div>
+</div>
+
+<div id="s-farb-preise" class="seite">
+  <div style="padding-top:4px">
+    <button class="mb-zurueck" id="btn-fp-back">← Meisterin-Bereich</button>
+    <div class="mb-tag">greathairday · Meisterin</div>
+    <h2 class="mb-h">💶 Materialpreise</h2>
+    <p class="mb-sub">Trag eure Einkaufspreise ein. Damit rechnen alle angemeldeten Lehrlinge im Materialkosten-Rechner (Farblabor, Teil 24). Die Preise stehen nicht im öffentlichen Quelltext der Seite. Ändern kannst nur du.</p>
+    <div id="fp-inhalt"><div class="laden">Wird geladen…</div></div>
   </div>
 </div>
 
@@ -1750,7 +1761,7 @@ function kopfSetzen(id){
   document.getElementById('kopf-sub').textContent=quiz?'Schnell-Check, Lerneinheit oder LAP':'Das digitale Kompetenz- und Prüfungssystem für Lehrlinge im Friseurhandwerk';
   document.body.classList.toggle('ll-aus',!quiz);   // Leiste unten (lern-leiste.js) nur im Quiz-Bereich
   // Meisterin-Startseite und Tagebuch haben einen eigenen Kopf („Hallo Meisterin“)
-  document.querySelector('.kopf').hidden=(id==='s-dashboard'||id.indexOf('s-b-')===0||id==='s-pt-alle'||id==='s-pt-auszug'||id==='s-bericht'||id==='s-rueckmeldungen'||id==='s-einreichungen'||id==='s-farb-faelle'||id==='s-lernfall-refl'||id==='s-praxis-impulse'||id==='s-lernfaelle'||id==='s-farb-zeiten'||id==='s-farb-nummern');
+  document.querySelector('.kopf').hidden=(id==='s-dashboard'||id.indexOf('s-b-')===0||id==='s-pt-alle'||id==='s-pt-auszug'||id==='s-bericht'||id==='s-rueckmeldungen'||id==='s-einreichungen'||id==='s-farb-faelle'||id==='s-lernfall-refl'||id==='s-praxis-impulse'||id==='s-lernfaelle'||id==='s-farb-zeiten'||id==='s-farb-nummern'||id==='s-farb-preise');
 }
 var MB_BEREICH='';   // offener Meisterin-Bereich, damit „Zurück“ dorthin führt
 function zeige(id){
@@ -3204,6 +3215,43 @@ async function zeigeFarbNummern(){
     if(u&&u.error){fe.textContent='Konnte nicht gespeichert werden: '+u.error.message;return;}
     da=true; try{localStorage.setItem('ghd-farb-nummern',wert);}catch(e){}
     fe.style.color='#2F7D55'; fe.textContent='Gespeichert ✓ – gilt ab dem nächsten Öffnen im Farblabor.';
+  };
+}
+
+// ── MATERIALPREISE (Meisterin) ──────────────────────────────────────────────
+// Einkaufspreise für den Materialkosten-Rechner (Farblabor Teil 24), gespeichert
+// in lerntool_daten (typ 'farb_einstellung', schluessel 'farb_einstellung|preise'),
+// gleiche RLS wie die Farb-Zeiten: lesen alle angemeldeten Konten, schreiben nur
+// die Meisterin (lerntool_daten_meisterin). Packungsgrößen wie im Farblabor (MK_BEISPIEL).
+var FP_FELDER=[['farbe','Haarfarbe','Tube mit 60 g'],['ox','Oxidant','Flasche mit 1000 ml'],['pulver','Blondierpulver','Dose mit 500 g'],['folie','Folien','Packung mit 100 Stück'],
+  ['handschuhe','Handschuhe','Packung mit 100 Paar'],['schutz','Schutzcreme','eine Anwendung'],['kur','Pflegekur / saurer Abschluss','eine Anwendung'],['shampoo','Shampoo','eine Wäsche']];
+var FP_STD={farbe:8,ox:7.5,pulver:25,folie:6,handschuhe:9,schutz:0.2,kur:1.2,shampoo:0.3};
+async function zeigeFarbPreise(){
+  if(!ISTMEISTERIN) return;
+  zeige('s-farb-preise');
+  var box=document.getElementById('fp-inhalt'), w=Object.assign({},FP_STD), da=false;
+  try{ var r=await sb.from('lerntool_daten').select('wert').eq('typ','farb_einstellung').eq('schluessel','farb_einstellung|preise').limit(1);
+    if(r&&!r.error&&r.data&&r.data[0]){ da=true; try{Object.assign(w,JSON.parse(r.data[0].wert));}catch(e){} } }catch(e){}
+  box.innerHTML='<div class="tb-e" style="border-left-color:#896C32">'+
+    (da?'':'<div class="tb-d" style="margin-bottom:4px">Noch keine Preise gespeichert – eingetragen sind die Beispielpreise des Farblabors.</div>')+
+    FP_FELDER.map(function(f){
+      return '<label class="fz-zeile" for="fp-'+f[0]+'"><span>'+escHtml(f[1])+': Preis für '+escHtml(f[2])+'</span><span class="fz-wert"><input type="number" id="fp-'+f[0]+'" style="width:96px" min="0" max="1000" step="0.01" inputmode="decimal" value="'+escHtml((+w[f[0]]).toFixed(2))+'"> €</span></label>';
+    }).join('')+
+    '<div id="fp-fehler" class="pte-fehler"></div>'+
+    '<button class="btn btn-g" id="fp-speichern" style="margin-top:10px">Speichern</button><button class="mb-abm" id="fp-std" style="width:100%">Beispielpreise eintragen</button></div>';
+  document.getElementById('fp-std').onclick=function(){FP_FELDER.forEach(function(f){document.getElementById('fp-'+f[0]).value=FP_STD[f[0]].toFixed(2);});};
+  document.getElementById('fp-speichern').onclick=async function(){
+    var fe=document.getElementById('fp-fehler'); fe.style.color=''; fe.textContent=''; var neu={};
+    for(var i=0;i<FP_FELDER.length;i++){var k=FP_FELDER[i][0],v=parseFloat(String(document.getElementById('fp-'+k).value).replace(',','.'));
+      if(!(v>=0&&v<=1000)){fe.textContent='Bitte bei „'+FP_FELDER[i][1]+'“ einen Preis von 0 bis 1000 € eintragen.';return;} neu[k]=Math.round(v*100)/100;}
+    var b=this; b.disabled=true;
+    var wert=JSON.stringify(neu), u;
+    if(da) u=await sb.from('lerntool_daten').update({wert:wert}).eq('typ','farb_einstellung').eq('schluessel','farb_einstellung|preise');
+    else u=await sb.from('lerntool_daten').insert({typ:'farb_einstellung',schluessel:'farb_einstellung|preise',wert:wert});
+    b.disabled=false;
+    if(u&&u.error){fe.textContent='Konnte nicht gespeichert werden: '+u.error.message;return;}
+    da=true;
+    fe.style.color='#2F7D55'; fe.textContent='Gespeichert ✓ – gilt ab dem nächsten Öffnen im Farblabor (für angemeldete Lehrlinge).';
   };
 }
 
@@ -5992,6 +6040,8 @@ window.addEventListener('DOMContentLoaded',function(){
   document.getElementById('btn-er-back').addEventListener('click',async function(){if(await einreichungenVerlassenOk()){ladeDashboard();zeige(MB_BEREICH||'s-dashboard');}});
   document.getElementById('btn-mb-fz').addEventListener('click',zeigeFarbZeiten);
   document.getElementById('btn-mb-fn').addEventListener('click',zeigeFarbNummern);
+  document.getElementById('btn-mb-fp').addEventListener('click',zeigeFarbPreise);
+  document.getElementById('btn-fp-back').addEventListener('click',function(){ladeDashboard();zeige(MB_BEREICH||'s-dashboard');});
   document.getElementById('btn-fn-back').addEventListener('click',function(){ladeDashboard();zeige(MB_BEREICH||'s-dashboard');});
   document.getElementById('btn-mb-wtp').addEventListener('click',function(){if(window.zeigeWoernisTipps)zeigeWoernisTipps();});
   document.getElementById('btn-wtp-back').addEventListener('click',function(){zeige(MB_BEREICH||'s-dashboard');});
