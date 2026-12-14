@@ -151,7 +151,7 @@ section.block > header{display:grid;gap:6px}
 .wahl-liste button.wrong{border-color:var(--bad);background:var(--bad-soft);color:var(--bad)}
 
 /* ── Spiel ── */
-#atFall button,#msMenge button,#msWo button,#msVerh button,#msWeiss button,#rpWeiss button,#rpGef button,#sdTechnik button,#sdBreite button,#sdAbstand button,#sdReflex button,#sdAnsatz button,#oxZiel button,#oxHaar button,#oxWahl button,#ozArt button,#ozZeit button,#omLook button,#omRefA button,#omRefM button,#omRefS button,#mbBoard button,#hsWahl button,#hsDStruktur button,#tbWeiss button,#tbZiel button,#tbHaar button,#tfProdukt button,#kaLies button,#alAmpel button{font-family:Poppins,system-ui;font-size:13px}
+#atFall button,#msMenge button,#msWo button,#msVerh button,#msWeiss button,#rpWeiss button,#rpGef button,#sdTechnik button,#sdBreite button,#sdAbstand button,#sdReflex button,#sdAnsatz button,#oxZiel button,#oxHaar button,#oxWahl button,#ozArt button,#ozZeit button,#omLook button,#omRefA button,#omRefM button,#omRefS button,#mbBoard button,#hsWahl button,#hsDStruktur button,#tbWeiss button,#tbZiel button,#tbHaar button,#tfProdukt button,#kaLies button,#alAmpel button,#feTh button,#feRef button{font-family:Poppins,system-ui;font-size:13px}
 .at-zwei{display:grid;grid-template-columns:150px 1fr;gap:12px;align-items:center}
 .at-zwei .fb-bild.gross{width:130px}
 .at-schritte{display:grid;gap:8px}
@@ -336,7 +336,8 @@ body.nur-mischen #mischen{padding-top:8px}
     <a href="#toenung">17 · Tönung?</a>
     <a href="#farbkarte">18 · Farbkarte</a>
     <a href="#allergie">19 · Allergietest</a>
-    <a href="#quiz">20 · Quiz</a>
+    <a href="#erraten">20 · Erraten</a>
+    <a href="#quiz">21 · Quiz</a>
   </div>
 </nav>
 
@@ -1068,10 +1069,45 @@ body.nur-mischen #mischen{padding-top:8px}
     <p class="muted rp-hinweis">Lernhilfe. Es gelten die Angaben des Herstellers auf der Packung. Im Zweifel wird nicht gefärbt, und die Meisterin entscheidet.</p>
   </section>
 
-  <!-- ═════════ 20 QUIZ ═════════ -->
-  <section class="block" id="quiz">
+  <!-- ═════════ 20 FARBTON ERRATEN ═════════ -->
+  <section class="block" id="erraten">
     <header>
       <span class="tag2">Teil 20</span>
+      <h2>Farbton erraten</h2>
+      <p class="muted">Schau dir die Strähne an und schätze: Welche Tonhöhe, welcher Reflex? So trainierst du dein Auge für die Haaranalyse. Eine Tonhöhe daneben zählt noch als gut geschätzt.</p>
+    </header>
+    <div class="panel">
+      <div class="rp-modus" style="margin:0"><button type="button" id="feHilfe" class="an" aria-pressed="true">Mit Hilfe</button><button type="button" id="feProfi" aria-pressed="false">Profi</button></div>
+      <div class="spiel-kopf">
+        <div class="fortschritt" id="feFort" style="flex:1;min-width:140px" aria-hidden="true"></div>
+        <span class="punkte" id="fePunkte">0 ★</span>
+      </div>
+      <div id="feKopf"></div>
+      <div class="straehnen" id="feBild"></div>
+      <div class="wahl" id="feWahl">
+        <div class="lab">1 · Tonhöhe</div>
+        <div class="knoepfe" id="feTh"></div>
+        <div class="lab">2 · Reflex</div>
+        <div class="knoepfe" id="feRef"></div>
+      </div>
+      <div class="meldung" id="feMeldung" hidden></div>
+      <div class="reihe" style="justify-content:center">
+        <button class="btn" id="fePruefen">Prüfen ✓</button>
+        <button class="btn" id="feWeiter" hidden>Nächste Strähne →</button>
+      </div>
+      <p class="muted punkte-info" id="feSpeicher"></p>
+    </div>
+    <div class="panel">
+      <h3>So schätzt du richtig</h3>
+      <div class="at-schritte" id="feTipps"></div>
+    </div>
+    <p class="muted rp-hinweis">Lernhilfe. Am Bildschirm sehen Farben anders aus als am echten Haar. Im Salon bei Tageslicht und mit der Farbkarte vergleichen.</p>
+  </section>
+
+  <!-- ═════════ 21 QUIZ ═════════ -->
+  <section class="block" id="quiz">
+    <header>
+      <span class="tag2">Teil 21</span>
       <h2>Wissens-Check</h2>
       <p class="muted">Antwort antippen, dann sagen, ob du dir sicher bist. Die Erklärung erscheint sofort.</p>
     </header>
@@ -4014,6 +4050,66 @@ $('#alNotfall').innerHTML=[
  ['i','Ein leichtes Kribbeln kann normal sein. Starkes Brennen, Jucken oder Schmerzen sind es nicht: lieber einmal zu früh ausspülen.']
 ].map(x=>alZeile(x[0],x[1])).join('');
 alRunde(); alSchutzStart();
+
+// ═════════ Teil 20: Farbton erraten ═════════
+// Strähnen aus der Lern-Farbkarte (Teil 18), manchmal intensiv (z. B. 7.44). Tonhöhe ±1 gilt als gut geschätzt.
+const FE_REF=[['','Natur'],['1','Asch'],['2','Irisé'],['3','Gold'],['4','Kupfer'],['5','Mahagoni'],['6','Rot']];
+const FE_TIPP={'':'Natur wirkt neutral, weder deutlich warm noch kühl.','1':'Asch wirkt kühl und gräulich, fast silbrig in hellen Tönen.','2':'Irisé hat einen violetten, rosigen Schimmer.','3':'Gold wirkt gelblich-warm, wie Honig.','4':'Kupfer leuchtet orange.','5':'Mahagoni ist ein dunkles Rotviolett, wie Rotwein.','6':'Rot ist ein klares, leuchtendes Rot ohne Violett.'};
+const FE_RUNDE=8;
+let feProfi=false,feListe=[],feA=0,feP=0,feErg=[],feWahl={th:0,h:null},feFertig=false;
+function feRunde(){
+  const z=mischen(kaZellen().filter(c=>c[0]>=3));
+  feListe=z.slice(0,FE_RUNDE).map(c=>({th:c[0],h:c[1],n:c[1]!==''&&Math.random()<.3?c[1]:''}));
+  feA=0;feP=0;feErg=[];$('#feSpeicher').textContent='';feZeige();
+}
+function feZeige(){
+  const s=feListe[feA];feWahl={th:0,h:null};feFertig=false;
+  $('#feFort').innerHTML=feListe.map((_,i)=>'<span class="'+(i<feA?'ok':i===feA?'jetzt':'')+'"></span>').join('');
+  $('#fePunkte').textContent=feP+' ★';
+  $('#feKopf').innerHTML='<div class="auftrag"><span class="tag2">Strähne '+(feA+1)+' von '+feListe.length+'</span><b>Welche Farbe ist das?</b></div>';
+  $('#feBild').innerHTML='<div>'+straehneSVG({a:nFarbe(s.th,s.h,s.n)},'feo')+'?</div>';
+  $('#feWahl').hidden=false;$('#fePruefen').hidden=false;$('#feWeiter').hidden=true;$('#feMeldung').hidden=true;
+  feKnoepfe();
+}
+function feKnoepfe(){
+  rpKnoepfe('feTh',PIG.map(p=>p.th),feWahl.th-1,i=>{if(feFertig)return;feWahl.th=i+1;feKnoepfe();},!feProfi);
+  rpKnoepfe('feRef',FE_REF.map(x=>x[1]),FE_REF.findIndex(x=>x[0]===feWahl.h),i=>{if(feFertig)return;feWahl.h=FE_REF[i][0];feKnoepfe();});
+  if(!feProfi)$('#feRef').querySelectorAll('button').forEach((b,i)=>{if(FE_REF[i][0]!=='')b.insertAdjacentHTML('afterbegin','<i class="punkt" style="background:'+REF[FE_REF[i][0]].f+'"></i>');});
+}
+$('#fePruefen').onclick=()=>{
+  const s=feListe[feA], m=$('#feMeldung');m.hidden=false;
+  if(!feWahl.th||feWahl.h===null){m.className='meldung info';m.innerHTML='Wähle zuerst eine Tonhöhe und einen Reflex.';return;}
+  feFertig=true;
+  const d=Math.abs(feWahl.th-s.th), refOk=feWahl.h===s.h, perfekt=!d&&refOk, gut=d<=1&&refOk;
+  if(perfekt)feP++;feErg.push({thema:'Farbenlehre & Coloration',korrekt:gut});
+  $('#fePunkte').textContent=feP+' ★';
+  const nr=nrText(s.th,s.h,s.n), tipp=nrText(feWahl.th,feWahl.h,'');
+  $('#feBild').innerHTML='<div>'+straehneSVG({a:nFarbe(s.th,s.h,s.n)},'feo')+'Original<br><b>'+esc(nr)+'</b></div><div>'+straehneSVG({a:nFarbe(feWahl.th,feWahl.h,'')},'fet')+'Dein Tipp<br><b>'+esc(tipp)+'</b></div>';
+  const thTxt=!d?'<b>Tonhöhe: genau!</b>':d===1?'<b>Tonhöhe: gut geschätzt,</b> eine daneben. Es ist '+s.th+' ('+esc(PIG[s.th-1].n)+').':'<b>Tonhöhe: '+d+' daneben.</b> Es ist '+s.th+' ('+esc(PIG[s.th-1].n)+'). '+(feWahl.th>s.th?'Du hast sie heller geschätzt.':'Du hast sie dunkler geschätzt.');
+  const rName=s.h===''?'Natur':REF[s.h].n;
+  const refTxt=refOk?'<b>Reflex: richtig, '+esc(rName)+'.</b>'+(s.n?' Sogar intensiv: '+esc(nr)+'.':''):'<b>Reflex: Es ist '+esc(rName)+', nicht '+esc(feWahl.h===''?'Natur':REF[feWahl.h].n)+'.</b> '+esc(FE_TIPP[s.h]);
+  m.className='meldung '+(gut?'gut':'schlecht');m.innerHTML=(perfekt?'<b>★ Perfekt!</b><br>':'')+thTxt+'<br>'+refTxt;
+  $('#fePruefen').hidden=true;$('#feWeiter').hidden=false;$('#feWeiter').textContent=feA===feListe.length-1?'Auswertung →':'Nächste Strähne →';
+};
+$('#feWeiter').onclick=()=>{
+  if($('#feWeiter').textContent.indexOf('Neue')>=0){feRunde();return;}
+  if(feA<feListe.length-1){feA++;feZeige();return;}
+  const gut=feErg.filter(x=>x.korrekt).length;
+  $('#feFort').innerHTML=feListe.map(()=>'<span class="ok"></span>').join('');
+  $('#feKopf').innerHTML='<div class="auftrag"><b>Runde geschafft! 🎉</b><span>'+feP+' von '+feListe.length+' genau getroffen, '+gut+' gut geschätzt.</span>'+(feProfi?'':'<span class="muted">Bereit für mehr? Probier den Profi-Modus ohne Farbpunkte.</span>')+'</div>';
+  $('#feBild').innerHTML='';$('#feWahl').hidden=true;$('#feMeldung').hidden=true;$('#feWeiter').textContent='↻ Neue Runde';
+  punkteSpeichern(feErg,'feSpeicher');
+};
+function feModus(profi){feProfi=profi;$('#feHilfe').className=profi?'':'an';$('#feProfi').className=profi?'an':'';$('#feHilfe').setAttribute('aria-pressed',!profi);$('#feProfi').setAttribute('aria-pressed',profi);feRunde();}
+$('#feHilfe').onclick=()=>feModus(false);$('#feProfi').onclick=()=>feModus(true);
+$('#feTipps').innerHTML=[
+ ['1','<b>Zuerst die Tonhöhe:</b> Wie hell oder dunkel ist die Strähne? Kneif die Augen leicht zusammen, dann siehst du die Helligkeit besser als die Farbe.'],
+ ['2','<b>Dann der Reflex:</b> Wirkt sie warm (Gold, Kupfer, Rot) oder kühl (Asch, Irisé)? Oder neutral (Natur)?'],
+ ['3','<b>Warm unterscheiden:</b> Gold ist gelblich, Kupfer orange, Rot klar rot, Mahagoni rotviolett.'],
+ ['4','<b>Reflexe täuschen:</b> Ein starker Reflex lässt die Strähne oft dunkler wirken, als sie ist. Kühle Töne wirken matter, warme leuchtender.'],
+ ['i','Im Salon schaust du am Ansatz und in den Längen getrennt, bei Tageslicht, und hältst die Farbkarte direkt ans Haar (Teil 18).']
+].map(x=>kaZeile(x[0],x[1])).join('');
+feRunde();
 
 // Farb-Zeiten der Meisterin laden (laut Gebrauchsanweisung) und Anzeigen auffrischen
 function fzAnwenden(){
