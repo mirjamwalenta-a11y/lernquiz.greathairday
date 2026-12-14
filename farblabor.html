@@ -151,7 +151,7 @@ section.block > header{display:grid;gap:6px}
 .wahl-liste button.wrong{border-color:var(--bad);background:var(--bad-soft);color:var(--bad)}
 
 /* ── Spiel ── */
-#atFall button,#msMenge button,#msWo button,#msVerh button,#msWeiss button,#rpWeiss button,#rpGef button,#sdTechnik button,#sdBreite button,#sdAbstand button,#sdReflex button,#sdAnsatz button,#oxZiel button,#oxHaar button,#oxWahl button,#ozArt button,#ozZeit button,#omLook button,#omRefA button,#omRefM button,#omRefS button,#mbBoard button,#hsWahl button,#hsDStruktur button,#tbWeiss button,#tbZiel button,#tbHaar button,#tfProdukt button,#kaLies button,#alAmpel button,#feTh button,#feRef button,#rrNat button,#rrOx button,#rrMenge button,#mkArt button,#mkMenge button,#mkVerh button,#mkFolien button,#mkExtra button,#mkRest button,#mkProWoche button{font-family:Poppins,system-ui;font-size:13px}
+#atFall button,#msMenge button,#msWo button,#msVerh button,#msWeiss button,#rpWeiss button,#rpGef button,#sdTechnik button,#sdBreite button,#sdAbstand button,#sdReflex button,#sdAnsatz button,#oxZiel button,#oxHaar button,#oxWahl button,#ozArt button,#ozZeit button,#omLook button,#omRefA button,#omRefM button,#omRefS button,#mbBoard button,#hsWahl button,#hsDStruktur button,#tbWeiss button,#tbZiel button,#tbHaar button,#tfProdukt button,#kaLies button,#alAmpel button,#feTh button,#feRef button,#rrNat button,#rrOx button,#rrMenge button,#mkArt button,#fkKopf button,#fkTechnik button,#fkAusgang button,#fkWeiss button,#fkOx button,#fkErgebnis button,#mkMenge button,#mkVerh button,#mkFolien button,#mkExtra button,#mkRest button,#mkProWoche button{font-family:Poppins,system-ui;font-size:13px}
 .at-zwei{display:grid;grid-template-columns:150px 1fr;gap:12px;align-items:center}
 .at-zwei .fb-bild.gross{width:130px}
 .at-schritte{display:grid;gap:8px}
@@ -300,7 +300,8 @@ body.nur-mischen #mischen{padding-top:8px}
 <script src="lib/supabase-2.120.0.js"></script>
 <script src="farb-zeiten.js?v=20261115"></script>
 <script src="farb-nummern.js?v=20261115"></script>  <!-- Farb-Nummern eurer Farbkarte (Meisterin pflegt sie) -->  <!-- Farb-Zeiten laut Gebrauchsanweisung (Meisterin pflegt sie) -->
-<script src="quiz-verlauf.js?v=20261214a"></script>  <!-- Quiz-Ergebnis im Verlauf/Kompetenz des Lehrlings speichern -->
+<script src="quiz-verlauf.js?v=20261214a"></script>
+<script src="farbkartei.js?v=20261214a"></script>  <!-- Fotos der Farbkartei (supabase/20261214_farbkartei.sql) -->  <!-- Quiz-Ergebnis im Verlauf/Kompetenz des Lehrlings speichern -->
 <script src="https://mirjamwalenta-a11y.github.io/abwesenheiten-ghd/ghd-offline.js" data-schluessel="en_meisterin,m_eingeloggt"></script>  <!-- offline nutzbar: Service Worker, gemerkte Daten, Nachsync -->
 </head>
 <body>
@@ -341,7 +342,8 @@ body.nur-mischen #mischen{padding-top:8px}
     <a href="#fallakte">22 · Fallakte</a>
     <a href="#challenge">23 · Challenge</a>
     <a href="#kosten">24 · Kosten</a>
-    <a href="#quiz">25 · Quiz</a>
+    <a href="#kartei">25 · Kartei</a>
+    <a href="#quiz">26 · Quiz</a>
   </div>
 </nav>
 
@@ -1255,10 +1257,65 @@ body.nur-mischen #mischen{padding-top:8px}
     <p class="muted rp-hinweis">Lernhilfe mit Beispielpreisen. Echte Preise und Mengen legt die Meisterin fest, die Farbmenge richtet sich nach Haarlänge und Haarmenge (Teil 5).</p>
   </section>
 
-  <!-- ═════════ 25 QUIZ ═════════ -->
-  <section class="block" id="quiz">
+  <!-- ═════════ 25 FARBKARTEI ═════════ -->
+  <section class="block" id="kartei">
     <header>
       <span class="tag2">Teil 25</span>
+      <h2>Digitale Farbkartei</h2>
+      <p class="muted">Halte fest, was du am Übungskopf gefärbt hast: Rezeptur, Ergebnis und Foto. So übst du, eine Kundenkartei zu führen, und die Meisterin gibt dir Rückmeldung zu jeder Karte.</p>
+    </header>
+    <div class="panel">
+      <h3>Was gehört auf eine Karteikarte?</h3>
+      <div class="at-schritte" id="fkWas"></div>
+    </div>
+    <div class="panel nur-lern">
+      <h3 id="fkFormTitel">Neue Karteikarte</h3>
+      <label class="bg-ein"><span class="bg-frage">Datum</span><input class="bg-feld" style="min-height:0" id="fkDatum" type="date"></label>
+      <div class="wahl">
+        <div class="lab">1 · Wer wurde gefärbt?</div>
+        <div class="knoepfe" id="fkKopf"></div>
+        <div class="lab">2 · Technik</div>
+        <div class="knoepfe" id="fkTechnik"></div>
+        <div class="lab">3 · Naturhaar (Tonhöhe)</div>
+        <div class="knoepfe" id="fkAusgang"></div>
+        <div class="lab">4 · Weißanteil</div>
+        <div class="knoepfe" id="fkWeiss"></div>
+        <div class="lab">5 · Farbe (Farbnummer)</div>
+      </div>
+      <div class="wahl" id="fkFarbe"></div>
+      <div class="at-schritte" id="fkFarbeZeige"></div>
+      <div class="wahl">
+        <div class="lab">6 · Oxidant</div>
+        <div class="knoepfe" id="fkOx"></div>
+      </div>
+      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px">
+        <label class="bg-ein"><span class="bg-frage">Farbe (g)</span><input class="bg-feld" style="min-height:0" id="fkGramm" type="number" inputmode="numeric" min="1" max="300" step="1" placeholder="z. B. 40"></label>
+        <label class="bg-ein"><span class="bg-frage">Oxidant (ml)</span><input class="bg-feld" style="min-height:0" id="fkMl" type="number" inputmode="numeric" min="1" max="600" step="1" placeholder="z. B. 60"></label>
+        <label class="bg-ein"><span class="bg-frage">Einwirkzeit (Min)</span><input class="bg-feld" style="min-height:0" id="fkZeit" type="number" inputmode="numeric" min="1" max="90" step="1" placeholder="z. B. 30"></label>
+      </div>
+      <div class="wahl">
+        <div class="lab">7 · Ergebnis</div>
+        <div class="knoepfe" id="fkErgebnis"></div>
+      </div>
+      <label class="bg-ein"><span class="bg-frage">Notiz: Was ist dir aufgefallen?</span><textarea class="bg-feld" id="fkNotiz" maxlength="400" placeholder="z. B. Ansatz gut gedeckt, Spitzen etwas dunkler geworden. Keine Namen eintragen."></textarea></label>
+      <label class="bg-ein"><span class="bg-frage">Fotos vom Ergebnis (bis zu 2, freiwillig)</span><input class="bg-feld" style="min-height:0" id="fkFotos" type="file" accept="image/*" multiple></label>
+      <div class="bg-check" id="fkEinvBox" hidden><label><input type="checkbox" id="fkEinv"> Das Modell ist einverstanden, und auf dem Foto ist kein Gesicht zu sehen.</label></div>
+      <div class="reihe" id="fkFotoAlt"></div>
+      <div class="reihe" style="justify-content:center"><button class="btn" id="fkSpeichern">Karteikarte speichern</button><button class="btn ghost" id="fkAbbrechen" hidden>Abbrechen</button></div>
+      <p class="muted punkte-info" id="fkStatus"></p>
+    </div>
+    <div class="panel nur-lern">
+      <h3>Meine Karteikarten</h3>
+      <div class="meldung info" id="fkAuswertung" hidden></div>
+      <div id="fkListe" style="display:grid;gap:12px"><p class="muted" style="font-size:13px">Noch keine.</p></div>
+    </div>
+    <p class="muted rp-hinweis">Lernhilfe. Nur Übungsköpfe oder Modelle ohne Gesicht fotografieren und keine Namen eintragen. Im Salon gelten die Angaben des Farbherstellers, bei Unsicherheit entscheidet die Meisterin.</p>
+  </section>
+
+  <!-- ═════════ 26 QUIZ ═════════ -->
+  <section class="block" id="quiz">
+    <header>
+      <span class="tag2">Teil 26</span>
       <h2>Wissens-Check</h2>
       <p class="muted">Antwort antippen, dann sagen, ob du dir sicher bist. Die Erklärung erscheint sofort.</p>
     </header>
@@ -4571,6 +4628,154 @@ $('#mkWarum').innerHTML=[
  ['i','Darum zählt jedes Gramm: Was an Material verschwendet wird, fehlt dem Salon, auch wenn es pro Färbung wenig wirkt.']
 ].map(x=>kaZeile(x[0],x[1])).join('');
 mkPreiseLaden();mkPreiseZeige();mkZeige();mkRestZeige();
+
+// ═════════ Teil 25: Digitale Farbkartei ═════════
+// Lehrling dokumentiert Färbungen an Übungsköpfen. Speichern in public.farbkartei
+// und public.farbkartei_fotos (supabase/20261214_farbkartei.sql, Fotos über
+// farbkartei.js). Lehrling sieht nur eigene Karten und ändert sie nur, bis die
+// Meisterin bewertet hat; Status und Rückmeldung setzt nur die Meisterin (RLS).
+const FK_KOPF=[['uebungskopf','Übungskopf'],['modell','Modell (ohne Gesicht)']];
+const FK_TECHNIK=[['ansatz','Ansatz'],['ganzer_kopf','Ganzer Kopf'],['straehnen','Strähnen'],['toenung','Tönung']];
+const FK_WEISS=[0,25,50,75,100];
+const FK_OX=['1,9','3','6','9','12'];
+const FK_ERG=[['getroffen','✓ Getroffen'],['zu_hell','Zu hell'],['zu_dunkel','Zu dunkel'],['zu_warm','Zu warm'],['zu_kuehl','Zu kühl'],['ungleich','Ungleichmäßig']];
+const FK_TIPP={
+  getroffen:'Rezeptur merken: Beim nächsten Termin kannst du sie wieder nehmen.',
+  zu_hell:'Nächstes Mal eher eine Tonhöhe dunkler wählen. Bei viel Weiß Naturton dazu und die volle Einwirkzeit abwarten.',
+  zu_dunkel:'Nächstes Mal eher eine Tonhöhe heller wählen. Poröse Längen und Spitzen nehmen Farbe stärker an, dort kürzer einwirken lassen.',
+  zu_warm:'Der warme Untergrund kommt durch. Ein kühler Reflex (Asch oder Irisé) gleicht ihn aus.',
+  zu_kuehl:'Ein warmer Reflex (Gold oder Kupfer) oder mehr Naturton macht das Ergebnis wärmer.',
+  ungleich:'Dünne Passées abteilen und gleichmäßig sättigen. Ansatz und Längen getrennt planen.'
+};
+const FK_STATUS={offen:['wartet auf Rückmeldung','i'],passt:['✓ passt','✓'],fast:['~ fast','i'],nochmal:['✗ nochmal','!']};
+const fkZeile=(sym,txt)=>'<div><span class="rp-n'+(sym==='✓'?' gut':'')+'">'+sym+'</span><span>'+txt+'</span></div>';
+const fkHeute=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');};
+const fkDatumText=t=>{const m=/^(\d{4})-(\d\d)-(\d\d)/.exec(t||'');return m?+m[3]+'.'+ +m[2]+'.'+m[1]:'';};
+const fkName=(liste,k)=>(liste.find(x=>x[0]===k)||[k,k])[1];
+const FKS={id:null,kopf:0,technik:0,ausgang:6,weiss:0,ox:1,erg:0,w:{th:7,h:'',n:''},alt:[],karten:[],fotos:{},L:null};
+$('#fkWas').innerHTML=[
+  ['1','<b>Datum</b> und <b>wer</b> gefärbt wurde: Übungskopf oder Modell. Im Salon stehen hier Name und Telefonnummer der Kundin, in der Übung nie.'],
+  ['2','<b>Ausgangslage:</b> Naturhaar-Tonhöhe und Weißanteil.'],
+  ['3','<b>Rezeptur:</b> Farbnummer, Gramm, Oxidant in Prozent und Milliliter, Einwirkzeit.'],
+  ['4','<b>Ergebnis:</b> Getroffen oder nicht? Was würdest du beim nächsten Mal anders machen?'],
+  ['i','So kann jede Kollegin beim nächsten Termin dieselbe Farbe wieder anmischen. Die Kundenkartei ist das Gedächtnis des Salons.']
+].map(x=>fkZeile(x[0],x[1])).join('');
+function fkFormZeige(){
+  rpKnoepfe('fkKopf',FK_KOPF.map(x=>x[1]),FKS.kopf,i=>{FKS.kopf=i;fkFormZeige();});
+  rpKnoepfe('fkTechnik',FK_TECHNIK.map(x=>x[1]),FKS.technik,i=>{FKS.technik=i;fkFormZeige();});
+  rpKnoepfe('fkAusgang',PIG.map(p=>p.th),FKS.ausgang-1,i=>{FKS.ausgang=i+1;fkFormZeige();},true);
+  rpKnoepfe('fkWeiss',FK_WEISS.map(x=>x+' %'),FKS.weiss,i=>{FKS.weiss=i;fkFormZeige();});
+  rpKnoepfe('fkOx',FK_OX.map(x=>x+' %'),FKS.ox,i=>{FKS.ox=i;fkFormZeige();});
+  rpKnoepfe('fkErgebnis',FK_ERG.map(x=>x[1]),FKS.erg,i=>{FKS.erg=i;fkFormZeige();});
+  fkFarbeZeige();
+  $('#fkEinvBox').hidden=FK_KOPF[FKS.kopf][0]!=='modell';
+  $('#fkFormTitel').textContent=FKS.id?'Karteikarte ändern':'Neue Karteikarte';
+  $('#fkAbbrechen').hidden=!FKS.id;
+  $('#fkSpeichern').textContent=FKS.id?'Änderung speichern':'Karteikarte speichern';
+  $('#fkFotoAlt').innerHTML=FKS.alt.map(f=>'<span style="display:grid;gap:4px;justify-items:center"><a href="'+esc(f.url)+'" target="_blank" rel="noopener"><img src="'+esc(f.url)+'" alt="Foto vom Ergebnis" style="width:72px;height:72px;object-fit:cover;border-radius:8px;border:1px solid var(--line);display:block"></a><button type="button" class="btn ghost" data-fkfweg="'+esc(f.id)+'">Entfernen</button></span>').join('');
+  $('#fkFotoAlt').querySelectorAll('[data-fkfweg]').forEach(b=>b.onclick=async()=>{
+    const f=FKS.alt.find(x=>x.id===b.dataset.fkfweg); if(!f||!FKS.L)return;
+    if(!confirm('Dieses Foto löschen?'))return;
+    b.disabled=true;
+    try{await Farbkartei.loeschen(FKS.L.c,[f]);}catch(e){b.disabled=false;$('#fkStatus').textContent='Foto konnte nicht gelöscht werden.';return;}
+    FKS.alt=FKS.alt.filter(x=>x.id!==f.id);fkFormZeige();fkListeLaden();
+  });
+}
+function fkFarbeZeige(){const w=FKS.w;
+  $('#fkFarbeZeige').innerHTML='<div><i class="punkt" style="background:'+nFarbe(w.th,w.h,w.n)+'"></i><span><b>'+esc(nrText(w.th,w.h,w.n))+'</b> · '+esc(beschreibung(w.th,w.h,w.n))+'</span></div>';}
+bauer($('#fkFarbe'),FKS.w,fkFarbeZeige);
+function fkLeeren(){
+  Object.assign(FKS,{id:null,kopf:0,technik:0,ausgang:6,weiss:0,ox:1,erg:0,alt:[]});Object.assign(FKS.w,{th:7,h:'',n:''});
+  $('#fkDatum').value=fkHeute();['#fkGramm','#fkMl','#fkZeit','#fkNotiz','#fkFotos'].forEach(s=>$(s).value='');$('#fkEinv').checked=false;
+  bauer($('#fkFarbe'),FKS.w,fkFarbeZeige);fkFormZeige();
+}
+function fkLaden(k){
+  const nr=/^(\d{1,2})(?:\.(\d)(\d)?)?$/.exec(k.farbe||'')||[];
+  Object.assign(FKS,{id:k.id,kopf:Math.max(0,FK_KOPF.findIndex(x=>x[0]===k.kopf)),technik:Math.max(0,FK_TECHNIK.findIndex(x=>x[0]===k.technik)),
+    ausgang:k.ausgang_th||6,weiss:Math.max(0,FK_WEISS.indexOf(k.weiss)),ox:k.oxidant?Math.max(0,FK_OX.indexOf(k.oxidant)):1,erg:Math.max(0,FK_ERG.findIndex(x=>x[0]===k.ergebnis)),
+    alt:(FKS.fotos[k.id]||[]).slice()});
+  Object.assign(FKS.w,{th:Math.min(10,Math.max(1,+nr[1]||7)),h:nr[2]||'',n:nr[3]||''});
+  $('#fkDatum').value=k.datum||fkHeute();$('#fkGramm').value=k.farbe_g||'';$('#fkMl').value=k.oxidant_ml||'';$('#fkZeit').value=k.einwirkzeit||'';$('#fkNotiz').value=k.notiz||'';$('#fkFotos').value='';
+  $('#fkEinv').checked=false;
+  bauer($('#fkFarbe'),FKS.w,fkFarbeZeige);fkFormZeige();
+  $('#fkStatus').textContent='';$('#fkFormTitel').scrollIntoView({behavior:'smooth',block:'start'});
+}
+const fkZahl=(sel,min,max)=>{const v=$(sel).value.trim();if(v==='')return null;const n=Math.round(+v);return n>=min&&n<=max?n:NaN;};
+function fkKarteHTML(k){
+  const st=FK_STATUS[k.status]||FK_STATUS.offen, offen=k.status==='offen'&&!k.bewertet_am, fotos=FKS.fotos[k.id]||[];
+  const rez=[esc(k.farbe),k.farbe_g?k.farbe_g+' g':'',k.oxidant?'Oxidant '+esc(k.oxidant)+' %'+(k.oxidant_ml?' · '+k.oxidant_ml+' ml':''):'',k.einwirkzeit?k.einwirkzeit+' Min':''].filter(Boolean).join(' · ');
+  const L=[
+    ['i','<b>Ausgang:</b> Naturhaar Tonhöhe '+k.ausgang_th+' · '+k.weiss+' % Weiß'],
+    ['i','<b>Rezeptur:</b> '+rez],
+    [k.ergebnis==='getroffen'?'✓':'!','<b>Ergebnis: '+esc(fkName(FK_ERG,k.ergebnis).replace('✓ ',''))+'.</b> '+esc(FK_TIPP[k.ergebnis]||'')]
+  ];
+  if(k.notiz)L.push(['i','<b>Deine Notiz:</b> „'+esc(k.notiz)+'“']);
+  L.push([st[1],'<b>Meisterin:</b> '+esc(st[0])+(k.rueckmeldung?' – „'+esc(k.rueckmeldung)+'“':'')]);
+  return '<div class="panel" style="padding:12px;display:grid;gap:8px">'+
+    '<div style="display:flex;gap:10px;align-items:center"><i class="punkt" style="background:'+esc(/^#[0-9A-Fa-f]{6}$/.test(k.farbe_hex||'')?k.farbe_hex:'#ccc')+'"></i><span><b>'+esc(k.farbe)+'</b> · '+esc(fkDatumText(k.datum))+' · '+esc(fkName(FK_TECHNIK,k.technik))+' · '+esc(fkName(FK_KOPF,k.kopf))+'</span></div>'+
+    '<div class="at-schritte">'+L.map(x=>fkZeile(x[0],x[1])).join('')+'</div>'+
+    (fotos.length?'<div class="reihe">'+fotos.map(f=>'<a href="'+esc(f.url)+'" target="_blank" rel="noopener"><img src="'+esc(f.url)+'" alt="Foto vom Ergebnis" loading="lazy" style="width:72px;height:72px;object-fit:cover;border-radius:8px;border:1px solid var(--line);display:block"></a>').join('')+'</div>':'')+
+    (offen?'<div class="reihe"><button type="button" class="btn ghost" data-fkedit="'+esc(k.id)+'">Ändern</button><button type="button" class="btn ghost" data-fkweg="'+esc(k.id)+'">Löschen</button></div>':'')+
+  '</div>';
+}
+async function fkListeLaden(){
+  let L; try{L=await mbLehrling();}catch(e){L=null;}
+  FKS.L=L;
+  if(!L){$('#fkListe').innerHTML='<p class="muted" style="font-size:13px">Melde dich im Lernquiz als Lehrling an, dann siehst du hier deine Karteikarten.</p>';$('#fkAuswertung').hidden=true;return;}
+  const r=await L.c.from('farbkartei').select('*').eq('lehrling_id',L.id).order('datum',{ascending:false}).order('erstellt_am',{ascending:false}).limit(100);
+  if(r.error){$('#fkListe').innerHTML='<p class="muted" style="font-size:13px">Die Farbkartei ist noch nicht freigeschaltet.</p>';return;}
+  FKS.karten=r.data||[];
+  try{FKS.fotos=window.Farbkartei?await Farbkartei.fotos(L.c,FKS.karten.map(k=>k.id)):{};}catch(e){FKS.fotos={};}
+  const d=FKS.karten, g=d.filter(k=>k.ergebnis==='getroffen').length, a=$('#fkAuswertung');
+  a.hidden=!d.length;
+  if(d.length){const oft=FK_ERG.slice(1).map(e=>[e[1],d.filter(k=>k.ergebnis===e[0]).length]).filter(x=>x[1]).sort((x,y)=>y[1]-x[1])[0];
+    a.innerHTML='<b>'+d.length+(d.length===1?' Karte':' Karten')+', davon '+g+' getroffen.</b>'+(oft?' Am häufigsten: '+esc(oft[0].toLowerCase())+' ('+oft[1]+'×). Sprich mit der Meisterin darüber.':' Weiter so!');}
+  $('#fkListe').innerHTML=d.length?d.map(fkKarteHTML).join(''):'<p class="muted" style="font-size:13px">Noch keine.</p>';
+  $('#fkListe').querySelectorAll('[data-fkedit]').forEach(b=>b.onclick=()=>{const k=FKS.karten.find(x=>String(x.id)===b.dataset.fkedit);if(k)fkLaden(k);});
+  $('#fkListe').querySelectorAll('[data-fkweg]').forEach(b=>b.onclick=async()=>{
+    if(!confirm('Diese Karteikarte mit ihren Fotos löschen?'))return;
+    b.disabled=true;
+    try{if(window.Farbkartei)await Farbkartei.karteLeeren(L.c,b.dataset.fkweg);}catch(e){b.disabled=false;alert('Die Fotos konnten nicht gelöscht werden, die Karte bleibt.');return;}
+    const u=await L.c.from('farbkartei').delete().eq('id',b.dataset.fkweg).select('id');
+    if(u.error||!(u.data||[]).length){b.disabled=false;alert('Die Karte konnte nicht gelöscht werden. Hat die Meisterin sie schon bewertet?');}
+    if(FKS.id===b.dataset.fkweg)fkLeeren();
+    fkListeLaden();
+  });
+}
+$('#fkAbbrechen').onclick=()=>{fkLeeren();$('#fkStatus').textContent='';};
+$('#fkSpeichern').onclick=async()=>{
+  const el=$('#fkStatus'); el.style.color='';
+  const datum=$('#fkDatum').value, g=fkZahl('#fkGramm',1,300), ml=fkZahl('#fkMl',1,600), zeit=fkZahl('#fkZeit',1,90);
+  const notiz=$('#fkNotiz').value.trim(), dateien=[...($('#fkFotos').files||[])], modell=FK_KOPF[FKS.kopf][0]==='modell';
+  if(!/^\d{4}-\d\d-\d\d$/.test(datum)||datum>fkHeute()){el.textContent='Bitte ein gültiges Datum wählen (nicht in der Zukunft).';return;}
+  if(Number.isNaN(g)){el.textContent='Farbe: bitte eine Grammzahl von 1 bis 300 eintragen.';return;}
+  if(Number.isNaN(ml)){el.textContent='Oxidant: bitte Milliliter von 1 bis 600 eintragen.';return;}
+  if(Number.isNaN(zeit)){el.textContent='Einwirkzeit: bitte Minuten von 1 bis 90 eintragen.';return;}
+  if(dateien.length+FKS.alt.length>2){el.textContent='Höchstens 2 Fotos pro Karte.';return;}
+  if(dateien.some(f=>!/^image\//.test(f.type||''))){el.textContent='Bitte nur Fotos auswählen.';return;}
+  if(dateien.length&&modell&&!$('#fkEinv').checked){el.textContent='Bitte bestätige: Das Modell ist einverstanden und auf dem Foto ist kein Gesicht.';return;}
+  let L; try{L=await mbLehrling();}catch(e){L=null;}
+  if(!L){el.textContent='Zum Speichern bitte im Lernquiz als Lehrling anmelden.';return;}
+  const w=FKS.w, b=$('#fkSpeichern'); b.disabled=true; el.textContent='Wird gespeichert …';
+  const zeile={datum,kopf:FK_KOPF[FKS.kopf][0],technik:FK_TECHNIK[FKS.technik][0],ausgang_th:FKS.ausgang,weiss:FK_WEISS[FKS.weiss],
+    farbe:nrText(w.th,w.h,w.n),farbe_hex:nFarbe(w.th,w.h,w.n),farbe_g:g,oxidant:FK_OX[FKS.ox],oxidant_ml:ml,einwirkzeit:zeit,
+    ergebnis:FK_ERG[FKS.erg][0],notiz:notiz?notiz.slice(0,400):null};
+  const r=FKS.id?await L.c.from('farbkartei').update(zeile).eq('id',FKS.id).select('id')
+                :await L.c.from('farbkartei').insert(Object.assign({lehrling_id:L.id},zeile)).select('id');
+  if(r.error||!(r.data||[]).length){b.disabled=false;
+    el.textContent=r.error&&/farbkartei|relation|schema cache/.test(r.error.message||'')?'Die Farbkartei ist noch nicht freigeschaltet.':
+      r.error?'Konnte nicht gespeichert werden: '+r.error.message:'Konnte nicht gespeichert werden. Hat die Meisterin die Karte schon bewertet?';return;}
+  const id=r.data[0].id; let fehler=0;
+  for(const f of dateien){
+    try{await Farbkartei.hochladen(L.c,{lehrlingId:L.id,karteId:id,datei:f,motiv:modell?'modell_ohne_gesicht':'uebungskopf',einverstaendnis:modell&&$('#fkEinv').checked});}
+    catch(e){fehler++;}
+  }
+  b.disabled=false; fkLeeren();
+  el.style.color=fehler?'':'#2F7D55';
+  el.textContent=fehler?'Karte gespeichert, aber '+(fehler===1?'ein Foto konnte':fehler+' Fotos konnten')+' nicht hochgeladen werden.':'✓ Gespeichert! Die Meisterin gibt dir Rückmeldung.';
+  fkListeLaden();
+};
+fkLeeren(); fkListeLaden();
 
 // Farb-Zeiten der Meisterin laden (laut Gebrauchsanweisung) und Anzeigen auffrischen
 function fzAnwenden(){
