@@ -26,7 +26,10 @@
 // Entwürfe nennen nur, was die App kann, Belege kommen in [Platzhalter].
 // Dazu Hilfen (Als Nächstes, Hinweise Satz für Satz, Beispiele, geführter
 // Modus), ein Bewertungsbogen je Jury, Bewertung nach der Probe und auf
-// Knopfdruck ein „Jury-Blick“ der KI.
+// Knopfdruck ein „Jury-Blick“ der KI. Dessen Vorschlag zur schwächsten Stelle
+// lässt sich auf Knopfdruck (mit Rückfrage, rückgängig machbar) in den Pitch
+// übernehmen; das Video-Drehbuch zeigt, wo die Stelle liegt und was vor dem
+// Dreh noch offen ist (Bild, Platzhalter, Zahl ohne Beleg).
 //
 // Reiter „Kurzbeschreibung“ (supabase/20261130_einreichungen_kurz.sql, Spalte
 // kurz): eine Seite über das Angebot für vier Empfänger – WKO-Lehrlingsförderung,
@@ -1203,10 +1206,96 @@
       '<div class="tb-k" style="margin-bottom:6px"><span>Einschätzung vom ' + esc(datumDE(j.datum)) + '</span><span style="color:' + (GESAMT_FARBE[j.gesamt] || 'inherit') + ';font-weight:600">' + esc(j.gesamt) + '</span></div>' +
       j.kriterien.map(function (k) { return '<div class="tb-d" style="margin-top:4px"><b>' + esc(k.name) + '</b> <span style="color:' + [STUFE.allgemein[2], STUFE.allgemein[2], STUFE.teilweise[2], STUFE.klar[2]][k.punkte] + '">' + punkteText(k.punkte) + '</span> ' + esc(k.begruendung) + '</div>'; }).join('') +
       (j.staerke ? '<div class="tb-d" style="margin-top:8px"><b>Stärke:</b> ' + esc(j.staerke) + '</div>' : '') +
-      (j.schwach ? '<div class="tb-mnotiz" style="margin-top:8px"><b>Schwächste Stelle:</b> „' + esc(j.schwach.zitat) + '“<br>' + esc(j.schwach.warum) + '<br><b>Vorschlag:</b> ' + esc(j.schwach.vorschlag) + '</div>' : '') +
+      (j.schwach ? '<div class="tb-mnotiz" style="margin-top:8px"><b>Schwächste Stelle:</b> „' + esc(j.schwach.zitat) + '“<br>' + esc(j.schwach.warum) + '<br><b>Vorschlag:</b> ' + esc(j.schwach.vorschlag) + '<div id="er-p-jury-ueb"></div></div>' : '') +
       (j.fragen.length ? '<div class="tb-d" style="margin-top:8px"><b>Das würde die Jury fragen:</b></div><ul class="ber-meth" style="margin:2px 0 0">' + j.fragen.map(function (f) { return '<li>' + esc(f) + '</li>'; }).join('') + '</ul>' : '') +
       (j.naechster ? '<div class="tb-d" style="margin-top:8px"><b>Nächster Schritt:</b> ' + esc(j.naechster) + '</div>' : '') +
       '<div class="tb-d" style="margin-top:8px;color:#6B6455">KI-Einschätzung, kann irren. Fakten prüfst du selbst.</div>';
+  }
+
+  // ── Jury-Blick → Pitch und Video-Drehbuch ────────────────────────
+  // Die schwächste Stelle aus dem Jury-Blick wird im Pitch gesucht. Der
+  // Vorschlag ersetzt nur auf Knopfdruck und nach Rückfrage genau die zitierte
+  // Stelle; alles andere bleibt, und es gibt „Rückgängig“. Im Video-Drehbuch
+  // zeigt ein Hinweis, in welchem Teil die Stelle liegt, und eine Liste, was
+  // vor dem Dreh noch offen ist. Keine neue KI, nichts wird zusätzlich gespeichert.
+  function reEsc(s) { return s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'); }
+  function zitatOhneZeichen(z) { return String(z || '').replace(/^[\s„“"»«'…]+|[\s„“"»«'…]+$/g, ''); }
+  function zitatMuster(z) {
+    z = zitatOhneZeichen(z);
+    if (z.length < 8) return null;
+    return new RegExp(z.split(/\s+/).map(reEsc).join('\\s+'));
+  }
+  function pitchFelder() {
+    return PITCH_TEILE.map(function (t) { return {key: t.key, name: t.name, id: 'er-p-' + t.key, max: 1200}; })
+      .concat([{key: 'merksatz', name: 'Satz zum Merken', id: 'er-p-merksatz', max: 300}]);
+  }
+  function stelleFinden(zitat) {
+    var re = zitatMuster(zitat), v = version();
+    if (!re) return null;
+    return pitchFelder().filter(function (f) { return re.test(f.key === 'merksatz' ? v.merksatz : v.teile[f.key].text); })[0] || null;
+  }
+  function juryUebernahmeZeigen() {
+    var box = $('er-p-jury-ueb'); if (!box) return;
+    var v = version(), j = v.jury, z = ER.juryZurueck;
+    if (z && z.v === v) {
+      box.innerHTML = '<div class="tb-knoepfe" style="margin-top:6px"><span class="tb-d" style="flex:1">✓ In „' + esc(z.name) + '“ übernommen. Dort kannst du ihn weiter anpassen.</span><button class="tb-edit" id="er-p-jury-zurueck">Rückgängig</button></div>';
+      $('er-p-jury-zurueck').onclick = function () {
+        var el = $(z.id); if (!el) return;
+        if (el.value !== z.neu && !confirm('Seit der Übernahme hast du in „' + z.name + '“ weitergeschrieben. Trotzdem ganz auf den Stand davor zurück?')) return;
+        el.value = z.alt; ER.juryZurueck = null; ER.geaendert = true; pitchAktualisieren();
+      };
+      return;
+    }
+    var st = j && j.schwach && String(j.schwach.vorschlag || '').trim() ? stelleFinden(j.schwach.zitat) : null;
+    if (!st) {
+      box.innerHTML = j && j.schwach && zitatMuster(j.schwach.zitat) ? '<div class="tb-d" style="margin-top:6px">Die zitierte Stelle steht so nicht mehr im Pitch.</div>' : '';
+      return;
+    }
+    box.innerHTML = '<div class="tb-knoepfe" style="margin-top:6px"><button class="tb-edit" id="er-p-jury-nimm">Vorschlag in „' + esc(st.name) + '“ übernehmen</button></div>' +
+      '<div class="tb-d" style="margin-top:2px">Ersetzt nur die zitierte Stelle, der übrige Text bleibt. Ist der Vorschlag eher ein Auftrag als ein fertiger Satz, lieber selbst umschreiben.</div>';
+    $('er-p-jury-nimm').onclick = function () {
+      var el = $(st.id), re = zitatMuster(j.schwach.zitat), vor = String(j.schwach.vorschlag).trim();
+      if (!el || !re || !re.test(el.value)) { juryUebernahmeZeigen(); return; }
+      if (!confirm('In „' + st.name + '“ wird ersetzt:\n„' + zitatOhneZeichen(j.schwach.zitat) + '“\n\ndurch:\n„' + vor + '“\n\nDer übrige Text bleibt, wie er ist.')) return;
+      var alt = el.value;
+      el.value = alt.replace(re, function () { return vor; }).slice(0, st.max);
+      ER.juryZurueck = {v: v, id: st.id, name: st.name, alt: alt, neu: el.value};
+      ER.geaendert = true; pitchAktualisieren();
+    };
+  }
+  function zahlenOhneHerkunft(alle) {
+    var e = ER.akt, bekannt = {}, fremd = [];
+    [e.ausgangslage, e.loesung, e.wirkung, e.kernbotschaft, e.anforderungen].concat(ER.belege.map(function (b) { return b.titel + ' ' + b.inhalt + ' ' + b.quelle; }))
+      .forEach(function (t) { zahlenIn(t).forEach(function (z) { bekannt[z] = 1; }); });
+    zahlenIn(alle).forEach(function (z) { if (!bekannt[z] && fremd.indexOf(z) < 0) fremd.push(z); });
+    return fremd;
+  }
+  function videoJuryHinweisHtml() {
+    var v = version(), j = v.jury;
+    if (!j || !j.schwach) return '';
+    var st = stelleFinden(j.schwach.zitat);
+    if (!st) return '';
+    var key = st.key === 'merksatz' ? 'schluss' : st.key, vb = vonBis(key), bild = v.teile[key].bild.trim();
+    return '<div class="tb-mnotiz" style="margin:0 0 8px"><b>Aus dem Jury-Blick:</b> Die schwächste Stelle liegt in „' + esc(PITCH_TEIL[key].name) + '“ (' + zeit(vb[0]) + '–' + zeit(vb[1]) + '). ' +
+      esc(j.schwach.warum) + ' Im Video diese Stelle zeigen statt erklären: ' +
+      (bild ? 'passt „' + esc(bild) + '“ dazu, sieht man dort genau das?' : 'unter „Im Bild“ festlegen, was man in dem Moment sieht (Bildschirm, Handgriff im Salon).') + '</div>';
+  }
+  function vorDemDrehHtml() {
+    var v = version(), out = [];
+    var ohneBild = PITCH_TEILE.filter(function (t) { return !v.teile[t.key].bild.trim(); });
+    if (ohneBild.length) out.push('„Im Bild“ festlegen: ' + ohneBild.map(function (t) { return t.name; }).join(', ') + '.');
+    PITCH_TEILE.forEach(function (t) {
+      var kl = (v.teile[t.key].text + ' ' + v.teile[t.key].bild).match(/\[[^\]]{2,120}\]/g) || [];
+      if (t.key === 'schluss' && merksatzFehltImSchluss(v)) kl = kl.concat(v.merksatz.match(/\[[^\]]{2,120}\]/g) || []);
+      kl.forEach(function (k) { out.push(t.name + ': ' + k + ' mit echtem Beleg füllen oder streichen.'); });
+    });
+    var alle = PITCH_TEILE.map(function (t) { return v.teile[t.key].text; }).concat([v.merksatz]).join('\n');
+    var fremd = zahlenOhneHerkunft(alle);
+    if (fremd.length) out.push('Zahl ohne Beleg: ' + fremd.slice(0, 5).map(function (z) { return '„' + z.replace('.', ',') + '“'; }).join(', ') + '. Beleg oder Screenshot bereitlegen, sonst weglassen.');
+    if (!ER.belege.length) out.push('In der Einreichung gibt es noch keine Belege, die man im Video zeigen kann.');
+    return '<div class="lab" style="margin-top:12px">Vor dem Dreh klären</div>' + (out.length
+      ? '<ul class="ber-meth" style="margin:0">' + out.slice(0, 12).map(function (x) { return '<li>' + esc(x) + '</li>'; }).join('') + '</ul>'
+      : '<div class="tb-d">✓ Nichts offen: Jeder Teil hat ein Bild, keine Platzhalter, jede Zahl steht in Einreichung oder Belegen.</div>');
   }
 
   function pitchZeigen() {
@@ -1463,6 +1552,7 @@
         : '<div class="tb-d" style="margin-top:10px">Tipp: Die Kriterien aus der Ausschreibung ins Feld „Anforderungen“ (Reiter „Einreichung“) kopieren. Dann prüft der Bogen auch die.</div>');
     $('er-p-next').innerHTML = '<b>Als Nächstes:</b> ' + esc(naechsterSchritt(bogen, gesamt));
     $('er-p-jury').innerHTML = juryBlickHtml();
+    juryUebernahmeZeigen();
     var auff = pitchAuffaelligkeiten(gesamt);
     $('er-p-auff').innerHTML = auff.length
       ? '<ul class="ber-meth" style="margin:0">' + auff.map(function (x) { return '<li>' + esc(x) + '</li>'; }).join('') + '</ul>'
@@ -1500,11 +1590,7 @@
     var allg = allgemeineWoerter(alle);
     if (allg.length) out.push('Allgemeine Wörter: ' + allg.slice(0, 5).map(function (w) { return '„' + w + '“'; }).join(', ') + ' – lieber zeigen, woran man es sieht.');
     if (/\bbis zu\b/i.test(alle)) out.push('„bis zu …“ klingt nach Werbung. Besser die echte Zahl aus einem Beleg, mit Zeitraum.');
-    var bekannt = {};
-    [e.ausgangslage, e.loesung, e.wirkung, e.kernbotschaft, e.anforderungen].concat(ER.belege.map(function (b) { return b.titel + ' ' + b.inhalt + ' ' + b.quelle; }))
-      .forEach(function (t) { zahlenIn(t).forEach(function (z) { bekannt[z] = 1; }); });
-    var fremd = [];
-    zahlenIn(alle).forEach(function (z) { if (!bekannt[z] && fremd.indexOf(z) < 0) fremd.push(z); });
+    var fremd = zahlenOhneHerkunft(alle);
     if (fremd.length) out.push('Zahl ohne Herkunft: ' + fremd.slice(0, 5).map(function (z) { return '„' + z.replace('.', ',') + '“'; }).join(', ') + ' – steht weder in der Einreichung noch in einem Beleg. Dort ergänzen oder weglassen.');
     var lang = 0;
     texte.forEach(function (t) { String(t).split(/[.!?…]+\s+/).forEach(function (s) { if (wortZahl(s) > 25) lang++; }); });
@@ -1555,6 +1641,7 @@
       h += '<p class="tb-d" style="margin-bottom:8px">Zum Ausdrucken oder als Spickzettel. Laut proben, nicht auswendig lernen, Stichworte reichen. Für die moment app („Pitch zu Reel“) diesen Text kopieren.</p>';
     }
     h += '<div class="tb-e" style="border-left-color:#896C32;white-space:pre-line;font-size:13px;line-height:1.5;color:#211D17">' + esc(t) + '</div>';
+    if (ER.fassung === 'video') h += videoJuryHinweisHtml() + vorDemDrehHtml();
     box.innerHTML = h;
     box.querySelectorAll('[data-er-grenze]').forEach(function (b) { b.onclick = function () { ER.grenze = +b.dataset.erGrenze; fassungZeigen(); }; });
   }
