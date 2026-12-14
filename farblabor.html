@@ -326,7 +326,8 @@ body.nur-mischen #mischen{padding-top:8px}
     <a href="#fehler">7 · Fehlerbilder</a>
     <a href="#auftragen">8 · Auftragen</a>
     <a href="#spiel">9 · Spiel</a>
-    <a href="#quiz">10 · Quiz</a>
+    <a href="#beratung">10 · Beratung</a>
+    <a href="#quiz">11 · Quiz</a>
   </div>
 </nav>
 
@@ -628,10 +629,32 @@ body.nur-mischen #mischen{padding-top:8px}
     </div>
   </section>
 
-  <!-- ═════════ 10 QUIZ ═════════ -->
-  <section class="block" id="quiz">
+  <!-- ═════════ 10 BERATUNG: KUNDINNEN-SIMULATOR ═════════ -->
+  <section class="block" id="beratung">
     <header>
       <span class="tag2">Teil 10</span>
+      <h2>Kundinnen-Simulator: Beratung</h2>
+      <p class="muted">Eine Kundin kommt mit einem Farbwunsch. Stell die richtigen Fragen, gib eine Empfehlung und sag ihr ehrlich und freundlich, was möglich ist. So wie im Beratungsgespräch bei der LAP.</p>
+    </header>
+    <div class="panel">
+      <div class="spiel-kopf">
+        <div class="fortschritt" id="ksFort" style="flex:1;min-width:140px" aria-hidden="true"></div>
+        <span class="punkte" id="ksPunkte">0 ★</span>
+      </div>
+      <div class="fb-schritte" id="ksSchritte" aria-hidden="true"></div>
+      <div class="kundin" id="ksKundin"></div>
+      <div id="ksInhalt" aria-live="polite" style="display:grid;gap:12px"></div>
+      <div class="meldung" id="ksMeldung" hidden></div>
+      <div class="reihe" style="justify-content:center"><button class="btn" id="ksWeiter" hidden>Weiter →</button></div>
+      <p class="muted punkte-info" id="ksSpeicher"></p>
+    </div>
+    <p class="muted rp-hinweis">Lernhilfe. Im Salon gelten die Angaben des Farbherstellers, und bei Unsicherheit entscheidet die Meisterin.</p>
+  </section>
+
+  <!-- ═════════ 11 QUIZ ═════════ -->
+  <section class="block" id="quiz">
+    <header>
+      <span class="tag2">Teil 11</span>
       <h2>Wissens-Check</h2>
       <p class="muted">Antwort antippen, dann sagen, ob du dir sicher bist. Die Erklärung erscheint sofort.</p>
     </header>
@@ -2251,6 +2274,213 @@ $('#arWeiter').onclick=()=>{
   punkteSpeichern(arErg.map(ok=>({thema:'Farbenlehre & Coloration',korrekt:ok})),'arSpeicher');
 };
 arNeu();
+
+// ═════════ Teil 10: Kundinnen-Simulator (Beratung) ═════════
+// Pro Kundin: 1) bis zu 4 Fragen stellen, 2) Empfehlung wählen, 3) passende Gesprächsformulierung.
+// Je Schritt 1 Stern (Fragen: alle wichtigen gestellt; sonst: auf Anhieb richtig).
+const KS_FRAGEN=[
+  ['vor','Was wurde in den letzten zwei Jahren mit Ihrem Haar gemacht, zum Beispiel Farbe, Henna, Dauerwelle oder Glätten?'],
+  ['haut','Hatten Sie schon einmal eine Reaktion auf Haarfarbe, etwa Jucken, Rötung oder Brennen?'],
+  ['kopf','Darf ich mir vorher kurz Ihre Kopfhaut anschauen?'],
+  ['pflege','Wie viel Zeit möchten Sie für Pflege und Nachfärben einplanen?'],
+  ['foto','Haben Sie ein Foto von Ihrem Wunsch?'],
+  ['alter','Darf ich fragen, wie alt Sie sind?'],
+  ['anlass','Gibt es einen besonderen Anlass, bis wann es fertig sein soll?'],
+  ['budget','Welches Budget haben Sie sich vorgestellt?']
+];
+const KS_MAX=4, KS_RUNDEN=5;
+const KS_STD={haut:'Nein, Farbe habe ich bisher immer gut vertragen.',kopf:'Ja, gerne. 👀 Die Kopfhaut ist ruhig, keine Rötungen, keine Verletzungen.',
+  foto:'Nein, aber ich kann es Ihnen beschreiben.',alter:'Über 30, warum? 😄',anlass:'Nein, nichts Besonderes.',
+  budget:'Schön soll es werden, das ist mir wichtiger.',pflege:'Ganz normal, ich will nicht ständig im Salon sitzen.'};
+const KS_FAELLE=[
+ {n:'Lena, 29',a:'#5A3E2B',l:'#8A3B1E',s:'#8A3B1E',
+  wunsch:'Ich hätte gern ein kühles Aschblond, so richtig skandinavisch. Geht das heute?',
+  sicht:'Ansatz dunkelblond, Längen kräftig rotbraun, die Längen fühlen sich etwas hart an.',
+  ant:{vor:'Ich habe mir vor drei Wochen selbst Henna gemacht, heuer schon das zweite Mal.',pflege:'Masken mache ich gern, das ist kein Problem.',
+   foto:'Ja, hier: ganz helles, kühles Blond.',budget:'Lieber heute fertig als drei Termine.',alter:'29.'},
+  key:['vor','foto'],
+  warum:'Henna verändert alles: Es lässt sich kaum aufhellen, und manche Pflanzenfarben enthalten Metallsalze, die mit dem Oxidationsmittel reagieren können. Das Foto zeigt, wie weit der Weg zum Wunsch wirklich ist.',
+  empf:[{t:'Zuerst einen Strähnentest an einer verdeckten Stelle machen und das Ziel in mehreren Etappen planen',ok:1,w:'Der Strähnentest zeigt, wie das Henna-Haar reagiert und wie hell es überhaupt wird. Vom Henna-Rot zum Aschblond ist es ein langer Weg.'},
+   {t:'Gleich heute komplett blondieren, damit das Rot rausgeht',w:'Zu riskant: Henna-Rot lässt sich kaum aufhellen, und mögliche Metallsalze können mit dem Oxidationsmittel reagieren. Das Haar kann brechen.'},
+   {t:'Eine helle Asch-Färbung direkt drüberfärben',w:'Farbe hebt keine künstliche Farbe auf. Auf dem Henna-Rot passiert fast nichts, höchstens wird der Ton trüb.'},
+   {t:'Ein Silbershampoo mitgeben, das kühlt das Rot ab',w:'Violett neutralisiert Gelb, nicht Rot. Und aus Rotbraun wird so kein Blond.'}],
+  gespr:[{t:'„Ihr Wunsch ist schön! Wegen des Hennas mache ich zuerst einen Strähnentest. Dann sehen wir ehrlich, wie weit wir kommen, und planen den Weg in Etappen.“',ok:1,w:'Ehrlich, wertschätzend und mit Plan: So fühlt sich die Kundin ernst genommen.'},
+   {t:'„Mit Henna geht das gar nicht, das hätten Sie sich vorher überlegen müssen.“',w:'Fachlich nicht ganz falsch, aber vorwurfsvoll. Die Kundin fühlt sich schlecht und kommt vielleicht nicht wieder.'},
+   {t:'„Kein Problem, in zwei Stunden sind Sie skandinavisch blond!“',w:'Dieses Versprechen kannst du nicht halten. Enttäuschung und Reklamation sind vorprogrammiert.'}]},
+ {n:'Frau Berger, 54',a:'#7A6450',weiss:.5,
+  wunsch:'Das Grau stört mich. Es soll weg, aber natürlich aussehen.',
+  sicht:'Naturhaar dunkelblond (Tonhöhe 6), etwa die Hälfte weiß, noch nie gefärbt.',
+  ant:{vor:'Nichts, das ist alles noch Natur.',haut:'Ich habe noch nie gefärbt, das weiß ich also nicht.',pflege:'Alle paar Wochen in den Salon ist okay, öfter aber nicht.',
+   alter:'54.',anlass:'Die Hochzeit meiner Tochter, in sechs Wochen.'},
+  key:['haut','pflege'],
+  warum:'Bei einer Erstfärbung weiß niemand, ob die Kundin die Farbe verträgt. Darum gibt es vorher den Hauttest laut Gebrauchsanweisung. Die Pflege-Frage zeigt: Eine deckende Färbung heißt, den Ansatz alle paar Wochen nachzufärben. Das muss sie vorher wissen.',
+  empf:[{t:'Hauttest laut Hersteller, danach Oxidationsfarbe in Tonhöhe 6–7 mit Naturton-Anteil',ok:1,w:'Bei viel Weiß sorgt der Naturton (.0) für eine natürliche, volle Abdeckung.'},
+   {t:'Eine reine Asch-Nuance, damit nichts gelb wird',w:'Ohne Naturton wirkt die Abdeckung auf Weiß fahl und gräulich. Bei viel Weiß gehört der Naturton in die Mischung.'},
+   {t:'Eine Tönung, die wäscht sich sanft wieder raus',w:'Eine Tönung deckt 50 % Weiß nicht ab. Das Grau schimmert schnell wieder durch.'},
+   {t:'Gleich heute färben, bei Naturhaar ist kein Test nötig',w:'Gerade bei der ersten Färbung ist unklar, ob die Kundin die Farbe verträgt. Der Hauttest laut Hersteller kommt zuerst.'}],
+  gespr:[{t:'„Damit es natürlich wirkt, mische ich einen Naturton dazu. Vorher machen wir einen kleinen Hauttest, und ich sage Ihnen, wie oft der Ansatz nachgefärbt werden sollte. Bis zur Hochzeit ist genug Zeit.“',ok:1,w:'Du erklärst, was du tust und warum, und denkst an ihren Termin.'},
+   {t:'„Grau ist halt Grau, das sieht man immer ein bisschen.“',w:'Entmutigend und unprofessionell, obwohl du eine gute Lösung hast.'},
+   {t:'„Ab heute sehen Sie nie wieder ein graues Haar!“',w:'Der Ansatz wächst nach, nach ein paar Wochen sieht man wieder Weiß. Wer das ehrlich sagt, verhindert Enttäuschung.'}]},
+ {n:'Claudia, 41',a:'#3E2C1F',
+  wunsch:'Bitte wie immer dunkelbraun nachfärben. Letztes Mal hat es ein bisschen gejuckt, aber das war sicher nichts.',
+  sicht:'Der Ansatz ist 3 cm nachgewachsen. Während des Gesprächs kratzt sie sich immer wieder am Hinterkopf.',
+  ant:{vor:'Nur die Farbe hier im Salon, alle sechs Wochen.',haut:'Ja, letztes Mal hat es gebrannt, und danach war die Kopfhaut ein paar Tage rot und geschwollen.',
+   kopf:'Ja, bitte. 👀 Am Hinterkopf siehst du gerötete Stellen und kleine, offene Kratzwunden.',anlass:'Am Wochenende ist ein Fest, darum unbedingt heute.',alter:'41.'},
+  key:['haut','kopf'],
+  warum:'Brennen, Rötung und Schwellung nach der letzten Färbung können Zeichen einer Allergie sein. Auf verletzter Kopfhaut wird nie gefärbt.',
+  empf:[{t:'Heute nicht färben. Die Meisterin dazuholen und der Kundin raten, die Reaktion ärztlich abklären zu lassen',ok:1,w:'Bei offenen Stellen und Verdacht auf Allergie wird nicht gefärbt. Beim nächsten Mal kann die Reaktion stärker sein.'},
+   {t:'Färben, aber mit Schutzcreme rund um den Haaransatz',w:'Schutzcreme schützt nur die Haut am Haaransatz, nicht die verletzte Kopfhaut. Gegen eine Allergie hilft sie nicht.'},
+   {t:'Eine ammoniakfreie Farbe nehmen, die ist sanfter',w:'Ammoniakfrei heißt nicht allergiefrei. Die Stoffe, die Allergien auslösen, können trotzdem drin sein.'},
+   {t:'Färben und die Einwirkzeit halbieren',w:'Auch kurz einwirken heißt: Die Farbe ist auf der verletzten Kopfhaut. Das Risiko bleibt, und die Farbe wird nicht fertig.'}],
+  gespr:[{t:'„Ich sehe gereizte Stellen an Ihrer Kopfhaut. Zu Ihrer Sicherheit färben wir heute nicht. Lassen Sie das bitte ärztlich anschauen. Für das Fest finden wir eine schöne Lösung mit Styling.“',ok:1,w:'Klar, fürsorglich und mit einer Alternative für ihr Fest.'},
+   {t:'„Das juckt bestimmt nur, weil Sie zu heiß föhnen.“',w:'Du bist keine Ärztin und darfst die Beschwerden nicht kleinreden.'},
+   {t:'„Wenn Sie unbedingt wollen, mache ich es halt, aber auf Ihre Verantwortung.“',w:'Die Verantwortung liegt bei dir und beim Salon. Bei Verdacht auf Allergie oder offenen Stellen wird nicht gefärbt, auch nicht auf Wunsch.'}]},
+ {n:'Melanie, 24',a:'#5B4330',l:'#1E1A18',s:'#1E1A18',
+  wunsch:'Ich will Platinblond! Am liebsten heute, ich habe das Schwarz so satt.',
+  sicht:'Ansatz 2 cm mittelbraun, Längen und Spitzen tiefschwarz, Haar bis zur Brust, Spitzen trocken.',
+  ant:{vor:'Seit drei Jahren färbe ich mir selbst Schwarz aus der Drogerie, ungefähr alle zwei Monate.',pflege:'Ich glätte jeden Tag, sonst steht alles ab.',
+   foto:'Ja: fast weiß, ganz kühl.',anlass:'Nein, ich will es einfach endlich.',budget:'Viel kann ich nicht auf einmal ausgeben.',alter:'24.'},
+  key:['vor','pflege'],
+  warum:'Viele Schichten Schwarz übereinander lassen sich nur schwer und ungleichmäßig aufhellen. Tägliches Glätten macht das Haar zusätzlich empfindlich. Platin auf einmal würde es nicht aushalten.',
+  empf:[{t:'Strähnentest, dann in mehreren Terminen schrittweise aufhellen (zum Beispiel mit einem Farbabzug), dazwischen pflegen',ok:1,w:'In Etappen bleibt das Haar gesund, und die Kundin sieht schon nach dem ersten Termin eine Veränderung.'},
+   {t:'Heute eine starke Blondierung auf das ganze Haar',w:'Viel zu viel auf einmal: Das vorgeschädigte, täglich geglättete Haar kann abbrechen, und das Schwarz hellt fleckig und orange auf.'},
+   {t:'Eine helle Blond-Färbung drüberfärben',w:'Farbe hebt keine künstliche Farbe auf. Auf dem Schwarz passiert kaum etwas.'},
+   {t:'Nur den Ansatz blondieren, die Längen bleiben schwarz',w:'Dann ist der Ansatz hell und die Längen sind schwarz. Das ist nicht ihr Wunsch und sieht nach einem Fehler aus.'}],
+  gespr:[{t:'„Platin ist möglich, aber nicht an einem Tag, sonst bricht Ihr Haar ab. Ich mache zuerst einen Strähnentest, dann planen wir ein paar Termine. Schon heute wird es deutlich heller.“',ok:1,w:'Ehrlich, mit Grund und mit einem Ziel, auf das sie sich freuen kann.'},
+   {t:'„Platin? Vergessen Sie es, das wird nie was.“',w:'Entmutigend und falsch: Mit Geduld ist es machbar.'},
+   {t:'„Klar, heute gehen Sie platinblond raus!“',w:'Dieses Versprechen kannst du nicht halten, ohne das Haar zu ruinieren.'}]},
+ {n:'Frau Novak, 47',a:'#6B4A32',
+  wunsch:'Ich hätte gern ein warmes Kupfer, das passt zu meinen neuen Locken!',
+  sicht:'Naturhaar Tonhöhe 6, frische, feste Locken. Das Haar riecht noch leicht nach Dauerwelle.',
+  ant:{vor:'Vorgestern war ich bei der Dauerwelle, in einem anderen Salon.',haut:'Gefärbt habe ich noch nie.',pflege:'Locken pflegen kann ich, Farbe ist neu für mich.',
+   anlass:'Nein, ich will die Veränderung nur bald fertig haben.',alter:'47.'},
+  key:['vor','haut'],
+  warum:'Nach einer Dauerwelle ist das Haar stark beansprucht. Färben direkt danach belastet es doppelt. Und wer zum ersten Mal färbt, braucht vorher einen Hauttest laut Hersteller.',
+  empf:[{t:'Heute nicht färben: Hauttest machen, einen Farbtermin mit Abstand zur Dauerwelle vereinbaren (laut Hersteller) und bis dahin pflegen',ok:1,w:'So bleiben die Locken schön, und die Farbe zieht gleichmäßig.'},
+   {t:'Gleich heute färben, dann ist alles in einem Aufwasch erledigt',w:'Zwei chemische Behandlungen kurz hintereinander: Das Haar kann spröde werden, und die Farbe zieht ungleichmäßig.'},
+   {t:'Heute blondieren, damit das Kupfer schön leuchtet',w:'Kupfer auf Tonhöhe 6 braucht keine Blondierung. Direkt nach der Dauerwelle wäre das besonders schädlich.'},
+   {t:'Die Dauerwelle vorher mit Tiefenreinigungs-Shampoo herauswaschen',w:'Eine Dauerwelle lässt sich nicht auswaschen. Die Form ist chemisch umgebaut.'}],
+  gespr:[{t:'„Kupfer wird Ihnen super stehen! Damit Ihre frischen Locken schön bleiben, warten wir mit der Farbe noch etwas. Heute mache ich den Hauttest, und wir vereinbaren gleich den Termin.“',ok:1,w:'Positiv, mit Grund und mit konkretem nächsten Schritt.'},
+   {t:'„Wer färbt denn bitte direkt nach einer Dauerwelle?“',w:'Herablassend. Die Kundin kann das nicht wissen, dafür bist du die Fachfrau.'},
+   {t:'„Ach, das hält Ihr Haar schon aus.“',w:'Leichtsinnig. Wenn das Haar danach spröde ist, hast du ihr Vertrauen verloren.'}]},
+ {n:'Mia, kommt allein',a:'#C9A66B',
+  wunsch:'Ich will pinke Haare! Meine Freundin hat das auch.',
+  sicht:'Naturblond (Tonhöhe 8), gesundes Haar. Sie wirkt recht jung.',
+  ant:{alter:'Ich bin 15.',vor:'Noch nie was, alles Natur.',anlass:'Die Ferien fangen an!',budget:'Ich habe mein Taschengeld gespart.',
+   pflege:'Hauptsache, es geht schnell.',foto:'Ja, so Pastellpink wie bei meiner Freundin.'},
+  key:['alter','vor'],
+  warum:'Oxidationsfarben sind laut Kennzeichnung nicht für Personen unter 16 Jahren bestimmt, und bei Minderjährigen gehören die Eltern dazu. Unbehandeltes, helles Haar heißt: Ein direktziehendes Pink hält auch ohne Aufhellen.',
+  empf:[{t:'Keine Oxidationsfarbe. Mit Einverständnis der Eltern ein direktziehendes Pink, das sich wieder auswäscht',ok:1,w:'Ihr helles Naturhaar nimmt das Pink gut an, und es ist für ihr Alter die sichere Wahl.'},
+   {t:'Eine pinke Oxidationsfarbe, die hält am längsten',w:'Oxidationsfarben sind laut Kennzeichnung nicht für unter 16-Jährige bestimmt.'},
+   {t:'Zuerst blondieren, dann leuchtet das Pink mehr',w:'Ihr Naturblond ist schon hell genug, und eine Blondierung für eine 15-Jährige ohne Eltern ist keine gute Idee.'},
+   {t:'Einfach machen, sie zahlt ja selbst',w:'Bei Minderjährigen braucht es das Einverständnis der Eltern, und die Altersgrenze der Produkte gilt immer.'}],
+  gespr:[{t:'„Pink steht dir sicher toll! Ich nehme eine Farbe, die sich nach ein paar Wochen wieder auswäscht. Dafür brauche ich aber kurz das Okay von deinen Eltern, ruf sie gern an.“',ok:1,w:'Begeistert, sicher und mit klarem Weg. So bleibt sie gern Kundin.'},
+   {t:'„Du bist zu jung, komm in ein paar Jahren wieder.“',w:'Sie fühlt sich abgewiesen, dabei gibt es eine sichere Lösung.'},
+   {t:'„Ich mach’s, aber sag deinen Eltern nichts.“',w:'Unehrlich und gegen die Regeln. Das kann dem Salon schaden.'}]},
+ {n:'Sophie, 33',a:'#5E4330',
+  wunsch:'Ich will sonnig und karamellig aussehen, aber ich habe kaum Zeit für Friseurtermine.',
+  sicht:'Naturhaar dunkelblond (Tonhöhe 5–6), gesund und lang.',
+  ant:{vor:'Vor Jahren einmal eine Tönung, die ist längst draußen.',pflege:'Am liebsten nur alle drei, vier Monate in den Salon.',
+   foto:'Ja: weiche, helle Partien in den Längen, oben eher natürlich.',alter:'33.'},
+  key:['pflege','foto'],
+  warum:'Wie oft sie kommen will, entscheidet über die Technik: Bei einer Komplettfärbung sieht man den Ansatz schnell. Das Foto zeigt, dass sie einen weichen Übergang will, keine einheitliche Farbe.',
+  empf:[{t:'Balayage oder Freihandtechnik mit weichem Übergang am Ansatz',ok:1,w:'Der Ansatz wächst unauffällig heraus. Das passt, wenn sie nur alle paar Monate kommt.'},
+   {t:'Komplettfärbung in Hellblond Gold',w:'Der dunkle Ansatz fällt nach wenigen Wochen deutlich auf. Das passt nicht zu „kaum Zeit“.'},
+   {t:'Feine Foliensträhnen ganz dicht bis zum Ansatz',w:'Wirkt sehr gleichmäßig und hat eine klare Ansatzlinie. Das muss bald nachgearbeitet werden.'},
+   {t:'Eine Tönung in Karamell auf das ganze Haar',w:'Eine Tönung hellt nicht auf. Aus Tonhöhe 5–6 wird so kein sonniges Karamell.'}],
+  gespr:[{t:'„Ich empfehle Ihnen ein Balayage: Die hellen Partien laufen weich aus, darum fällt der Ansatz kaum auf. Sie müssen erst in ein paar Monaten wiederkommen.“',ok:1,w:'Du erklärst den Vorteil für genau ihren Wunsch.'},
+   {t:'„Balayage macht man halt jetzt so.“',w:'Kein echter Grund für die Kundin. Sie will wissen, was es ihr bringt.'},
+   {t:'„Das hält dann ewig, Sie müssen nie wieder kommen.“',w:'Auch ein Balayage braucht Auffrischung und Pflege. Bleib ehrlich.'}]},
+ {n:'Jasmin, 38',a:'#E3C77A',
+  wunsch:'Mein Blond ist so gelb geworden. Ich will es kühler, aber bitte nicht grau!',
+  sicht:'Blondiert auf Tonhöhe 9, deutlicher Gelbstich, die Spitzen sind etwas porös.',
+  ant:{vor:'Vor vier Monaten hier blondiert, seitdem nichts.',pflege:'Ich wasche jeden Tag mit normalem Shampoo und gehe oft schwimmen.',
+   foto:'Ja: helles Beigeblond, nicht weiß.',alter:'38.'},
+  key:['vor','pflege'],
+  warum:'Wann und wie aufgehellt wurde, zeigt die Ausgangslage. Chlor, tägliches Waschen und fehlende Pflege lassen den Toner schnell verblassen. Das gehört in die Beratung zur Pflege zu Hause.',
+  empf:[{t:'Toner mit Violett-Reflex (Irisé) zart dosiert, dazu Silbershampoo für zu Hause',ok:1,w:'Violett ist die Gegenfarbe zu Gelb. Zart dosiert wird es kühl, aber nicht grau.'},
+   {t:'Toner mit viel Blau (Asch)',w:'Blau neutralisiert Orange, nicht Gelb. Gegen Gelb hilft Violett.'},
+   {t:'Noch einmal komplett blondieren',w:'Das Haar ist hell genug, nur der Gelbstich stört. Noch einmal blondieren schädigt die porösen Spitzen.'},
+   {t:'Einen Goldton drüber, dann wirkt das Gelb gewollt',w:'Gold verstärkt das Gelb, also genau das Gegenteil von kühl.'}],
+  gespr:[{t:'„Ich gleiche das Gelb mit einem zarten Violett aus, dann wird es kühler, aber nicht grau. Damit es lange hält: Silbershampoo ein- bis zweimal pro Woche und beim Schwimmen eine Badehaube.“',ok:1,w:'Du nimmst ihr „nicht grau“ ernst und gibst ihr Tipps für zu Hause.'},
+   {t:'„Gelb wird blondiertes Haar halt immer.“',w:'Stimmt so nicht, und es hilft ihr nicht weiter.'},
+   {t:'„Ich mache es ganz silbergrau, dann ist das Gelb sicher weg.“',w:'Sie hat ausdrücklich „nicht grau“ gesagt. Wer nicht zuhört, verliert das Vertrauen.'}]}
+];
+let ksListe=[],ksR=0,ksP=0,ksErg=[],ksF=null,ksGefragt=[],ksSchritt=0,ksFehler=0,ksSt=0,ksOpt=[];
+const KS_NAMEN=['Fragen','Empfehlung','Gespräch'];
+function ksNeu(){ksListe=mischen(KS_FAELLE.slice()).slice(0,KS_RUNDEN);ksR=0;ksP=0;ksErg=[];$('#ksSpeicher').textContent='';ksKundin();}
+function ksAntwort(id){const a=ksF.ant[id]!==undefined?ksF.ant[id]:KS_STD[id];return a;}
+function ksKundin(){
+  ksF=ksListe[ksR];ksGefragt=[];ksSchritt=0;ksSt=0;
+  $('#ksFort').innerHTML=Array.from({length:KS_RUNDEN},(_,i)=>'<span class="'+(i<ksR?'ok':i===ksR?'jetzt':'')+'"></span>').join('');
+  $('#ksPunkte').textContent=ksP+' ★';
+  $('#ksKundin').innerHTML=straehneSVG({a:ksF.a,l:ksF.l,s:ksF.s,weiss:ksF.weiss},'ks'+ksR+Date.now())+
+    '<div style="display:grid;gap:6px"><span class="tag2">Kundin '+(ksR+1)+' von '+KS_RUNDEN+'</span><b>'+esc(ksF.n)+'</b>'+
+    '<div class="bg-zitat">„'+esc(ksF.wunsch)+'“</div><p class="muted" style="font-size:13px">'+esc(ksF.sicht)+'</p></div>';
+  ksZeigeFragen();
+}
+function ksSchritte(){$('#ksSchritte').innerHTML=KS_NAMEN.map((n,i)=>'<span class="'+(i<ksSchritt?'ok':i===ksSchritt?'an':'')+'">'+(i+1)+' · '+n+'</span>').join('');}
+function ksZeigeFragen(){
+  ksSchritte();
+  const rest=KS_MAX-ksGefragt.length;
+  let h='<div class="auftrag"><b>Was fragst du die Kundin?</b><span style="font-size:13px">Du hast Zeit für '+KS_MAX+' Fragen. Wähl die, die für diesen Wunsch wirklich wichtig sind.'+(ksGefragt.length?(rest?' Noch '+rest+' '+(rest===1?'Frage':'Fragen')+'.':' Keine Fragen mehr.'):'')+'</span></div>';
+  h+=ksGefragt.map(id=>{const f=KS_FRAGEN.find(x=>x[0]===id);return '<div style="display:grid;gap:4px"><span class="muted" style="font-size:13px">Du: '+esc(f[1])+'</span><div class="bg-zitat">'+esc(ksAntwort(id))+'</div></div>';}).join('');
+  h+='<div class="wahl-liste" id="ksFragen">'+KS_FRAGEN.filter(f=>ksGefragt.indexOf(f[0])<0).map(f=>'<button type="button" data-id="'+f[0]+'"'+(rest?'':' disabled')+'>'+esc(f[1])+'</button>').join('')+'</div>';
+  $('#ksInhalt').innerHTML=h;$('#ksMeldung').hidden=true;
+  $('#ksFragen').querySelectorAll('button').forEach(b=>b.onclick=()=>{if(ksGefragt.length>=KS_MAX)return;ksGefragt.push(b.dataset.id);ksZeigeFragen();});
+  const w=$('#ksWeiter');w.hidden=!ksGefragt.length;w.textContent=rest?'Fertig gefragt →':'Weiter zur Auswertung →';w.onclick=ksFragenAuswerten;
+}
+function ksFragenAuswerten(){
+  const fehlt=ksF.key.filter(k=>ksGefragt.indexOf(k)<0), ok=!fehlt.length;
+  if(ok){ksSt++;ksP++;}
+  ksErg.push({thema:'Beratungsgespräch & Kundenkommunikation',korrekt:ok});
+  $('#ksPunkte').textContent=ksP+' ★';
+  const m=$('#ksMeldung');m.hidden=false;m.className='meldung '+(ok?'gut':'schlecht');
+  let h=ok?'<b>★ Gut gefragt!</b> Du hast die wichtigsten Fragen gestellt.':'<b>Da fehlt noch etwas.</b> Diese Frage hätte viel verraten:';
+  if(!ok)h+=fehlt.map(id=>{const f=KS_FRAGEN.find(x=>x[0]===id);return '<br>• <i>'+esc(f[1])+'</i><br>&nbsp;&nbsp;Kundin: „'+esc(ksAntwort(id))+'“';}).join('');
+  h+='<br><span style="color:var(--ink)">💡 '+esc(ksF.warum)+'</span>';
+  m.innerHTML=h;
+  $('#ksFragen').querySelectorAll('button').forEach(b=>b.disabled=true);
+  const w=$('#ksWeiter');w.textContent='Weiter zur Empfehlung →';w.onclick=()=>{ksSchritt=1;ksZeigeWahl();};
+}
+function ksZeigeWahl(){
+  ksSchritte();ksFehler=0;
+  const emp=ksSchritt===1, liste=emp?ksF.empf:ksF.gespr;ksOpt=mischen(liste.map((_,i)=>i));
+  $('#ksInhalt').innerHTML='<div class="auftrag"><b>'+(emp?'Was empfiehlst du?':'Wie sagst du es der Kundin?')+'</b><span style="font-size:13px">'+(emp?'Du kennst jetzt den Wunsch und die Antworten der Kundin. Was ist fachlich richtig?':'Die Empfehlung steht. Welcher Satz ist ehrlich, freundlich und klar?')+'</span></div>'+
+    '<div class="wahl-liste" id="ksWahl">'+ksOpt.map(i=>'<button type="button" data-i="'+i+'">'+esc(liste[i].t)+'</button>').join('')+'</div>';
+  $('#ksMeldung').hidden=true;$('#ksWeiter').hidden=true;
+  $('#ksWahl').querySelectorAll('button').forEach(b=>b.onclick=()=>{
+    if(!$('#ksWeiter').hidden||b.disabled)return;
+    const o=liste[+b.dataset.i],m=$('#ksMeldung');m.hidden=false;
+    if(o.ok){
+      b.classList.add('right');
+      const erst=!ksFehler;if(erst){ksSt++;ksP++;}
+      ksErg.push({thema:emp?'Farbenlehre & Coloration':'Beratungsgespräch & Kundenkommunikation',korrekt:erst});
+      $('#ksPunkte').textContent=ksP+' ★';
+      m.className='meldung gut';m.innerHTML='<b>'+(erst?'★ Richtig!':'Richtig.')+'</b> '+esc(o.w);
+      $('#ksWahl').querySelectorAll('button').forEach(x=>x.disabled=true);
+      const w=$('#ksWeiter');w.hidden=false;
+      if(emp){w.textContent='Weiter zum Gespräch →';w.onclick=()=>{ksSchritt=2;ksZeigeWahl();};}
+      else{w.textContent=ksR===KS_RUNDEN-1?'Auswertung →':'Nächste Kundin →';w.onclick=ksNaechste;}
+    } else {
+      ksFehler++;b.classList.add('wrong');b.disabled=true;
+      m.className='meldung schlecht';m.innerHTML='<b>Nicht ideal.</b> '+esc(o.w)+' Versuch es noch einmal.';
+    }
+  });
+}
+function ksNaechste(){
+  const m=$('#ksMeldung');
+  if(ksR<KS_RUNDEN-1){ksR++;ksKundin();return;}
+  const max=KS_RUNDEN*3;
+  $('#ksFort').innerHTML=Array.from({length:KS_RUNDEN},()=>'<span class="ok"></span>').join('');
+  $('#ksSchritte').innerHTML='';$('#ksKundin').innerHTML='';
+  $('#ksInhalt').innerHTML='<div class="auftrag"><b>Alle '+KS_RUNDEN+' Kundinnen beraten! 🎉</b><span>'+ksP+' von '+max+' Sternen.</span><span class="muted" style="font-size:13px">'+(ksP>=max-2?'Du berätst wie ein Profi! 🏆':ksP>=max/2?'Gut gemacht! Achte besonders auf die Fragen zu Vorbehandlung und Verträglichkeit.':'Spiel noch eine Runde. Die Fälle wechseln jedes Mal.')+'</span></div>';
+  m.hidden=true;
+  try{const b=+localStorage.getItem('farblabor-beratung-best')||0;if(ksP>b)localStorage.setItem('farblabor-beratung-best',ksP);$('#ksInhalt').querySelector('.auftrag').insertAdjacentHTML('beforeend','<span class="muted" style="font-size:13px">Dein Rekord: '+Math.max(b,ksP)+' ★</span>');}catch(e){}
+  punkteSpeichern(ksErg,'ksSpeicher');
+  const w=$('#ksWeiter');w.hidden=false;w.textContent='Nochmal spielen ↻';w.onclick=ksNeu;
+}
+ksNeu();
 
 // Farb-Zeiten der Meisterin laden (laut Gebrauchsanweisung) und Anzeigen auffrischen
 function fzAnwenden(){
