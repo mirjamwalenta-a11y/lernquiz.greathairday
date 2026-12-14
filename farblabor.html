@@ -3051,11 +3051,11 @@ const OM_ZONE=['Ansatz','Mitte','Spitzen'];
 const OM_REF=[['Natur','0'],['Gold','3'],['Kupfer','4'],['Rot','6'],['Asch','1'],['Irisé','2']];
 const OM_WARM='346', OM_KUEHL='12';
 const OM_LOOK=[
- {n:'Ombré klassisch',natur:6,z:[[6,'0'],[8,'3'],[10,'3']]},
- {n:'Sombré',natur:6,z:[[6,'0'],[7,'3'],[8,'3']]},
- {n:'Kupfer-Ombré',natur:6,z:[[6,'0'],[7,'4'],[8,'4']]},
- {n:'Kühles Eisblond',natur:6,z:[[6,'0'],[8,'1'],[10,'2']]},
- {n:'Reverse Ombré',natur:9,z:[[9,'0'],[8,'3'],[7,'3']]}
+ {n:'Deutlicher Verlauf',natur:6,z:[[6,'0'],[8,'3'],[10,'3']]},
+ {n:'Sanfter Verlauf',natur:6,z:[[6,'0'],[7,'3'],[8,'3']]},
+ {n:'Kupfer-Verlauf',natur:6,z:[[6,'0'],[7,'4'],[8,'4']]},
+ {n:'Kühler Verlauf',natur:6,z:[[6,'0'],[8,'1'],[10,'2']]},
+ {n:'Umgekehrter Verlauf',natur:9,z:[[9,'0'],[8,'3'],[7,'3']]}
 ];
 const om={natur:6,z:[{th:6,h:'0'},{th:8,h:'3'},{th:10,h:'3'}]};let omModus='frei';
 const omFarbe=z=>nFarbe(z.th,z.h,'');
@@ -3076,12 +3076,12 @@ function omZonePlan(i){
 function omHinweise(){
   const L=[], a=om.z[0], m=om.z[1], s=om.z[2], [j1,j2]=omSpruenge(), ges=s.th-a.th;
   if(j1*j2<0)L.push(['!','Die <b>Mitte bricht den Verlauf</b>: Sie sollte zwischen Ansatz und Spitzen liegen.']);
-  else if(ges>0)L.push(['✓',ges<=2?'<b>Sombré</b>: ein sanfter Verlauf mit wenig Kontrast ('+ges+(ges===1?' Stufe':' Stufen')+').':'<b>Ombré</b>: Verlauf von dunkel nach hell, '+ges+' Stufen.']);
-  else if(ges<0)L.push(['i','<b>Reverse Ombré</b>: oben hell, unten dunkler ('+(-ges)+(ges===-1?' Stufe':' Stufen')+').']);
+  else if(ges>0)L.push(['✓',ges<=2?'<b>Sanfter Verlauf</b> mit wenig Kontrast ('+ges+(ges===1?' Stufe':' Stufen')+').':'<b>Deutlicher Verlauf</b> von dunkel nach hell, '+ges+' Stufen.']);
+  else if(ges<0)L.push(['i','<b>Umgekehrter Verlauf</b>: oben hell, unten dunkler ('+(-ges)+(ges===-1?' Stufe':' Stufen')+').']);
   else L.push(['i','Alle Zonen sind gleich hell. Das ist noch kein Verlauf.']);
   [[j1,'Ansatz und Mitte'],[j2,'Mitte und Spitzen']].forEach(([j,wo])=>{if(Math.abs(j)>3)L.push(['!','<b>Zu harter Übergang</b> zwischen '+wo+': '+Math.abs(j)+' Stufen. Bau einen Zwischenton ein, höchstens 3 Stufen pro Übergang.']);});
-  if(a.th>om.natur)L.push(['!','Der <b>Ansatz ist heller als das Naturhaar</b>. In ein paar Wochen sieht man eine harte Linie. Beim Ombré bleibt der Ansatz natur.']);
-  else if(a.th<om.natur||a.h!=='0')L.push(['i','Der Ansatz wird gefärbt. Beim klassischen Ombré bleibt er natur, dann wächst nichts sichtbar heraus.']);
+  if(a.th>om.natur)L.push(['!','Der <b>Ansatz ist heller als das Naturhaar</b>. In ein paar Wochen sieht man eine harte Linie. Beim Farbverlauf bleibt der Ansatz natur.']);
+  else if(a.th<om.natur||a.h!=='0')L.push(['i','Der Ansatz wird gefärbt. Beim klassischen Farbverlauf bleibt er natur, dann wächst nichts sichtbar heraus.']);
   [[a,m,'Ansatz und Mitte'],[m,s,'Mitte und Spitzen']].forEach(([x,y,wo])=>{
     const w=OM_WARM.includes(x.h)&&OM_KUEHL.includes(y.h)||OM_KUEHL.includes(x.h)&&OM_WARM.includes(y.h);
     if(w)L.push(['!','<b>Warm neben kühl</b> ('+omRefN(x.h)+' und '+omRefN(y.h)+') zwischen '+wo+': Am Übergang wirkt das schnell fahl oder grünlich. Bleib in einer Farbfamilie oder nimm Natur als Brücke.']);});
@@ -3122,20 +3122,20 @@ const omWeich=()=>omSpruenge().every(j=>Math.abs(j)<=3);
 const omAnsatzNatur=()=>om.z[0].th===om.natur&&om.z[0].h==='0';
 const OM_AUF=[
  {n:'Emma, 22',w:'Ganz natürlich, als wäre es von der Sonne. Bitte kaum Kontrast.',natur:6,
-  pruef:()=>{const g=om.z[2].th-om.z[0].th;return [!omAnsatzNatur()&&'Der Ansatz bleibt <b>natur</b> (Tonhöhe '+om.natur+', Reflex Natur).',(g<1||g>2||!omMono(1))&&'Kaum Kontrast heißt <b>Sombré</b>: von oben nach unten nur 1 bis 2 Stufen heller.'];},
-  gut:'Ein Sombré: sanft, natürlich und wächst unsichtbar heraus.'},
+  pruef:()=>{const g=om.z[2].th-om.z[0].th;return [!omAnsatzNatur()&&'Der Ansatz bleibt <b>natur</b> (Tonhöhe '+om.natur+', Reflex Natur).',(g<1||g>2||!omMono(1))&&'Kaum Kontrast heißt <b>sanfter Verlauf</b>: von oben nach unten nur 1 bis 2 Stufen heller.'];},
+  gut:'Ein sanfter Verlauf: natürlich und wächst unsichtbar heraus.'},
  {n:'Laura, 29',w:'Unten richtig hell, aber bitte ohne harte Kante.',natur:5,
   pruef:()=>[!omAnsatzNatur()&&'Der Ansatz bleibt <b>natur</b>.',om.z[2].th<8&&'„Richtig hell“: die Spitzen mindestens auf <b>Tonhöhe 8</b>.',!omMono(1)&&'Der Verlauf geht von dunkel nach hell, die Mitte liegt dazwischen.',!omWeich()&&'Ohne harte Kante: höchstens <b>3 Stufen</b> pro Übergang, also einen Zwischenton in der Mitte.'],
-  gut:'Klassisches Ombré mit Zwischenton in der Mitte: hell, aber weich.'},
+  gut:'Deutlicher Verlauf mit Zwischenton in der Mitte: hell, aber weich.'},
  {n:'Selin, 34',w:'Warm und kupfrig wie Herbstlaub. Oben soll meine Farbe bleiben.',natur:7,
   pruef:()=>[!omAnsatzNatur()&&'„Oben meine Farbe“: Der Ansatz bleibt <b>natur</b>.',(om.z[1].h!=='4'||om.z[2].h!=='4')&&'Kupfrig: Mitte und Spitzen bekommen den Reflex <b>Kupfer</b>.',(!omMono(1)||om.z[2].th<om.natur)&&'Der Verlauf soll nach unten heller oder gleich hell werden, nicht dunkler.',!omWeich()&&'Höchstens 3 Stufen pro Übergang.'],
-  gut:'Kupfer-Ombré: Der natürliche Ansatz geht weich in warmes Kupfer über.'},
+  gut:'Kupfer-Verlauf: Der natürliche Ansatz geht weich in warmes Kupfer über.'},
  {n:'Frau Weiss, 41',w:'Ich bin hellblond. Für den Herbst hätte ich die Spitzen gern dunkler.',natur:9,
-  pruef:()=>[!omAnsatzNatur()&&'Der Ansatz bleibt <b>natur</b>.',om.z[2].th>om.natur-2&&'Damit man es sieht: die Spitzen mindestens <b>2 Stufen dunkler</b>.',!omMono(-1)&&'Ein Reverse Ombré wird nach unten immer dunkler, die Mitte liegt dazwischen.',!omWeich()&&'Höchstens 3 Stufen pro Übergang.'],
-  gut:'Reverse Ombré: oben ihr Hellblond, nach unten warm und dunkler.'},
+  pruef:()=>[!omAnsatzNatur()&&'Der Ansatz bleibt <b>natur</b>.',om.z[2].th>om.natur-2&&'Damit man es sieht: die Spitzen mindestens <b>2 Stufen dunkler</b>.',!omMono(-1)&&'Ein umgekehrter Verlauf wird nach unten immer dunkler, die Mitte liegt dazwischen.',!omWeich()&&'Höchstens 3 Stufen pro Übergang.'],
+  gut:'Umgekehrter Verlauf: oben ihr Hellblond, nach unten warm und dunkler.'},
  {n:'Kim, 26',w:'Kühles Eisblond in den Spitzen, bloß keine Gelbtöne.',natur:6,
   pruef:()=>{const w=OM_WARM.includes(om.z[1].h)||OM_WARM.includes(om.z[2].h);return [!omAnsatzNatur()&&'Der Ansatz bleibt <b>natur</b>.',om.z[2].th<9&&'Eisblond: die Spitzen auf <b>Tonhöhe 9 oder 10</b>.',!OM_KUEHL.includes(om.z[2].h)&&'Kühl: In die Spitzen gehört <b>Asch oder Irisé</b>.',w&&'Kein warmer Reflex in Mitte oder Spitzen, sonst gibt es Gelbtöne oder einen fahlen Übergang.',!omWeich()&&'Höchstens 3 Stufen pro Übergang: Die Mitte braucht einen Zwischenton.'];},
-  gut:'Kühles Ombré: Zwischenton in der Mitte, Eisblond in den Spitzen, getont gegen das Gelb.'}
+  gut:'Kühler Verlauf: Zwischenton in der Mitte, Eisblond in den Spitzen, getont gegen das Gelb.'}
 ];
 let omA=0,omP=0,omFehler=0,omErg=[];
 function omAuftrag(){
