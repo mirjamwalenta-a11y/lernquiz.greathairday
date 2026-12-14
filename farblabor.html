@@ -151,7 +151,7 @@ section.block > header{display:grid;gap:6px}
 .wahl-liste button.wrong{border-color:var(--bad);background:var(--bad-soft);color:var(--bad)}
 
 /* ── Spiel ── */
-#atFall button,#msMenge button,#msWo button,#msVerh button,#msWeiss button,#rpWeiss button,#rpGef button,#sdTechnik button,#sdBreite button,#sdAbstand button,#sdReflex button,#sdAnsatz button{font-family:Poppins,system-ui;font-size:13px}
+#atFall button,#msMenge button,#msWo button,#msVerh button,#msWeiss button,#rpWeiss button,#rpGef button,#sdTechnik button,#sdBreite button,#sdAbstand button,#sdReflex button,#sdAnsatz button,#oxZiel button,#oxHaar button,#oxWahl button,#ozArt button,#ozZeit button{font-family:Poppins,system-ui;font-size:13px}
 .at-zwei{display:grid;grid-template-columns:150px 1fr;gap:12px;align-items:center}
 .at-zwei .fb-bild.gross{width:130px}
 .at-schritte{display:grid;gap:8px}
@@ -328,7 +328,8 @@ body.nur-mischen #mischen{padding-top:8px}
     <a href="#spiel">9 · Spiel</a>
     <a href="#beratung">10 · Beratung</a>
     <a href="#straehnen">11 · Strähnen</a>
-    <a href="#quiz">12 · Quiz</a>
+    <a href="#oxidant">12 · Oxidant</a>
+    <a href="#quiz">13 · Quiz</a>
   </div>
 </nav>
 
@@ -712,10 +713,62 @@ body.nur-mischen #mischen{padding-top:8px}
     <p class="muted rp-hinweis">Lernhilfe. Einwirkzeit, Oxidant und Aufheller immer laut Hersteller, bei Unsicherheit entscheidet die Meisterin.</p>
   </section>
 
-  <!-- ═════════ 12 QUIZ ═════════ -->
-  <section class="block" id="quiz">
+  <!-- ═════════ 12 OXIDANTEN-RECHNER ═════════ -->
+  <section class="block" id="oxidant">
     <header>
       <span class="tag2">Teil 12</span>
+      <h2>Oxidanten-Rechner &amp; Einwirkzeit</h2>
+      <p class="muted">Wann nimmst du 1,8–3 %, 6 %, 9 % oder 12 %? Wähl aus, was gemacht wird und wie das Haar ist, und tipp dein Oxidant an. Im Simulator siehst du, was passiert, wenn die Farbe zu kurz oder zu lang einwirkt.</p>
+    </header>
+    <div class="panel">
+      <div class="rp-modus" style="margin:0"><button type="button" id="oxFrei" class="an" aria-pressed="true">Rechner</button><button type="button" id="oxAuf" aria-pressed="false">Kundinnen-Aufträge</button></div>
+      <div id="oxAufBox" hidden style="display:grid;gap:10px">
+        <div class="spiel-kopf">
+          <div class="fortschritt" id="oxFort" style="flex:1;min-width:140px" aria-hidden="true"></div>
+          <span class="punkte" id="oxPunkte">0 ★</span>
+        </div>
+        <div id="oxAufText"></div>
+      </div>
+      <div class="wahl">
+        <div class="lab" id="oxZielLab">1 · Was wird gemacht?</div>
+        <div class="knoepfe" id="oxZiel"></div>
+        <div class="lab" id="oxHaarLab">2 · Haar &amp; Kopfhaut</div>
+        <div class="knoepfe" id="oxHaar"></div>
+        <div class="lab">3 · Dein Oxidant</div>
+        <div class="knoepfe" id="oxWahl"></div>
+      </div>
+      <div class="meldung" id="oxMeldung" hidden></div>
+      <div class="at-schritte" id="oxInfo" aria-live="polite"></div>
+      <div class="reihe" style="justify-content:center"><button class="btn" id="oxWeiter" hidden>Nächster Auftrag →</button></div>
+      <p class="muted punkte-info" id="oxSpeicher"></p>
+    </div>
+    <div class="panel">
+      <h3>Die vier Stufen</h3>
+      <div class="at-schritte" id="oxStufen"></div>
+    </div>
+    <div class="panel">
+      <h3>Einwirkzeit-Simulator</h3>
+      <div class="wahl">
+        <div class="lab">1 · Behandlung</div>
+        <div class="knoepfe" id="ozArt"></div>
+        <div class="lab">2 · Ausgespült nach …</div>
+        <div class="knoepfe" id="ozZeit"></div>
+      </div>
+      <div class="kreis-box">
+        <div id="ozStrang" style="width:100%;max-width:150px;margin:0 auto"></div>
+        <div style="display:grid;gap:10px">
+          <div class="at-schritte" id="ozPhasen"></div>
+          <div class="meldung" id="ozMeldung"></div>
+        </div>
+      </div>
+    </div>
+    <p class="muted rp-hinweis">Lernhilfe. Oxidant, Mischverhältnis und Einwirkzeit immer laut Anleitung der Farblinie, bei Unsicherheit entscheidet die Meisterin.</p>
+  </section>
+
+  <!-- ═════════ 13 QUIZ ═════════ -->
+  <section class="block" id="quiz">
+    <header>
+      <span class="tag2">Teil 13</span>
       <h2>Wissens-Check</h2>
       <p class="muted">Antwort antippen, dann sagen, ob du dir sicher bist. Die Erklärung erscheint sofort.</p>
     </header>
@@ -2781,11 +2834,168 @@ $('#sdBild').onclick=async()=>{
 };
 sdZeige();
 
+// ═════════ Teil 12: Oxidanten-Rechner & Einwirkzeit ═════════
+// Oxidant-Stufen wie in Teil 5 (Meisterin): 1,8–3 % (10 Vol.) keine Aufhellung · 6 % (20 Vol.) ca. 1–2 Töne,
+// 100 % Grauabdeckung, Blondierung am Ansatz · 9 % (30 Vol.) ca. 2–3 Töne, Blondierung in der Folie ·
+// 12 % (40 Vol.) ca. 3–4 Töne. Im Salon gilt die Anleitung der Farblinie (z. B. Majirel Ton in Ton/dunkler auch mit 6 %).
+const OX=[{p:'1,8–3 %',v:'10 Vol.',k:'keine Aufhellung: Tönen, Ton in Ton, dunkler'},
+  {p:'6 %',v:'20 Vol.',k:'ca. 1–2 Töne heller, Standard für 100 % Grauabdeckung, Blondierung am Ansatz'},
+  {p:'9 %',v:'30 Vol.',k:'ca. 2–3 Töne heller, Blondierung in der Folie'},
+  {p:'12 %',v:'40 Vol.',k:'ca. 3–4 Töne heller (Hellerfärbung), stärkste Belastung'}];
+const OX_ZU_STARK='Mehr als nötig: Ein stärkeres Oxidant hellt weiter auf, das Ergebnis wird heller und wärmer als geplant, und das Haar wird unnötig belastet.';
+const OX_ZIEL=[
+ {n:'Tönen',art:'toen',gut:[0],ok:[],w:{1:'Tönen gibt nur Glanz und Reflex, es soll nicht aufhellen. 6 % hellt schon auf.',2:'Viel zu stark für eine Tönung: Das hellt auf und belastet das Haar.',3:'Viel zu stark für eine Tönung: Das hellt auf und belastet das Haar.'},
+  r:'Tönen hellt nicht auf, es legt nur Reflex und Glanz aufs Haar. Dafür reicht das schwächste Oxidant.'},
+ {n:'Ton in Ton / dunkler',art:'farbe',gut:[0],ok:[1],w:{1:'Geht auch: Manche Farblinien färben laut Anleitung Ton in Ton und dunkler mit 6 % (z. B. Majirel). Ohne Weiß ist 1,8–3 % aber die schonendere Wahl.',2:'Es soll nicht heller werden. 9 % baut das eigene Pigment ab, die Farbe wird heller und wärmer als geplant.',3:'Es soll nicht heller werden. 12 % baut das eigene Pigment stark ab, die Farbe wird heller und wärmer als geplant.'},
+  r:'Es wird nichts aufgehellt. Ohne Aufhellung reicht ein schwaches Oxidant, das schont das Haar.'},
+ {n:'Grauabdeckung (über 50 % Weiß)',art:'farbe',gut:[1],ok:[],w:{0:'Zu schwach: Das Weiß wird nicht voll abgedeckt, die Farbe hält nicht.',2:'Es soll nicht heller werden, nur decken. 9 % hellt auf und belastet Haar und Kopfhaut unnötig.',3:'Es soll nicht heller werden, nur decken. 12 % hellt stark auf und belastet Haar und Kopfhaut unnötig.'},
+  r:'6 % ist der Standard für 100 % Grauabdeckung. Dazu bei über 50 % Weiß einen Naturton in die Mischung (Teil 6).'},
+ {n:'1 Stufe heller',art:'farbe',d:1,gut:[1],ok:[],w:{0:'1,8–3 % hellt nicht auf. Das Haar bleibt so hell wie vorher.',2:OX_ZU_STARK,3:OX_ZU_STARK},
+  r:'6 % hellt ca. 1–2 Töne auf, für eine Stufe genau richtig.'},
+ {n:'2 Stufen heller',art:'farbe',d:2,gut:[2],ok:[1],w:{0:'1,8–3 % hellt nicht auf. Das Haar bleibt so hell wie vorher.',1:'Geht an der Grenze: 6 % schafft ca. 1–2 Töne. Sicherer sind 9 %.',3:OX_ZU_STARK},
+  r:'9 % hellt ca. 2–3 Töne auf und schafft die zwei Stufen sicher.'},
+ {n:'3 Stufen heller',art:'farbe',d:3,gut:[3],ok:[2],w:{0:'1,8–3 % hellt nicht auf. Das Haar bleibt so hell wie vorher.',1:'Zu schwach: 6 % schafft nur ca. 1–2 Töne. Das Ergebnis wird zu dunkel und zu warm.',2:'Geht an der Grenze: 9 % schafft ca. 2–3 Töne. Sicherer sind 12 %.'},
+  r:'12 % hellt ca. 3–4 Töne auf und schafft die drei Stufen sicher.'},
+ {n:'4 Stufen heller (Hellerfärbung)',art:'heller',d:4,gut:[3],ok:[],w:{0:'1,8–3 % hellt nicht auf.',1:'Viel zu schwach: 6 % schafft nur ca. 1–2 Töne.',2:'Zu schwach: 9 % schafft ca. 2–3 Töne, für vier Stufen reicht das nicht.'},
+  r:'Vier Stufen sind die Grenze: nur mit 12 % und einer Hellerfärbung (High-Lift). Mit der Meisterin absprechen.'},
+ {n:'Blondierung am Ansatz',art:'blond',gut:[1],ok:[0],w:{0:'Geht nur in Ausnahmen: sehr schonend, hellt aber langsam und wenig auf. Bei empfindlicher Kopfhaut oder wenig Aufhellung, nur nach Absprache mit der Meisterin.',2:'Auf der Kopfhaut zu stark: Die Körperwärme beschleunigt die Blondierung am Ansatz, das reizt die Kopfhaut.',3:'Auf der Kopfhaut viel zu stark: Die Körperwärme beschleunigt die Blondierung, Kopfhaut und Haar werden stark angegriffen.'},
+  r:'Am Ansatz liegt die Blondierung direkt auf der Kopfhaut, und die Körperwärme macht sie schneller. Darum hier 6 %.'},
+ {n:'Blondierung in der Folie',art:'blond',gut:[2],ok:[1],w:{0:'Zu schwach: Damit hellt die Blondierung in der Folie kaum auf.',1:'Geht auch: schonender, hellt aber langsamer auf. Gut bei feinem oder strapaziertem Haar.',3:'Zu stark: sehr hohe Belastung, das Haar kann brechen. Nur nach Absprache mit der Meisterin.'},
+  r:'In der Folie liegt die Blondierung nicht auf der Kopfhaut. Darum darf es hier 9 % sein.'}
+];
+const OX_HAAR=['gesund, Naturhaar','schon gefärbt','porös / strapaziert','empfindliche Kopfhaut'];
+// Urteil für jedes Oxidant (0–3) bei Ziel z und Haar h: {s:'gut'|'ok'|'falsch', t}
+function oxUrteil(z,h){
+  const Z=OX_ZIEL[z]; let gut=Z.gut.slice(), ok=Z.ok.slice(); const w=Object.assign({},Z.w);
+  if(h===2&&z===8){gut=[1];ok=[2];w[2]='Geht, belastet strapaziertes Haar aber stärker. Schonender ist 6 %, dafür Sichtkontrolle und laut Anleitung Pflegezusatz.';}
+  if(h===2&&z===5){ok=[2];}
+  return OX.map((_,i)=>gut.includes(i)?{s:'gut',t:Z.r}:ok.includes(i)?{s:'ok',t:w[i]||Z.r}:{s:'falsch',t:w[i]||OX_ZU_STARK});
+}
+function oxEmpfehlung(z,h){return oxUrteil(z,h).findIndex(u=>u.s==='gut');}
+function oxHinweise(z,h){
+  const Z=OX_ZIEL[z], L=[];
+  if(h===1&&Z.d)L.push(['!','<b>Farbe hellt keine Farbe auf:</b> Nur der Ansatz (Naturhaar) wird heller, die gefärbten Längen nicht. Für die Längen braucht es einen Farbabzug oder eine Blondierung, das plant die Meisterin.']);
+  if(h===1&&Z.d===4)L.push(['!','Eine Hellerfärbung wirkt nur auf <b>Naturhaar</b>.']);
+  if(h===2)L.push(['!','Poröses Haar nimmt Farbe schneller und stärker auf. Längen und Spitzen erst später dazunehmen (Teil 8) und vorher eine Probesträhne machen.']);
+  if(h===2&&(Z.d>=3||Z.art==='blond'))L.push(['i','Starke Aufhellung auf strapaziertem Haar: mit der Meisterin planen. So schwach wie möglich, so stark wie nötig.']);
+  if(h===3)L.push(['!','Empfindliche Kopfhaut: vorher nach Reaktionen fragen und laut Hersteller einen Allergietest machen. Je stärker das Oxidant, desto eher reagiert die Kopfhaut.']);
+  if(h===3&&(Z.art==='blond'&&z===7||Z.d===4))L.push(['i','Hier liegt ein starkes Produkt direkt auf der Kopfhaut. Mit der Meisterin besprechen, ob Strähnen (nicht auf der Kopfhaut) die bessere Wahl sind.']);
+  if(Z.art==='farbe'||Z.art==='heller')L.push(['i','Mischverhältnis meist <b>1 : 1,5</b>, z. B. 40 g Farbe + 60 ml Oxidant. Es gilt die Anleitung der Farblinie.']);
+  else if(Z.art==='toen')L.push(['i','Mischverhältnis und Einwirkzeit laut Anleitung der Tönung.']);
+  else L.push(['i','Mischverhältnis laut Anleitung der Blondierung. Die Blondierung immer frisch anmischen und sofort verarbeiten.']);
+  if(Z.art==='farbe')L.push(['⏱','Einwirkzeit laut Gebrauchsanweisung: <b>'+FZ.farbe+' Min</b> ('+FZ.aufhellung+' Aufhellung · '+FZ.farbtiefe+' Farbtiefe · '+FZ.reflex+' Reflex).']);
+  if(Z.art==='heller')L.push(['⏱','Hellerfärbung: meist bis <b>'+FZ.heller+' Min</b> laut Gebrauchsanweisung.']);
+  if(Z.art==='blond')L.push(['⏱','Blondierung: meist bis <b>'+FZ.blond+' Min</b>, laufend Sichtkontrolle. Danach tonen (Teil 3).']);
+  return L;
+}
+const ox={z:2,h:0,w:-1};let oxModus='frei';
+const oxZeile=(sym,txt)=>'<div><span class="rp-n'+(sym==='✓'?' gut':'')+'">'+sym+'</span><span>'+txt+'</span></div>';
+function oxZeige(){
+  const auf=oxModus==='auf', fertig=auf&&oxFertig;
+  rpKnoepfe('oxZiel',OX_ZIEL.map(z=>z.n),ox.z,i=>{if(auf)return;ox.z=i;ox.w=-1;oxZeige();});
+  rpKnoepfe('oxHaar',OX_HAAR,ox.h,i=>{if(auf)return;ox.h=i;ox.w=-1;oxZeige();});
+  rpKnoepfe('oxWahl',OX.map(o=>o.p+' · '+o.v),ox.w,i=>{if(fertig)return;ox.w=i;if(auf)oxPruefen();else oxZeige();});
+  $('#oxZiel').querySelectorAll('button').forEach(b=>b.disabled=auf);
+  $('#oxHaar').querySelectorAll('button').forEach(b=>b.disabled=auf);
+  $('#oxZielLab').textContent=auf?'1 · Was wird gemacht? (vorgegeben)':'1 · Was wird gemacht?';
+  $('#oxHaarLab').textContent=auf?'2 · Haar & Kopfhaut (vorgegeben)':'2 · Haar & Kopfhaut';
+  if(auf){if(!fertig)$('#oxInfo').innerHTML='';return;}
+  const m=$('#oxMeldung');
+  if(ox.w<0){m.hidden=false;m.className='meldung info';m.textContent='Tipp dein Oxidant an. Dann siehst du, ob es passt und warum.';$('#oxInfo').innerHTML='';return;}
+  oxErgebnis();
+}
+function oxErgebnis(){
+  const u=oxUrteil(ox.z,ox.h), e=oxEmpfehlung(ox.z,ox.h), m=$('#oxMeldung'), a=u[ox.w];m.hidden=false;
+  m.className='meldung '+(a.s==='falsch'?'schlecht':'gut');
+  m.innerHTML='<b>'+(a.s==='gut'?'✓ Richtig: '+OX[ox.w].p:a.s==='ok'?'Geht auch: '+OX[ox.w].p:'✗ '+OX[ox.w].p+' passt hier nicht')+'</b><br>'+a.t;
+  $('#oxInfo').innerHTML=oxZeile('✓','Empfehlung: <b>'+OX[e].p+' ('+OX[e].v+')</b>. '+esc(OX_ZIEL[ox.z].r))+oxHinweise(ox.z,ox.h).map(x=>oxZeile(x[0],x[1])).join('');
+}
+$('#oxStufen').innerHTML=OX.map((o,i)=>oxZeile(String(i+1),'<b>'+o.p+' ('+o.v+')</b>: '+esc(o.k))).join('')+
+  oxZeile('i','Oxidant ist Wasserstoffperoxid (H₂O₂), leicht sauer, ca. pH 3–4. Je höher der Prozentwert, desto mehr Aufhellung und desto mehr Belastung für Haar und Kopfhaut.');
+// ── Kundinnen-Aufträge ──
+const OX_AUF=[
+ {n:'Frau Huber, 58',w:'Die grauen Haare sollen wieder ganz weg, die Farbe bitte wie immer.',z:2,h:0,i:'Ca. 70 % Weiß, Farbe Ton in Ton.'},
+ {n:'Julia, 24',w:'Ich hätte gern zwei Töne heller, ein schönes Goldblond.',z:4,h:0,i:'Naturhaar Tonhöhe 6, Wunsch 8.3.'},
+ {n:'Lena, 19',w:'Nur mehr Glanz und ein bisschen kupfriger, aber nicht heller.',z:0,h:0,i:'Intensivtönung, gleiche Tonhöhe.'},
+ {n:'Frau Berger, 47',w:'Mein Ansatz ist herausgewachsen, bitte wieder so hell wie die Längen.',z:7,h:0,i:'Blondiert, 3 cm Ansatz. Die Blondierung kommt direkt auf den Ansatz.'},
+ {n:'Mia, 28',w:'Ich möchte richtig helle Foliensträhnen.',z:8,h:0,i:'Gesundes Naturhaar, Blondierung in der Folie.'},
+ {n:'Sarah, 35',w:'Von meinem Hellbraun auf ein Hellblond, geht das mit Farbe?',z:5,h:0,i:'Naturhaar Tonhöhe 5, Wunsch Tonhöhe 8.'},
+ {n:'Anna, 31',w:'Bitte wieder Foliensträhnen, aber meine Haare sind schon ziemlich trocken.',z:8,h:2,i:'Poröse Längen, Blondierung in der Folie.'},
+ {n:'Natalie, 40',w:'Ich will ein ganz helles Blond, aber ohne Blondierung.',z:6,h:0,i:'Naturhaar Tonhöhe 6, Wunsch Tonhöhe 10, noch nie gefärbt.'}
+];
+const OX_RUNDE=6;
+let oxListe=[],oxA=0,oxP=0,oxFehler=0,oxErg=[],oxFertig=false;
+function oxAuftrag(){
+  const a=oxListe[oxA];oxFehler=0;oxFertig=false;ox.z=a.z;ox.h=a.h;ox.w=-1;
+  $('#oxFort').innerHTML=oxListe.map((_,i)=>'<span class="'+(i<oxA?'ok':i===oxA?'jetzt':'')+'"></span>').join('');
+  $('#oxPunkte').textContent=oxP+' ★';
+  $('#oxAufText').innerHTML='<div class="auftrag"><span class="tag2">Auftrag '+(oxA+1)+' von '+oxListe.length+' · '+esc(a.n)+'</span><div class="bg-zitat">„'+esc(a.w)+'“</div><span class="muted" style="font-size:13px">'+esc(a.i)+' Welches Oxidant nimmst du?</span></div>';
+  $('#oxMeldung').hidden=true;$('#oxWeiter').hidden=true;$('#oxInfo').innerHTML='';
+  oxZeige();
+}
+function oxPruefen(){
+  const u=oxUrteil(ox.z,ox.h)[ox.w], m=$('#oxMeldung');m.hidden=false;
+  if(u.s==='falsch'){oxFehler++;m.className='meldung schlecht';m.innerHTML='<b>Noch nicht ganz.</b><br>'+u.t;$('#oxInfo').innerHTML='';oxZeige();return;}
+  oxFertig=true;const erst=!oxFehler;if(erst)oxP++;oxErg.push({thema:'Farbenlehre & Coloration',korrekt:erst});
+  $('#oxPunkte').textContent=oxP+' ★';
+  m.className='meldung gut';m.innerHTML='<b>'+(erst?'★ ':'')+(u.s==='gut'?'Richtig!':'Geht auch!')+'</b> '+u.t;
+  const e=oxEmpfehlung(ox.z,ox.h);
+  $('#oxInfo').innerHTML=(u.s==='ok'?oxZeile('✓','Am sichersten: <b>'+OX[e].p+' ('+OX[e].v+')</b>. '+esc(OX_ZIEL[ox.z].r)):'')+oxHinweise(ox.z,ox.h).map(x=>oxZeile(x[0],x[1])).join('');
+  $('#oxWeiter').hidden=false;$('#oxWeiter').textContent=oxA===oxListe.length-1?'Auswertung →':'Nächster Auftrag →';
+  oxZeige();
+}
+function oxModusSetzen(m){
+  oxModus=m;const auf=m==='auf';
+  $('#oxFrei').className=auf?'':'an';$('#oxFrei').setAttribute('aria-pressed',!auf);
+  $('#oxAuf').className=auf?'an':'';$('#oxAuf').setAttribute('aria-pressed',auf);
+  $('#oxAufBox').hidden=!auf;$('#oxWeiter').hidden=true;$('#oxMeldung').hidden=true;$('#oxInfo').innerHTML='';
+  if(auf){oxListe=mischen(OX_AUF.slice()).slice(0,OX_RUNDE);oxA=0;oxP=0;oxErg=[];$('#oxSpeicher').textContent='';oxAuftrag();}
+  else{oxFertig=false;ox.w=-1;oxZeige();}
+}
+$('#oxFrei').onclick=()=>oxModusSetzen('frei');
+$('#oxAuf').onclick=()=>oxModusSetzen('auf');
+$('#oxWeiter').onclick=()=>{
+  if($('#oxWeiter').textContent.indexOf('Neue')>=0){oxModusSetzen('auf');return;}
+  if(oxA<oxListe.length-1){oxA++;oxAuftrag();return;}
+  $('#oxFort').innerHTML=oxListe.map(()=>'<span class="ok"></span>').join('');
+  $('#oxAufText').innerHTML='<div class="auftrag"><b>Alle '+oxListe.length+' Aufträge geschafft! 🎉</b><span>'+oxP+' von '+oxListe.length+' auf Anhieb richtig.</span></div>';
+  $('#oxMeldung').hidden=true;$('#oxInfo').innerHTML='';$('#oxWeiter').textContent='↻ Neue Runde';
+  punkteSpeichern(oxErg,'oxSpeicher');
+};
+// ── Einwirkzeit-Simulator: was passiert bei zu kurz / richtig / zu lang? ──
+const OZ_ART=['Farbe 7.3 auf Tonhöhe 6, 50 % Weiß','Blondierung ab Tonhöhe 6'];
+const oz={art:0,zeit:2};
+function ozStufen(){
+  if(oz.art===0){const a=FZ.aufhellung,b=a+FZ.farbtiefe,f=FZ.farbe,ziel=nFarbe(7,'3','');
+    return [
+     {m:a,o:{a:hex(lerp(rgb(PIG[5].haar),rgb(PIG[5].uf),.3)),weiss:.45},s:'schlecht',t:'<b>Zu kurz.</b> Erst die Aufhellung ist passiert: Das eigene Pigment wurde abgebaut, der warme Untergrund (Orange) scheint durch. Farbtiefe und Reflex fehlen, das Weiß ist kaum abgedeckt.',ph:1},
+     {m:b,o:{a:PIG[6].haar,weiss:.2},s:'schlecht',t:'<b>Noch zu kurz.</b> Die Tonhöhe hat sich aufgebaut, aber der Reflex fehlt noch: Das Ergebnis wirkt matt, das Weiß schimmert durch.',ph:2},
+     {m:f,o:{a:ziel},s:'gut',t:'<b>Richtig.</b> Volle Einwirkzeit laut Gebrauchsanweisung: Tonhöhe, Reflex und Grauabdeckung sind ganz entwickelt.',ph:3},
+     {m:f+15,o:{a:ziel,l:hex(lerp(rgb(ziel),[0,0,0],.1)),s:hex(lerp(rgb(ziel),[0,0,0],.2))},s:'schlecht',t:'<b>Zu lang.</b> Viel ändert sich nicht mehr, das Oxidant ist weitgehend verbraucht. Aber Haar und Kopfhaut werden länger belastet, und poröse Längen und Spitzen nehmen noch mehr Pigment auf und werden dunkler. Pünktlich ausspülen!',ph:3}];}
+  const B=FZ.blond;
+  return [
+   {m:Math.round(B*.3),o:{a:hex(lerp(rgb(PIG[5].haar),rgb(PIG[6].uf),.6))},s:'schlecht',t:'<b>Zu kurz.</b> Das Pigment ist erst bis zum orangen Untergrund abgebaut. Hier ausgespült bleibt ein starker Orangestich.',ph:1},
+   {m:Math.round(B*.6),o:{a:PIG[7].uf},s:'schlecht',t:'<b>Noch zu kurz.</b> Gelborange bis Gelb: Für ein helles Blond ist das noch nicht weit genug.',ph:2},
+   {m:B,o:{a:PIG[8].uf},s:'gut',t:'<b>Ziel erreicht.</b> Helles Gelb (Tonhöhe 9). Laufend Sichtkontrolle machen, ausspülen und danach tonen (Teil 3).',ph:3},
+   {m:B+20,o:{a:PIG[8].uf,l:'#E8DDB0',s:'#DDD3B4'},s:'schlecht',t:'<b>Zu lang.</b> Viel heller wird es nicht mehr, die Blondierung ist weitgehend verbraucht. Aber die Haarstruktur wird immer stärker angegriffen: Das Haar wird porös, strohig und kann brechen. Nie länger als laut Gebrauchsanweisung.',ph:3}];
+}
+function ozZeige(){
+  const S=ozStufen(), st=S[oz.zeit];
+  rpKnoepfe('ozArt',OZ_ART,oz.art,i=>{oz.art=i;ozZeige();});
+  rpKnoepfe('ozZeit',S.map((x,i)=>x.m+' Min'+(i===2?' (laut Anleitung)':i===3?' (zu lang)':'')),oz.zeit,i=>{oz.zeit=i;ozZeige();});
+  $('#ozStrang').innerHTML=straehneSVG(Object.assign({mitText:true},st.o),'oz');
+  const ph=oz.art===0?[['Aufhellung',FZ.aufhellung,'das eigene Pigment wird abgebaut'],['Farbtiefe',FZ.farbtiefe,'die Tonhöhe baut sich auf'],['Reflex',FZ.reflex,'der Farbton entwickelt sich']]
+    :[['Orange',null,'dunkles Pigment wird abgebaut'],['Gelborange',null,'das Rot verschwindet'],['Hellgelb',null,'Zielhelligkeit, dann tonen']];
+  $('#ozPhasen').innerHTML=ph.map((p,i)=>oxZeile(i<st.ph?'✓':String(i+1),'<b>'+p[0]+'</b>'+(p[1]?' · '+p[1]+' Min':'')+': '+p[2])).join('')+(oz.zeit===3?oxZeile('!','<b>Zu lang</b>: keine Verbesserung, nur mehr Belastung'):'');
+  const m=$('#ozMeldung');m.className='meldung '+st.s;m.innerHTML=st.t;
+}
+oxZeige();ozZeige();
+
 // Farb-Zeiten der Meisterin laden (laut Gebrauchsanweisung) und Anzeigen auffrischen
 function fzAnwenden(){
   ghdFarbZeitenEinsetzen();msPhasenZeichnen();
   if(!msUhr){msRest=FZ.farbe*60;msZeit();}
-  try{rpWegZeige();}catch(e){} atBauen();atZeige(); arBauen(); if(!arErg.length&&!arPos)arZeige();
+  try{rpWegZeige();}catch(e){} atBauen();atZeige(); arBauen(); try{ozZeige();if(oxModus==='frei')oxZeige();}catch(e){} if(!arErg.length&&!arPos)arZeige();
 }
 fzAnwenden(); ghdFarbZeitenLaden(fzAnwenden);
 if(window.ghdFarbNummernLaden) ghdFarbNummernLaden(()=>{try{aZeichne();kZeichne();}catch(e){}});
