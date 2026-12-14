@@ -3481,7 +3481,7 @@ function pmsDreieck(art, o) {
   var inhalt = '<defs>'+defs+'</defs><g clip-path="url(#'+id+'c)">'+h+'</g>';
   if (o.flecken) inhalt += '<g fill="#fff" stroke="#D9CDAE"><ellipse cx="40" cy="30" rx="4" ry="3"/><ellipse cx="46" cy="44" rx="3" ry="4"/><ellipse cx="88" cy="32" rx="3" ry="4"/></g>';
   if (o.kreuz) inhalt += '<path d="M26 40 L74 84 M74 40 L26 84" stroke="'+F.rot+'" stroke-width="7" stroke-linecap="round"/>';
-  if (o.x !== undefined) return '<svg x="'+o.x+'" y="'+o.y+'" width="'+o.w+'" height="'+(o.w * 170 / 120)+'" viewBox="0 0 120 170">'+inhalt+'</svg>';
+  if (o.x !== undefined) return '<svg x="'+o.x+'" y="'+o.y+'" width="'+o.w+'" height="'+(o.h || o.w * 170 / 120)+'" viewBox="0 0 120 170"'+(o.h ? ' preserveAspectRatio="none"' : '')+'>'+inhalt+'</svg>';
   return '<svg viewBox="0 0 120 170" style="width:'+(o.breite || 120)+'px;height:auto" role="img" aria-label="Passée-Skizze">'+inhalt+'</svg>';
 }
 
@@ -3511,26 +3511,36 @@ function pmsLinien(opt) {
   return s + '</g>';
 }
 
+// Passée in einer Abteilung: Die Oberkante sitzt genau auf einer schrägen Abteilung (dick rot).
+// k = Nummer der Abteilung von oben (Linien ab y=66 alle 10), seite = 'l' oder 'r'
+function pmsInAbt(art, opt, k, seite, zick) {
+  var y = 66 + 10 * k;
+  var A = seite === 'r' ? [100, y] : [54, y - 12], B = seite === 'r' ? [146, y - 12] : [100, y];
+  var w = Math.hypot(B[0] - A[0], B[1] - A[1]), wink = Math.atan2(B[1] - A[1], B[0] - A[0]) * 180 / Math.PI, linie;
+  if (zick) {
+    linie = 'M' + A[0] + ' ' + A[1];
+    for (var i = 1; i <= 8; i++) { var f = i / 8, d = (i % 2 ? -4 : 0); linie += ' L' + (A[0] + (B[0] - A[0]) * f).toFixed(1) + ' ' + (A[1] + (B[1] - A[1]) * f + d).toFixed(1); }
+  } else linie = 'M' + A[0] + ' ' + A[1] + ' L' + B[0] + ' ' + B[1];
+  return '<g transform="rotate(' + wink.toFixed(1) + ' ' + A[0] + ' ' + A[1] + ')">' + pmsDreieck(art, Object.assign({x:A[0], y:A[1], w:w, h:236 - y}, opt || {})) + '</g>' +
+    '<path d="' + linie + '" stroke="' + PMS_F.rot + '" stroke-width="3" fill="none" stroke-linejoin="round"' + (art === 'baby' ? ' stroke-dasharray="7 3 2 3"' : ' stroke-linecap="round"') + '/>';
+}
+
 var PMS_ABTEILUNGEN = [
   {id:'klassisch', n:'Klassisch (V-Technik)',
-   bild:function(){ return pmsLinien({fisch:true}) +
-     '<g transform="rotate(14 82 184)">'+pmsDreieck('v',{x:64,y:184,w:36})+'</g><g transform="rotate(-14 118 184)">'+pmsDreieck('v',{x:100,y:184,w:36})+'</g>'; },
-   punkte:['Schräge Abteilungen beidseitig zur Mitte, wie ein Fischgrät-Muster.','Passées als V aufgetragen.','Ideal für Sombré und Ombré.','Jede Passée-Dicke ist möglich.']},
+   bild:function(){ return pmsLinien({fisch:true}) + pmsInAbt('v', {}, 2, 'l'); },
+   punkte:['Schräge Abteilungen beidseitig zur Mitte, wie ein Fischgrät-Muster.','Passées als V aufgetragen. Die Passée sitzt genau in der Abteilung (dick rot).','Ideal für Sombré und Ombré.','Jede Passée-Dicke ist möglich.']},
   {id:'dach', n:'Dachziegel-Variante',
-   bild:function(){ return pmsLinien({}) +
-     '<g transform="rotate(14 78 184)">'+pmsDreieck('v',{x:62,y:184,w:32})+'</g>'+pmsDreieck('a',{x:84,y:182,w:32})+'<g transform="rotate(-14 122 184)">'+pmsDreieck('v',{x:106,y:184,w:32})+'</g>'; },
-   punkte:['Passées liegen versetzt übereinander wie Dachziegel.','V-Technik oder Kombinationen.','Mehr Farbeffekte.','Meist kleinere Passées.']},
+   bild:function(){ return pmsLinien({fisch:true}) + pmsInAbt('v', {}, 2, 'l') + pmsInAbt('a', {}, 3, 'r'); },
+   punkte:['Passées liegen versetzt übereinander wie Dachziegel: links und rechts nicht auf gleicher Höhe.','V-Technik oder Kombinationen, hier V und A.','Mehr Farbeffekte.','Meist kleinere Passées.']},
   {id:'baby', n:'Mit Babylights',
-   bild:function(){ return pmsLinien({fisch:true, wechsel:true}) +
-     '<g transform="rotate(14 82 184)">'+pmsDreieck('baby',{x:64,y:184,w:36})+'</g><g transform="rotate(-14 118 184)">'+pmsDreieck('v',{x:100,y:184,w:36})+'</g>'; },
-   punkte:['Zwischen den Balayage-Passées werden feine Babylights gesetzt (strichpunktierte Linien).','Mehr Höhen und Tiefen.','Auch als Dachziegel-Variante möglich.','Leicht strähnige Optik.']},
+   bild:function(){ return pmsLinien({fisch:true, wechsel:true}) + pmsInAbt('v', {}, 2, 'l') + pmsInAbt('baby', {}, 3, 'r'); },
+   punkte:['Zwischen den Balayage-Passées werden feine Babylights gesetzt (strichpunktierte Linien).','Links eine Balayage-Passée, rechts Babylights auf einer strichpunktierten Abteilung.','Mehr Höhen und Tiefen.','Auch als Dachziegel-Variante möglich.','Leicht strähnige Optik.']},
   {id:'toupier', n:'Toupiertechnik',
-   bild:function(){ return pmsLinien({mitteBis:176}) + pmsDreieck('ombre',{x:84,y:172,w:34, wolke:true}); },
+   bild:function(){ return pmsLinien({fisch:true}) + pmsInAbt('ombre', {wolke:true}, 2, 'l'); },
    punkte:['Die Passée wird am Ansatz leicht antoupiert, das Produkt kommt darunter.','Ideal für den Einstieg in Balayage.','Weiche, hauchzarte Übergänge.','Besonders gut für feines Haar.','Nur leicht toupieren, nicht wie bei einer Hochsteckfrisur!']},
   {id:'zick', n:'Zickzack-Abteilungen',
-   bild:function(){ return pmsLinien({mitteBis:176}) + pmsDreieck('streifen',{x:84,y:180,w:34}) +
-     '<path d="M84 180 l4 -7 l4 7 l4 -7 l4 7 l4 -7 l4 7 l4 -7 l4 7" stroke="'+PMS_F.rot+'" stroke-width="1.6" fill="none"/>'; },
-   punkte:['Die Abteilung wird im Zickzack gezogen.','Schnelle Farbeffekte.','Mehr Höhen und Tiefen.','Mit allen Techniken kombinierbar, jede Passée-Dicke möglich.']}
+   bild:function(){ return pmsLinien({}) + pmsInAbt('streifen', {}, 2, 'l', true); },
+   punkte:['Die Abteilung wird im Zickzack gezogen (dick rot), die Passée sitzt genau darin.','Schnelle Farbeffekte.','Mehr Höhen und Tiefen.','Mit allen Techniken kombinierbar, jede Passée-Dicke möglich.']}
 ];
 
 var PMS_ALPHABET = [
@@ -3577,24 +3587,34 @@ function pmsKopfOben(id) {
     '</g><text x="100" y="226" font-size="8" fill="#6B6455" text-anchor="middle">Gesicht</text></svg>';
 }
 
+// Contouring, Seitenansicht: schmale Konturpartie am vorderen Haaransatz (gestrichelt),
+// darin eine Abteilung entlang der Stirnkontur (rot). Die Passée sitzt mit ihrer Oberkante
+// genau in dieser Abteilung und fällt am Gesicht entlang. Bewusst nur eine Passée.
+function pmsBez(p, t) { var u = 1 - t; return [0,1].map(function(k){ return u*u*u*p[0][k] + 3*u*u*t*p[1][k] + 3*u*t*t*p[2][k] + t*t*t*p[3][k]; }); }
 function pmsKontur() {
   var F = PMS_F, L = F.linie;
-  return '<svg class="pm-svg" viewBox="0 0 220 220" style="max-width:240px" role="img" aria-label="Contouring in der Seitenansicht">' +
+  var ANSATZ = [[46,80],[72,90],[102,102],[126,116]], PARTIE = [[56,62],[86,76],[116,88],[140,100]];
+  var MITTE = ANSATZ.map(function(p, i){ return [(p[0] + PARTIE[i][0]) / 2, (p[1] + PARTIE[i][1]) / 2]; });
+  var t0 = .29, t1 = .55, lin = '', k;
+  for (k = 0; k <= 12; k++) { var pt = pmsBez(MITTE, t0 + (t1 - t0) * k / 12); lin += (k ? 'L' : 'M') + pt[0].toFixed(1) + ' ' + pt[1].toFixed(1); }
+  var A = pmsBez(MITTE, t0), B = pmsBez(MITTE, t1);
+  var w = Math.hypot(B[0] - A[0], B[1] - A[1]), wink = Math.atan2(B[1] - A[1], B[0] - A[0]) * 180 / Math.PI;
+  return '<svg class="pm-svg" viewBox="0 0 220 220" style="max-width:240px" role="img" aria-label="Contouring in der Seitenansicht: Konturpartie, Abteilung entlang der Stirnkontur mit Passée">' +
+    '<g transform="rotate(' + wink.toFixed(1) + ' ' + A[0].toFixed(1) + ' ' + A[1].toFixed(1) + ')">' + pmsDreieck('v', {x:A[0], y:A[1], w:w, h:104}) + '</g>' +
     '<g fill="none" stroke="'+L+'" stroke-width="1.4" stroke-linecap="round">' +
       '<path d="M44 128 C26 70 70 22 128 24 C180 26 204 74 190 128 C186 146 176 158 166 166"/>' +
       '<path d="M44 128 C40 140 32 146 36 154 L30 162 q8 4 8 10 q0 18 26 22 q18 2 30 -8"/>' +
       '<path d="M132 120 q14 -6 16 10 q2 18 -14 22"/>' +
       '<path d="M100 186 q10 16 4 34"/><path d="M166 166 q6 26 26 54"/>' +
-      '<path d="M60 70 C80 92 112 98 128 96" stroke-dasharray="5 4"/>' +
+      '<path d="M46 80 C72 90 102 102 126 116 L126 138" stroke-opacity=".45"/>' +
+      '<path d="M56 62 C86 76 116 88 140 100 L136 118" stroke-dasharray="5 4" stroke-width="1.6"/>' +
     '</g>' +
-    '<g stroke="'+F.rot+'" stroke-width="1.6" fill="none"><path d="M140 34 V150"/>' +
-      '<path d="M140 50 L104 70"/><path d="M140 64 L108 84"/><path d="M140 78 L112 96"/><path d="M140 92 L116 108"/></g>' +
-    '<g transform="rotate(28 118 96)">' + pmsDreieck('v', {x:96, y:96, w:44}) + '</g></svg>';
+    '<path d="' + lin + '" stroke="'+F.rot+'" stroke-width="2.4" fill="none" stroke-linecap="round"/></svg>';
 }
 
 var PMS_GRUNDPFEILER = {
   abteilungen:{n:'Abteilungen'},
-  contouring:{n:'Contouring', punkte:['Schräge Abteilungen zum Gesicht.','Helligkeit zum Gesicht hin.','Bis an die Kontur arbeiten.','Nach unten mehr Produkt.','Auch als Slices oder Babylights rund um die Gesichtskontur.','Unterschiedliche Farbprodukte kombinierbar.']},
+  contouring:{n:'Contouring', punkte:['Nur die schmale Konturpartie am vorderen Haaransatz abteilen (gestrichelt).','Schräge Abteilungen zum Gesicht, entlang der Stirnkontur (rot). Die Passée sitzt genau in der Abteilung.','Helligkeit zum Gesicht hin.','Bis an die Kontur arbeiten.','Nach unten mehr Produkt.','Auch als Slices oder Babylights rund um die Gesichtskontur.','Unterschiedliche Farbprodukte kombinierbar.']},
   uebergaenge:{n:'Übergänge'},
   diagnose:{n:'Diagnose'}
 };
