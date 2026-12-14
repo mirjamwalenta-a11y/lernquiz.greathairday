@@ -4631,7 +4631,7 @@ async function zeigeDetailLehrling(lehrling){
 
   var ehemalig=!!lehrling.ausgeschieden_am;
   var html='<div class="mb-d-info">'+escHtml(kopf)+'</div>'+
-    (ehemalig?'<div class="mb-d-ehemalig">🎓 Ausgeschieden am '+escHtml(pazDatum(lehrling.ausgeschieden_am))+'. Name, Konto und Notizen sind entfernt. Die Lernzahlen bleiben ohne Namen und zählen im Ausbildungsbericht.</div>':'')+
+    (ehemalig?'<div class="mb-d-ehemalig">🎓 Ausgeschieden am '+escHtml(pazDatum(lehrling.ausgeschieden_am))+'. Name, Konto und Notizen sind entfernt. Die Lernzahlen bleiben ohne Namen und zählen im Ausbildungsbericht. Am '+escHtml(pazDatum((+String(lehrling.ausgeschieden_am).slice(0,4)+1)+String(lehrling.ausgeschieden_am).slice(4,10)))+' werden sie automatisch gelöscht.</div>':'')+
     '<div class="mb-d-aktion"'+(ehemalig?' hidden':'')+'>'+
       '<button class="btn btn-g" id="btn-pruef-start">🗣 Prüfgespräch</button>'+
       '<button class="btn btn-g" id="btn-praxis-start">✂ Praxis-Check</button>'+
@@ -4815,7 +4815,7 @@ async function lehrlingAusscheiden(lehrling,knopf){
     '• Das Konto wird gelöscht, die Anmeldung geht nicht mehr.\n'+
     '• Notizen, Details und „kontrolliert von“ werden geleert.\n'+
     '• Die Fotos im Praxis-Tagebuch und in der Farbkartei werden gelöscht.\n'+
-    '• Quiz-Ergebnisse, Themenstand, Praxisstunden und Prüfgespräch-Ergebnisse bleiben ohne Namen erhalten und zählen im Ausbildungsbericht.\n\n'+
+    '• Quiz-Ergebnisse, Themenstand, Praxisstunden und Prüfgespräch-Ergebnisse bleiben ohne Namen erhalten und zählen im Ausbildungsbericht. Nach 1 Jahr werden sie automatisch gelöscht.\n\n'+
     'Brauchst du einen Praxis-Nachweis mit Namen? Dann vorher unter „Praxis“ → „Auszug & Nachweis“ drucken.\n\n'+
     'Das lässt sich nicht rückgängig machen.')) return;
   knopf.disabled=true; knopf.textContent='Wird erledigt…';
