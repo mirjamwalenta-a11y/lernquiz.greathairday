@@ -338,7 +338,8 @@ body.nur-mischen #mischen{padding-top:8px}
     <a href="#allergie">19 · Allergietest</a>
     <a href="#erraten">20 · Erraten</a>
     <a href="#rennen">21 · Rennen</a>
-    <a href="#quiz">22 · Quiz</a>
+    <a href="#fallakte">22 · Fallakte</a>
+    <a href="#quiz">23 · Quiz</a>
   </div>
 </nav>
 
@@ -1141,10 +1142,44 @@ body.nur-mischen #mischen{padding-top:8px}
     <p class="muted rp-hinweis">Lernhilfe mit Faustregeln. Im Salon gelten die Gebrauchsanweisung des Herstellers und die Rezeptur der Meisterin.</p>
   </section>
 
-  <!-- ═════════ 22 QUIZ ═════════ -->
-  <section class="block" id="quiz">
+  <!-- ═════════ 22 FEHLER-DETEKTIV STUFE 2 ═════════ -->
+  <section class="block" id="fallakte">
     <header>
       <span class="tag2">Teil 22</span>
+      <h2>Fehler-Detektiv Stufe 2: Die Fallakte</h2>
+      <p class="muted">Eine Kundin beschwert sich. In der Fallakte stehen Kundenkarte, Rezeptur und Ablauf. Finde die Spuren, klär die Ursache und plane die Korrektur. Stufe 1 sind die Fehlerbilder in Teil 7.</p>
+    </header>
+    <div class="panel">
+      <div class="spiel-kopf">
+        <div class="fortschritt" id="fdFort" style="flex:1;min-width:140px" aria-hidden="true"></div>
+        <span class="punkte" id="fdPunkte">0 ★</span>
+      </div>
+      <div id="fdFall"></div>
+      <div class="straehnen" id="fdBild"></div>
+      <div id="fdSchritt1" style="display:grid;gap:8px">
+        <div class="wahl"><div class="lab" id="fdSpurLab">1 · Spuren in der Akte markieren</div></div>
+        <div class="wahl-liste" id="fdAkte"></div>
+        <div class="reihe" style="justify-content:center"><button class="btn" id="fdSpurPruefen">Spuren prüfen 🔍</button></div>
+      </div>
+      <div id="fdSchritt2" hidden style="display:grid;gap:8px">
+        <div class="wahl"><div class="lab">2 · Was ist die Ursache?</div></div>
+        <div class="wahl-liste" id="fdUrsache"></div>
+      </div>
+      <div id="fdSchritt3" hidden style="display:grid;gap:8px">
+        <div class="wahl"><div class="lab">3 · Wie korrigierst du?</div></div>
+        <div class="wahl-liste" id="fdKorrektur"></div>
+      </div>
+      <div class="meldung" id="fdMeldung" hidden></div>
+      <div class="reihe" style="justify-content:center"><button class="btn" id="fdWeiter" hidden>Nächste Akte →</button></div>
+      <p class="muted punkte-info" id="fdSpeicher"></p>
+    </div>
+    <p class="muted rp-hinweis">Lernhilfe. Eine Farbkorrektur machst du nie allein: Die Meisterin entscheidet, ob, wann und wie korrigiert wird.</p>
+  </section>
+
+  <!-- ═════════ 23 QUIZ ═════════ -->
+  <section class="block" id="quiz">
+    <header>
+      <span class="tag2">Teil 23</span>
       <h2>Wissens-Check</h2>
       <p class="muted">Antwort antippen, dann sagen, ob du dir sicher bist. Die Erklärung erscheint sofort.</p>
     </header>
@@ -4218,6 +4253,99 @@ $('#rrSpick').innerHTML=[
  ['2','<b>Oxidant:</b> nicht heller und kein Weiß 1,8–3 % · nicht heller mit Weiß 6 % · 1 Stufe heller 6 % · 2 Stufen 9 % · 3 Stufen 12 %.'],
  ['3','<b>Menge:</b> Mischverhältnis 1 : 1,5, also Farbe mal 1,5. 40 g Farbe → 60 ml Oxidant.']
 ].map(x=>kaZeile(x[0],x[1])).join('');
+
+// ═════════ Teil 22: Fehler-Detektiv Stufe 2 – Fallakte ═════════
+// Mehrere Hinweise pro Fall, verknüpft Wissen aus Teil 5, 12, 15, 16 und 17. a = Akte [Text, Spur?],
+// u = Ursache, k = Korrektur (je [Text, richtig?]), m = Merksatz.
+const FD_AKTEN=[
+ {n:'Frau Bauer, 47',b:'Der Ansatz ist knallig goldorange, die Längen sind so dunkel wie vorher!',w:{a:nFarbe(8,'3','')},e:{a:'#D9963E',l:nFarbe(6,'3',''),s:nFarbe(6,'3','')},
+  a:[['Kundenkarte: Naturton 6, kein Weiß',0],['Längen seit zwei Jahren mit 6.3 gefärbt',1],['Wunsch: zwei Töne heller, Goldblond 8.3',0],['Rezeptur: 8.3 mit 9 %, 1 : 1,5',0],['Aufgetragen vom Ansatz bis in die Spitzen, in einem Zug',1],['Einwirkzeit laut Gebrauchsanweisung',0]],
+  u:[['Farbe hellt Farbe nicht auf: Nur der Naturansatz wurde heller, die gefärbten Längen nicht.',1],['Das Oxidant war für die Längen zu schwach.',0],['Gold war der falsche Reflex für den Wunsch.',0]],
+  k:[['Mit der Meisterin entscheiden: den Ansatz an die Längen angleichen oder die Längen vorsichtig mit Farbabzug oder Blondierwäsche aufhellen.',1],['Nochmal 8.3 mit 12 % über den ganzen Kopf.',0],['Die Längen mit Asch tönen, dann passt es.',0]],
+  m:'Wünscht sich die Kundin hellere Haare, zuerst fragen: Ist schon Farbe im Haar? (Teil 5 und Teil 16)'},
+ {n:'Frau Moser, 63',b:'Nach zwei Wochen sieht man das Weiß schon wieder durch.',w:{a:nFarbe(6,'3','')},e:{a:nFarbe(6,'3',''),weiss:.45},
+  a:[['Kundenkarte: Naturton 6, ca. 70 % Weiß',1],['Wunsch: Goldbraun, das Weiß soll ganz weg',0],['Produkt: Intensivtönung 6.3, Entwickler laut Hersteller',1],['Haar gesund, nie blondiert',0],['Einwirkzeit laut Gebrauchsanweisung',0],['Die Kundin kommt alle fünf Wochen',0]],
+  u:[['Bei 70 % Weiß und dem Wunsch „ganz weg“ reicht eine Intensivtönung nicht. Sie kaschiert nur ca. 30–70 % Weiß.',1],['Die Einwirkzeit war zu lang.',0],['Gold kann Weiß grundsätzlich nicht abdecken.',0]],
+  k:[['Oxidative Haarfarbe mit Naturton: etwa ½ 6.0 + ½ 6.3, 6 %, volle Einwirkzeit.',1],['Die Intensivtönung einfach jede Woche wiederholen.',0],['6.3 mit 12 %, dann deckt es besser.',0]],
+  m:'100 % Weißabdeckung gibt nur oxidative Haarfarbe, ab ca. 50 % Weiß mit Naturton. (Teil 17)'},
+ {n:'Lisa, 28',b:'Ich wollte ein kühles Hellblond, und jetzt ist es orange!',w:{a:nFarbe(8,'1','')},e:{a:'#C77A3F'},
+  a:[['Kundenkarte: Naturton 4, Naturhaar, kein Weiß',1],['Wunsch: 8.1, kühles Hellblond',0],['Rezeptur: 8.1 mit 12 %',1],['Gleichmäßig aufgetragen, dünne Abteilungen',0],['Einwirkzeit laut Gebrauchsanweisung',0],['Haare am Vortag gewaschen',0]],
+  u:[['Von 4 auf 8 sind es 4 Stufen, die Grenze der Farbe. Der orange Untergrund blieb, und das Asch in der Farbe schafft ihn nicht.',1],['Das Asch war zu stark.',0],['Die Haare hätten frisch gewaschen sein müssen.',0]],
+  k:[['Nicht nochmal 12 % darüber. Mit der Meisterin aufhellen (Blondierung), dann den Untergrund mit der Gegenfarbe neutralisieren.',1],['Sofort nochmal 8.1 mit 12 % auftragen.',0],['Mit Kupfer tönen, dann sieht es gewollt aus.',0]],
+  m:'Ab 4 Stufen heller mit der Meisterin planen: Oft braucht es eine Blondierung und danach ein Tonen. (Teil 5 und Teil 12)'},
+ {n:'Mia, 24',b:'Das ist viel zu dunkel, fast schwarz! Ich wollte nur ein bisschen satter.',w:{a:nFarbe(7,'','')},e:{a:nFarbe(5,'','')},
+  a:[['Kundenkarte: Naturton 7, kein Weiß',0],['Haar: sehr fein, ein einzelnes Haar ist kaum zu spüren',1],['Wunsch: Ton in Ton 7.0, etwas satter',0],['Rezeptur: 7.0 mit 1,8–3 %',0],['Einwirkzeit 45 Minuten unter der Wärmehaube',1],['Die Kundin war zum ersten Mal im Salon',0]],
+  u:[['Feines Haar nimmt Farbe schnell und intensiv an. Wärme und zu lange Zeit haben es noch dunkler gemacht.',1],['Das Oxidant war zu schwach.',0],['7.0 ist für Tonhöhe 7 eine zu dunkle Nummer.',0]],
+  k:[['Mit der Meisterin eine sanfte Farbreinigung besprechen. Nächstes Mal eine Nuance heller, ohne Wärme, Zeit laut Gebrauchsanweisung und früher kontrollieren.',1],['Mit 12 % nochmal 7.0 auftragen, das hellt auf.',0],['Mit Gold tönen, dann wirkt es heller.',0]],
+  m:'Feines Haar früher kontrollieren, Wärme nur, wenn es die Gebrauchsanweisung sagt. Farbe hellt Farbe nicht auf. (Teil 15)'},
+ {n:'Frau Kern, 56',b:'Am Oberkopf ist alles schön, aber an den Schläfen sieht man das Grau.',w:{a:nFarbe(7,'3','')},e:{a:nFarbe(7,'3',''),weiss:.4},
+  a:[['Weiß am Oberkopf: ca. 30 %',0],['Weiß an Schläfen und Kontur: ca. 80 %',1],['Wunsch: Ansatzfärbung 7.3, Goldblond',0],['Eine Rezeptur für den ganzen Ansatz: 7.3 ohne Naturton, 6 %',1],['Einwirkzeit laut Gebrauchsanweisung',0],['Längen in gutem Zustand',0]],
+  u:[['In der Kontur ist viel mehr Weiß. Eine Modefarbe ohne Naturton deckt dort nicht.',1],['Für die Schläfen war das Oxidant zu stark.',0],['An den Schläfen wirkt die Farbe wegen der Wärme schneller.',0]],
+  k:[['Zwei Rezepturen: Kontur mit etwa ½ 7.0 + ½ 7.3, Oberkopf 7.3, beide 6 %. Jetzt die Kontur so nachfärben.',1],['Alles nochmal mit 12 %.',0],['Beim nächsten Mal einfach länger einwirken lassen.',0]],
+  m:'In der Kontur ist der Weißanteil oft am höchsten. Dann unterschiedliche Rezepturen verwenden. (Teil 5)'},
+ {n:'Sandra, 39',b:'Ein paar Zentimeter unter dem Ansatz ist ein dunkler Streifen in meinen Haaren.',w:{a:nFarbe(8,'3',''),l:nFarbe(8,'3',''),s:nFarbe(8,'3','')},e:{a:nFarbe(8,'3',''),l:nFarbe(6,'3',''),s:nFarbe(8,'3','')},
+  a:[['Kundenkarte: Naturton 8, ca. 30 % Weiß',0],['Nachwuchs: 2 cm',0],['Längen mit 8.3 gefärbt, in gutem Zustand',0],['Rezeptur Ansatz: 8.3 mit 6 %',0],['Die Farbe wurde großzügig 3 cm über den Nachwuchs in die gefärbten Längen gezogen',1],['Einwirkzeit laut Gebrauchsanweisung',0]],
+  u:[['Überlappung: Wo die Farbe auf schon gefärbtes Haar kam, lagerte sich doppelt Pigment ein. Das gibt einen dunklen Streifen.',1],['Der Nachwuchs war zu lang.',0],['Das Oxidant war zu schwach.',0]],
+  k:[['Nächstes Mal genau nur auf den Nachwuchs auftragen. Den Streifen mit der Meisterin sanft angleichen, z. B. mit einer Farbreinigung.',1],['Den ganzen Kopf dunkler färben, dann sieht man den Streifen nicht.',0],['Den Streifen blondieren.',0]],
+  m:'Bei der Ansatzfärbung nur auf den Nachwuchs, nicht überlappen. (Teil 8)'}
+];
+let fdListe=[],fdA=0,fdP=0,fdFehler=0,fdErg=[],fdSel=new Set(),fdOrd=[];
+function fdRunde(){fdListe=mischen(FD_AKTEN.slice());fdA=0;fdP=0;fdErg=[];$('#fdSpeicher').textContent='';fdZeige();}
+function fdZeige(){
+  const f=fdListe[fdA];fdFehler=0;fdSel=new Set();fdOrd=f.a.map((x,i)=>i);
+  $('#fdFort').innerHTML=fdListe.map((_,i)=>'<span class="'+(i<fdA?'ok':i===fdA?'jetzt':'')+'"></span>').join('');
+  $('#fdPunkte').textContent=fdP+' ★';
+  $('#fdFall').innerHTML='<div class="auftrag"><span class="tag2">Fallakte '+(fdA+1)+' von '+fdListe.length+' · '+esc(f.n)+'</span><div class="bg-zitat">„'+esc(f.b)+'“</div></div>';
+  $('#fdBild').innerHTML='<div>'+straehneSVG(f.w,'fdw')+'Wunsch</div><div>'+straehneSVG(f.e,'fde')+'Ergebnis</div>';
+  const n=f.a.filter(x=>x[1]).length;
+  $('#fdSpurLab').textContent='1 · '+(n===1?'Eine Spur':n+' Spuren')+' in der Akte markieren';
+  $('#fdSchritt1').hidden=false;$('#fdSchritt1').style.display='grid';$('#fdSpurPruefen').hidden=false;
+  $('#fdSchritt2').hidden=true;$('#fdSchritt3').hidden=true;$('#fdMeldung').hidden=true;$('#fdWeiter').hidden=true;
+  fdAkteZeige(false);
+}
+function fdAkteZeige(fertig){
+  const f=fdListe[fdA];
+  $('#fdAkte').innerHTML=f.a.map((x,i)=>{let k=fdSel.has(i)?'sel':'';if(fertig)k=x[1]?'right':'';
+    return '<button type="button" data-i="'+i+'" class="'+k+'" aria-pressed="'+fdSel.has(i)+'"'+(fertig?' disabled':'')+'>'+(fertig&&x[1]?'🔍 ':'')+esc(x[0])+'</button>';}).join('');
+  if(!fertig)$('#fdAkte').querySelectorAll('button').forEach(b=>b.onclick=()=>{const i=+b.dataset.i;fdSel.has(i)?fdSel.delete(i):fdSel.add(i);$('#fdMeldung').hidden=true;fdAkteZeige(false);});
+}
+$('#fdSpurPruefen').onclick=()=>{
+  const f=fdListe[fdA], m=$('#fdMeldung');m.hidden=false;
+  if(!fdSel.size){m.className='meldung info';m.innerHTML='Tipp die Zeilen in der Akte an, die zum Fehler geführt haben.';return;}
+  const falsch=[...fdSel].filter(i=>!f.a[i][1]), fehlt=f.a.filter((x,i)=>x[1]&&!fdSel.has(i)).length;
+  if(falsch.length||fehlt){fdFehler++;m.className='meldung schlecht';
+    m.innerHTML=(falsch.length?'<b>„'+esc(f.a[falsch[0]][0])+'“</b> ist in Ordnung, das war nicht das Problem. ':'')+(fehlt?(fehlt===1?'Es fehlt noch eine Spur.':'Es fehlen noch '+fehlt+' Spuren.'):'');
+    falsch.forEach(i=>fdSel.delete(i));fdAkteZeige(false);return;}
+  m.className='meldung gut';m.innerHTML='<b>Spuren gefunden!</b> Was ist die Ursache?';
+  fdAkteZeige(true);$('#fdSpurPruefen').hidden=true;
+  fdWahl('fdUrsache',f.u,()=>{m.className='meldung gut';m.innerHTML='<b>Ursache geklärt.</b> Und wie korrigierst du?';$('#fdSchritt3').hidden=false;
+    fdWahl('fdKorrektur',f.k,()=>{
+      const erst=!fdFehler;if(erst)fdP++;fdErg.push({thema:'Farbenlehre & Coloration',korrekt:erst});
+      $('#fdPunkte').textContent=fdP+' ★';
+      m.className='meldung gut';m.innerHTML='<b>'+(erst?'★ Fall gelöst, ohne Fehler!':'Fall gelöst!')+'</b> Merke: '+esc(f.m);
+      $('#fdWeiter').hidden=false;$('#fdWeiter').textContent=fdA===fdListe.length-1?'Auswertung →':'Nächste Akte →';
+    });
+  });
+  $('#fdSchritt2').hidden=false;
+};
+function fdWahl(id,opt,weiter){
+  const o=mischen(opt.slice());
+  $('#'+id).innerHTML=o.map((x,i)=>'<button type="button" data-i="'+i+'">'+esc(x[0])+'</button>').join('');
+  $('#'+id).querySelectorAll('button').forEach(b=>b.onclick=()=>{
+    const x=o[+b.dataset.i], m=$('#fdMeldung');m.hidden=false;
+    if(!x[1]){fdFehler++;b.className='wrong';b.disabled=true;m.className='meldung schlecht';m.innerHTML='<b>Nicht ganz.</b> Schau dir die Spuren in der Akte noch einmal an.';return;}
+    b.className='right';$('#'+id).querySelectorAll('button').forEach(y=>y.disabled=true);weiter();
+  });
+}
+$('#fdWeiter').onclick=()=>{
+  if($('#fdWeiter').textContent.indexOf('Neue')>=0){fdRunde();return;}
+  if(fdA<fdListe.length-1){fdA++;fdZeige();return;}
+  $('#fdFort').innerHTML=fdListe.map(()=>'<span class="ok"></span>').join('');
+  $('#fdFall').innerHTML='<div class="auftrag"><b>Alle '+fdListe.length+' Fallakten gelöst! 🕵️</b><span>'+fdP+' von '+fdListe.length+' ohne Fehler.</span></div>';
+  $('#fdBild').innerHTML='';$('#fdSchritt1').hidden=true;$('#fdSchritt2').hidden=true;$('#fdSchritt3').hidden=true;$('#fdMeldung').hidden=true;$('#fdWeiter').textContent='↻ Neue Runde';
+  punkteSpeichern(fdErg,'fdSpeicher');
+};
+fdRunde();
 
 // Farb-Zeiten der Meisterin laden (laut Gebrauchsanweisung) und Anzeigen auffrischen
 function fzAnwenden(){
