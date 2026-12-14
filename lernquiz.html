@@ -2537,6 +2537,7 @@ function ampelHtml(a){
 var MB_AKTIVE=[];
 var MB_HINWEISE=[];
 var MB_BEREIT=[];   // aktive Lehrlinge mit Kompetenzen, die bereit zum Bestätigen sind
+var MB_LEHRENDE=[]; // Lehrzeit vorbei, noch nicht „Ausgeschieden“
 
 async function ladeDashboard(){
   if(!ISTMEISTERIN) return;
@@ -2622,13 +2623,14 @@ async function ladeDashboard(){
     var bereit=kx?kx.filter(mbkBereit).length:0;
     if(kx&&kx.length) info+=' · '+mbkBestaetigt(kx)+' von '+kx.length+' Kompetenzen bestätigt';
     // Verhaltensregeln: bestätigt (Datum) oder offen – nur aktive, keine Testzugänge
-    var rgOffen=false;
+    var rgOffen=false, lzVorbei=lehrzeitVorbei(l);
     if(rgVon&&!pausiert&&!ehem&&l.nur_test!==true){ if(rgVon[l.id]) info+=' · Regeln bestätigt '+pazDatum(pazISO(new Date(rgVon[l.id]))); else rgOffen=true; }
     return '<button class="mb-l'+(pausiert?' pausiert':'')+'" id="dl-'+escHtml(String(l.id))+'">'+
       '<div class="mb-l-oben"><div><div class="mb-l-name">'+escHtml(l.name)+(ehem?' <span class="mb-l-pause">🎓 ausgeschieden</span>':pausiert?' <span class="mb-l-pause">● pausiert</span>':'')+
         (pto?' <span class="mb-l-pt">📝 '+pto+' zum Bestätigen</span>':'')+
         (bereit?' <span class="mb-l-pt">✓ '+bereit+' bereit zum Bestätigen</span>':'')+
-        (rgOffen?' <span class="mb-l-pt">📋 Regeln noch nicht bestätigt</span>':'')+'</div>'+
+        (rgOffen?' <span class="mb-l-pt">📋 Regeln noch nicht bestätigt</span>':'')+
+        (lzVorbei?' <span class="mb-l-pt">🎓 Lehrzeit vorbei – ausgeschieden?</span>':'')+'</div>'+
       '<div class="mb-l-info">'+escHtml(info)+woche+'</div></div><div class="mb-l-pfeil">›</div></div>'+
       (kx?mbkBalken(kx):'')+
     '</button>';
@@ -2681,6 +2683,15 @@ async function ladeDashboard(){
       '<p>Im Salon oft genug gemacht oder das Wissen sitzt – ein Praxis-Check oder Prüfgespräch macht es fest.</p>'+
       '<button class="mb-heute-los" data-mb-los="bereit">Ansehen →</button>';
     else hh+='<button class="mb-heute-link" data-mb-los="bereit">Bereit zum Bestätigen ('+nBereit+') – Praxis-Check oder Prüfgespräch</button>';
+  }
+  // Lehrzeit vorbei, aber noch nicht als „Ausgeschieden“ markiert (auch pausierte)
+  MB_LEHRENDE=echte.filter(lehrzeitVorbei);
+  var nLE=MB_LEHRENDE.length;
+  if(nLE){
+    if(!nPt&&!nFF&&!nH&&!nBereit) hh='<div class="lab">Heute zu tun</div><h3>'+(nLE===1?'Bei 1 Lehrling ist':'Bei '+nLE+' Lehrlingen ist')+' die Lehrzeit vorbei</h3>'+
+      '<p>Hat der Lehrling den Salon verlassen? Dann auf „🎓 Ausgeschieden“ tippen – erst damit beginnt die Löschfrist. Bleibt der Lehrling im Team, unter „Bearbeiten“ auf Stylistin umstellen.</p>'+
+      '<button class="mb-heute-los" data-mb-los="lehrende">Ansehen →</button>';
+    else hh+='<button class="mb-heute-link" data-mb-los="lehrende">Lehrzeit vorbei ('+nLE+') – ausgeschieden?</button>';
   }
   heute.innerHTML=hh;
   stats.innerHTML=
@@ -3066,6 +3077,7 @@ document.addEventListener('click',function(e){
   if(was==='ff'){ zeigeFarbFaelle(); return; }
   // Nur ein Lehrling betroffen: gleich die Landkarte öffnen, sonst zur Liste
   if(was==='bereit'&&MB_BEREIT.length===1){ DETAIL_START_TAB=null; zeigeDetailLehrling(MB_BEREIT[0]); return; }
+  if(was==='lehrende'&&MB_LEHRENDE.length===1){ DETAIL_START_TAB=null; zeigeDetailLehrling(MB_LEHRENDE[0]); return; }
   var ziel=document.getElementById(was==='hinweise'?'mb-hinweise':'mb-lehrlinge');
   if(was==='hinweise'&&!MB_HINWEISE.length){ alert('Gerade gibt es keine Prüfhinweise – im Quiz ist nichts auffällig.'); return; }
   if(ziel) ziel.scrollIntoView({behavior:'smooth',block:'start'});
@@ -4631,6 +4643,7 @@ async function zeigeDetailLehrling(lehrling){
 
   var ehemalig=!!lehrling.ausgeschieden_am;
   var html='<div class="mb-d-info">'+escHtml(kopf)+'</div>'+
+    (lehrzeitVorbei(lehrling)?'<div class="mb-d-ehemalig">🎓 Die Lehrzeit ist laut Lehrbeginn am '+escHtml(pazDatum(lehrendeVon(lehrling)))+' zu Ende gegangen. Hat '+escHtml(lehrling.name)+' den Salon verlassen? Dann unten auf „🎓 Ausgeschieden“ tippen – erst damit beginnt die Löschfrist von 1 Jahr. Bleibt '+escHtml(lehrling.name)+' im Team, unter „Bearbeiten“ beim Lehrjahr „Stylistin“ wählen.</div>':'')+
     (ehemalig?'<div class="mb-d-ehemalig">🎓 Ausgeschieden am '+escHtml(pazDatum(lehrling.ausgeschieden_am))+'. Name, Konto und Notizen sind entfernt. Die Lernzahlen bleiben ohne Namen und zählen im Ausbildungsbericht. Am '+escHtml(pazDatum((+String(lehrling.ausgeschieden_am).slice(0,4)+1)+String(lehrling.ausgeschieden_am).slice(4,10)))+' werden sie automatisch gelöscht.</div>':'')+
     '<div class="mb-d-aktion"'+(ehemalig?' hidden':'')+'>'+
       '<button class="btn btn-g" id="btn-pruef-start">🗣 Prüfgespräch</button>'+
@@ -5569,6 +5582,17 @@ var LE_FEHLEND=[];
 // Stylistin = ausgelernte Mitarbeiterin, die mitlernt (Spalte art, supabase/20261114_lehrlinge_art_stylistin.sql).
 // Nur Anzeige im Meisterin-Bereich, keine zusätzlichen Rechte.
 function istStylistin(l){ return !!l && l.art==='stylistin'; }
+// Lehrende = Lehrbeginn + 3 Jahre (Lehrzeit Friseur:in). Danach erinnert die
+// Übersicht an „🎓 Ausgeschieden“: Erst damit beginnt die Löschfrist von
+// 1 Jahr (supabase/20261214_loeschfristen.sql). Ohne Lehrbeginn keine Erinnerung.
+function lehrendeVon(l){
+  var lb=l&&l.lehrbeginn?String(l.lehrbeginn).slice(0,10):'';
+  return /^\d{4}-\d{2}-\d{2}$/.test(lb)?(+lb.slice(0,4)+3)+lb.slice(4):'';
+}
+function lehrzeitVorbei(l){
+  if(!l||l.ausgeschieden_am||istStylistin(l)||l.nur_test===true) return false;
+  var e=lehrendeVon(l); return !!e&&e<=pazISO(new Date());
+}
 function ljText(l){ return istStylistin(l)?'Stylistin':(l.lehrjahr||'–')+'. Lehrjahr'; }
 async function lehrlingEintragen(meisterinToken,userId,name,lj,extra){
   if(!meisterinToken) return 'Meisterin nicht angemeldet – bitte neu einloggen.';
