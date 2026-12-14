@@ -1396,8 +1396,11 @@ function nFarbe(th,h,n){
   const base=rgb(PIG[th-1].haar), l=lies(h,n);
   if(!l.st) return hex(base);
   // Reflex so, wie er am Haar aussieht (nicht als reine Malfarbe), auf die Helligkeit der Tonhöhe gebracht
-  const ton=r=>{const c=rgb(HAARREFLEX[r]),k=Math.min(2.2,luma(base)/luma(c)*1.15);return c.map(v=>Math.min(255,Math.round(v*k)));};
-  let c=lerp(base,ton(l.haupt),[0,.25,.5,.72,.92][l.st]);
+  // Asch: kühles Blaugrau in der Helligkeit der Tonhöhe (wie auf der Farbkarte), nicht nur ein entsättigtes Beige
+  const ton=r=>{if(r==='1'){const L=luma(base);return [.88,.97,1.16].map(f=>Math.min(255,Math.round(L*f)));}
+    const c=rgb(HAARREFLEX[r]),k=Math.min(2.2,luma(base)/luma(c)*1.15);return c.map(v=>Math.min(255,Math.round(v*k)));};
+  const t=[0,.25,.5,.72,.92][l.st];
+  let c=lerp(base,ton(l.haupt),l.haupt==='1'?[0,.4,.72,.85,.95][l.st]:t);
   if(l.neben) c=lerp(c,ton(l.neben),.22);
   return hex(c);
 }
