@@ -4669,9 +4669,10 @@ const FK_OX=['1,9','3','6','9','12'];
 const FK_ERG=[['getroffen','✓ Getroffen'],['zu_hell','Zu hell'],['zu_dunkel','Zu dunkel'],['zu_warm','Zu warm'],['zu_kuehl','Zu kühl'],['ungleich','Ungleichmäßig']];
 const FK_TIPP={
   getroffen:'Rezeptur merken: Beim nächsten Termin kannst du sie wieder nehmen.',
-  zu_hell:'Nächstes Mal eher eine Tonhöhe dunkler wählen. Bei viel Weiß Naturton dazu und die volle Einwirkzeit abwarten.',
-  zu_dunkel:'Nächstes Mal eher eine Tonhöhe heller wählen. Poröse Längen und Spitzen nehmen Farbe stärker an, dort kürzer einwirken lassen.',
-  zu_warm:'Der warme Untergrund kommt durch. Ein kühler Reflex (Asch oder Irisé) gleicht ihn aus.',
+  zu_hell:'Nächstes Mal eher eine Tonhöhe dunkler wählen. Genug Farbe nehmen und gut sättigen, vor allem bei resistentem Haar. Bei viel Weiß Naturton dazu und die volle Einwirkzeit abwarten.',
+  // Zeit für Längen & Spitzen aus den Farb-Zeiten der Meisterin (FZ, wird nachgeladen)
+  zu_dunkel:()=>'Nächstes Mal eher eine Tonhöhe heller wählen. Poröse Längen und Spitzen nehmen Farbe stärker an: Bei der Nachfärbung Längen und Spitzen erst die letzten '+FZ.nachLaengen+' Minuten dazunehmen.',
+  zu_warm:'Der warme Untergrund kommt durch. Ein kühler Reflex (Asch oder Irisé) gleicht ihn aus. Prüf auch den Oxidant: Ist er stärker als nötig, hellt er mehr auf und legt mehr warmen Untergrund frei.',
   zu_kuehl:'Ein warmer Reflex (Gold oder Kupfer) oder mehr Naturton macht das Ergebnis wärmer.',
   ungleich:'Dünne Passées abteilen und gleichmäßig sättigen. Ansatz und Längen getrennt planen.'
 };
@@ -4735,7 +4736,7 @@ function fkKarteHTML(k){
   const L=[
     ['i','<b>Ausgang:</b> Naturhaar Tonhöhe '+k.ausgang_th+' · '+k.weiss+' % Weiß'],
     ['i','<b>Rezeptur:</b> '+rez],
-    [k.ergebnis==='getroffen'?'✓':'!','<b>Ergebnis: '+esc(fkName(FK_ERG,k.ergebnis).replace('✓ ',''))+'.</b> '+esc(FK_TIPP[k.ergebnis]||'')]
+    [k.ergebnis==='getroffen'?'✓':'!','<b>Ergebnis: '+esc(fkName(FK_ERG,k.ergebnis).replace('✓ ',''))+'.</b> '+esc((t=>typeof t==='function'?t():t||'')(FK_TIPP[k.ergebnis]))]
   ];
   if(k.notiz)L.push(['i','<b>Deine Notiz:</b> „'+esc(k.notiz)+'“']);
   L.push([st[1],'<b>Meisterin:</b> '+esc(st[0])+(k.rueckmeldung?' – „'+esc(k.rueckmeldung)+'“':'')]);
