@@ -151,7 +151,7 @@ section.block > header{display:grid;gap:6px}
 .wahl-liste button.wrong{border-color:var(--bad);background:var(--bad-soft);color:var(--bad)}
 
 /* ── Spiel ── */
-#atFall button,#msMenge button,#msWo button,#msVerh button,#msWeiss button,#rpWeiss button,#rpGef button,#sdTechnik button,#sdBreite button,#sdAbstand button,#sdReflex button,#sdAnsatz button,#oxZiel button,#oxHaar button,#oxWahl button,#ozArt button,#ozZeit button,#omLook button,#omRefA button,#omRefM button,#omRefS button,#mbBoard button,#hsWahl button,#hsDStruktur button,#tbWeiss button,#tbZiel button,#tbHaar button,#tfProdukt button,#kaLies button{font-family:Poppins,system-ui;font-size:13px}
+#atFall button,#msMenge button,#msWo button,#msVerh button,#msWeiss button,#rpWeiss button,#rpGef button,#sdTechnik button,#sdBreite button,#sdAbstand button,#sdReflex button,#sdAnsatz button,#oxZiel button,#oxHaar button,#oxWahl button,#ozArt button,#ozZeit button,#omLook button,#omRefA button,#omRefM button,#omRefS button,#mbBoard button,#hsWahl button,#hsDStruktur button,#tbWeiss button,#tbZiel button,#tbHaar button,#tfProdukt button,#kaLies button,#alAmpel button{font-family:Poppins,system-ui;font-size:13px}
 .at-zwei{display:grid;grid-template-columns:150px 1fr;gap:12px;align-items:center}
 .at-zwei .fb-bild.gross{width:130px}
 .at-schritte{display:grid;gap:8px}
@@ -335,7 +335,8 @@ body.nur-mischen #mischen{padding-top:8px}
     <a href="#korrektur">16 · Korrektur</a>
     <a href="#toenung">17 · Tönung?</a>
     <a href="#farbkarte">18 · Farbkarte</a>
-    <a href="#quiz">19 · Quiz</a>
+    <a href="#allergie">19 · Allergietest</a>
+    <a href="#quiz">20 · Quiz</a>
   </div>
 </nav>
 
@@ -1027,10 +1028,50 @@ body.nur-mischen #mischen{padding-top:8px}
     <p class="muted rp-hinweis">Lernhilfe mit L’Oréal-Nummern (z. B. Majirel). Eure echte Farbkarte kann anders angeordnet sein und hat andere Töne. Im Salon gilt die Farbkarte des Herstellers.</p>
   </section>
 
-  <!-- ═════════ 19 QUIZ ═════════ -->
-  <section class="block" id="quiz">
+  <!-- ═════════ 19 ALLERGIETEST & HAUTSCHUTZ ═════════ -->
+  <section class="block" id="allergie">
     <header>
       <span class="tag2">Teil 19</span>
+      <h2>Allergietest &amp; Hautschutz</h2>
+      <p class="muted">Bevor Farbe auf den Kopf kommt, fragst du nach Allergien und schaust dir die Kopfhaut an. Lerne, wann ein Allergietest nötig ist, erkenne Stopp-Situationen und schütze die Haut der Kundin und deine eigene.</p>
+    </header>
+    <div class="panel">
+      <h3>So geht der Allergietest</h3>
+      <div class="at-schritte" id="alTest"></div>
+    </div>
+    <div class="panel">
+      <h3>Ampel: Darf heute gefärbt werden?</h3>
+      <div class="spiel-kopf">
+        <div class="fortschritt" id="alFort" style="flex:1;min-width:140px" aria-hidden="true"></div>
+        <span class="punkte" id="alPunkte">0 ★</span>
+      </div>
+      <div id="alFall"></div>
+      <div class="wahl" id="alWahlBox"><div class="lab">Deine Entscheidung</div><div class="knoepfe" id="alAmpel"></div></div>
+      <div class="meldung" id="alMeldung" hidden></div>
+      <div class="reihe" style="justify-content:center"><button class="btn" id="alWeiter" hidden>Nächster Fall →</button></div>
+      <p class="muted punkte-info" id="alSpeicher"></p>
+    </div>
+    <div class="panel">
+      <h3>Hautschutz-Check</h3>
+      <p class="muted" style="font-size:14px">Was gehört zum Hautschutz beim Färben? Tipp alles an, was stimmt, dann prüfen.</p>
+      <div class="wahl-liste" id="alSchutz"></div>
+      <div class="reihe" style="justify-content:center">
+        <button class="btn" id="alSchutzPruefen">Prüfen ✓</button>
+        <button class="btn ghost" id="alSchutzNeu" hidden>↻ Nochmal</button>
+      </div>
+      <div class="meldung" id="alSchutzMeldung" hidden></div>
+    </div>
+    <div class="panel">
+      <h3>Notfall: Es brennt während der Einwirkzeit</h3>
+      <div class="at-schritte" id="alNotfall"></div>
+    </div>
+    <p class="muted rp-hinweis">Lernhilfe. Es gelten die Angaben des Herstellers auf der Packung. Im Zweifel wird nicht gefärbt, und die Meisterin entscheidet.</p>
+  </section>
+
+  <!-- ═════════ 20 QUIZ ═════════ -->
+  <section class="block" id="quiz">
+    <header>
+      <span class="tag2">Teil 20</span>
       <h2>Wissens-Check</h2>
       <p class="muted">Antwort antippen, dann sagen, ob du dir sicher bist. Die Erklärung erscheint sofort.</p>
     </header>
@@ -3865,6 +3906,114 @@ $('#kaWeiter').onclick=()=>{
   punkteSpeichern(kaErg,'kaSpeicher');
 };
 kaZeige(); kaRunde();
+
+// ═════════ Teil 19: Allergietest & Hautschutz ═════════
+// Salon-Regel der Meisterin: Vor jeder Färbung nachfragen. Ein Allergietest (48 Stunden vorher, laut Hersteller) wird gemacht,
+// wenn die Kundin von Allergien, einer früheren Reaktion oder empfindlicher Haut erzählt. Reaktion = nicht färben;
+// nicht bei verletzter oder entzündeter Kopfhaut. Stopp-Gründe wie in den Warnhinweisen auf oxidativen Haarfarben.
+const alZeile=(sym,txt)=>'<div><span class="rp-n'+(sym==='✓'?' gut':'')+'">'+sym+'</span><span>'+txt+'</span></div>';
+$('#alTest').innerHTML=[
+ ['1','<b>Immer zuerst fragen:</b> Hat die Kundin Allergien? Gab es schon einmal eine Reaktion auf Haarfarbe oder ein schwarzes Henna-Tattoo? Ist die Haut empfindlich, die Kopfhaut gereizt oder verletzt?'],
+ ['2','<b>Wann ein Test?</b> Wenn die Kundin von einer Allergie, einer früheren Reaktion oder empfindlicher Haut erzählt. Dann 48 Stunden vor der Färbung, und gefärbt wird erst danach.'],
+ ['3','<b>Wie?</b> Genau so, wie es der Hersteller in der Gebrauchsanweisung beschreibt, mit der Farbe, die später verwendet wird. Meist hinter dem Ohr oder in der Armbeuge.'],
+ ['4','<b>48 Stunden warten.</b> Die Kundin darf die Stelle nicht waschen oder abdecken. Juckt oder brennt es, wäscht sie die Farbe sofort ab und meldet sich.'],
+ ['5','<b>Ergebnis prüfen:</b> Rötung, Jucken, Brennen, Schwellung oder Bläschen? Dann wird nicht gefärbt. Die Kundin soll das ärztlich abklären lassen.'],
+ ['6','<b>Dokumentieren:</b> Was die Kundin erzählt hat, und bei einem Test Datum, Produkt und Ergebnis, in die Kundenkarte eintragen.']
+].map(x=>alZeile(x[0],x[1])).join('');
+// ── Ampel ──
+const AL_WAHL=[['ok','✓ Färben, mit Hautschutz'],['frag','? Erst mit der Meisterin klären'],['stopp','✋ Stopp: heute nicht färben']];
+const AL_FAELLE=[
+ {n:'Frau Novak, 52',b:'Stammkundin, Ansatz mit 6.0. Auf deine Frage sagt sie: keine Allergien, noch nie eine Reaktion. Die Kopfhaut ist ruhig.',k:'ok',
+  w:'Es gibt keinen Stopp-Grund und keinen Grund für einen Test. Färben mit Hautschutz: Schutzcreme an Haaransatz und Ohren, Handschuhe für dich.'},
+ {n:'Jasmin, 29',b:'Sie hat von empfindlicher Haut erzählt, deshalb wurde ein Allergietest gemacht. Die Stelle hinter dem Ohr ist gerötet und juckt seit gestern.',k:'stopp',
+  w:'Eine Reaktion beim Test heißt: nicht färben. Die Kundin soll das ärztlich abklären lassen. In der Kundenkarte notieren.'},
+ {n:'Lea, 19',b:'Sie hatte im Urlaub ein schwarzes Henna-Tattoo. Danach hat die Haut gejuckt und Blasen bekommen. Heute will sie das erste Mal färben.',k:'stopp',
+  w:'Auf jeder Packung steht: nicht färben, wenn es schon einmal eine Reaktion auf ein schwarzes Henna-Tattoo gab. Das Risiko einer starken Allergie ist hoch.'},
+ {n:'Herr Gruber, 61',b:'Am Hinterkopf ist die Kopfhaut aufgekratzt und gerötet, man sieht kleine offene Stellen.',k:'stopp',
+  w:'Auf verletzte oder entzündete Kopfhaut kommt keine Farbe. Erst muss die Haut abheilen.'},
+ {n:'Mara, 15',b:'Sie möchte zum ersten Mal eine oxidative Haarfarbe, ihre Mutter ist einverstanden.',k:'stopp',
+  w:'Oxidative Haarfarben sind laut Packung nicht für Personen unter 16 Jahren. Mit der Meisterin über andere Möglichkeiten sprechen.'},
+ {n:'Frau Weiss, 34',b:'Sie ist schwanger und möchte ihren Ansatz färben. Allergien hat sie keine.',k:'frag',
+  w:'Das entscheidest du nicht allein. Die Meisterin bespricht mit der Kundin, ob und womit gefärbt wird, eventuell nach Rücksprache mit ihrer Ärztin.'},
+ {n:'Sabine, 45',b:'Nach ihrer letzten Färbung in einem anderen Salon waren die Augenlider geschwollen und die Kopfhaut hat gejuckt. Sie will es trotzdem nochmal probieren.',k:'stopp',
+  w:'Wer schon einmal nach dem Färben reagiert hat, wird nicht gefärbt. Beim nächsten Mal kann die Reaktion noch stärker sein.'},
+ {n:'Karin, 58',b:'Neukundin. Auf deine Frage erzählt sie, dass sie viele Allergien hat und ihre Haut oft auf Kosmetik reagiert. Sie möchte heute gleich färben.',k:'stopp',
+  w:'Sie hat von Allergien erzählt. Dann kommt zuerst ein Allergietest: heute den Test machen, den Farbtermin frühestens in zwei Tagen.'},
+ {n:'Tom, 24',b:'Vom Festival hat er einen Sonnenbrand auf der Kopfhaut, sie ist rot und schält sich.',k:'stopp',
+  w:'Gereizte Kopfhaut verträgt keine Farbe. Erst abheilen lassen, dann einen neuen Termin.'},
+ {n:'Frau Lindner, 40',b:'Wegen ihrer empfindlichen Haut wurde vor zwei Tagen ein Allergietest gemacht: unauffällig. Die Haut am Haaransatz ist trocken, aber nicht gerötet oder verletzt.',k:'ok',
+  w:'Es gibt keinen Stopp-Grund. Färben, aber den Haaransatz besonders gut mit Schutzcreme schützen und die Farbe nicht in die Kopfhaut reiben.'},
+ {n:'Nina, 31',b:'Allergien hat sie keine, aber seit gestern hat sie einen Ausschlag im Gesicht.',k:'stopp',
+  w:'Auf der Packung steht: nicht färben bei Ausschlag im Gesicht. Erst abklären lassen.'}
+];
+const AL_RUNDE=6;
+let alListe=[],alA=0,alP=0,alFehler=0,alErg=[];
+function alRunde(){alListe=mischen(AL_FAELLE.slice()).slice(0,AL_RUNDE);alA=0;alP=0;alErg=[];$('#alSpeicher').textContent='';alFallZeige();}
+function alFallZeige(){
+  const f=alListe[alA];alFehler=0;
+  $('#alFort').innerHTML=alListe.map((_,i)=>'<span class="'+(i<alA?'ok':i===alA?'jetzt':'')+'"></span>').join('');
+  $('#alPunkte').textContent=alP+' ★';
+  $('#alFall').innerHTML='<div class="auftrag"><span class="tag2">Fall '+(alA+1)+' von '+alListe.length+' · '+esc(f.n)+'</span><div class="bg-zitat">'+esc(f.b)+'</div></div>';
+  $('#alWahlBox').hidden=false;$('#alMeldung').hidden=true;$('#alWeiter').hidden=true;
+  rpKnoepfe('alAmpel',AL_WAHL.map(x=>x[1]),-1,i=>{
+    const m=$('#alMeldung'),b=$('#alAmpel').querySelectorAll('button');m.hidden=false;
+    if(AL_WAHL[i][0]!==f.k){alFehler++;b[i].disabled=true;m.className='meldung schlecht';
+      m.innerHTML='<b>Noch nicht.</b> '+(AL_WAHL[i][0]==='ok'?'Gibt es hier einen Grund, nicht zu färben? Lies genau.':AL_WAHL[i][0]==='frag'?'Hier gibt es eine klare Regel. Was steht auf der Packung oder was sagt der Test?':'Gibt es wirklich einen Stopp-Grund? Lies noch einmal.');return;}
+    b.forEach((y,j)=>{y.disabled=true;if(j===i){y.className='an';y.setAttribute('aria-pressed','true');}});
+    const erst=!alFehler;if(erst)alP++;alErg.push({thema:'Farbenlehre & Coloration',korrekt:erst});
+    $('#alPunkte').textContent=alP+' ★';
+    m.className='meldung gut';m.innerHTML='<b>'+(erst?'★ Richtig!':'Geschafft!')+'</b> '+esc(f.w);
+    $('#alWeiter').hidden=false;$('#alWeiter').textContent=alA===alListe.length-1?'Auswertung →':'Nächster Fall →';
+  });
+}
+$('#alWeiter').onclick=()=>{
+  if($('#alWeiter').textContent.indexOf('Neue')>=0){alRunde();return;}
+  if(alA<alListe.length-1){alA++;alFallZeige();return;}
+  $('#alFort').innerHTML=alListe.map(()=>'<span class="ok"></span>').join('');
+  $('#alFall').innerHTML='<div class="auftrag"><b>Alle '+alListe.length+' Fälle entschieden! 🎉</b><span>'+alP+' von '+alListe.length+' auf Anhieb richtig.</span><span class="muted">Merke: Im Zweifel wird nicht gefärbt.</span></div>';
+  $('#alWahlBox').hidden=true;$('#alMeldung').hidden=true;$('#alWeiter').textContent='↻ Neue Runde';
+  punkteSpeichern(alErg,'alSpeicher');
+};
+// ── Hautschutz-Check ──
+const AL_SCHUTZ=[
+ ['Handschuhe beim Mischen, Auftragen, Ausspülen und Shampoonieren',1],
+ ['Schutzcreme an Haaransatz, Ohren und Nacken der Kundin',1],
+ ['Umhang und Handtuch, damit keine Farbe auf Haut und Kleidung kommt',1],
+ ['Farbflecken auf der Haut sofort entfernen',1],
+ ['Vor der Arbeit Hautschutzcreme, nach der Arbeit Pflegecreme für deine Hände',1],
+ ['Lüften und Blondierpulver nicht aufstauben lassen',1],
+ ['Die Kopfhaut vor dem Färben kräftig bürsten oder massieren','Das reizt die Kopfhaut. Vor dem Färben nicht kratzen, bürsten oder kräftig massieren.'],
+ ['Handschuhe erst zum Ausspülen anziehen','Schon beim Mischen und Auftragen kommt Farbe auf die Haut. Handschuhe von Anfang an.'],
+ ['Einmal-Handschuhe auswaschen und wieder verwenden','Einmal-Handschuhe werden nach jeder Kundin entsorgt. Innen feuchte Handschuhe schaden der Haut.'],
+ ['Farbe mit bloßen Händen einmassieren, damit sie gleichmäßig wird','Nie ohne Handschuhe. Haarfarbe kann bei dir selbst eine Allergie auslösen.']
+];
+let alSchutzOrd=[],alSchutzSel=new Set(),alSchutzFertig=false;
+function alSchutzStart(){alSchutzOrd=mischen(AL_SCHUTZ.slice());alSchutzSel=new Set();alSchutzFertig=false;$('#alSchutzMeldung').hidden=true;$('#alSchutzPruefen').hidden=false;$('#alSchutzNeu').hidden=true;alSchutzZeige();}
+function alSchutzZeige(){
+  $('#alSchutz').innerHTML=alSchutzOrd.map((x,i)=>{
+    let k=alSchutzSel.has(i)?'sel':'';
+    if(alSchutzFertig)k=x[1]===1?(alSchutzSel.has(i)?'right':'sel'):(alSchutzSel.has(i)?'wrong':'');
+    return '<button type="button" data-i="'+i+'" class="'+k+'" aria-pressed="'+alSchutzSel.has(i)+'">'+(alSchutzFertig&&x[1]===1&&!alSchutzSel.has(i)?'Vergessen: ':'')+esc(x[0])+'</button>';}).join('');
+  $('#alSchutz').querySelectorAll('button').forEach(b=>b.onclick=()=>{if(alSchutzFertig)return;const i=+b.dataset.i;alSchutzSel.has(i)?alSchutzSel.delete(i):alSchutzSel.add(i);$('#alSchutzMeldung').hidden=true;alSchutzZeige();});
+}
+$('#alSchutzPruefen').onclick=()=>{
+  const m=$('#alSchutzMeldung');m.hidden=false;
+  if(!alSchutzSel.size){m.className='meldung info';m.innerHTML='Tipp zuerst an, was zum Hautschutz gehört.';return;}
+  alSchutzFertig=true;alSchutzZeige();
+  const falsch=alSchutzOrd.filter((x,i)=>x[1]!==1&&alSchutzSel.has(i)), fehlt=alSchutzOrd.filter((x,i)=>x[1]===1&&!alSchutzSel.has(i));
+  if(!falsch.length&&!fehlt.length){m.className='meldung gut';m.innerHTML='<b>★ Perfekt!</b> Alles richtig. So schützt du die Kundin und dich.';}
+  else{m.className='meldung schlecht';m.innerHTML=(falsch.length?falsch.map(x=>'<b>„'+esc(x[0])+'“ stimmt nicht.</b> '+esc(x[1])).join('<br>'):'')+(fehlt.length?(falsch.length?'<br>':'')+(fehlt.length===1?'Es fehlt noch ein Punkt':'Es fehlen noch '+fehlt.length+' Punkte')+', siehe „Vergessen“.':'');}
+  $('#alSchutzPruefen').hidden=true;$('#alSchutzNeu').hidden=false;
+};
+$('#alSchutzNeu').onclick=alSchutzStart;
+$('#alNotfall').innerHTML=[
+ ['1','<b>Sofort ausspülen:</b> Die Farbe gründlich mit lauwarmem Wasser auswaschen.'],
+ ['2','<b>Meisterin holen.</b> Die Kundin nicht allein lassen.'],
+ ['!','<b>Schwellung im Gesicht, Atemnot oder Kreislaufprobleme:</b> sofort die Rettung rufen (144).'],
+ ['3','<b>Danach:</b> den Vorfall in die Kundenkarte eintragen und eine ärztliche Abklärung empfehlen. Mit diesem Produkt wird nicht mehr gefärbt.'],
+ ['i','Ein leichtes Kribbeln kann normal sein. Starkes Brennen, Jucken oder Schmerzen sind es nicht: lieber einmal zu früh ausspülen.']
+].map(x=>alZeile(x[0],x[1])).join('');
+alRunde(); alSchutzStart();
 
 // Farb-Zeiten der Meisterin laden (laut Gebrauchsanweisung) und Anzeigen auffrischen
 function fzAnwenden(){
