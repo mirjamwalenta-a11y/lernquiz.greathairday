@@ -3511,26 +3511,36 @@ function pmsLinien(opt) {
   return s + '</g>';
 }
 
+// Passée in einer Abteilung: Die Oberkante sitzt genau auf einer schrägen Abteilung (dick rot).
+// k = Nummer der Abteilung von oben (Linien ab y=66 alle 10), seite = 'l' oder 'r'
+function pmsInAbt(art, opt, k, seite, zick) {
+  var y = 66 + 10 * k;
+  var A = seite === 'r' ? [100, y] : [54, y - 12], B = seite === 'r' ? [146, y - 12] : [100, y];
+  var w = Math.hypot(B[0] - A[0], B[1] - A[1]), wink = Math.atan2(B[1] - A[1], B[0] - A[0]) * 180 / Math.PI, linie;
+  if (zick) {
+    linie = 'M' + A[0] + ' ' + A[1];
+    for (var i = 1; i <= 8; i++) { var f = i / 8, d = (i % 2 ? -4 : 0); linie += ' L' + (A[0] + (B[0] - A[0]) * f).toFixed(1) + ' ' + (A[1] + (B[1] - A[1]) * f + d).toFixed(1); }
+  } else linie = 'M' + A[0] + ' ' + A[1] + ' L' + B[0] + ' ' + B[1];
+  return '<g transform="rotate(' + wink.toFixed(1) + ' ' + A[0] + ' ' + A[1] + ')">' + pmsDreieck(art, Object.assign({x:A[0], y:A[1], w:w, h:236 - y}, opt || {})) + '</g>' +
+    '<path d="' + linie + '" stroke="' + PMS_F.rot + '" stroke-width="3" fill="none" stroke-linejoin="round"' + (art === 'baby' ? ' stroke-dasharray="7 3 2 3"' : ' stroke-linecap="round"') + '/>';
+}
+
 var PMS_ABTEILUNGEN = [
   {id:'klassisch', n:'Klassisch (V-Technik)',
-   bild:function(){ return pmsLinien({fisch:true}) +
-     '<g transform="rotate(14 82 184)">'+pmsDreieck('v',{x:64,y:184,w:36})+'</g><g transform="rotate(-14 118 184)">'+pmsDreieck('v',{x:100,y:184,w:36})+'</g>'; },
-   punkte:['Schräge Abteilungen beidseitig zur Mitte, wie ein Fischgrät-Muster.','Passées als V aufgetragen.','Ideal für Sombré und Ombré.','Jede Passée-Dicke ist möglich.']},
+   bild:function(){ return pmsLinien({fisch:true}) + pmsInAbt('v', {}, 2, 'l'); },
+   punkte:['Schräge Abteilungen beidseitig zur Mitte, wie ein Fischgrät-Muster.','Passées als V aufgetragen. Die Passée sitzt genau in der Abteilung (dick rot).','Ideal für Sombré und Ombré.','Jede Passée-Dicke ist möglich.']},
   {id:'dach', n:'Dachziegel-Variante',
-   bild:function(){ return pmsLinien({}) +
-     '<g transform="rotate(14 78 184)">'+pmsDreieck('v',{x:62,y:184,w:32})+'</g>'+pmsDreieck('a',{x:84,y:182,w:32})+'<g transform="rotate(-14 122 184)">'+pmsDreieck('v',{x:106,y:184,w:32})+'</g>'; },
-   punkte:['Passées liegen versetzt übereinander wie Dachziegel.','V-Technik oder Kombinationen.','Mehr Farbeffekte.','Meist kleinere Passées.']},
+   bild:function(){ return pmsLinien({fisch:true}) + pmsInAbt('v', {}, 2, 'l') + pmsInAbt('a', {}, 3, 'r'); },
+   punkte:['Passées liegen versetzt übereinander wie Dachziegel: links und rechts nicht auf gleicher Höhe.','V-Technik oder Kombinationen, hier V und A.','Mehr Farbeffekte.','Meist kleinere Passées.']},
   {id:'baby', n:'Mit Babylights',
-   bild:function(){ return pmsLinien({fisch:true, wechsel:true}) +
-     '<g transform="rotate(14 82 184)">'+pmsDreieck('baby',{x:64,y:184,w:36})+'</g><g transform="rotate(-14 118 184)">'+pmsDreieck('v',{x:100,y:184,w:36})+'</g>'; },
-   punkte:['Zwischen den Balayage-Passées werden feine Babylights gesetzt (strichpunktierte Linien).','Mehr Höhen und Tiefen.','Auch als Dachziegel-Variante möglich.','Leicht strähnige Optik.']},
+   bild:function(){ return pmsLinien({fisch:true, wechsel:true}) + pmsInAbt('v', {}, 2, 'l') + pmsInAbt('baby', {}, 3, 'r'); },
+   punkte:['Zwischen den Balayage-Passées werden feine Babylights gesetzt (strichpunktierte Linien).','Links eine Balayage-Passée, rechts Babylights auf einer strichpunktierten Abteilung.','Mehr Höhen und Tiefen.','Auch als Dachziegel-Variante möglich.','Leicht strähnige Optik.']},
   {id:'toupier', n:'Toupiertechnik',
-   bild:function(){ return pmsLinien({mitteBis:176}) + pmsDreieck('ombre',{x:84,y:172,w:34, wolke:true}); },
+   bild:function(){ return pmsLinien({fisch:true}) + pmsInAbt('ombre', {wolke:true}, 2, 'l'); },
    punkte:['Die Passée wird am Ansatz leicht antoupiert, das Produkt kommt darunter.','Ideal für den Einstieg in Balayage.','Weiche, hauchzarte Übergänge.','Besonders gut für feines Haar.','Nur leicht toupieren, nicht wie bei einer Hochsteckfrisur!']},
   {id:'zick', n:'Zickzack-Abteilungen',
-   bild:function(){ return pmsLinien({mitteBis:176}) + pmsDreieck('streifen',{x:84,y:180,w:34}) +
-     '<path d="M84 180 l4 -7 l4 7 l4 -7 l4 7 l4 -7 l4 7 l4 -7 l4 7" stroke="'+PMS_F.rot+'" stroke-width="1.6" fill="none"/>'; },
-   punkte:['Die Abteilung wird im Zickzack gezogen.','Schnelle Farbeffekte.','Mehr Höhen und Tiefen.','Mit allen Techniken kombinierbar, jede Passée-Dicke möglich.']}
+   bild:function(){ return pmsLinien({}) + pmsInAbt('streifen', {}, 2, 'l', true); },
+   punkte:['Die Abteilung wird im Zickzack gezogen (dick rot), die Passée sitzt genau darin.','Schnelle Farbeffekte.','Mehr Höhen und Tiefen.','Mit allen Techniken kombinierbar, jede Passée-Dicke möglich.']}
 ];
 
 var PMS_ALPHABET = [
