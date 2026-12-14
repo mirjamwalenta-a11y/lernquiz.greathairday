@@ -151,7 +151,7 @@ section.block > header{display:grid;gap:6px}
 .wahl-liste button.wrong{border-color:var(--bad);background:var(--bad-soft);color:var(--bad)}
 
 /* ── Spiel ── */
-#atFall button,#msMenge button,#msWo button,#msVerh button,#msWeiss button,#rpWeiss button,#rpGef button,#sdTechnik button,#sdBreite button,#sdAbstand button,#sdReflex button,#sdAnsatz button,#oxZiel button,#oxHaar button,#oxWahl button,#ozArt button,#ozZeit button,#omLook button,#omRefA button,#omRefM button,#omRefS button,#mbBoard button,#hsWahl button,#hsDStruktur button,#tbWeiss button,#tbZiel button,#tbHaar button,#tfProdukt button{font-family:Poppins,system-ui;font-size:13px}
+#atFall button,#msMenge button,#msWo button,#msVerh button,#msWeiss button,#rpWeiss button,#rpGef button,#sdTechnik button,#sdBreite button,#sdAbstand button,#sdReflex button,#sdAnsatz button,#oxZiel button,#oxHaar button,#oxWahl button,#ozArt button,#ozZeit button,#omLook button,#omRefA button,#omRefM button,#omRefS button,#mbBoard button,#hsWahl button,#hsDStruktur button,#tbWeiss button,#tbZiel button,#tbHaar button,#tfProdukt button,#kaLies button{font-family:Poppins,system-ui;font-size:13px}
 .at-zwei{display:grid;grid-template-columns:150px 1fr;gap:12px;align-items:center}
 .at-zwei .fb-bild.gross{width:130px}
 .at-schritte{display:grid;gap:8px}
@@ -334,7 +334,8 @@ body.nur-mischen #mischen{padding-top:8px}
     <a href="#struktur">15 · Haarstruktur</a>
     <a href="#korrektur">16 · Korrektur</a>
     <a href="#toenung">17 · Tönung?</a>
-    <a href="#quiz">18 · Quiz</a>
+    <a href="#farbkarte">18 · Farbkarte</a>
+    <a href="#quiz">19 · Quiz</a>
   </div>
 </nav>
 
@@ -994,10 +995,42 @@ body.nur-mischen #mischen{padding-top:8px}
     <p class="muted rp-hinweis">Lernhilfe. Im Salon gelten die Angaben des Farbherstellers, bei Unsicherheit entscheidet die Meisterin.</p>
   </section>
 
-  <!-- ═════════ 18 QUIZ ═════════ -->
-  <section class="block" id="quiz">
+  <!-- ═════════ 18 FARBKARTE LESEN ═════════ -->
+  <section class="block" id="farbkarte">
     <header>
       <span class="tag2">Teil 18</span>
+      <h2>Farbkarte lesen</h2>
+      <p class="muted">Auf der Farbkarte findest du jede Nummer an ihrem Platz: In der Zeile steht die Tonhöhe, in der Spalte der Reflex. Tipp ein Muster an, lern die Regeln und trainier dann mit verdeckten Nummern.</p>
+    </header>
+    <div class="panel">
+      <h3>Die Lern-Farbkarte</h3>
+      <div id="kaKarte"></div>
+      <div id="kaDetail" aria-live="polite"></div>
+    </div>
+    <div class="panel">
+      <h3>So liest du die Farbkarte</h3>
+      <div class="at-schritte" id="kaRegeln"></div>
+    </div>
+    <div class="panel">
+      <h3>Karten-Training</h3>
+      <div class="spiel-kopf">
+        <div class="fortschritt" id="kaFort" style="flex:1;min-width:140px" aria-hidden="true"></div>
+        <span class="punkte" id="kaPunkte">0 ★</span>
+      </div>
+      <div id="kaAufgabe"></div>
+      <div id="kaSpielKarte"></div>
+      <div class="wahl" id="kaLiesBox" hidden><div class="lab">Welche Nummer hat das markierte Muster?</div><div class="knoepfe" id="kaLies"></div></div>
+      <div class="meldung" id="kaMeldung" hidden></div>
+      <div class="reihe" style="justify-content:center"><button class="btn" id="kaWeiter" hidden>Nächste Aufgabe →</button></div>
+      <p class="muted punkte-info" id="kaSpeicher"></p>
+    </div>
+    <p class="muted rp-hinweis">Lernhilfe mit L’Oréal-Nummern (z. B. Majirel). Eure echte Farbkarte kann anders angeordnet sein und hat andere Töne. Im Salon gilt die Farbkarte des Herstellers.</p>
+  </section>
+
+  <!-- ═════════ 19 QUIZ ═════════ -->
+  <section class="block" id="quiz">
+    <header>
+      <span class="tag2">Teil 19</span>
       <h2>Wissens-Check</h2>
       <p class="muted">Antwort antippen, dann sagen, ob du dir sicher bist. Die Erklärung erscheint sofort.</p>
     </header>
@@ -1363,8 +1396,11 @@ function nFarbe(th,h,n){
   const base=rgb(PIG[th-1].haar), l=lies(h,n);
   if(!l.st) return hex(base);
   // Reflex so, wie er am Haar aussieht (nicht als reine Malfarbe), auf die Helligkeit der Tonhöhe gebracht
-  const ton=r=>{const c=rgb(HAARREFLEX[r]),k=Math.min(2.2,luma(base)/luma(c)*1.15);return c.map(v=>Math.min(255,Math.round(v*k)));};
-  let c=lerp(base,ton(l.haupt),[0,.25,.5,.72,.92][l.st]);
+  // Asch: kühles Blaugrau in der Helligkeit der Tonhöhe (wie auf der Farbkarte), nicht nur ein entsättigtes Beige
+  const ton=r=>{if(r==='1'){const L=luma(base);return [.88,.97,1.16].map(f=>Math.min(255,Math.round(L*f)));}
+    const c=rgb(HAARREFLEX[r]),k=Math.min(2.2,luma(base)/luma(c)*1.15);return c.map(v=>Math.min(255,Math.round(v*k)));};
+  const t=[0,.25,.5,.72,.92][l.st];
+  let c=lerp(base,ton(l.haupt),l.haupt==='1'?[0,.4,.72,.85,.95][l.st]:t);
   if(l.neben) c=lerp(c,ton(l.neben),.22);
   return hex(c);
 }
@@ -3715,6 +3751,120 @@ $('#tbVergleich').innerHTML=[
  ['i','Gefärbte Längen: Ansatz oxidativ, Längen mit Tönung. Mehr dazu im Lern-Tool unter „Colorist: Farbe verstehen“ › Produkte.']
 ].map(x=>tbZeile(x[0],x[1])).join('');
 tbZeige(); tfRunde();
+
+// ═════════ Teil 18: Farbkarte lesen ═════════
+// Lern-Farbkarte: Zeile = Tonhöhe, Spalte = Reflex (Nummern wie Teil 4, L'Oréal-Nummerierung).
+// Nicht jede Nummer gibt es: Die Spalten haben nur die Tonhöhen, die eine echte Karte typischerweise führt.
+const KA_SP=[['','Natur',1,10],['1','Asch',4,10],['2','Irisé',4,10],['3','Gold',5,10],['4','Kupfer',4,8],['5','Mahagoni',3,6],['6','Rot',4,7]];
+const kaGibt=(th,h)=>{const s=KA_SP.find(x=>x[0]===h);return !!s&&th>=s[2]&&th<=s[3];};
+const kaNr=(th,h)=>nrText(th,h,'');
+const kaName=(th,h)=>h===''?PIG[th-1].n+', Naturton':PIG[th-1].n+' '+REF[h].n;
+// o = {nummern, an:[th,h], gut:[[th,h]], schlecht:[[th,h]]}
+function kaKarte(el,o,klick){
+  const ist=(l,th,h)=>(l||[]).some(x=>x[0]===th&&x[1]===h);
+  let s='<div style="display:grid;grid-template-columns:24px repeat(7,minmax(0,1fr));gap:3px;align-items:center">';
+  s+='<span></span>'+KA_SP.map(x=>'<span style="font:600 10px Poppins,system-ui;color:var(--muted);text-align:center;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;line-height:1.25"><b style="font:700 12px var(--mono);color:var(--ink)">'+(x[0]===''?'–':'.'+x[0])+'</b><br>'+esc(x[1])+'</span>').join('');
+  for(let th=10;th>=1;th--){
+    s+='<span title="'+esc(PIG[th-1].n)+'" style="font:700 13px var(--mono);text-align:center">'+th+'</span>';
+    s+=KA_SP.map(x=>{const h=x[0];
+      if(!kaGibt(th,h))return '<span style="height:34px;border:1px dashed var(--line);border-radius:6px"></span>';
+      const f=nFarbe(th,h,''), rand=ist(o.gut,th,h)?'var(--good)':ist(o.schlecht,th,h)?'var(--bad)':o.an&&o.an[0]===th&&o.an[1]===h?'var(--accent)':'';
+      return '<button type="button" data-th="'+th+'" data-h="'+h+'" aria-label="'+esc(o.nummern?kaNr(th,h)+' '+kaName(th,h):'Tonhöhe '+th+', '+x[1])+'" style="appearance:none;height:34px;padding:0;border-radius:6px;cursor:pointer;background:'+f+';color:'+(hell(f)?'#211D17':'#fff')+';font:700 11px var(--mono);border:'+(rand?'2px solid #fff;box-shadow:0 0 0 2px '+rand:'1.5px solid transparent')+'">'+(o.nummern?esc(kaNr(th,h)):'')+'</button>';
+    }).join('');
+  }
+  el.innerHTML=s+'</div>';
+  el.querySelectorAll('button').forEach(b=>b.onclick=()=>klick(+b.dataset.th,b.dataset.h));
+}
+const kaZeile=(sym,txt)=>'<div><span class="rp-n'+(sym==='✓'?' gut':'')+'">'+sym+'</span><span>'+txt+'</span></div>';
+let kaWahl=[7,'3'];
+function kaZeige(){
+  kaKarte($('#kaKarte'),{nummern:true,an:kaWahl},(th,h)=>{kaWahl=[th,h];kaZeige();});
+  const [th,h]=kaWahl, p=PIG[th-1];
+  $('#kaDetail').innerHTML='<div class="straehnen" style="margin-top:10px"><div>'+straehneSVG({a:nFarbe(th,h,'')},'kad')+esc(kaNr(th,h))+'</div></div>'+
+   '<div class="at-schritte">'+kaZeile('T','<b>Zeile '+th+':</b> Tonhöhe '+th+' = '+esc(p.n)+'.')+
+   kaZeile('R',h===''?'<b>Spalte Natur:</b> Naturton ohne Reflex, gut für Weißabdeckung.':'<b>Spalte .'+h+':</b> Reflex '+esc(REF[h].w)+'.')+
+   kaZeile('U','Wird das Haar auf diese Tonhöhe aufgehellt, ist der Untergrund <b>'+esc(p.u)+'</b>.')+'</div>';
+}
+$('#kaRegeln').innerHTML=[
+ ['1','<b>Zeile = Tonhöhe:</b> Oben ist hell (10), unten dunkel (1). Die Zahl vor dem Punkt sagt dir die Zeile.'],
+ ['2','<b>Spalte = Reflex:</b> Die Zahl nach dem Punkt sagt dir die Spalte, z. B. .1 Asch oder .4 Kupfer. Intensive Töne wie 7.44 stehen auf der echten Karte meist in einer eigenen Reihe.'],
+ ['3','<b>Zuerst die Tonhöhe der Kundin bestimmen,</b> mit der Natur-Spalte. Erst dann den Reflex aussuchen.'],
+ ['4','<b>Bei Tageslicht vergleichen.</b> Das Muster direkt ans Haar halten: am Ansatz und in den Längen.'],
+ ['5','<b>Die Muster sind auf hellem Haar gefärbt.</b> Auf dem Haar der Kundin hängt das Ergebnis von der Ausgangsbasis ab: Untergrund, Weißanteil, schon gefärbte Längen.'],
+ ['6','<b>Die Musterhaare sauber halten:</b> nicht mit Farbe oder nassen Handschuhen anfassen, sonst stimmen sie nicht mehr.'],
+ ['i','Nicht jede Nummer gibt es. Leere Felder auf der Lern-Karte zeigen das. Andere Marken nummerieren anders (siehe Teil 4).']
+].map(x=>kaZeile(x[0],x[1])).join('');
+// ── Karten-Training ──
+const KA_WUNSCH=[
+ ['Ich hätte gern ein kühles Hellblond.',[[8,'1'],[8,'2']],'Hellblond = Zeile 8, kühl = Asch oder Irisé.'],
+ ['Ein warmes Mittelblond mit Goldschimmer, bitte.',[[7,'3']],'Mittelblond = Zeile 7, Goldschimmer = Spalte Gold.'],
+ ['Ich möchte ein Kupfer auf Dunkelblond.',[[6,'4']],'Dunkelblond = Zeile 6, Spalte Kupfer.'],
+ ['Ein neutrales Hellbraun, ganz ohne Reflex.',[[5,'']],'Hellbraun = Zeile 5, ohne Reflex = Spalte Natur.'],
+ ['Ein Mahagoni auf Mittelbraun.',[[4,'5']],'Mittelbraun = Zeile 4, Spalte Mahagoni.'],
+ ['Ein sehr helles, kühles Blond.',[[9,'1'],[9,'2']],'Sehr hellblond = Zeile 9, kühl = Asch oder Irisé.'],
+ ['Ein Rot auf Hellbraun.',[[5,'6']],'Hellbraun = Zeile 5, Spalte Rot.'],
+ ['Ein goldiges, ganz helles Blond.',[[10,'3']],'Hell-Lichtblond = Zeile 10, goldig = Spalte Gold.']
+];
+const kaZellen=()=>{const a=[];for(let th=1;th<=10;th++)KA_SP.forEach(x=>{if(kaGibt(th,x[0]))a.push([th,x[0]]);});return a;};
+function kaAufgaben(){
+  const z=mischen(kaZellen()), w=mischen(KA_WUNSCH.slice());
+  return mischen([0,1,2].map(i=>({t:'finde',c:z[i]})).concat([3,4,5].map(i=>({t:'lies',c:z[i]}))).concat([0,1].map(i=>({t:'wunsch',w:w[i]}))));
+}
+function kaLiesOpt(th,h){
+  const o=[[th,h]], nah=kaZellen().filter(c=>(c[0]===th)!==(c[1]===h)&&Math.abs(c[0]-th)<=2);
+  mischen(nah).forEach(c=>{if(o.length<4)o.push(c);});
+  return mischen(o);
+}
+let kaListe=[],kaA=0,kaP=0,kaFehler=0,kaErg=[],kaGut=[],kaSchlecht=[],kaFertig=false;
+function kaRunde(){kaListe=kaAufgaben();kaA=0;kaP=0;kaErg=[];$('#kaSpeicher').textContent='';kaAufgabeZeige();}
+function kaGeloest(txt){
+  kaFertig=true;const erst=!kaFehler;if(erst)kaP++;kaErg.push({thema:'Farbenlehre & Coloration',korrekt:erst});
+  $('#kaPunkte').textContent=kaP+' ★';
+  const m=$('#kaMeldung');m.hidden=false;m.className='meldung gut';m.innerHTML='<b>'+(erst?'★ Perfekt!':'Geschafft!')+'</b> '+txt;
+  $('#kaWeiter').hidden=false;$('#kaWeiter').textContent=kaA===kaListe.length-1?'Auswertung →':'Nächste Aufgabe →';
+}
+function kaFalsch(txt){kaFehler++;const m=$('#kaMeldung');m.hidden=false;m.className='meldung schlecht';m.innerHTML=txt;}
+function kaAufgabeZeige(){
+  const a=kaListe[kaA];kaFehler=0;kaGut=[];kaSchlecht=[];kaFertig=false;
+  $('#kaFort').innerHTML=kaListe.map((_,i)=>'<span class="'+(i<kaA?'ok':i===kaA?'jetzt':'')+'"></span>').join('');
+  $('#kaPunkte').textContent=kaP+' ★';$('#kaMeldung').hidden=true;$('#kaWeiter').hidden=true;$('#kaLiesBox').hidden=a.t!=='lies';
+  const kopf='<span class="tag2">Aufgabe '+(kaA+1)+' von '+kaListe.length+' · '+({finde:'Finden',lies:'Ablesen',wunsch:'Kundinnen-Wunsch'})[a.t]+'</span>';
+  if(a.t==='finde')$('#kaAufgabe').innerHTML='<div class="auftrag">'+kopf+'<b>Finde '+esc(kaNr(a.c[0],a.c[1]))+' auf der Farbkarte.</b><span class="muted">Die Nummern sind verdeckt. Lies Zeile und Spalte.</span></div>';
+  if(a.t==='lies')$('#kaAufgabe').innerHTML='<div class="auftrag">'+kopf+'<b>Die Kundin zeigt auf das markierte Muster.</b><span class="muted">Welche Nummer ist das?</span></div>';
+  if(a.t==='wunsch')$('#kaAufgabe').innerHTML='<div class="auftrag">'+kopf+'<div class="bg-zitat">„'+esc(a.w[0])+'“</div><span class="muted">Tipp ein passendes Muster an.</span></div>';
+  kaSpielKarte();
+  if(a.t==='lies'){
+    const o=kaLiesOpt(a.c[0],a.c[1]);
+    rpKnoepfe('kaLies',o.map(c=>kaNr(c[0],c[1])),-1,i=>{
+      if(kaFertig)return;const c=o[i], b=$('#kaLies').querySelectorAll('button')[i];
+      if(c[0]!==a.c[0]||c[1]!==a.c[1]){b.disabled=true;kaFalsch('<b>Nicht '+esc(kaNr(c[0],c[1]))+'.</b> '+(c[0]!==a.c[0]?'Schau links auf die Zeile: Welche Tonhöhe ist es?':'Schau oben auf die Spalte: Welcher Reflex ist es?'));return;}
+      $('#kaLies').querySelectorAll('button').forEach(y=>y.disabled=true);b.className='an';
+      kaGut=[a.c];kaGeloest(esc(kaNr(a.c[0],a.c[1]))+' = '+esc(kaName(a.c[0],a.c[1]))+'.');kaSpielKarte();
+    });
+  }
+}
+function kaSpielKarte(){
+  const a=kaListe[kaA];
+  kaKarte($('#kaSpielKarte'),{nummern:kaFertig,an:a.t==='lies'?a.c:null,gut:kaGut,schlecht:kaSchlecht},(th,h)=>{
+    if(kaFertig||a.t==='lies')return;
+    const ok=a.t==='finde'?(a.c[0]===th&&a.c[1]===h):a.w[1].some(c=>c[0]===th&&c[1]===h);
+    if(!ok){
+      if(!kaSchlecht.some(c=>c[0]===th&&c[1]===h))kaSchlecht.push([th,h]);kaSpielKarte();
+      kaFalsch('<b>Das ist '+esc(kaNr(th,h))+' ('+esc(kaName(th,h))+').</b> '+(a.t==='finde'?'Gesucht ist Zeile '+a.c[0]+', Spalte '+(a.c[1]===''?'Natur':REF[a.c[1]].n)+'.':'Überleg: Welche Tonhöhe, welcher Reflex?'));return;}
+    kaGut=[[th,h]];
+    kaGeloest(a.t==='finde'?'Zeile '+th+', Spalte '+(h===''?'Natur':REF[h].n)+': '+esc(kaName(th,h))+'.':esc(kaNr(th,h))+' passt. '+esc(a.w[2]));
+    kaSpielKarte();
+  });
+}
+$('#kaWeiter').onclick=()=>{
+  if($('#kaWeiter').textContent.indexOf('Neue')>=0){kaRunde();return;}
+  if(kaA<kaListe.length-1){kaA++;kaAufgabeZeige();return;}
+  $('#kaFort').innerHTML=kaListe.map(()=>'<span class="ok"></span>').join('');
+  $('#kaAufgabe').innerHTML='<div class="auftrag"><b>Alle '+kaListe.length+' Aufgaben gelöst! 🎉</b><span>'+kaP+' von '+kaListe.length+' auf Anhieb richtig.</span></div>';
+  $('#kaSpielKarte').innerHTML='';$('#kaLiesBox').hidden=true;$('#kaMeldung').hidden=true;$('#kaWeiter').textContent='↻ Neue Runde';
+  punkteSpeichern(kaErg,'kaSpeicher');
+};
+kaZeige(); kaRunde();
 
 // Farb-Zeiten der Meisterin laden (laut Gebrauchsanweisung) und Anzeigen auffrischen
 function fzAnwenden(){
