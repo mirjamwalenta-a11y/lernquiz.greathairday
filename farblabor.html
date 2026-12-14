@@ -151,7 +151,7 @@ section.block > header{display:grid;gap:6px}
 .wahl-liste button.wrong{border-color:var(--bad);background:var(--bad-soft);color:var(--bad)}
 
 /* ── Spiel ── */
-#atFall button,#msMenge button,#msWo button,#msVerh button,#msWeiss button,#rpWeiss button,#rpGef button,#sdTechnik button,#sdBreite button,#sdAbstand button,#sdReflex button,#sdAnsatz button,#oxZiel button,#oxHaar button,#oxWahl button,#ozArt button,#ozZeit button,#omLook button,#omRefA button,#omRefM button,#omRefS button,#mbBoard button,#hsWahl button,#hsDStruktur button{font-family:Poppins,system-ui;font-size:13px}
+#atFall button,#msMenge button,#msWo button,#msVerh button,#msWeiss button,#rpWeiss button,#rpGef button,#sdTechnik button,#sdBreite button,#sdAbstand button,#sdReflex button,#sdAnsatz button,#oxZiel button,#oxHaar button,#oxWahl button,#ozArt button,#ozZeit button,#omLook button,#omRefA button,#omRefM button,#omRefS button,#mbBoard button,#hsWahl button,#hsDStruktur button,#tbWeiss button,#tbZiel button,#tbHaar button,#tfProdukt button{font-family:Poppins,system-ui;font-size:13px}
 .at-zwei{display:grid;grid-template-columns:150px 1fr;gap:12px;align-items:center}
 .at-zwei .fb-bild.gross{width:130px}
 .at-schritte{display:grid;gap:8px}
@@ -333,7 +333,8 @@ body.nur-mischen #mischen{padding-top:8px}
     <a href="#moodboard">14 · Moodboard</a>
     <a href="#struktur">15 · Haarstruktur</a>
     <a href="#korrektur">16 · Korrektur</a>
-    <a href="#quiz">17 · Quiz</a>
+    <a href="#toenung">17 · Tönung?</a>
+    <a href="#quiz">18 · Quiz</a>
   </div>
 </nav>
 
@@ -946,10 +947,57 @@ body.nur-mischen #mischen{padding-top:8px}
     <p class="muted rp-hinweis">Lernhilfe. Farbabzug, Vorpigmentieren und Blondieren immer laut Hersteller und nur nach Absprache mit der Meisterin.</p>
   </section>
 
-  <!-- ═════════ 17 QUIZ ═════════ -->
-  <section class="block" id="quiz">
+  <!-- ═════════ 17 TÖNUNG, INTENSIVTÖNUNG ODER FÄRBUNG? ═════════ -->
+  <section class="block" id="toenung">
     <header>
       <span class="tag2">Teil 17</span>
+      <h2>Tönung, Intensivtönung oder Färbung?</h2>
+      <p class="muted">Nicht jeder Farbwunsch braucht eine oxidative Haarfarbe. Finde mit dem Entscheidungsbaum das passende Produkt, löse die Kundinnen-Fälle und begründe deine Wahl.</p>
+    </header>
+    <div class="panel">
+      <h3>Entscheidungsbaum</h3>
+      <div class="wahl">
+        <div class="lab">1 · Wie viel Weiß hat die Kundin?</div>
+        <div class="knoepfe" id="tbWeiss"></div>
+        <div class="lab">2 · Was wünscht sie sich?</div>
+        <div class="knoepfe" id="tbZiel"></div>
+        <div class="lab">3 · Wie ist das Haar?</div>
+        <div class="knoepfe" id="tbHaar"></div>
+      </div>
+      <div class="at-schritte" id="tbWeg" aria-live="polite"></div>
+      <div class="meldung info" id="tbErg"></div>
+    </div>
+    <div class="panel">
+      <h3>Kundinnen-Fälle</h3>
+      <div class="spiel-kopf">
+        <div class="fortschritt" id="tfFort" style="flex:1;min-width:140px" aria-hidden="true"></div>
+        <span class="punkte" id="tfPunkte">0 ★</span>
+      </div>
+      <div id="tfFall"></div>
+      <div class="straehnen" id="tfBild"></div>
+      <div class="wahl" id="tfSchritt1">
+        <div class="lab">1 · Welches Produkt nimmst du?</div>
+        <div class="knoepfe" id="tfProdukt"></div>
+      </div>
+      <div id="tfSchritt2" hidden style="display:grid;gap:8px">
+        <div class="wahl"><div class="lab">2 · Warum?</div></div>
+        <div class="wahl-liste" id="tfGrund"></div>
+      </div>
+      <div class="meldung" id="tfMeldung" hidden></div>
+      <div class="reihe" style="justify-content:center"><button class="btn" id="tfWeiter" hidden>Nächster Fall →</button></div>
+      <p class="muted punkte-info" id="tfSpeicher"></p>
+    </div>
+    <div class="panel">
+      <h3>Die drei im Vergleich</h3>
+      <div class="at-schritte" id="tbVergleich"></div>
+    </div>
+    <p class="muted rp-hinweis">Lernhilfe. Im Salon gelten die Angaben des Farbherstellers, bei Unsicherheit entscheidet die Meisterin.</p>
+  </section>
+
+  <!-- ═════════ 18 QUIZ ═════════ -->
+  <section class="block" id="quiz">
+    <header>
+      <span class="tag2">Teil 18</span>
       <h2>Wissens-Check</h2>
       <p class="muted">Antwort antippen, dann sagen, ob du dir sicher bist. Die Erklärung erscheint sofort.</p>
     </header>
@@ -3558,6 +3606,115 @@ $('#kkWissen').innerHTML=[
  ['i','Ein Farbabzug ist für gefärbtes Haar, nicht zum Aufhellen von Naturhaar. Er belastet das Haar: vorher immer den Haarzustand prüfen (Teil 15). Mehr dazu im Lern-Tool unter „Pigmentieren“ und „Farbabzug“.']
 ].map(x=>kkZeile(x[0],x[1])).join('');
 kkRunde();
+
+// ═════════ Teil 17: Tönung, Intensivtönung oder Färbung? ═════════
+// Inhalte wie im Lern-Tool (Produktvergleich und Weißanteil): saure Tönung leicht sauer, hellt kaum auf;
+// Intensivtönung mild alkalisch, bis ca. 2,5 Tonhöhen heller, ca. 30–70 % Weißabdeckung, bis 3 Tonhöhen dunkler;
+// oxidative Haarfarbe für 100 % Weißabdeckung und Aufhellung ab 2 Tonhöhen, danach immer ein saurer Abschluss.
+const TB_PROD={sauer:'Saure Tönung',int:'Intensivtönung',ox:'Oxidative Haarfarbe'};
+const TB_WEISS=['Kein Weiß','bis 30 %','ca. 50 %','70–100 %'];
+const TB_ZIEL=['Ton in Ton','dunkler','bis 2 Töne heller','3 Töne heller','mehr als 3 heller'];
+const TB_HAAR=['Naturhaar','Längen gefärbt','blondiert, Dauerwelle oder geglättet'];
+const TB={w:0,z:0,h:0};
+const tbZeile=(sym,txt)=>'<div><span class="rp-n'+(sym==='✓'?' gut':'')+'">'+sym+'</span><span>'+txt+'</span></div>';
+function tbEntscheid(w,z,h){
+  const weg=[
+   ['Kein Weiß: Die Abdeckung spielt keine Rolle.','Bis 30 % Weiß: hohe Deckkraft, meist auch mit Intensivtönung möglich.','Ca. 50 % Weiß: Volle Deckkraft gibt nur die oxidative Haarfarbe. Eine Intensivtönung kaschiert das Weiß nur.','70–100 % Weiß: Volle Deckkraft gibt nur die oxidative Haarfarbe, mit Naturton plus Reflexnuance.'][w],
+   ['Ton in Ton schaffen alle drei. Dann gewinnt das, was am schonendsten ist.','Dunkler: Die saure Tönung schafft bis 2, die Intensivtönung bis 3 Tonhöhen dunkler.','Bis 2 Tonhöhen heller: Die saure Tönung hellt kaum auf, die Intensivtönung schafft bis ca. 2,5 Tonhöhen.','3 Tonhöhen heller ist eine starke Aufhellung: Dafür braucht es oxidative Haarfarbe.','Mehr als 3 Tonhöhen heller schafft keine der drei: Das geht nur mit Hellerfärber oder Blondierung (Teil 12).'][z],
+   ['Naturhaar: Alle Wege sind offen.','Gefärbte Längen: Farbe hellt keine Farbe auf. Die Längen nur mit einer Tönung angleichen, nicht jedes Mal oxidativ darüber.','Vorbehandeltes Haar: Die saure Tönung ist am schonendsten, die Schuppenschicht bleibt fast geschlossen.'][h]];
+  let p, f;
+  if(h===2&&z>=2){p='';f='<b>Stopp: Erst mit der Meisterin sprechen.</b> Vorbehandeltes Haar nicht einfach weiter aufhellen. Künstliche Pigmente hellt nur eine Blondierung auf, und das Haar ist schon belastet.';}
+  else if(z===4){p='';f='<b>Keine der drei.</b> Für mehr als 3 Tonhöhen heller braucht es einen Hellerfärber (nur auf Naturhaar) oder eine Blondierung, siehe Teil 12.';}
+  else{
+    if(h===2)p=w>=2?'ox':'sauer';
+    else if(z===3||w>=2)p='ox';
+    else if(z>=1||w===1)p='int';
+    else p='sauer';
+    f={ox:'<b>Empfehlung: Oxidative Haarfarbe.</b> Mehr Grundton, weniger Reflex'+(w>=2?', mit Naturton in der Rezeptur':'')+'. Danach immer ein saurer Abschluss.',
+       int:'<b>Empfehlung: Intensivtönung.</b> Haltbarer als eine klassische Tönung, schonender als Haarfarbe, kaum Nachwuchseffekt.'+(z===1&&w===0?' Bei höchstens 2 Tonhöhen dunkler geht auch eine saure Tönung.':''),
+       sauer:'<b>Empfehlung: Saure Tönung.</b> Sehr schonend und mit Extraglanz. Sie wäscht sich mit der Zeit aus.'+(h===0?' Soll es länger halten: Intensivtönung.':'')}[p];
+    if(h===2&&p==='ox')f+=' Nur am Ansatz, die vorbehandelten Längen mit saurer Tönung.';
+    if(h===1)f+=p==='ox'?' Oxidativ nur am Ansatz, die Längen mit einer Tönung angleichen.':' Damit kannst du auch die gefärbten Längen angleichen.';
+    if(h===1&&z>=2)f+=' Achtung: Die gefärbten Längen werden davon nicht heller.';
+  }
+  return {p,weg,f};
+}
+function tbZeige(){
+  rpKnoepfe('tbWeiss',TB_WEISS,TB.w,i=>{TB.w=i;tbZeige();});
+  rpKnoepfe('tbZiel',TB_ZIEL,TB.z,i=>{TB.z=i;tbZeige();});
+  rpKnoepfe('tbHaar',TB_HAAR,TB.h,i=>{TB.h=i;tbZeige();});
+  const e=tbEntscheid(TB.w,TB.z,TB.h);
+  $('#tbWeg').innerHTML=e.weg.map((t,i)=>tbZeile(String(i+1),esc(t))).join('');
+  $('#tbErg').className='meldung '+(e.p?'info':'schlecht');$('#tbErg').innerHTML=e.f;
+}
+// ── Kundinnen-Fälle ──
+const TF_FAELLE=[
+ {n:'Frau Steiner, 58',w:'Ich habe so viel Weiß, das soll ganz weg. Gern wieder mein Dunkelblond.',info:'Naturton 6, ca. 80 % Weiß',bild:[{a:nFarbe(6,'0',''),weiss:.8},{a:nFarbe(6,'0','')}],p:'ox',
+  g:[['Nur die oxidative Haarfarbe deckt Weiß zu 100 %, mit Naturton in der Rezeptur.',1],['Eine saure Tönung deckt alles, wenn sie länger einwirkt.',0],['Die Intensivtönung deckt immer 100 %, weil sie mild alkalisch ist.',0]]},
+ {n:'Lisa, 23',w:'Ich will nichts Großes, nur mehr Glanz und einen warmen Goldschimmer. Ich will mich nicht festlegen.',info:'Naturton 7, kein Weiß, nie gefärbt',bild:[{a:nFarbe(7,'0','')},{a:nFarbe(7,'3','')}],p:'sauer',
+  g:[['Sie ist am schonendsten, die Schuppenschicht bleibt fast geschlossen. Das gibt Extraglanz, und die Farbe wäscht sich wieder aus.',1],['Sie hellt das Haar ein paar Töne auf, damit das Gold leuchtet.',0],['Sie hält dauerhaft und wächst wie eine Haarfarbe heraus.',0]]},
+ {n:'Frau Huber, 45',w:'Die ersten weißen Haare stören mich. Aber ich will keinen harten Ansatz, wenn es herauswächst.',info:'Naturton 5, ca. 30 % Weiß',bild:[{a:nFarbe(5,'0',''),weiss:.3},{a:nFarbe(5,'3','')}],p:'int',
+  g:[['Sie kaschiert ca. 30–70 % Weiß, ist schonender als Haarfarbe und hat kaum Nachwuchseffekt.',1],['Nur sie deckt 100 % Weiß.',0],['Sie ist leicht sauer und hält deshalb am längsten.',0]]},
+ {n:'Anna, 30',w:'Ich möchte deutlich heller werden, von Hellbraun zu Hellblond.',info:'Naturton 5, kein Weiß, Wunsch Tonhöhe 8',bild:[{a:nFarbe(5,'0','')},{a:nFarbe(8,'3','')}],p:'ox',
+  g:[['3 Tonhöhen heller ist eine starke Aufhellung. Tönungen hellen kaum oder nur bis ca. 2,5 Tonhöhen auf.',1],['Mit Tönung geht es auch, sie muss nur länger einwirken.',0],['Oxidative Farbe ist immer die beste Wahl, egal was gewünscht ist.',0]]},
+ {n:'Marie, 26',w:'Meine Strähnen sind frisch blondiert, aber zu gelb. Ich hätte sie gern kühler.',info:'Blondierte Strähnen, Tonhöhe 9, gelbstichig',bild:[{a:PIG[8].uf},{a:nFarbe(9,'1','')}],p:'sauer',
+  g:[['Neutralisieren nach dem Blondieren geht damit schonend, die Schuppenschicht des belasteten Haares bleibt fast geschlossen.',1],['Nur sie kann blondiertes Haar noch weiter aufhellen.',0],['Sie bringt 100 % Weißabdeckung in die Strähnen.',0]]},
+ {n:'Frau Wagner, 52',w:'Ich hatte vor zwei Wochen eine Dauerwelle. Jetzt wirkt meine Farbe so matt.',info:'Naturton 6, kaum Weiß, Ton in Ton',bild:[{a:'#8C6E52'},{a:nFarbe(6,'3','')}],p:'sauer',
+  g:[['Nach einer Dauerwelle ist das Haar belastet. Die saure Tönung ist am schonendsten und bringt Glanz zurück.',1],['Nach der Dauerwelle muss das Haar mit 9 % geöffnet werden.',0],['Ton in Ton geht nur mit oxidativer Farbe.',0]]},
+ {n:'Kerstin, 40',w:'Für den Winter möchte ich zwei Töne dunkler. Es soll aber eine Weile halten.',info:'Naturton 7, kein Weiß, Wunsch Tonhöhe 5',bild:[{a:nFarbe(7,'0','')},{a:nFarbe(5,'0','')}],p:'int',
+  g:[['Sie schafft bis 3 Tonhöhen dunkler und hält länger als eine klassische Tönung, ohne harten Ansatz.',1],['Dunkler geht nur mit oxidativer Farbe und 12 %.',0],['Sie hellt zuerst auf, dann dunkelt sie nach.',0]]},
+ {n:'Frau Koller, 63',w:'Die Hälfte ist schon weiß. Ich will, dass man es gar nicht mehr sieht.',info:'Naturton 5, ca. 50 % Weiß, volle Abdeckung gewünscht',bild:[{a:nFarbe(5,'0',''),weiss:.5},{a:nFarbe(5,'0','')}],p:'ox',
+  g:[['Volle Deckkraft bei 50 % Weiß gibt nur die oxidative Haarfarbe, je nach Produkt schon mit Naturton plus Reflex.',1],['Eine saure Tönung reicht, weil es nur die Hälfte ist.',0],['Eine Intensivtönung deckt 50 % Weiß immer vollständig.',0]]},
+ {n:'Petra, 48',w:'Der Ansatz ist rausgewachsen, man sieht das Weiß. Die Längen sind eigentlich noch schön.',info:'3 cm Ansatz mit ca. 60 % Weiß, Längen mit 7.3 gefärbt, etwas verblasst',bild:[{a:nFarbe(7,'0',''),weiss:.6,l:'#B89A70',s:'#C4A77E'},{a:nFarbe(7,'3','')}],p:'ox',
+  g:[['Am Ansatz braucht es oxidative Farbe für die Weißabdeckung. Die Längen nur mit einer Tönung angleichen, nicht jedes Mal oxidativ darüber.',1],['Die oxidative Farbe immer vom Ansatz bis in die Spitzen ziehen, damit alles gleich ist.',0],['Die Längen mit 12 % auffrischen, dann werden sie wieder satt.',0]]}
+];
+const TF_NICHT={sauer:'Die saure Tönung hellt kaum auf und deckt Weiß nur gering.',int:'Die Intensivtönung hellt bis ca. 2,5 Tonhöhen auf und kaschiert ca. 30–70 % Weiß.',ox:'Die oxidative Haarfarbe greift tief ins Haar ein. Sie kommt nur, wenn es nötig ist: für 100 % Weißabdeckung oder eine Aufhellung ab 2 Tonhöhen.'};
+const TF_RUNDE=6;
+let tfListe=[],tfA=0,tfP=0,tfFehler=0,tfErg=[];
+function tfRunde(){tfListe=mischen(TF_FAELLE.slice()).slice(0,TF_RUNDE);tfA=0;tfP=0;tfErg=[];$('#tfSpeicher').textContent='';tfFallZeige();}
+function tfFallZeige(){
+  const f=tfListe[tfA], keys=Object.keys(TB_PROD);tfFehler=0;
+  $('#tfFort').innerHTML=tfListe.map((_,i)=>'<span class="'+(i<tfA?'ok':i===tfA?'jetzt':'')+'"></span>').join('');
+  $('#tfPunkte').textContent=tfP+' ★';
+  $('#tfFall').innerHTML='<div class="auftrag"><span class="tag2">Fall '+(tfA+1)+' von '+tfListe.length+' · '+esc(f.n)+'</span><div class="bg-zitat">„'+esc(f.w)+'“</div><span class="muted">'+esc(f.info)+'</span></div>';
+  $('#tfBild').innerHTML='<div>'+straehneSVG(f.bild[0],'tfj')+'Jetzt</div><div>'+straehneSVG(f.bild[1],'tfw')+'Wunsch</div>';
+  $('#tfSchritt1').hidden=false;$('#tfSchritt2').hidden=true;$('#tfMeldung').hidden=true;$('#tfWeiter').hidden=true;
+  rpKnoepfe('tfProdukt',keys.map(k=>TB_PROD[k]),-1,i=>{
+    const k=keys[i], m=$('#tfMeldung');m.hidden=false;
+    if(k!==f.p){tfFehler++;m.className='meldung schlecht';m.innerHTML='<b>Noch nicht.</b> '+esc(TF_NICHT[k])+' Lies noch einmal: Was ist der Kundin wichtig?';return;}
+    m.className='meldung gut';m.innerHTML='<b>Richtig: '+esc(TB_PROD[k])+'.</b> Und warum?';
+    $('#tfProdukt').querySelectorAll('button').forEach((b,j)=>{b.disabled=true;if(j===i){b.className='an';b.setAttribute('aria-pressed','true');}});
+    tfGrund(f);
+  });
+}
+function tfGrund(f){
+  const o=mischen(f.g.slice());$('#tfSchritt2').hidden=false;
+  $('#tfGrund').innerHTML=o.map((x,i)=>'<button type="button" data-i="'+i+'">'+esc(x[0])+'</button>').join('');
+  $('#tfGrund').querySelectorAll('button').forEach(b=>b.onclick=()=>{
+    const x=o[+b.dataset.i], m=$('#tfMeldung');
+    if(!x[1]){tfFehler++;b.className='wrong';b.disabled=true;m.className='meldung schlecht';m.innerHTML='<b>Diese Begründung stimmt nicht.</b> Schau im Vergleich unten nach, was '+esc(TB_PROD[f.p].replace(/^Saure /,'die saure ').replace(/^Intensiv/,'die Intensiv').replace(/^Oxidative /,'die oxidative '))+' kann.';return;}
+    b.className='right';$('#tfGrund').querySelectorAll('button').forEach(y=>y.disabled=true);
+    const erst=!tfFehler;if(erst)tfP++;tfErg.push({thema:'Farbenlehre & Coloration',korrekt:erst});
+    $('#tfPunkte').textContent=tfP+' ★';
+    m.className='meldung gut';m.innerHTML='<b>'+(erst?'★ Perfekt!':'Geschafft!')+'</b> '+esc(TB_PROD[f.p])+', weil: '+esc(x[0]);
+    $('#tfWeiter').hidden=false;$('#tfWeiter').textContent=tfA===tfListe.length-1?'Auswertung →':'Nächster Fall →';
+  });
+}
+$('#tfWeiter').onclick=()=>{
+  if($('#tfWeiter').textContent.indexOf('Neue')>=0){tfRunde();return;}
+  if(tfA<tfListe.length-1){tfA++;tfFallZeige();return;}
+  $('#tfFort').innerHTML=tfListe.map(()=>'<span class="ok"></span>').join('');
+  $('#tfFall').innerHTML='<div class="auftrag"><b>Alle '+tfListe.length+' Fälle gelöst! 🎉</b><span>'+tfP+' von '+tfListe.length+' auf Anhieb richtig.</span></div>';
+  $('#tfBild').innerHTML='';$('#tfSchritt1').hidden=true;$('#tfSchritt2').hidden=true;$('#tfMeldung').hidden=true;$('#tfWeiter').textContent='↻ Neue Runde';
+  punkteSpeichern(tfErg,'tfSpeicher');
+};
+$('#tbVergleich').innerHTML=[
+ ['1','<b>Saure Tönung:</b> leicht sauer, wenig Oxidant (ca. 1,3–4,5 %). Hellt kaum auf, deckt Weiß nur gering, bis 2 Tonhöhen dunkler. Die Schuppenschicht bleibt fast geschlossen: sehr schonend, Extraglanz. <i>Gut für:</i> Ton in Ton, Reflexe auffrischen, Neutralisieren, nach Blondierung, Dauerwelle oder Glättung.'],
+ ['2','<b>Intensivtönung:</b> mild alkalisch, wenig Oxidant (ca. 1,3–4,5 %). Bis ca. 2,5 Tonhöhen heller, bis 3 Tonhöhen dunkler, kaschiert ca. 30–70 % Weiß. Haltbarer als eine klassische Tönung, schonender als Haarfarbe, kaum Nachwuchseffekt. <i>Gut für:</i> Ton in Ton, erstes Weiß, Längen nachpigmentieren.'],
+ ['3','<b>Oxidative Haarfarbe:</b> alkalisch, 3 %, 6 % oder 9 % Oxidant. Meist bis 3 Tonhöhen heller, 100 % Weißabdeckung. Mehr Grundton, weniger Reflex. <i>Gut für:</i> viel Weiß, Aufhellung ab 2 Tonhöhen. Nur wenn nötig, danach immer ein saurer Abschluss.'],
+ ['i','Gefärbte Längen: Ansatz oxidativ, Längen mit Tönung. Mehr dazu im Lern-Tool unter „Colorist: Farbe verstehen“ › Produkte.']
+].map(x=>tbZeile(x[0],x[1])).join('');
+tbZeige(); tfRunde();
 
 // Farb-Zeiten der Meisterin laden (laut Gebrauchsanweisung) und Anzeigen auffrischen
 function fzAnwenden(){
