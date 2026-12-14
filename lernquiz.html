@@ -688,7 +688,7 @@ div.mb-wb-p{cursor:default}
     <button class="mb-zurueck" id="btn-ff-back">← Meisterin-Bereich</button>
     <div class="mb-tag">greathairday · Meisterin</div>
     <h2 class="mb-h">🎨 Farb-Fälle</h2>
-    <p class="mb-sub">Du schickst einen echten Fall aus dem Salon, der Lehrling plant die Rezeptur, du gibst Rückmeldung. Ohne Namen und ohne Foto der Kundin.</p>
+    <p class="mb-sub">Du schickst einen echten Fall aus dem Salon, der Lehrling plant die Rezeptur, du gibst Rückmeldung. Ohne Namen und ohne Foto der Kundin. Hier landen auch die Farb-Kreationen aus dem Moodboard im Farblabor.</p>
     <div id="ff-inhalt"></div>
   </div>
 </div>
@@ -2549,7 +2549,10 @@ async function ladeDashboard(){
       // Praxis-Tagebuch: unbestätigte Einträge (ohne Migration → einfach keine Anzeige)
       Promise.resolve(sb.from('praxis_eintraege').select('lehrling_id,bereich,dauer_min').in('lehrling_id',ids).eq('bestaetigt',false)).catch(function(){return {data:[]};}),
       // Farb-Fälle: Pläne, die auf Rückmeldung warten (ohne Migration → keine Anzeige)
-      Promise.resolve(sb.from('farb_plaene').select('lehrling_id').eq('status','offen')).catch(function(){return {data:[]};}),
+      // dazu Farb-Kreationen aus dem Moodboard (supabase/20261214_farb_kreationen.sql; ohne Migration → nur die Pläne)
+      Promise.all([Promise.resolve(sb.from('farb_plaene').select('lehrling_id').eq('status','offen')),
+        Promise.resolve(sb.from('farb_kreationen').select('lehrling_id').eq('status','offen')).catch(function(){return {data:[]};})])
+        .then(function(a){ if(a[0].error) return a[0]; return {data:(a[0].data||[]).concat(a[1]&&!a[1].error?a[1].data||[]:[])}; }).catch(function(){return {data:[]};}),
       // Für die Kompetenzen: alle Praxis-Einträge, Prüfgespräche/Praxis-Checks und passende Farb-Pläne
       Promise.resolve(berAlle(function(){return sb.from('praxis_eintraege').select('id,lehrling_id,bereich').in('lehrling_id',ids).order('id');})).catch(function(){return {data:[]};}),
       Promise.resolve(berAlle(function(){return sb.from('pruefgespraeche').select('id,lehrling_id,art,thema,frage_id,ergebnis,datum,erstellt_am').in('lehrling_id',ids).order('id');})).catch(function(){return {data:[]};}),
@@ -3239,11 +3242,23 @@ async function zeigeFarbFaelle(){
   FF.lehrlinge=(r[0].data||[]).filter(function(l){return l.aktiv!==false;});
   var name={}; (r[0].data||[]).forEach(function(l){name[l.id]=l.name;});
   var faelle=r[1].data||[], plaene=r[2].data||[];
+  var kr=null; try{ kr=await sb.from('farb_kreationen').select('*').order('erstellt_am',{ascending:false}).limit(200); }catch(e){}
+  var kreationen=kr&&!kr.error?(kr.data||[]):null;
   var offen=plaene.filter(function(p){return p.status==='offen';});
   var h='<button class="mb-neu" id="ff-neu-k" style="margin:0 0 14px">+ Neuer Farb-Fall</button><div id="ff-form" hidden></div>';
   if(offen.length){
     h+='<div class="lab">Wartet auf deine Rückmeldung ('+offen.length+')</div>';
     offen.forEach(function(p){var f=faelle.filter(function(x){return x.id===p.fall_id;})[0]; if(f) h+=ffPlanKarte(p,f,name);});
+  }
+  // Farb-Kreationen aus dem Moodboard (Farblabor Teil 14) – nur wenn die Tabelle da ist
+  if(kreationen){
+    var ko=kreationen.filter(function(k){return k.status==='offen';}), kb=kreationen.filter(function(k){return k.status!=='offen';});
+    h+='<div class="lab" style="margin-top:16px">Farb-Kreationen aus dem Moodboard'+(ko.length?' – warten auf dich ('+ko.length+')':'')+'</div>';
+    if(!kreationen.length) h+='<p class="mb-sub">Noch keine Kreationen. Die Lehrlinge gestalten sie im Farblabor unter „14 · Moodboard“.</p>';
+    ko.forEach(function(k){h+=fkKarte(k,name);});
+    kb.slice(0,10).forEach(function(k){var st=FF_STATUS[k.status]||['',''];
+      h+='<div class="tb-e"><div class="tb-k"><span>'+escHtml(ptTag(String(k.erstellt_am).slice(0,10)))+' · <b>'+escHtml(name[k.lehrling_id]||'')+'</b></span><span>'+escHtml(k.farbe)+'</span></div>'+
+        '<div class="tb-w">'+escHtml(k.titel)+' · '+escHtml(FK_BOARD[k.board]||k.board)+'</div><div class="tb-d"><b style="color:'+st[1]+'">'+st[0]+'</b>'+(k.rueckmeldung?' – „'+escHtml(k.rueckmeldung)+'“':'')+'</div></div>';});
   }
   h+='<div class="lab" style="margin-top:16px">Alle Fälle</div>';
   if(!faelle.length) h+='<p class="mb-sub">Noch keine Farb-Fälle. Schick deinem Lehrling einen echten Fall aus dem Salon – ohne Namen und ohne Foto der Kundin.</p>';
@@ -3265,6 +3280,24 @@ async function zeigeFarbFaelle(){
     var u=await sb.from('farb_plaene').update({status:st,rueckmeldung:notiz,bewertet_am:new Date().toISOString()}).eq('id',id);
     if(u&&u.error){b.disabled=false;alert('Konnte nicht gespeichert werden: '+u.error.message);return;}
     zeigeFarbFaelle();};});
+  box.querySelectorAll('[data-fkbew]').forEach(function(b){b.onclick=async function(){
+    var id=b.dataset.fkbew, st=b.dataset.st, notiz=(document.getElementById('fk-notiz-'+id).value||'').trim().slice(0,500)||null;
+    b.disabled=true;
+    var u=await sb.from('farb_kreationen').update({status:st,rueckmeldung:notiz,bewertet_am:new Date().toISOString()}).eq('id',id);
+    if(u&&u.error){b.disabled=false;alert('Konnte nicht gespeichert werden: '+u.error.message);return;}
+    zeigeFarbFaelle();};});
+}
+// Farb-Kreation (Moodboard im Farblabor): Board, Farbe, Plan der App und Begründung des Lehrlings
+var FK_BOARD={herbst:'Herbstlaub',karamell:'Karamell & Honig',rose:'Rosé-Gold',winter:'Winter-Eis',schoko:'Schokolade & Espresso',beere:'Kirsche & Beere'};
+function fkKarte(k,name){
+  var id=escHtml(String(k.id)), hex=/^#[0-9A-Fa-f]{6}$/.test(k.farbe_hex||'')?k.farbe_hex:'#ccc';
+  return '<div class="tb-e ff-plan"><div class="tb-k"><span>'+escHtml(ptTag(String(k.erstellt_am).slice(0,10)))+' · <b>'+escHtml(name[k.lehrling_id]||'')+'</b></span><span>'+escHtml(k.farbe)+'</span></div>'+
+    '<div class="tb-w"><span style="display:inline-block;width:14px;height:14px;border-radius:50%;vertical-align:-2px;margin-right:6px;background:'+hex+'"></span>'+escHtml(k.titel)+'</div>'+
+    '<div class="tb-d">Board: '+escHtml(FK_BOARD[k.board]||k.board)+' · Naturhaar Tonhöhe '+escHtml(String(k.natur_th))+'</div>'+
+    '<div class="ff-vgl"><div class="ff-lehr"><b>Idee von '+escHtml(name[k.lehrling_id]||'Lehrling')+'</b><i>„'+escHtml(k.idee||'')+'“</i></div>'+
+      '<div><b>Plan der App</b>'+escHtml(k.rezeptur||'')+'</div></div>'+
+    '<label class="pte-l" for="fk-notiz-'+id+'">Deine Rückmeldung</label><textarea id="fk-notiz-'+id+'" rows="2" maxlength="500" placeholder="z. B. Schöne Idee – für Herbstlaub darf es noch kupfriger sein."></textarea>'+
+    '<div class="ff-bew"><button data-fkbew="'+id+'" data-st="passt" class="g">✓ Passt</button><button data-fkbew="'+id+'" data-st="fast" class="t">~ Fast</button><button data-fkbew="'+id+'" data-st="nochmal" class="n">✗ Nochmal</button></div></div>';
 }
 function ffPlanKarte(p,f,name){
   var schale=[p.farbe_g?f.wunsch+' '+p.farbe_g+' g':'',p.naturton_g?'Naturton '+p.naturton_g+' g':'',p.oxidant_ml?'Oxidant '+p.oxidant_ml+' ml':''].filter(Boolean).join(' + ');

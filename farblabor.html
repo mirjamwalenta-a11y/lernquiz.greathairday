@@ -151,7 +151,7 @@ section.block > header{display:grid;gap:6px}
 .wahl-liste button.wrong{border-color:var(--bad);background:var(--bad-soft);color:var(--bad)}
 
 /* ── Spiel ── */
-#atFall button,#msMenge button,#msWo button,#msVerh button,#msWeiss button,#rpWeiss button,#rpGef button,#sdTechnik button,#sdBreite button,#sdAbstand button,#sdReflex button,#sdAnsatz button,#oxZiel button,#oxHaar button,#oxWahl button,#ozArt button,#ozZeit button,#omLook button,#omRefA button,#omRefM button,#omRefS button{font-family:Poppins,system-ui;font-size:13px}
+#atFall button,#msMenge button,#msWo button,#msVerh button,#msWeiss button,#rpWeiss button,#rpGef button,#sdTechnik button,#sdBreite button,#sdAbstand button,#sdReflex button,#sdAnsatz button,#oxZiel button,#oxHaar button,#oxWahl button,#ozArt button,#ozZeit button,#omLook button,#omRefA button,#omRefM button,#omRefS button,#mbBoard button{font-family:Poppins,system-ui;font-size:13px}
 .at-zwei{display:grid;grid-template-columns:150px 1fr;gap:12px;align-items:center}
 .at-zwei .fb-bild.gross{width:130px}
 .at-schritte{display:grid;gap:8px}
@@ -300,7 +300,7 @@ body.nur-mischen #mischen{padding-top:8px}
 <script src="lib/supabase-2.120.0.js"></script>
 <script src="farb-zeiten.js?v=20261115"></script>
 <script src="farb-nummern.js?v=20261115"></script>  <!-- Farb-Nummern eurer Farbkarte (Meisterin pflegt sie) -->  <!-- Farb-Zeiten laut Gebrauchsanweisung (Meisterin pflegt sie) -->
-<script src="quiz-verlauf.js?v=20261203b"></script>  <!-- Quiz-Ergebnis im Verlauf/Kompetenz des Lehrlings speichern -->
+<script src="quiz-verlauf.js?v=20261214a"></script>  <!-- Quiz-Ergebnis im Verlauf/Kompetenz des Lehrlings speichern -->
 <script src="https://mirjamwalenta-a11y.github.io/abwesenheiten-ghd/ghd-offline.js" data-schluessel="en_meisterin,m_eingeloggt"></script>  <!-- offline nutzbar: Service Worker, gemerkte Daten, Nachsync -->
 </head>
 <body>
@@ -330,7 +330,8 @@ body.nur-mischen #mischen{padding-top:8px}
     <a href="#straehnen">11 · Strähnen</a>
     <a href="#oxidant">12 · Oxidant</a>
     <a href="#farbverlauf">13 · Farbverlauf</a>
-    <a href="#quiz">14 · Quiz</a>
+    <a href="#moodboard">14 · Moodboard</a>
+    <a href="#quiz">15 · Quiz</a>
   </div>
 </nav>
 
@@ -818,10 +819,54 @@ body.nur-mischen #mischen{padding-top:8px}
     <p class="muted rp-hinweis">Lernhilfe. Oxidant, Aufheller und Einwirkzeit immer laut Anleitung der Farblinie, bei Unsicherheit entscheidet die Meisterin.</p>
   </section>
 
-  <!-- ═════════ 14 QUIZ ═════════ -->
-  <section class="block" id="quiz">
+  <!-- ═════════ 14 MOODBOARD ═════════ -->
+  <section class="block" id="moodboard">
     <header>
       <span class="tag2">Teil 14</span>
+      <h2>Moodboard: Farbe der Saison</h2>
+      <p class="muted">Such dir ein Board aus, lass dich von seinen Farben inspirieren und kreiere deine eigene Haarfarbe. Die App prüft, ob sie zum Board passt und ob sie machbar ist. Deine Kreation kannst du der Meisterin schicken.</p>
+    </header>
+    <div class="panel">
+      <div class="wahl">
+        <div class="lab">1 · Inspirations-Board</div>
+        <div class="knoepfe" id="mbBoard"></div>
+      </div>
+      <div class="kreis-box" style="align-items:start">
+        <div style="display:grid;gap:8px">
+          <div id="mbBild"></div>
+          <p class="muted" style="font-size:12px" id="mbBoardText"></p>
+        </div>
+        <div style="display:grid;gap:8px;justify-items:center">
+          <div id="mbStrang" style="width:100%;max-width:150px"></div>
+          <b id="mbNr"></b>
+          <small class="muted" id="mbBeschr" style="text-align:center"></small>
+        </div>
+      </div>
+      <div class="wahl">
+        <div class="lab">2 · Naturhaar der Kundin (Tonhöhe)</div>
+        <div class="knoepfe" id="mbNatur"></div>
+        <div class="lab">3 · Deine Farbe</div>
+      </div>
+      <div class="wahl" id="mbFarbe"></div>
+      <div class="meldung" id="mbMeldung"></div>
+      <div class="at-schritte" id="mbCheck" aria-live="polite"></div>
+    </div>
+    <div class="panel nur-lern">
+      <h3>Deine Kreation</h3>
+      <label class="bg-ein"><span class="bg-frage">Name deiner Kreation</span><input class="bg-feld" style="min-height:0" id="mbTitel" maxlength="60" placeholder="z. B. Zimt-Karamell"></label>
+      <label class="bg-ein"><span class="bg-frage">Warum passt deine Farbe zum Board? (1–2 Sätze)</span><textarea class="bg-feld" id="mbIdee" maxlength="400" placeholder="z. B. Kupfer und Gold holen das Herbstlaub ins Haar …"></textarea></label>
+      <div class="reihe" style="justify-content:center"><button class="btn" id="mbSchicken">An die Meisterin schicken →</button></div>
+      <p class="muted punkte-info" id="mbStatus"></p>
+      <h3>Deine eingeschickten Kreationen</h3>
+      <div class="at-schritte" id="mbListe"><p class="muted" style="font-size:13px">Noch keine.</p></div>
+    </div>
+    <p class="muted rp-hinweis">Lernhilfe. Im Salon gelten die Angaben des Farbherstellers, bei Unsicherheit entscheidet die Meisterin.</p>
+  </section>
+
+  <!-- ═════════ 15 QUIZ ═════════ -->
+  <section class="block" id="quiz">
+    <header>
+      <span class="tag2">Teil 15</span>
       <h2>Wissens-Check</h2>
       <p class="muted">Antwort antippen, dann sagen, ob du dir sicher bist. Die Erklärung erscheint sofort.</p>
     </header>
@@ -842,7 +887,7 @@ const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'
 const VON={
   schnuppertag:['schnuppertag.html','← Schnuppertag'],
   handbuch:['https://mirjamwalenta-a11y.github.io/Mitarbeiterhandbuch/Mitarbeiterhandbuch_App.html','← Mitarbeiterhandbuch'],
-  meisterin:['lernquiz.html?v=20261209c#meisterin','← Meisterinnen-Bereich']
+  meisterin:['lernquiz.html?v=20261214a#meisterin','← Meisterinnen-Bereich']
 };
 const von=new URLSearchParams(location.search).get('von');
 if(VON[von]){const a=$('#zurueck');a.href=VON[von][0];a.textContent=VON[von][1];}
@@ -3173,11 +3218,98 @@ $('#omWeiter').onclick=()=>{
 };
 omZeige();
 
+// ═════════ Teil 14: Moodboard – Farbe der Saison ═════════
+// Lehrling wählt ein Inspirations-Board, kreiert eine Farbnummer und schickt sie ein.
+// Speichern in public.farb_kreationen (supabase/20261214_farb_kreationen.sql):
+// Lehrling liest/legt nur eigene an, Rückmeldung setzt nur die Meisterin (RLS).
+const MB=[
+ {k:'herbst',n:'Herbstlaub',t:'warm, kräftig, erdig',th:[4,7],ref:['4','3','6','5'],f:[['Kürbis','#C8642A'],['Zimt','#8B4A2B'],['Ahorn','#A2342A'],['Kastanie','#5A3020'],['Senf','#C9A13B']]},
+ {k:'karamell',n:'Karamell & Honig',t:'warm, weich, sonnig',th:[6,8],ref:['3','0','4'],f:[['Karamell','#C68E4E'],['Honig','#E0B36A'],['Toffee','#A8703C'],['Vanille','#F0D9A8'],['Nougat','#7A5230']]},
+ {k:'rose',n:'Rosé-Gold',t:'zart, rosig, schimmernd',th:[8,10],ref:['2','6','5'],f:[['Rosé','#E8B7A6'],['Puder','#F2D4C8'],['Altrosa','#D99A8A'],['Pfirsich','#EAC7A0'],['Kupferrosé','#C98272']]},
+ {k:'winter',n:'Winter-Eis',t:'kühl, hell, klar',th:[9,10],ref:['1','2'],f:[['Eis','#E9ECEF'],['Frost','#C9D1DA'],['Schnee','#F4F1EA'],['Stahl','#A9B4C2'],['Flieder','#DCD6E8']]},
+ {k:'schoko',n:'Schokolade & Espresso',t:'tief, glänzend, satt',th:[3,5],ref:['0','3','5','4'],f:[['Espresso','#2A1A14'],['Zartbitter','#3B2318'],['Mokka','#5A3324'],['Milchschoko','#7A4A35'],['Haselnuss','#8E5E44']]},
+ {k:'beere',n:'Kirsche & Beere',t:'kräftig, rot, edel',th:[3,6],ref:['6','5','2'],f:[['Kirsche','#8E1F2A'],['Brombeere','#4A1E3A'],['Himbeere','#B8344A'],['Wein','#6A1A2A'],['Pflaume','#5E2A48']]}
+];
+const MBS={b:0,natur:6,w:{th:6,h:'4',n:'3'}};
+const mbZeile=(sym,txt)=>'<div><span class="rp-n'+(sym==='✓'?' gut':'')+'">'+sym+'</span><span>'+txt+'</span></div>';
+function mbBoardSVG(B){
+  const kach=(x,y,w,h,[name,f])=>{const hell=luma(rgb(f))>150;
+    return '<rect x="'+x+'" y="'+y+'" width="'+w+'" height="'+h+'" rx="10" fill="'+f+'"/><text x="'+(x+10)+'" y="'+(y+h-10)+'" font-size="11" font-weight="600" font-family="Poppins,sans-serif" fill="'+(hell?'#211D17':'#FFFFFF')+'" fill-opacity=".85">'+esc(name)+'</text>';};
+  return '<svg viewBox="0 0 320 210" role="img" aria-label="Moodboard '+esc(B.n)+'" style="width:100%;height:auto;display:block">'+
+    kach(0,0,150,210,B.f[0])+kach(158,0,78,101,B.f[1])+kach(242,0,78,101,B.f[2])+kach(158,109,78,101,B.f[3])+kach(242,109,78,101,B.f[4])+'</svg>';
+}
+// Plan wie im Rezeptur-Planer (Teil 5) und Oxidanten-Rechner (Teil 12)
+function mbPlan(){
+  const w=MBS.w, d=w.th-MBS.natur, nr=nrText(w.th,w.h,w.n);
+  if(d>4)return {d,blond:true,t:'Blondierung auf Tonhöhe '+w.th+' (plant die Meisterin), danach Tönung mit '+nr+' und 1,8–3 %'};
+  const ox=d<=0?'1,8–3 %':d===1?'6 %':d===2?'9 %':'12 %';
+  return {d,blond:false,t:nr+' · Oxidant '+ox+(d===4?' (Hellerfärbung)':'')+' · 40 g Farbe + 60 ml Oxidant (1 : 1,5) · '+(d===4?'bis '+FZ.heller:FZ.farbe)+' Min laut Gebrauchsanweisung'};
+}
+function mbZeige(){
+  const B=MB[MBS.b], w=MBS.w, l=lies(w.h,w.n), haupt=l.haupt||'0', farbe=nFarbe(w.th,w.h,w.n), nr=nrText(w.th,w.h,w.n);
+  rpKnoepfe('mbBoard',MB.map(b=>b.n),MBS.b,i=>{MBS.b=i;mbZeige();});
+  rpKnoepfe('mbNatur',PIG.map(p=>p.th),MBS.natur-1,i=>{MBS.natur=i+1;mbZeige();},true);
+  $('#mbBild').innerHTML=mbBoardSVG(B);
+  $('#mbBoardText').textContent='Stimmung: '+B.t+'. Welche Haarfarbe holt diese Farben ins Haar?';
+  $('#mbStrang').innerHTML=strangSVG(farbe,'mb');
+  $('#mbNr').textContent=nr; $('#mbBeschr').textContent=beschreibung(w.th,w.h,w.n);
+  const L=[], p=mbPlan(); let gut=0;
+  if(w.th>=B.th[0]&&w.th<=B.th[1]){gut++;L.push(['✓','Die <b>Tonhöhe '+w.th+'</b> passt zur Stimmung des Boards.']);}
+  else L.push(['!','Für „'+esc(B.n)+'“ passt eher <b>Tonhöhe '+B.th[0]+' bis '+B.th[1]+'</b>. Schau dir an, wie hell oder dunkel die Farben auf dem Board sind.']);
+  const refN=B.ref.map(r=>REF[r].n).join(', ');
+  if(B.ref.includes(haupt)){gut++;L.push(['✓','Der Reflex <b>'+REF[haupt].n+'</b> passt zu den Farben des Boards.']);}
+  else if(l.neben&&B.ref.includes(l.neben))L.push(['i','Nur der Nebenreflex passt. Nimm <b>'+REF[l.neben].n+'</b> als Hauptreflex (die erste Zahl nach dem Punkt), dann wirkt er stärker.']);
+  else L.push(['!','Dieser Reflex passt nicht zum Board. Passend wären: <b>'+refN+'</b>.']);
+  if(p.blond)L.push(['!','Von Naturhaar '+MBS.natur+' auf Tonhöhe '+w.th+' sind es '+p.d+' Stufen: Das schafft keine Farbe. Hier braucht es eine <b>Blondierung</b> und danach eine Tönung.']);
+  else{gut++;L.push(['✓',p.d>0?'Machbar mit Farbe: '+p.d+(p.d===1?' Stufe':' Stufen')+' heller.':p.d<0?'Machbar: '+(-p.d)+(p.d===-1?' Stufe':' Stufen')+' dunkler.':'Machbar: Ton in Ton.']);}
+  if(p.d>0&&haupt==='1'&&w.th>=8)L.push(['!','Asch auf gelbem Untergrund kann grünlich wirken. Gegen Gelb hilft <b>Irisé</b> (Violett).']);
+  if(p.d>0&&haupt==='2'&&w.th<=6)L.push(['i','Bei orangem Untergrund gleicht <b>Asch</b> (Blau) besser aus als Irisé.']);
+  L.push(['i','<b>Plan:</b> '+esc(p.t)+'.']);
+  const m=$('#mbMeldung');m.className='meldung '+(gut===3?'gut':'info');
+  m.innerHTML=gut===3?'<b>✓ Passt zum Board und ist machbar.</b> Gib deiner Kreation einen Namen und schick sie der Meisterin.':'<b>Fast.</b> '+(3-gut)+(3-gut===1?' Punkt passt':' Punkte passen')+' noch nicht, siehe unten.';
+  $('#mbCheck').innerHTML=L.map(x=>mbZeile(x[0],x[1])).join('');
+}
+bauer($('#mbFarbe'),MBS.w,mbZeige);
+// ── Einschicken und eigene Kreationen (nur mit Lehrlings-Login) ──
+const MB_STATUS={offen:['wartet auf Rückmeldung',''],passt:['✓ passt','✓'],fast:['~ fast','i'],nochmal:['✗ nochmal','!']};
+async function mbLehrling(){
+  const c=window.ghdSupabase&&window.ghdSupabase(); if(!c)return null;
+  const s=await c.auth.getSession(), u=s&&s.data&&s.data.session&&s.data.session.user; if(!u)return null;
+  const l=await c.from('lehrlinge').select('id').eq('user_id',u.id).maybeSingle();
+  return l&&l.data?{c,id:l.data.id}:null;
+}
+async function mbListeLaden(){
+  let L; try{L=await mbLehrling();}catch(e){L=null;}
+  if(!L){$('#mbSchicken').disabled=false;return;}
+  const r=await L.c.from('farb_kreationen').select('*').eq('lehrling_id',L.id).order('erstellt_am',{ascending:false}).limit(30);
+  if(r.error){$('#mbListe').innerHTML='<p class="muted" style="font-size:13px">Das Einschicken ist noch nicht freigeschaltet.</p>';return;}
+  const d=r.data||[];
+  $('#mbListe').innerHTML=d.length?d.map(k=>{const st=MB_STATUS[k.status]||MB_STATUS.offen, B=MB.find(b=>b.k===k.board);
+    return '<div><i class="punkt" style="background:'+esc(k.farbe_hex||'#ccc')+'"></i><span><b>'+esc(k.titel)+'</b> · '+esc(k.farbe)+(B?' · '+esc(B.n):'')+'<br><small class="muted">'+esc(st[0])+(k.rueckmeldung?' – Meisterin: „'+esc(k.rueckmeldung)+'“':'')+'</small></span></div>';}).join('')
+    :'<p class="muted" style="font-size:13px">Noch keine.</p>';
+}
+$('#mbSchicken').onclick=async()=>{
+  const el=$('#mbStatus'), titel=$('#mbTitel').value.trim(), idee=$('#mbIdee').value.trim();
+  el.style.color='';
+  if(!titel){el.textContent='Bitte gib deiner Kreation einen Namen.';return;}
+  if(idee.length<10){el.textContent='Bitte schreib in 1–2 Sätzen, warum deine Farbe zum Board passt.';return;}
+  let L; try{L=await mbLehrling();}catch(e){L=null;}
+  if(!L){el.textContent='Zum Einschicken bitte im Lernquiz als Lehrling anmelden.';return;}
+  const w=MBS.w, b=$('#mbSchicken'); b.disabled=true; el.textContent='Wird geschickt …';
+  const r=await L.c.from('farb_kreationen').insert({lehrling_id:L.id,board:MB[MBS.b].k,titel:titel.slice(0,60),natur_th:MBS.natur,
+    farbe:nrText(w.th,w.h,w.n),farbe_hex:nFarbe(w.th,w.h,w.n),rezeptur:mbPlan().t.slice(0,400),idee:idee.slice(0,400)});
+  b.disabled=false;
+  if(r.error){el.textContent=/farb_kreationen|relation|schema cache/.test(r.error.message||'')?'Das Einschicken ist noch nicht freigeschaltet.':'Konnte nicht geschickt werden: '+r.error.message;return;}
+  el.style.color='#2F7D55';el.textContent='✓ Geschickt! Die Meisterin gibt dir Rückmeldung.';
+  $('#mbTitel').value='';$('#mbIdee').value='';mbListeLaden();
+};
+mbZeige(); mbListeLaden();
+
 // Farb-Zeiten der Meisterin laden (laut Gebrauchsanweisung) und Anzeigen auffrischen
 function fzAnwenden(){
   ghdFarbZeitenEinsetzen();msPhasenZeichnen();
   if(!msUhr){msRest=FZ.farbe*60;msZeit();}
-  try{rpWegZeige();}catch(e){} atBauen();atZeige(); arBauen(); try{ozZeige();if(oxModus==='frei')oxZeige();}catch(e){} if(!arErg.length&&!arPos)arZeige();
+  try{rpWegZeige();}catch(e){} atBauen();atZeige(); arBauen(); try{ozZeige();if(oxModus==='frei')oxZeige();mbZeige();}catch(e){} if(!arErg.length&&!arPos)arZeige();
 }
 fzAnwenden(); ghdFarbZeitenLaden(fzAnwenden);
 if(window.ghdFarbNummernLaden) ghdFarbNummernLaden(()=>{try{aZeichne();kZeichne();}catch(e){}});
