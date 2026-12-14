@@ -332,7 +332,8 @@ body.nur-mischen #mischen{padding-top:8px}
     <a href="#farbverlauf">13 · Farbverlauf</a>
     <a href="#moodboard">14 · Moodboard</a>
     <a href="#struktur">15 · Haarstruktur</a>
-    <a href="#quiz">16 · Quiz</a>
+    <a href="#korrektur">16 · Korrektur</a>
+    <a href="#quiz">17 · Quiz</a>
   </div>
 </nav>
 
@@ -908,10 +909,47 @@ body.nur-mischen #mischen{padding-top:8px}
     <p class="muted rp-hinweis">Lernhilfe. Im Salon gelten die Angaben des Farbherstellers, bei Unsicherheit entscheidet die Meisterin.</p>
   </section>
 
-  <!-- ═════════ 16 QUIZ ═════════ -->
-  <section class="block" id="quiz">
+  <!-- ═════════ 16 PIGMENTIERUNG & FARBKORREKTUR ═════════ -->
+  <section class="block" id="korrektur">
     <header>
       <span class="tag2">Teil 16</span>
+      <h2>Pigmentierung &amp; Farbkorrektur</h2>
+      <p class="muted">Manche Wünsche gehen nicht in einem Schritt: von dunkel gefärbt zu hell, von Schwarz zurück zu Braun, von Platin zu Dunkelblond. Plane die Schritte in der richtigen Reihenfolge. Achtung: Nicht jeder Schritt gehört dazu.</p>
+    </header>
+    <div class="panel">
+      <div class="spiel-kopf">
+        <div class="fortschritt" id="kkFort" style="flex:1;min-width:140px" aria-hidden="true"></div>
+        <span class="punkte" id="kkPunkte">0 ★</span>
+      </div>
+      <div id="kkFall"></div>
+      <div class="straehnen" id="kkVorher"></div>
+      <div class="wahl"><div class="lab">1 · Schritte antippen, in der richtigen Reihenfolge</div></div>
+      <div class="wahl-liste" id="kkPool"></div>
+      <div class="wahl"><div class="lab">2 · Dein Plan</div></div>
+      <div class="at-schritte" id="kkPlan"></div>
+      <div class="reihe" style="justify-content:center">
+        <button class="btn" id="kkPruefen">Prüfen ✓</button>
+        <button class="btn ghost" id="kkLeeren">↺ Plan leeren</button>
+        <button class="btn" id="kkWeiter" hidden>Nächster Fall →</button>
+      </div>
+      <div class="meldung" id="kkMeldung" hidden></div>
+      <div id="kkWegBox" hidden style="display:grid;gap:8px">
+        <div class="wahl"><div class="lab">So verändert sich das Haar</div></div>
+        <div class="straehnen" id="kkWeg"></div>
+      </div>
+      <p class="muted punkte-info" id="kkSpeicher"></p>
+    </div>
+    <div class="panel">
+      <h3>Welche Methode wann?</h3>
+      <div class="at-schritte" id="kkWissen"></div>
+    </div>
+    <p class="muted rp-hinweis">Lernhilfe. Farbabzug, Vorpigmentieren und Blondieren immer laut Hersteller und nur nach Absprache mit der Meisterin.</p>
+  </section>
+
+  <!-- ═════════ 17 QUIZ ═════════ -->
+  <section class="block" id="quiz">
+    <header>
+      <span class="tag2">Teil 17</span>
       <h2>Wissens-Check</h2>
       <p class="muted">Antwort antippen, dann sagen, ob du dir sicher bist. Die Erklärung erscheint sofort.</p>
     </header>
@@ -3440,6 +3478,86 @@ $('#hsWeiter').onclick=()=>{
   punkteSpeichern(hsErg,'hsSpeicher');
 };
 hsZeige(); hsRunde();
+
+// ═════════ Teil 16: Pigmentierung & Farbkorrektur ═════════
+// Inhalte wie im Lern-Tool (Wissen: Pigmentieren, Farbabzug): saurer Abzug nur bei frischer Färbung +
+// Kontrollspülung 1–2 %; Farbreinigung (Blondierwäsche) unter Beobachtung; Vorpigmentieren ab mehr als
+// 4 Tonhöhen dunkler, nur mit Gold, Kupfer oder Rot; Nachpigmentieren mit Intensivtönung (Reflexnuance).
+const KK_PROBE='Haarzustand prüfen und eine Probesträhne machen';
+const KK_FAELLE=[
+ {n:'Lena, 31',w:'Mein Haar ist mit 5.0 gefärbt. Ich hätte gern ein kühles Hellblond, so wie 9.1.',start:{a:nFarbe(5,'0','')},ziel:{a:nFarbe(9,'1','')},
+  s:[[KK_PROBE,{}],['Blondieren bis Tonhöhe 9, bei so viel Farbe eventuell in zwei Terminen',{a:PIG[8].uf}],['Tonen: Irisé (Violett) gegen den gelben Untergrund, so wird es kühl',{a:nFarbe(9,'1','')}],['Saurer Spüler und Pflegekur',{}]],
+  x:[['9.1 mit 12 % direkt auf das gefärbte Haar','Farbe hellt keine Farbe auf: Die künstlichen Pigmente der 5.0 bleiben, es wird nicht heller.'],['Vorpigmentieren mit Kupfer','Vorpigmentieren braucht man, wenn es viel dunkler werden soll, nicht beim Aufhellen.']]},
+ {n:'Selina, 22',w:'Ich habe mir letzte Woche selbst Schwarz gefärbt. Bitte wieder mein Braun, so wie 5.0.',start:{a:nFarbe(2,'0','')},ziel:{a:nFarbe(5,'0','')},
+  s:[[KK_PROBE,{}],['Saurer (reduktiver) Farbabzug: Die Färbung ist frisch, dann klappt er',{a:'#6A3A22'}],['Gründlich spülen und Kontrollspülung mit 1–2 % Oxidant, sonst dunkelt es nach',{}],['Neu färben mit 5.0',{a:nFarbe(5,'0','')}]],
+  x:[['5.0 mit 12 % direkt über das Schwarz','Farbe hellt keine Farbe auf: Über Schwarz bleibt es schwarz.'],['Blondieren bis Tonhöhe 9','Viel zu viel: Es soll Braun werden, nicht Blond. Der saure Abzug löst nur die künstlichen Farbstoffe und schont das Naturpigment.']]},
+ {n:'Frau Hofmann, 44',w:'Jahrelang platinblond, jetzt möchte ich zurück zu Dunkelblond.',start:{a:'#EDE3C8'},ziel:{a:nFarbe(6,'0','')},
+  s:[[KK_PROBE,{}],['Vorpigmentieren mit warmem Pigment, z. B. Tonhöhe 6 Gelb/Orange (laut Hersteller)',{a:'#D9893A'}],['Ausspülen, shampoonieren, föhnen',{}],['Wunschfarbe 6.0 auftragen',{a:nFarbe(6,'0','')}]],
+  x:[['Direkt mit 6.0 färben','Dem blondierten Haar fehlt das warme Pigment. Ohne Vorpigmentieren wird 6.0 fahl und grünlich (Teil 7).'],['Vorpigmentieren mit Asch','Vorpigmentiert wird nur mit Gold, Kupfer oder Rot. Kühle Reflexe halten nicht und werden grünstichig.']]},
+ {n:'Kathi, 27',w:'Mein Rot ist mir zu knallig. Ich hätte gern ein schönes Kupfer, so wie 7.4.',start:{a:nFarbe(6,'6','6')},ziel:{a:nFarbe(7,'4','')},
+  s:[[KK_PROBE,{}],['Farbreinigung (Blondierwäsche), nur unter ständiger Beobachtung',{a:'#B5603A'}],['Gründlich ausspülen und das Ergebnis prüfen',{}],['Färben mit 7.4',{a:nFarbe(7,'4','')}]],
+  x:[['7.4 direkt darüber färben','Rot ist dominanter als Kupfer. Solange das Rot im Haar ist, sieht man das Kupfer nicht.'],['Mit Asch mischen','Asch macht das Rot nur stumpf, zu Kupfer wird es dadurch nicht.']]},
+ {n:'Frau Berger, 49',w:'Nach dem Sommer am Meer sind meine Längen ganz hell und stumpf. Bitte wieder mein Goldblond 8.3.',start:{a:PIG[6].haar,l:'#D9BC86',s:'#E8D6AE'},ziel:{a:nFarbe(8,'3','')},
+  s:[['Den Ansatz wie gewohnt mit 8.3 färben',{a:nFarbe(8,'3','')}],['Längen und Spitzen mit einer Intensivtönung (Gold-Reflex) angleichen',{l:nFarbe(8,'3',''),s:nFarbe(8,'3','')}],['Pflege und Farbschutz für zuhause empfehlen',{}]],
+  x:[['Die Längen blondieren','Die Längen sind schon zu hell. Sie brauchen Pigment zurück, nicht weniger.'],['Die Längen mit 12 % nachfärben','Es soll nichts heller werden. Für verblasste Längen reicht eine schonende Intensivtönung.']]},
+ {n:'Sophie, 34',w:'Ich will eine Balayage. Mein Haar ist aber von alten Färbungen fleckig.',start:{a:PIG[5].haar,l:'#4E2E1E',s:'#8A5A3A'},ziel:{a:nFarbe(6,'3',''),l:nFarbe(7,'3',''),s:nFarbe(9,'3','')},
+  s:[['Farbabzug auf die dunklen Balken',{l:'#8A5A3A'}],['Grundfärbung des ganzen Haares auf ein einheitliches Farbbild',{a:nFarbe(6,'3',''),l:nFarbe(6,'3',''),s:nFarbe(6,'3','')}],['Erst dann die Balayage setzen',{l:nFarbe(7,'3',''),s:nFarbe(9,'3','')}]],
+  x:[['Direkt die Balayage setzen','Auf Farbbalken wird die Balayage fleckig. Die besten Ergebnisse gibt es auf einer einheitlichen Grundfarbe.'],['Nur die Spitzen aufhellen','Die Balken in den Längen blieben, und das ist noch keine Balayage.']]}
+];
+let kkListe=[],kkA=0,kkP=0,kkFehler=0,kkErg=[],kkPlan=[],kkPool=[],kkFertig=false;
+const kkZeile=(sym,txt)=>'<div><span class="rp-n'+(sym==='✓'?' gut':'')+'">'+sym+'</span><span>'+txt+'</span></div>';
+function kkRunde(){kkListe=mischen(KK_FAELLE.slice());kkA=0;kkP=0;kkErg=[];$('#kkSpeicher').textContent='';kkFallZeige();}
+function kkFallZeige(){
+  const f=kkListe[kkA];kkFehler=0;kkPlan=[];kkFertig=false;
+  kkPool=mischen(f.s.map((x,i)=>({t:x[0],i})).concat(f.x.map(x=>({t:x[0],falsch:x[1]}))));
+  $('#kkFort').innerHTML=kkListe.map((_,i)=>'<span class="'+(i<kkA?'ok':i===kkA?'jetzt':'')+'"></span>').join('');
+  $('#kkPunkte').textContent=kkP+' ★';
+  $('#kkFall').innerHTML='<div class="auftrag"><span class="tag2">Fall '+(kkA+1)+' von '+kkListe.length+' · '+esc(f.n)+'</span><div class="bg-zitat">„'+esc(f.w)+'“</div></div>';
+  $('#kkVorher').innerHTML='<div>'+straehneSVG(f.start,'kkv')+'Jetzt</div><div>'+straehneSVG(f.ziel,'kkz')+'Wunsch</div>';
+  $('#kkMeldung').hidden=true;$('#kkWegBox').hidden=true;$('#kkWeiter').hidden=true;$('#kkPruefen').hidden=false;$('#kkLeeren').hidden=false;
+  kkZeige();
+}
+function kkZeige(){
+  $('#kkPool').innerHTML=kkPool.map((x,j)=>kkPlan.includes(x)?'':'<button type="button" data-j="'+j+'">'+esc(x.t)+'</button>').join('');
+  $('#kkPool').querySelectorAll('button').forEach(b=>b.onclick=()=>{if(kkFertig)return;kkPlan.push(kkPool[+b.dataset.j]);$('#kkMeldung').hidden=true;kkZeige();});
+  $('#kkPlan').innerHTML=kkPlan.length?kkPlan.map((x,i)=>kkZeile(String(i+1),esc(x.t))).join(''):'<p class="muted" style="font-size:13px">Noch leer. Tipp die Schritte oben in der richtigen Reihenfolge an.</p>';
+}
+$('#kkLeeren').onclick=()=>{if(kkFertig)return;kkPlan=[];$('#kkMeldung').hidden=true;kkZeige();};
+$('#kkPruefen').onclick=()=>{
+  const f=kkListe[kkA], m=$('#kkMeldung');m.hidden=false;
+  const falsch=kkPlan.find(x=>x.falsch);
+  let fehler='';
+  if(!kkPlan.length)fehler='Tipp zuerst die Schritte an.';
+  else if(falsch)fehler='<b>„'+esc(falsch.t)+'“ gehört nicht dazu.</b> '+esc(falsch.falsch);
+  else if(kkPlan.length<f.s.length)fehler=f.s.length-kkPlan.length===1?'Es fehlt noch ein Schritt.':'Es fehlen noch '+(f.s.length-kkPlan.length)+' Schritte.';
+  else{const k=kkPlan.findIndex((x,i)=>x.i!==i);if(k>=0)fehler='Die Reihenfolge stimmt noch nicht: Schritt '+(k+1)+' steht an der falschen Stelle. Überleg, was zuerst passieren muss.';}
+  if(fehler){if(kkPlan.length)kkFehler++;m.className='meldung schlecht';m.innerHTML=fehler;return;}
+  kkFertig=true;const erst=!kkFehler;if(erst)kkP++;kkErg.push({thema:'Farbenlehre & Coloration',korrekt:erst});
+  $('#kkPunkte').textContent=kkP+' ★';
+  m.className='meldung gut';m.innerHTML='<b>'+(erst?'★ Perfekt!':'Geschafft!')+'</b> Der Plan stimmt.';
+  let st=Object.assign({},f.start);
+  $('#kkWeg').innerHTML='<div>'+straehneSVG(st,'kkw0')+'Vorher</div>'+f.s.map((x,i)=>{st=Object.assign({},st,x[1]);if(x[1].a&&!x[1].l&&!f.start.l)st.l=st.s=undefined;return '<div>'+straehneSVG(st,'kkw'+(i+1))+'Nach Schritt '+(i+1)+'</div>';}).join('');
+  $('#kkPool').innerHTML='';$('#kkWegBox').hidden=false;$('#kkPruefen').hidden=true;$('#kkLeeren').hidden=true;
+  $('#kkWeiter').hidden=false;$('#kkWeiter').textContent=kkA===kkListe.length-1?'Auswertung →':'Nächster Fall →';
+};
+$('#kkWeiter').onclick=()=>{
+  if($('#kkWeiter').textContent.indexOf('Neue')>=0){kkRunde();return;}
+  if(kkA<kkListe.length-1){kkA++;kkFallZeige();return;}
+  $('#kkFort').innerHTML=kkListe.map(()=>'<span class="ok"></span>').join('');
+  $('#kkFall').innerHTML='<div class="auftrag"><b>Alle '+kkListe.length+' Korrekturen geplant! 🎉</b><span>'+kkP+' von '+kkListe.length+' auf Anhieb richtig.</span></div>';
+  $('#kkVorher').innerHTML='';$('#kkPool').innerHTML='';$('#kkPlan').innerHTML='';$('#kkMeldung').hidden=true;$('#kkWegBox').hidden=true;
+  $('#kkWeiter').textContent='↻ Neue Runde';
+  punkteSpeichern(kkErg,'kkSpeicher');
+};
+$('#kkWissen').innerHTML=[
+ ['!','<b>Farbe hellt keine Farbe auf.</b> Künstliche Pigmente gehen nur mit einem Farbabzug oder einer Blondierung heraus.'],
+ ['1','<b>Saurer (reduktiver) Farbabzug:</b> nur bei frisch gefärbtem Haar. Löst nur die künstlichen Farbstoffe, das Naturpigment bleibt. Danach gründlich spülen und eine Kontrollspülung mit 1–2 % Oxidant, sonst dunkelt das Haar nach.'],
+ ['2','<b>Farbreinigung (Blondierwäsche):</b> Blondierpulver mit Shampoo und Wasser. Zieht vor allem die Reflexe heraus. Mit Oxidant (Tiefenreinigung) hellt sie auch das Naturpigment auf. Nur unter ständiger Beobachtung.'],
+ ['3','<b>Vorpigmentieren:</b> wenn das Haar um mehr als 4 Tonhöhen dunkler werden soll, z. B. von Platin zu Dunkelblond. Nur mit Gold, Kupfer oder Rot, dann ausspülen, föhnen und die Wunschfarbe auftragen.'],
+ ['4','<b>Nachpigmentieren:</b> verblasste oder zu helle Längen mit einer Intensivtönung (Reflexnuance) angleichen.'],
+ ['i','Ein Farbabzug ist für gefärbtes Haar, nicht zum Aufhellen von Naturhaar. Er belastet das Haar: vorher immer den Haarzustand prüfen (Teil 15). Mehr dazu im Lern-Tool unter „Pigmentieren“ und „Farbabzug“.']
+].map(x=>kkZeile(x[0],x[1])).join('');
+kkRunde();
 
 // Farb-Zeiten der Meisterin laden (laut Gebrauchsanweisung) und Anzeigen auffrischen
 function fzAnwenden(){
