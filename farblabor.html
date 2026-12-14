@@ -2602,7 +2602,7 @@ function sdPassee(art,o){
   else if(art==='streifen')h='<rect width="120" height="170" fill="'+G+'"/>'+streifen(o.n,o.b,H,o.start||0);
   else if(art==='low')h='<rect width="120" height="170" fill="'+G+'"/>'+streifen(o.n,o.b,H,o.start||0);
   const inhalt='<defs>'+defs+'</defs><g clip-path="url(#'+id+'c)">'+h+'</g><path d="'+form+'" fill="none" stroke="'+SDP.linie+'" stroke-opacity=".25"/>';
-  if(o.x!==undefined)return '<svg x="'+o.x+'" y="'+o.y+'" width="'+o.w+'" height="'+(o.w*170/120)+'" viewBox="0 0 120 170">'+inhalt+'</svg>';
+  if(o.x!==undefined)return '<svg x="'+o.x+'" y="'+o.y+'" width="'+o.w+'" height="'+(o.h||o.w*170/120)+'" viewBox="0 0 120 170" preserveAspectRatio="none">'+inhalt+'</svg>';
   return '<svg viewBox="0 0 120 170" xmlns="http://www.w3.org/2000/svg" style="width:'+(o.breite||120)+'px;height:auto;display:block;margin:0 auto" role="img" aria-label="Passée-Skizze">'+inhalt+'</svg>';
 }
 function sdHinterkopf(innen){
@@ -2620,17 +2620,27 @@ function sdLinien(schritt,wechsel){
     s+='<path d="M100 '+y+' L54 '+(y-12)+'"'+st+'/><path d="M100 '+y+' L146 '+(y-12)+'"'+st+'/>';}
   return s+'</g>';
 }
-// Seitenansicht mit schrägen Abteilungen zum Gesicht (Contouring / Face Framing)
-function sdKontur(passee){
-  return '<svg viewBox="0 0 220 220" xmlns="http://www.w3.org/2000/svg" style="width:100%;max-width:240px;height:auto;display:block;margin:0 auto" role="img" aria-label="Face Framing in der Seitenansicht">'+
+// Face Framing, Seitenansicht: schmale Konturpartie am vorderen Haaransatz (gestrichelt),
+// darin schräge Abteilungen (rot); an jeder Abteilung hängt die Passée vor dem Ohr am Gesicht entlang.
+function sdBez(p,t){const u=1-t;return [0,1].map(k=>u*u*u*p[0][k]+3*u*u*t*p[1][k]+3*u*t*t*p[2][k]+t*t*t*p[3][k]);}
+function sdKontur(art,o){
+  const ANSATZ=[[46,80],[72,90],[102,102],[126,116]], PARTIE=[[56,62],[86,76],[116,88],[140,100]];
+  const n=[5,4,3][sd.abstand], w=[12,16,22][sd.breite];
+  let linien='',passees='';
+  for(let i=0;i<n;i++){
+    const t=.08+.84*i/Math.max(1,n-1), p=sdBez(ANSATZ,t), q=sdBez(PARTIE,Math.max(0,t-.1));
+    linien+='<path d="M'+q[0].toFixed(1)+' '+q[1].toFixed(1)+' L'+p[0].toFixed(1)+' '+p[1].toFixed(1)+'"/>';
+    passees+='<g transform="rotate(6 '+p[0].toFixed(1)+' '+p[1].toFixed(1)+')">'+sdPassee(art,Object.assign({},o,{x:p[0]-w/2,y:p[1],w:w,h:196-p[1]}))+'</g>';
+  }
+  return '<svg viewBox="0 0 220 220" xmlns="http://www.w3.org/2000/svg" style="width:100%;max-width:240px;height:auto;display:block;margin:0 auto" role="img" aria-label="Face Framing in der Seitenansicht: Konturpartie mit schrägen Abteilungen">'+
+    passees+
     '<g fill="none" stroke="'+SDP.linie+'" stroke-width="1.4" stroke-linecap="round">'+
       '<path d="M44 128 C26 70 70 22 128 24 C180 26 204 74 190 128 C186 146 176 158 166 166"/>'+
       '<path d="M44 128 C40 140 32 146 36 154 L30 162 q8 4 8 10 q0 18 26 22 q18 2 30 -8"/>'+
       '<path d="M132 120 q14 -6 16 10 q2 18 -14 22"/><path d="M100 186 q10 16 4 34"/><path d="M166 166 q6 26 26 54"/>'+
-      '<path d="M60 70 C80 92 112 98 128 96" stroke-dasharray="5 4"/></g>'+
-    '<g stroke="'+SDP.rot+'" stroke-width="1.6" fill="none"><path d="M140 34 V150"/>'+
-      '<path d="M140 50 L104 70"/><path d="M140 64 L108 84"/><path d="M140 78 L112 96"/><path d="M140 92 L116 108"/></g>'+
-    '<g transform="rotate(28 118 96)">'+passee+'</g></svg>';
+      '<path d="M46 80 C72 90 102 102 126 116 L126 138" stroke-opacity=".45"/>'+
+      '<path d="M56 62 C86 76 116 88 140 100 L136 118" stroke-dasharray="5 4" stroke-width="1.6"/></g>'+
+    '<g stroke="'+SDP.rot+'" stroke-width="1.6" fill="none" stroke-linecap="round">'+linien+'</g></svg>';
 }
 // Breite → Strähnen-Dicke (0,15 / 0,35 / 0,6 cm), Abstand → Anzahl Strähnen in ca. 10 cm (12 / 7 / 4);
 // mittel/mittel entspricht den Foliensträhnen im Lern-Tool (ca. 6 Strähnen à 0,35 cm)
@@ -2644,7 +2654,7 @@ function sdPasseeOpt(){
 function sdSkizze(){
   const t=SD_TECH[sd.tech].k, [art,o]=sdPasseeOpt(), schritt=[8,10,14][sd.abstand];
   const klein=(x,dreh)=>'<g transform="rotate('+dreh+' '+(x+18)+' 184)">'+sdPassee(art,Object.assign({},o,{x:x,y:184,w:36}))+'</g>';
-  const kopf=t==='face'?sdKontur(sdPassee(art,Object.assign({},o,{x:96,y:96,w:44})))
+  const kopf=t==='face'?sdKontur(art,o)
     :sdHinterkopf(sdLinien(schritt,t==='baby')+klein(64,14)+klein(100,-14));
   $('#sdSkizze').innerHTML='<div class="kreis-box" style="gap:10px;align-items:end"><div>'+sdPassee(art,Object.assign({breite:130},o))+'</div><div>'+kopf+'</div></div>';
   $('#sdSkizzeText').textContent=sdFolieText();
@@ -2654,7 +2664,7 @@ function sdFolieText(){
   const anteil=Math.min(100,Math.round(n*SD_DICKE[sd.breite]/10*100));
   const pass='Links eine Passée: oben der Ansatz, unten die Spitzen. Braun ist die Grundfarbe, hell die Strähnenfarbe. ';
   if(t==='balayage')return pass+'Balayage als V: die Außenkanten werden heller, in der Mitte bleibt die Grundfarbe. Rechts die schrägen Abteilungen zur Mitte (Fischgrät).';
-  if(t==='face')return pass+'Rechts die Seitenansicht: schräge Abteilungen zum Gesicht, Helligkeit nur vorne an der Kontur.';
+  if(t==='face')return pass+'Rechts die Seitenansicht: Nur die schmale Konturpartie am vorderen Haaransatz (gestrichelt) wird abgeteilt. Darin schräge Abteilungen (rot), aus jeder fällt eine Strähne vor dem Ohr am Gesicht entlang. Der restliche Kopf bleibt natur.';
   return pass+'Strähnen ca. '+d+' cm dick, '+n+' in einer Partie von ca. 10 cm: '+(anteil>=100?'fast alles':'ca. '+anteil+' %')+(t==='low'?' dunkler':' hell')+(sd.ansatz===1?', unterlegt (nicht vom Ansatz)':', vom Scheitel')+'. Rechts der Hinterkopf mit schrägen Abteilungen zur Mitte'+(t==='baby'?', Babylights auf den strichpunktierten Linien':'')+'.';
 }
 function sdHinweise(){
