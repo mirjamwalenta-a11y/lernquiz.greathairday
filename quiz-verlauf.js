@@ -108,4 +108,6 @@
     return speichern(a, elId);
   };
   window.ghdQuizSpeichernAntworten = speichern;
+  // Gemeinsame Verbindung für andere Teile der Seite (z. B. Farb-Kreationen im Farblabor)
+  window.ghdSupabase = sb;
 })();
