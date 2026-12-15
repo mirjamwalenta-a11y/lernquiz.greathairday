@@ -3173,9 +3173,10 @@ function sdFarbe(th,ref){
 // Beispielfotos am Übungskopf (bilder/straehnen/) und Nahansicht „Auf der Folie“:
 // eine Abteilung, abgewebte Strähnen auf der Folie. Breite, Abstand, Farbe und Ansatz wirken direkt.
 const SD_BILD='bilder/straehnen/';
-const SD_FOTOS={folie:[['foto-folie','Nachher']],baby:[['foto-baby','Nachher']],balayage:[['foto-balayage','Nachher']],
+// Foliensträhnen: eigenes Foto je Breite (fein / mittel / breit)
+const SD_FOTOS={folie:[['foto-folie-','Nachher']],baby:[['foto-baby','Nachher']],balayage:[['foto-balayage','Nachher']],
   low:[['foto-low','Nachher']],face:[['foto-face-vorne','Vorne'],['foto-face-hinten','Hinten']]};
-const SD_FOTOTEXT={folie:'Foliensträhnen: klar sichtbare helle Strähnen vom Ansatz bis in die Spitzen.',baby:'Babylights: sehr feine, dichte Strähnen, wirkt wie von der Sonne aufgehellt.',
+const SD_FOTOTEXT={folie:'Foliensträhnen: klar sichtbare helle Strähnen vom Ansatz bis in die Spitzen.',folieBreite:['Hier fein: viele schmale Strähnen.','Hier mittel.','Hier breit: kräftige, deutlich sichtbare Strähnen.'],baby:'Babylights: sehr feine, dichte Strähnen, wirkt wie von der Sonne aufgehellt.',
   balayage:'Balayage: oben natürlich, nach unten immer heller, weicher Übergang am Ansatz.',low:'Lowlights: dunklere Strähnen zwischen den hellen bringen Tiefe.',
   face:'Face Framing: Das Helle sitzt vorne ums Gesicht, von hinten sieht man es kaum.'};
 let sdFoto=1;
@@ -3184,10 +3185,10 @@ function sdFotoZeige(){
   const t=SD_TECH[sd.tech].k, liste=[['foto-vorher','Vorher']].concat(SD_FOTOS[t]);
   if(sdFoto>=liste.length)sdFoto=1;
   rpKnoepfe('sdFotoWahl',liste.map(x=>x[1]),sdFoto,i=>{sdFoto=i;sdFotoZeige();});
-  const f=liste[sdFoto], img=$('#sdFoto');
-  img.src=SD_BILD+f[0]+'.jpg?v=1';
+  const f=liste[sdFoto], img=$('#sdFoto'), datei=f[0]==='foto-folie-'?f[0]+SD_BREITE[sd.breite]:f[0];
+  img.src=SD_BILD+datei+'.jpg?v=2';
   img.alt=sdFoto?'Übungskopf mit '+SD_TECH[sd.tech].n+' ('+f[1]+')':'Übungskopf vorher, Naturhaar mittelblond';
-  $('#sdFotoText').textContent=(sdFoto?SD_FOTOTEXT[t]:'Vorher: Naturhaar mittelblond.')+' Beispielfoto am Übungskopf.';
+  $('#sdFotoText').textContent=(sdFoto?SD_FOTOTEXT[t]+(t==='folie'?' '+SD_FOTOTEXT.folieBreite[sd.breite]:''):'Vorher: Naturhaar mittelblond.')+' Beispielfoto am Übungskopf.';
 }
 // Skizzen wie im Lern-Tool (Strähnentechniken & Balayage, nach den Schulungsunterlagen des Salons):
 // Passée als Dreieck (oben Ansatz, unten Spitzen) und Hinterkopf mit roten Abteilungslinien.
