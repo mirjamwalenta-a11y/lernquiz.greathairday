@@ -3178,15 +3178,23 @@ const SD_FOTOS={folie:[['foto-folie','Nachher']],baby:[['foto-baby','Nachher']],
 const SD_FOTOTEXT={folie:'Foliensträhnen: klar sichtbare helle Strähnen vom Ansatz bis in die Spitzen.',baby:'Babylights: sehr feine, dichte Strähnen, wirkt wie von der Sonne aufgehellt.',
   balayage:'Balayage: oben natürlich, nach unten immer heller, weicher Übergang am Ansatz.',low:'Lowlights: dunklere Strähnen zwischen den hellen bringen Tiefe.',
   face:'Face Framing: Das Helle sitzt vorne ums Gesicht, von hinten sieht man es kaum.'};
+// Fotos je Breite und Abstand (Datei foto-<technik>-<breite>-<abstand>.jpg, siehe bilder/straehnen/FOTO-VORLAGEN.md).
+// Nur die hier eingetragenen gibt es; sonst wird das Standardfoto der Technik gezeigt.
+const SD_VARIANTEN={folie:['breit-weit','fein-dicht','fein-weit','mittel-dicht','fein-mittel','breit-dicht','mittel-weit','breit-mittel']};
+function sdFotoListe(t){
+  const v=SD_BREITE[sd.breite]+'-'+SD_ABSTAND[sd.abstand];
+  if((SD_VARIANTEN[t]||[]).includes(v))return [['foto-'+t+'-'+v,'Nachher']];
+  return SD_FOTOS[t];
+}
 let sdFoto=1;
 function sdStdAnsicht(){sdFoto=1;}
 function sdFotoZeige(){
-  const t=SD_TECH[sd.tech].k, liste=[['foto-vorher','Vorher']].concat(SD_FOTOS[t]);
+  const t=SD_TECH[sd.tech].k, liste=[['foto-vorher','Vorher']].concat(sdFotoListe(t));
   if(sdFoto>=liste.length)sdFoto=1;
   rpKnoepfe('sdFotoWahl',liste.map(x=>x[1]),sdFoto,i=>{sdFoto=i;sdFotoZeige();});
   const f=liste[sdFoto], img=$('#sdFoto');
   img.src=SD_BILD+f[0]+'.jpg?v=1';
-  img.alt=sdFoto?'Übungskopf mit '+SD_TECH[sd.tech].n+' ('+f[1]+')':'Übungskopf vorher, Naturhaar mittelblond';
+  img.alt=sdFoto?'Übungskopf mit '+SD_TECH[sd.tech].n+' ('+f[1]+(f[0].split('-').length>3?', '+SD_BREITE[sd.breite]+', Abstand '+SD_ABSTAND[sd.abstand]:'')+')':'Übungskopf vorher, Naturhaar mittelblond';
   $('#sdFotoText').textContent=(sdFoto?SD_FOTOTEXT[t]:'Vorher: Naturhaar mittelblond.')+' Beispielfoto am Übungskopf.';
 }
 // Skizzen wie im Lern-Tool (Strähnentechniken & Balayage, nach den Schulungsunterlagen des Salons):
@@ -3199,8 +3207,11 @@ function sdPassee(art,o){
   const form='M6 6 H114 L60 164 Z';
   let defs='<clipPath id="'+id+'c"><path d="'+form+'"/></clipPath><filter id="'+id+'b" x="-40%" y="-40%" width="180%" height="180%"><feGaussianBlur stdDeviation="7"/></filter>';
   const weich=(d,f)=>'<path d="'+d+'" fill="'+f+'" filter="url(#'+id+'b)"/>';
-  const streifen=(n,b,f,start)=>{let s='';for(i=0;i<n;i++){x=12+96*(i+.5)/n;const y0=6+158*start,x0=x+(60-x)*start;
-    s+='<path d="M'+x0.toFixed(1)+' '+y0.toFixed(1)+' L60 160" stroke="'+f+'" stroke-width="'+b+'" fill="none"/>';}return s;};
+  // Jede Strähne als Keil, der mit der Passée zur Spitze zusammenläuft: So bleibt das Verhältnis
+  // hell/Grundfarbe von oben bis unten gleich und fein/mittel/breit ist überall gut zu unterscheiden.
+  const streifen=(n,b,f,start)=>{let s='';for(i=0;i<n;i++){x=6+108*(i+.5)/n;const k=1-start,y0=6+158*start,
+    l=(x-b/2-60)*k+60,r=(x+b/2-60)*k+60;
+    s+='<path d="M'+l.toFixed(1)+' '+y0.toFixed(1)+' L'+r.toFixed(1)+' '+y0.toFixed(1)+' L60 164 Z" fill="'+f+'"/>';}return s;};
   if(art==='v')h='<rect width="120" height="170" fill="'+H+'"/>'+weich(o.start?'M14 -6 H106 L60 120 Z':'M24 -6 H96 L60 96 Z',G);
   else if(art==='streifen')h='<rect width="120" height="170" fill="'+G+'"/>'+streifen(o.n,o.b,H,o.start||0);
   else if(art==='low')h='<rect width="120" height="170" fill="'+G+'"/>'+streifen(o.n,o.b,H,o.start||0);
@@ -3246,12 +3257,12 @@ function sdKontur(art,o){
       '<path d="M56 62 C86 76 116 88 140 100 L136 118" stroke-dasharray="5 4" stroke-width="1.6"/></g>'+
     '<g stroke="'+SDP.rot+'" stroke-width="1.6" fill="none" stroke-linecap="round">'+linien+'</g></svg>';
 }
-// Breite → Strähnen-Dicke (0,15 / 0,35 / 0,6 cm), Abstand → Anzahl Strähnen in ca. 10 cm (12 / 7 / 4);
+// Breite → Strähnen-Dicke (0,15 / 0,35 / 0,6 cm; Passée-Breite 108 ≈ 10 cm), Abstand → Anzahl Strähnen in ca. 10 cm (12 / 7 / 4);
 // mittel/mittel entspricht den Foliensträhnen im Lern-Tool (ca. 6 Strähnen à 0,35 cm)
 const SD_DICKE=[.15,.35,.6], SD_ANZAHL=[12,7,4];
 function sdPasseeOpt(){
   const t=SD_TECH[sd.tech].k, basis=PIG[sd.natur-1].haar, hl=sdFarbe(sd.ziel,sd.ref);
-  const o={grund:basis,hell:hl,n:SD_ANZAHL[sd.abstand],b:SD_DICKE[sd.breite]*9.6,start:sd.ansatz===1?.28:0};
+  const o={grund:basis,hell:hl,n:SD_ANZAHL[sd.abstand],b:SD_DICKE[sd.breite]*10.8,start:sd.ansatz===1?.28:0};
   if(t==='baby'){o.n=Math.max(o.n,10);o.b=Math.min(o.b,1.5);}
   return [t==='balayage'?'v':t==='low'?'low':'streifen',o];
 }
