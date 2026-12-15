@@ -50,8 +50,8 @@ dann sag mir die echten Werte, ich passe den Text in der App an.
 | | dicht | mittel | weit |
 |---|---|---|---|
 | **fein** | ✅ `foto-folie-fein-dicht.jpg` | ✅ `foto-folie-fein-mittel.jpg` | ✅ `foto-folie-fein-weit.jpg` |
-| **mittel** | ✅ `foto-folie-mittel-dicht.jpg` | ✅ `foto-folie.jpg` | ⬜ `foto-folie-mittel-weit.jpg` |
-| **breit** | ✅ `foto-folie-breit-dicht.jpg` | ⬜ `foto-folie-breit-mittel.jpg` | ✅ `foto-folie-breit-weit.jpg` |
+| **mittel** | ✅ `foto-folie-mittel-dicht.jpg` | ✅ `foto-folie.jpg` | ✅ `foto-folie-mittel-weit.jpg` |
+| **breit** | ✅ `foto-folie-breit-dicht.jpg` | ✅ `foto-folie-breit-mittel.jpg` | ✅ `foto-folie-breit-weit.jpg` |
 
 Tipp: „breit + weit“ soll ruhig streifig (Zebra) aussehen – das zeigt die App als Warnung.
 „fein + dicht“ wirkt fast wie komplett aufgehellt.
