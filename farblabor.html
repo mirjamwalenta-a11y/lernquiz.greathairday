@@ -4829,6 +4829,40 @@ $('#quizReset').onclick=()=>{answers={};renderQuiz();};
 renderQuiz();
 })();
 </script>
+<script>
+/* Reiterleiste: am Computer mit Maus erreichbar machen. Die Leiste ist breiter
+   als der Bildschirm und hat keine sichtbare Scrollleiste; ohne Wischen kam man
+   nicht an die hinteren Reiter. Mausrad scrollt seitwärts, Ziehen mit der Maus
+   verschiebt die Leiste; Aussehen bleibt unverändert. */
+(function(){
+  var leiste=document.querySelector('nav.tabs .wrap'); if(!leiste) return;
+  leiste.addEventListener('wheel',function(e){
+    if(leiste.scrollWidth<=leiste.clientWidth) return;
+    var d=Math.abs(e.deltaX)>Math.abs(e.deltaY)?e.deltaX:e.deltaY;
+    var max=leiste.scrollWidth-leiste.clientWidth;
+    if((d<0&&leiste.scrollLeft<=0)||(d>0&&leiste.scrollLeft>=max-1)) return;
+    leiste.scrollLeft+=d; e.preventDefault();
+  },{passive:false});
+  var startX=null,startL=0,gezogen=false;
+  leiste.addEventListener('pointerdown',function(e){
+    if(e.pointerType!=='mouse'||e.button!==0) return;
+    startX=e.clientX; startL=leiste.scrollLeft; gezogen=false;
+  });
+  window.addEventListener('pointermove',function(e){
+    if(startX===null) return;
+    var dx=e.clientX-startX;
+    if(!gezogen&&Math.abs(dx)>5) gezogen=true;
+    if(gezogen){ leiste.scrollLeft=startL-dx; e.preventDefault(); }
+  });
+  window.addEventListener('pointerup',function(){ startX=null; });
+  leiste.addEventListener('click',function(e){ if(gezogen){ e.preventDefault(); e.stopPropagation(); gezogen=false; } },true);
+  leiste.addEventListener('dragstart',function(e){ e.preventDefault(); });
+  /* Angetippter / per Tastatur angesteuerter Reiter wird ganz sichtbar */
+  leiste.addEventListener('focusin',function(e){
+    if(e.target.tagName==='A') e.target.scrollIntoView({block:'nearest',inline:'nearest'});
+  });
+})();
+</script>
 <script src="lern-leiste.js?v=20261208a" data-aktiv="praxis" data-verstecken-bei="body.schnupper" defer></script>  <!-- Leiste unten: Heute, Üben, Praxis, Fortschritt -->
 <script src="fachbegriffe.js?v=20261203b" data-ziele="p ; li ; td ; dd ; .tip ; .wichtig ; .warnbox ; .meldung ; .auftrag ; .bg-aufl ; .bg-hinweis ; .callout ; .note ; .merksatz" data-gruppe="section, article, .panel, .card, .b, .page" data-max="3" data-unter="section.block > header > p:last-of-type | section.block" defer></script>  <!-- 📖 Fachbegriffe antippen: Erklärung + Übersetzung -->
 <script src="vorlesen.js?v=20261116c" data-ziele="section.block > header h2 | ~ p ; article.panel ; .meldung ; .bg-aufl ; .tip ; .wichtig ; .warnbox" defer></script>  <!-- 🔊 Vorlesen pro Abschnitt -->
