@@ -3178,15 +3178,23 @@ const SD_FOTOS={folie:[['foto-folie','Nachher']],baby:[['foto-baby','Nachher']],
 const SD_FOTOTEXT={folie:'Foliensträhnen: klar sichtbare helle Strähnen vom Ansatz bis in die Spitzen.',baby:'Babylights: sehr feine, dichte Strähnen, wirkt wie von der Sonne aufgehellt.',
   balayage:'Balayage: oben natürlich, nach unten immer heller, weicher Übergang am Ansatz.',low:'Lowlights: dunklere Strähnen zwischen den hellen bringen Tiefe.',
   face:'Face Framing: Das Helle sitzt vorne ums Gesicht, von hinten sieht man es kaum.'};
+// Fotos je Breite und Abstand (Datei foto-<technik>-<breite>-<abstand>.jpg, siehe bilder/straehnen/FOTO-VORLAGEN.md).
+// Nur die hier eingetragenen gibt es; sonst wird das Standardfoto der Technik gezeigt.
+const SD_VARIANTEN={folie:['breit-weit','fein-dicht']};
+function sdFotoListe(t){
+  const v=SD_BREITE[sd.breite]+'-'+SD_ABSTAND[sd.abstand];
+  if((SD_VARIANTEN[t]||[]).includes(v))return [['foto-'+t+'-'+v,'Nachher']];
+  return SD_FOTOS[t];
+}
 let sdFoto=1;
 function sdStdAnsicht(){sdFoto=1;}
 function sdFotoZeige(){
-  const t=SD_TECH[sd.tech].k, liste=[['foto-vorher','Vorher']].concat(SD_FOTOS[t]);
+  const t=SD_TECH[sd.tech].k, liste=[['foto-vorher','Vorher']].concat(sdFotoListe(t));
   if(sdFoto>=liste.length)sdFoto=1;
   rpKnoepfe('sdFotoWahl',liste.map(x=>x[1]),sdFoto,i=>{sdFoto=i;sdFotoZeige();});
   const f=liste[sdFoto], img=$('#sdFoto');
   img.src=SD_BILD+f[0]+'.jpg?v=1';
-  img.alt=sdFoto?'Übungskopf mit '+SD_TECH[sd.tech].n+' ('+f[1]+')':'Übungskopf vorher, Naturhaar mittelblond';
+  img.alt=sdFoto?'Übungskopf mit '+SD_TECH[sd.tech].n+' ('+f[1]+(f[0].split('-').length>3?', '+SD_BREITE[sd.breite]+', Abstand '+SD_ABSTAND[sd.abstand]:'')+')':'Übungskopf vorher, Naturhaar mittelblond';
   $('#sdFotoText').textContent=(sdFoto?SD_FOTOTEXT[t]:'Vorher: Naturhaar mittelblond.')+' Beispielfoto am Übungskopf.';
 }
 // Skizzen wie im Lern-Tool (Strähnentechniken & Balayage, nach den Schulungsunterlagen des Salons):
