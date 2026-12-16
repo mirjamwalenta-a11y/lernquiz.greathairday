@@ -1,6 +1,6 @@
 # Fehler-Detektiv Schnitt & Styling: Fotoliste
 
-Stand 2026-12-16: 11 von 12 Fotos sind da, es fehlt noch `hitze.jpg`.
+Stand 2026-12-16: 11 von 12 Fotos sind da (alle KI-generiert), es fehlt noch `hitze.jpg`.
 
 Die Seite `fehler-detektiv.html` zeigt einen Fall erst, wenn sein Foto in
 `bilder/fehler/` liegt und die id in `FOTOS` (im Skript der Seite) eingetragen ist.
