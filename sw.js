@@ -6,7 +6,7 @@
 // Neue Seiten/Dateien dieser App hier bei `vorab` ergänzen.
 self.GHD_OFFLINE = {
   app: 'lernquiz',
-  version: '2026-12-15c',
+  version: '2026-12-16a',
   start: './lerntool.html',
   vorab: [
     './',
@@ -21,6 +21,18 @@ self.GHD_OFFLINE = {
     './schnittwerkstatt.html',
     './schnuppertag.html',
     './werkzeugkunde.html',
+    './fehler-detektiv.html',
+    './bilder/fehler/bob.jpg',
+    './bilder/fehler/effilieren.jpg',
+    './bilder/fehler/locken.jpg',
+    './bilder/fehler/pony.jpg',
+    './bilder/fehler/stufe.jpg',
+    './bilder/fehler/fade.jpg',
+    './bilder/fehler/aufsteckkamm.jpg',
+    './bilder/fehler/nacken.jpg',
+    './bilder/fehler/frizz.jpg',
+    './bilder/fehler/volumen.jpg',
+    './bilder/fehler/diffusor.jpg',
     './haarverlaengerung.html',
     './social-media.html',
     './umformung.html',
