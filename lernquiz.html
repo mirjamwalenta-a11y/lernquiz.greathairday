@@ -486,6 +486,7 @@ div.mb-wb-p{cursor:default}
     <div id="mb-heute" class="mb-heute"><div class="laden" style="color:#F3EBD9;padding:10px">Wird geladen…</div></div>
     <div class="mb-stats" id="mb-stats"></div>
     <div id="mb-hinweise"></div>
+    <div id="mb-fruehwarnung"></div>
 
     <div class="mb-gruppe" id="mb-lehrlinge">
       <div id="dashboard-liste"><div class="laden">Wird geladen…</div></div>
@@ -2850,6 +2851,9 @@ async function ladeDashboard(){
   MB_HINWEISE=hinweise;
   hbox.innerHTML=hinweisBox(hinweise,true);
   hinweisKlicks(hinweise);
+  // Frühwarnung: nur echte Lehrlinge in Ausbildung (keine Stylistinnen, nicht pausiert/ausgeschieden)
+  var nFW=0;
+  try{ nFW=await fwLaden(aktive.filter(function(l){return !istStylistin(l)&&!l.ausgeschieden_am;}),kompVon,verlRes.data||[]); }catch(e){}
 
   // „Heute zu tun“: zuerst Praxis bestätigen, dann Prüfhinweise, sonst alles erledigt
   var nPt=ptOffen.filter(function(x){return name[x.lehrling_id]!==undefined;}).length, nH=hinweise.length;
@@ -2869,6 +2873,9 @@ async function ladeDashboard(){
   } else if(nH){
     hh+='<h3>'+nH+(nH===1?' Prüfhinweis':' Prüfhinweise')+'</h3><p>Im Quiz ist etwas auffällig – ein kurzes Prüfgespräch zeigt, ob es wirklich sitzt.</p>'+
       '<button class="mb-heute-los" data-mb-los="hinweise">Ansehen →</button>';
+  } else if(nFW){
+    hh+='<h3>'+nFW+(nFW===1?' Frühwarnung':' Frühwarnungen')+'</h3><p>Da bahnt sich etwas an – früh darüber reden hilft am meisten.</p>'+
+      '<button class="mb-heute-los" data-mb-los="fw">Ansehen →</button>';
   } else {
     hh+='<h3>Alles erledigt ✓</h3><p>Keine Praxis-Einträge zum Bestätigen, keine Farb-Pläne und keine Prüfhinweise.</p>';
   }
@@ -2890,6 +2897,7 @@ async function ladeDashboard(){
       '<button class="mb-heute-los" data-mb-los="lehrende">Ansehen →</button>';
     else hh+='<button class="mb-heute-link" data-mb-los="lehrende">Lehrzeit vorbei ('+nLE+') – ausgeschieden?</button>';
   }
+  if(nFW&&hh.indexOf('data-mb-los="fw"')<0) hh+='<button class="mb-heute-link" data-mb-los="fw">Frühwarnung ansehen ('+nFW+')</button>';
   heute.innerHTML=hh;
   stats.innerHTML=
     '<button class="mb-stat'+(nPt?' mb-stat-an':'')+'" data-mb-los="pt"><b>'+nPt+'</b><small>Praxis zum Bestätigen</small></button>'+
@@ -3275,7 +3283,7 @@ document.addEventListener('click',function(e){
   // Nur ein Lehrling betroffen: gleich die Landkarte öffnen, sonst zur Liste
   if(was==='bereit'&&MB_BEREIT.length===1){ DETAIL_START_TAB=null; zeigeDetailLehrling(MB_BEREIT[0]); return; }
   if(was==='lehrende'&&MB_LEHRENDE.length===1){ DETAIL_START_TAB=null; zeigeDetailLehrling(MB_LEHRENDE[0]); return; }
-  var ziel=document.getElementById(was==='hinweise'?'mb-hinweise':'mb-lehrlinge');
+  var ziel=document.getElementById(was==='hinweise'?'mb-hinweise':was==='fw'?'mb-fruehwarnung':'mb-lehrlinge');
   if(was==='hinweise'&&!MB_HINWEISE.length){ alert('Gerade gibt es keine Prüfhinweise – im Quiz ist nichts auffällig.'); return; }
   if(ziel) ziel.scrollIntoView({behavior:'smooth',block:'start'});
 });
@@ -3697,6 +3705,8 @@ function pimLehrling(){
   var akt=pimAktiv(id), bearb=PIM.bearbeiten&&akt&&!akt.rueckmeldung_status;
   var hist=PIM.impulse.filter(function(i){return String(i.lehrling_id)===id&&i.status!=='aktiv';});
   PIM.neu=bearb?{typ:akt.typ,bereich:akt.bereich}:{typ:'',bereich:''};
+  var vorschlag=(!bearb&&PIM.vorschlag)||null; PIM.vorschlag=null;   // aus der Frühwarnung
+  if(vorschlag) PIM.neu={typ:vorschlag.typ,bereich:vorschlag.bereich};
   var h='<button class="mb-abm" id="pim-alle" style="margin-bottom:12px">← Alle Lehrlinge</button>'+
     '<div class="lab">'+escHtml(l.name)+' · aktiver Impuls</div>';
   if(akt){
@@ -3710,7 +3720,7 @@ function pimLehrling(){
     '<div class="pte-l">Typ</div>'+pimChips('pim-typ',PIM_TYP,PIM.neu.typ,true)+
     '<div class="pte-l">Bereich</div>'+pimChips('pim-bereich',PIM_BEREICHE,PIM.neu.bereich)+
     '<label class="pte-l" for="pim-aufgabe">Aufgabe <span>– formuliere klein, konkret und im Salonalltag beobachtbar</span></label>'+
-    '<textarea id="pim-aufgabe" rows="2" maxlength="300" placeholder="z. B. Achte heute bei drei Kund:innen darauf, wie das Beratungsgespräch eröffnet wird.">'+escHtml(bearb?akt.aufgabe:'')+'</textarea>'+
+    '<textarea id="pim-aufgabe" rows="2" maxlength="300" placeholder="z. B. Achte heute bei drei Kund:innen darauf, wie das Beratungsgespräch eröffnet wird.">'+escHtml(bearb?akt.aufgabe:(vorschlag?vorschlag.aufgabe:''))+'</textarea>'+
     '<div id="pim-fehler" class="pte-fehler"></div><div id="pim-frage"></div>'+
     '<button class="btn btn-g" id="pim-setzen" style="margin-top:10px">'+(bearb?'Änderungen speichern':'Impuls setzen →')+'</button>'+
     (bearb?'<button class="mb-abm" id="pim-bearb-abbr" style="width:100%">Abbrechen</button>':'')+'</div>';
@@ -5551,6 +5561,159 @@ function hinweisKlicks(eintraege){
       pruefStarten([e.th]);
     });
   });
+}
+
+// ── FRÜHWARNUNG (Meisterin-Übersicht) ─────────────────────────────────────
+// Ergänzt die Prüfhinweise („sicher, aber falsch“ usw.) um Muster über die Zeit:
+//   pause   länger nichts in der App gelernt (verlauf + lernzeit)
+//   fest    ein Thema bleibt nach vielen Runden unsicher bzw. wackelig
+//   stau    viele fällige Wiederholungsfragen oder schon lange überfällig
+//   woche   Wochenziel in den letzten Wochen nicht erreicht
+//   lap     LAP rückt näher, aber Prüfungsthemen wurden noch nie geübt
+// Nur Lesen über die bestehende RLS (Meisterin darf alles lesen). Jede Warnung hat
+// einen Vorschlag; „Als Praxisimpuls geben“ füllt „Heute im Salon anwenden“ vor
+// (Speichern dort wie immer über praxis_impuls_setzen()). „Ausblenden“ merkt
+// sich nur dieses Gerät (localStorage, keine Namen).
+var FW_PAUSE_TAGE=7, FW_PAUSE_DRINGEND=14;
+var FW_FEST_UNSICHER=4, FW_FEST_WACKELT=6, FW_FEST_MAX=2;
+var FW_STAU_ANZAHL=10, FW_STAU_TAGE=7;
+var FW_WOCHEN=2, FW_LAP_MONATE=6;
+var FW_AUS_KEY='ghd-fw-aus', FW_AUS_TAGE=7;
+var MB_FW=[];
+function fwBereich(th){
+  if(/Farb|Color|Blond/i.test(th)) return 'Farbe';
+  if(/Schnitt|Werkzeug|Frisur|Hochsteck/i.test(th)) return 'Schnitt';
+  if(/Beratung|Kommunikation|Englisch|Kund/i.test(th)) return 'Beratung';
+  if(/Hygiene|Unfall|Haut|Sicherheit/i.test(th)) return 'Hygiene';
+  return 'Sonstiges';
+}
+function fwWochenStart(d){ var m=new Date(d); m.setHours(0,0,0,0); m.setDate(m.getDate()-((m.getDay()+6)%7)); return m; }
+// Pure Rechnung pro Lehrling. daten: {komp, verlauf (neueste zuerst), lernzeit, wh, heute}
+function fwWarnungen(l,daten){
+  var out=[], heute=daten.heute||heuteISO(), komp=daten.komp||{};
+  var vorname=String(l.name||'').trim().split(/\s+/)[0]||'dem Lehrling';
+  // 1. Pause: letzter Lerntag aus Quiz-Verlauf und Lernzeit in den Modulen
+  var letzter='';
+  (daten.verlauf||[]).forEach(function(v){ var t=v.erstellt_am?pazISO(new Date(v.erstellt_am)):''; if(t>letzter) letzter=t; });
+  (daten.lernzeit||[]).forEach(function(z){ if((z.sekunden||0)>=60&&z.datum>letzter) letzter=String(z.datum).slice(0,10); });
+  if(letzter){
+    var p=tageZwischen(letzter,heute);
+    if(p>=FW_PAUSE_TAGE) out.push({art:'pause',key:'pause',dringend:p>=FW_PAUSE_DRINGEND,
+      titel:'Seit '+p+' Tagen nichts in der App gelernt',
+      details:'Zuletzt gelernt am '+datumDE(letzter)+'.',
+      vorschlag:'Kurz nachfragen, was gerade bremst, und gemeinsam „3 Minuten am Tag“ einplanen, z. B. in der Mittagspause.',
+      impuls:{typ:'üben',bereich:'Organisation',aufgabe:'Mach diese Woche jeden Tag „3 Minuten am Tag“ im Lernquiz – am besten immer zur selben Zeit.'}});
+  } else if(!(daten.verlauf||[]).length){
+    out.push({art:'pause',key:'pause',dringend:false,titel:'Noch nie in der App gelernt',details:'Es gibt noch kein Quiz und keine Lernzeit.',
+      vorschlag:'Gemeinsam einmal anmelden und die erste Runde „3 Minuten am Tag“ machen.',
+      impuls:{typ:'üben',bereich:'Organisation',aufgabe:'Melde dich im Lernquiz an und mach heute deine erste Runde „3 Minuten am Tag“.'}});
+  }
+  // 2. Fest: Thema bleibt nach vielen Runden unsicher/wackelig (schlechteste zuerst)
+  var fest=[];
+  Object.keys(komp).forEach(function(th){
+    var d=komp[th], st=berechneStatus(d), n=d.durchlaeufe||0, g=(d.richtig||0)+(d.falsch||0);
+    if((st==='unsicher'&&n>=FW_FEST_UNSICHER)||(st==='teilweise'&&n>=FW_FEST_WACKELT)) fest.push({th:th,d:d,st:st,q:g?d.richtig/g:0,n:n});
+  });
+  fest.sort(function(a,b){return a.q-b.q;}).slice(0,FW_FEST_MAX).forEach(function(f){
+    var seit=f.d.erstellt_am?tageZwischen(pazISO(new Date(f.d.erstellt_am)),heute):0;
+    out.push({art:'fest',key:'fest|'+f.th,th:f.th,dringend:f.st==='unsicher',
+      titel:f.th+': kommt nicht weiter',
+      details:'Nach '+f.n+' Runden noch '+(f.st==='unsicher'?'unsicher':'wackelig')+' ('+Math.round(f.q*100)+' % richtig)'+(seit>=21?', geübt seit '+Math.floor(seit/7)+' Wochen':'')+'. Mehr vom Gleichen hilft hier meist nicht.',
+      vorschlag:'10 Minuten '+f.th+' gemeinsam an einem echten Beispiel aus dem Salon durchgehen – erst erklären lassen, dann gemeinsam korrigieren.',
+      impuls:{typ:'üben',bereich:fwBereich(f.th),aufgabe:'Erklär mir heute an einem Beispiel aus dem Salon „'+f.th+'“ – wir gehen es 10 Minuten gemeinsam durch.'}});
+  });
+  // 3. Stau bei den fälligen Wiederholungsfragen
+  var faellig=(daten.wh||[]).filter(function(w){return w.stufe<4&&w.faellig_am&&w.faellig_am<=heute;});
+  if(faellig.length){
+    var aeltest=faellig.reduce(function(m,w){return w.faellig_am<m?w.faellig_am:m;},heute), ue=tageZwischen(aeltest,heute);
+    if(faellig.length>=FW_STAU_ANZAHL||ue>=FW_STAU_TAGE) out.push({art:'stau',key:'stau',dringend:faellig.length>=2*FW_STAU_ANZAHL,
+      titel:faellig.length+(faellig.length===1?' Wiederholungsfrage wartet':' Wiederholungsfragen warten'),
+      details:'Die älteste ist seit '+ue+(ue===1?' Tag':' Tagen')+' fällig. Was nicht wiederholt wird, geht wieder verloren.',
+      vorschlag:'„3 Minuten am Tag“ nimmt die fälligen Fragen zuerst – ein paar Tage hintereinander bauen den Stau ab.',
+      impuls:{typ:'üben',bereich:'Sonstiges',aufgabe:'Mach die nächsten 5 Tage jeden Tag „3 Minuten am Tag“ – damit holst du die fälligen Wiederholungen auf.'}});
+  }
+  // 4. Wochenziel in den letzten abgeschlossenen Wochen nicht erreicht
+  var ziel=wochenzielVon(l), mo=fwWochenStart(new Date()), verfehlt=0, zahlen=[];
+  for(var i=1;i<=FW_WOCHEN;i++){
+    var von=new Date(mo); von.setDate(von.getDate()-7*i); var bis=new Date(von); bis.setDate(bis.getDate()+7);
+    var n=(daten.verlauf||[]).filter(function(v){var t=new Date(v.erstellt_am);return t>=von&&t<bis;}).length;
+    zahlen.push(n); if(n<ziel) verfehlt++;
+  }
+  if(verfehlt===FW_WOCHEN&&!out.some(function(w){return w.art==='pause';})) out.push({art:'woche',key:'woche',dringend:false,
+    titel:'Wochenziel '+FW_WOCHEN+' Wochen in Folge nicht erreicht',
+    details:'Ziel: '+ziel+' Lerneinheiten pro Woche · zuletzt '+zahlen.reverse().join(' und ')+'.',
+    vorschlag:'Das Wochenziel gemeinsam anschauen: Ist es realistisch? Lieber kleiner und schaffbar – unter „Bearbeiten“ anpassen.',
+    impuls:null});
+  // 5. LAP rückt näher, aber Prüfungsthemen noch nie geübt
+  var ende=lehrendeVon(l);
+  if(ende){
+    var bisLap=tageZwischen(heute,ende);
+    if(bisLap>0&&bisLap<=FW_LAP_MONATE*30){
+      var themen=[]; [1,2,3].forEach(function(k){(FB[k]||[]).forEach(function(q){if(q.th&&themen.indexOf(q.th)<0)themen.push(q.th);});});
+      var nie=themen.filter(function(th){var d=komp[th];return !d||!d.durchlaeufe;});
+      if(nie.length) out.push({art:'lap',key:'lap',dringend:bisLap<=90,
+        titel:'LAP in ca. '+Math.max(1,Math.round(bisLap/30))+(Math.round(bisLap/30)===1?' Monat':' Monaten')+' – '+nie.length+(nie.length===1?' Thema noch nie geübt':' Themen noch nie geübt'),
+        details:nie.slice(0,5).join(' · ')+(nie.length>5?' …':''),
+        vorschlag:'Einen Lernplan bis zur LAP machen: pro Woche ein offenes Thema, mit '+vorname+' gemeinsam festlegen.',
+        impuls:{typ:'üben',bereich:fwBereich(nie[0]),aufgabe:'Übe diese Woche das Thema „'+nie[0]+'“ im Lernquiz (Lerneinheit) – es kommt bei der LAP.'}});
+    }
+  }
+  return out;
+}
+function fwAus(){ try{ return JSON.parse(localStorage.getItem(FW_AUS_KEY)||'{}')||{}; }catch(e){ return {}; } }
+function fwIstAus(l,w){ var b=fwAus()[String(l.id)+'|'+w.key]; return !!b&&b>=heuteISO(); }
+function fwAusblenden(l,w){
+  var a=fwAus(), h=heuteISO(); Object.keys(a).forEach(function(k){ if(a[k]<h) delete a[k]; });
+  var d=new Date(); d.setDate(d.getDate()+FW_AUS_TAGE); a[String(l.id)+'|'+w.key]=pazISO(d);
+  try{ localStorage.setItem(FW_AUS_KEY,JSON.stringify(a)); }catch(e){}
+}
+// Lädt fällige Wiederholung und Lernzeit dazu (ohne Migration: einfach leer) und zeichnet die Box
+async function fwLaden(lehrlinge,kompVon,verlauf){
+  var ids=lehrlinge.map(function(l){return l.id;}), wh=[], lz=[];
+  if(ids.length){
+    var seit=new Date(); seit.setDate(seit.getDate()-60);
+    var r=await Promise.all([
+      Promise.resolve(sb.from('wiederholung').select('lehrling_id,stufe,faellig_am').in('lehrling_id',ids).lte('faellig_am',heuteISO()).lt('stufe',4).limit(5000)).catch(function(){return {data:[]};}),
+      Promise.resolve(sb.from('lernzeit').select('lehrling_id,datum,sekunden').in('lehrling_id',ids).gte('datum',pazISO(seit)).limit(5000)).catch(function(){return {data:[]};})
+    ]);
+    wh=r[0]&&!r[0].error?r[0].data||[]:[]; lz=r[1]&&!r[1].error?r[1].data||[]:[];
+  }
+  var alle=[];
+  lehrlinge.forEach(function(l){
+    function von(liste){return liste.filter(function(x){return x.lehrling_id===l.id;});}
+    fwWarnungen(l,{komp:kompVon[l.id]||{},verlauf:von(verlauf||[]),lernzeit:von(lz),wh:von(wh)}).forEach(function(w){
+      if(!fwIstAus(l,w)) alle.push({lehrling:l,w:w});
+    });
+  });
+  alle.sort(function(a,b){return (b.w.dringend-a.w.dringend)||String(a.lehrling.name).localeCompare(String(b.lehrling.name),'de');});
+  MB_FW=alle;
+  fwZeichnen();
+  return alle.length;
+}
+function fwZeichnen(){
+  var box=document.getElementById('mb-fruehwarnung'); if(!box) return;
+  if(!MB_FW.length){ box.innerHTML=''; return; }
+  var mehrere=MB_AKTIVE.length>1;
+  box.innerHTML='<div class="lab" style="margin-bottom:8px">🔔 Frühwarnung</div>'+MB_FW.map(function(e,i){
+    var w=e.w;
+    return '<div class="tb-e" style="border-left-color:'+(w.dringend?'#C44030':'#D08A2E')+'">'+
+      (mehrere?'<div class="tb-k"><span><b>'+escHtml(e.lehrling.name)+'</b></span></div>':'')+
+      '<div class="tb-w">'+escHtml(w.titel)+'</div>'+
+      '<div class="tb-d">'+escHtml(w.details)+'</div>'+
+      '<div class="tb-d" style="margin-top:4px"><b>Vorschlag:</b> '+escHtml(w.vorschlag)+'</div>'+
+      '<div class="tb-knoepfe">'+
+        (w.impuls?'<button class="tb-los" data-fw-impuls="'+i+'">Als Praxisimpuls geben →</button>':'')+
+        '<button class="tb-edit" data-fw-lehrling="'+i+'">Lernstand ansehen</button>'+
+        '<button class="tb-edit" data-fw-aus="'+i+'">'+FW_AUS_TAGE+' Tage ausblenden</button>'+
+      '</div></div>';
+  }).join('');
+  box.querySelectorAll('[data-fw-impuls]').forEach(function(b){ b.onclick=function(){
+    var e=MB_FW[+b.dataset.fwImpuls]; PIM.vorschlag=e.w.impuls; PIM.lehrling=String(e.lehrling.id); PIM.bearbeiten=false; zeigePraxisImpulse(); window.scrollTo(0,0);
+  }; });
+  box.querySelectorAll('[data-fw-lehrling]').forEach(function(b){ b.onclick=function(){ DETAIL_START_TAB=null; zeigeDetailLehrling(MB_FW[+b.dataset.fwLehrling].lehrling); }; });
+  box.querySelectorAll('[data-fw-aus]').forEach(function(b){ b.onclick=function(){
+    var e=MB_FW[+b.dataset.fwAus]; fwAusblenden(e.lehrling,e.w); MB_FW.splice(+b.dataset.fwAus,1); fwZeichnen();
+  }; });
 }
 
 // Für die Übersicht: Hinweise aller aktiven Lehrlinge mit je zwei Abfragen
