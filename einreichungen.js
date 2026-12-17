@@ -93,6 +93,26 @@
                        'Wo wird Nutzen behauptet, aber noch nicht gezeigt?',
                        'Was fehlt, damit die Relevanz auch für Außenstehende sofort verständlich wird?']
       }
+    },
+    // Best-Practice Award der EAKON (Europäische Ausbildungskonferenz):
+    // ein Ausbildungsprojekt, schriftlich im Formular beschrieben (Ziel/
+    // Beweggrund, Ablauf & Umsetzung …), Fotos optional. Zuerst bewertet eine
+    // Jury aus Lehrlingen, im Finale auf der EAKON stimmt das Publikum live ab.
+    bestpractice: {
+      name: 'Best-Practice Award (EAKON)',
+      fragen: {
+        ausgangslage: ['Was ist das Ziel des Projekts, was war der Beweggrund für die Maßnahme?',
+                       'Welches konkrete Problem in der Ausbildung war vorher da?'],
+        loesung:      ['Wie läuft das Projekt ab, wie wurde es Schritt für Schritt umgesetzt?',
+                       'Wer macht was, wann und wie oft – im Ausbildungsalltag?'],
+        wirkung:      ['Was hat sich für Lehrlinge, Ausbildung und Betrieb verändert?',
+                       'Welche Herausforderungen gab es, und was habt ihr daraus gelernt?'],
+        belege:       ['Welches Feedback gibt es von Lehrling(en) und Ausbilder*innen?',
+                       'Welche Beispiele, Fotos oder Zahlen zeigen, dass es wirkt? (Fotos kann man beim Formular optional hochladen.)'],
+        luecken:      ['Zuerst bewertet eine Jury aus Lehrlingen: Versteht ein Lehrling sofort, was das Projekt ist und was es ihm bringt?',
+                       'Was ist noch zu allgemein oder nicht belegt?',
+                       'Passt jedes Feld in das Zeichenlimit des Formulars? Welche Felder sind noch leer?']
+      }
     }
   };
   var ABSCHNITTE = [['ausgangslage', 'Ausgangslage'], ['loesung', 'Lösung'], ['wirkung', 'Wirkung'], ['belege', 'Belege'], ['luecken', 'Offene Lücken']];
@@ -518,7 +538,7 @@
       var arten = {}; ER.belege.forEach(function (b) { arten[b.art] = (arten[b.art] || 0) + 1; });
       if (!arten.beobachtung && !arten.aussage) out.push('Keine Beobachtung und keine Aussage aus dem Alltag.');
       if (wb === 'mercur' && !arten.screenshot && !arten.zahl && !arten.dokument) out.push('Kein Screenshot, keine Zahl, kein Test – was zeigt, dass die Lösung im Betrieb funktioniert?');
-      if (wb === 'staatspreis' && !arten.beispiel && !arten.beobachtung) out.push('Kein Praxisbeispiel und keine Beobachtung – was zeigt, dass es gelebte Praxis ist?');
+      if ((wb === 'staatspreis' || wb === 'bestpractice') && !arten.beispiel && !arten.beobachtung) out.push('Kein Praxisbeispiel und keine Beobachtung – was zeigt, dass es gelebte Praxis ist?');
       var ohneDatum = ER.belege.filter(function (b) { return !b.datum; }).length;
       if (ohneDatum) out.push(ohneDatum + (ohneDatum === 1 ? ' Beleg hat' : ' Belege haben') + ' kein Datum.');
       var duenn = ER.belege.filter(function (b) { return !b.bild_pfad && String(b.inhalt || '').length < 60; }).length;
@@ -541,7 +561,7 @@
     if (!belegeZu(key)) out.push('Kein Beleg ist diesem Abschnitt zugeordnet.');
     var tl = t.toLowerCase();
     if (key === 'wirkung' && !/vorher|früher|bisher|seit|jetzt|heute|inzwischen|nachher|statt/.test(tl)) out.push('Kein Vorher–Nachher: Was ist jetzt anders als vorher?');
-    if (wb === 'staatspreis') {
+    if (wb === 'staatspreis' || wb === 'bestpractice') {
       if (key === 'wirkung' && !/lehrling|auszubildend/.test(tl)) out.push('Lehrlinge kommen in der Wirkung nicht vor.');
       if (key === 'loesung' && !/täglich|wöchentlich|jede woche|jeden tag|im salon|ablauf|alltag|schritt|dienstag|montag|morgens/.test(tl)) out.push('Unklar, wie es im Ausbildungsalltag abläuft (wann, wie oft, wer macht was).');
       if (key === 'ausgangslage' && !/lehrling|ausbildung|auszubildend/.test(tl)) out.push('Das Ausbildungsproblem wird nicht beim Namen genannt.');
