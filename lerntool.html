@@ -21,7 +21,8 @@
 <script src="drei-minuten.js?v=20261217d"></script>  <!-- „3 Minuten am Tag“: erledigte Tage und Serie (Karte auf „Heute“) -->
 <script src="challenge-woche.js?v=20261217h"></script>  <!-- „Challenge der Woche“: Karte auf „Heute“, bis diese Woche gespielt -->
 <script src="selbstcheck.js?v=20261217g"></script>  <!-- Praxis-Tagebuch: Selbstcheck-Punkte, Vergleich mit der Meisterin -->
-<script src="fachgespraech.js?v=20261217i"></script>  <!-- LAP-Fallbeispiele: laut antworten wie im Fachgespräch, Prüfpunkte -->
+<script src="fachgespraech.js?v=20261217j"></script>  <!-- LAP-Fallbeispiele: laut antworten wie im Fachgespräch, Prüfpunkte; Mikrofon -->
+<script src="erklaeren.js?v=20261217j"></script>  <!-- „Lehrling erklärt“: Erklär-Aufgaben, Bewertung der Meisterin -->
 <script src="leistung-stand.js?v=20261205a"></script>  <!-- Bedarfsliste: wann ist eine Leistung erreicht (Lehrling und Meisterin) -->
 <script src="quiz-verlauf.js?v=20261203b"></script>  <!-- Übungs-Quizze im Verlauf/Kompetenz speichern -->
 <script src="paare-finden.js?v=20261203b"></script>  <!-- Üben: Paare finden (Fachbegriff ↔ Situation) -->
@@ -362,7 +363,7 @@ body.mit-leiste .leiste{display:flex}
   </div>
 
   <!-- Hinweise: es erscheint immer nur der erste sichtbare (CSS .st-wh ~ .st-wh).
-       Vorrang: Offener Lernfall → Farb-Fall der Meisterin → Lernfall-Einwilligung → 3 Minuten am Tag (bis heute erledigt) → Challenge der Woche (bis diese Woche gespielt) → Wiederholen → Meinung zur App -->
+       Vorrang: Offener Lernfall → Farb-Fall der Meisterin → Rückmeldung zu einer Erklärung → Lernfall-Einwilligung → 3 Minuten am Tag (bis heute erledigt) → Challenge der Woche (bis diese Woche gespielt) → Wiederholen → Meinung zur App -->
   <a class="st-wh" id="st-rf" hidden href="#lernfall" onclick="rfOeffnen();return false;">
     <span class="st-wh-ic">📝</span>
     <span class="st-wh-text"><b id="st-rf-titel">Offener Lernfall</b><small id="st-rf-text"></small></span>
@@ -375,13 +376,19 @@ body.mit-leiste .leiste{display:flex}
     <span class="st-wh-los">Los →</span>
   </a>
 
+  <a class="st-wh" id="st-erk" hidden href="#erklaeren" onclick="erkOeffnen();return false;">
+    <span class="st-wh-ic">🗣</span>
+    <span class="st-wh-text"><b>Rückmeldung zu deiner Erklärung</b><small id="st-erk-text">Deine Meisterin hat deine Erklärung gelesen.</small></span>
+    <span class="st-wh-los">Ansehen →</span>
+  </a>
+
   <a class="st-wh" id="st-lf" hidden href="#lernfaelle" onclick="lfOeffnen();return false;">
     <span class="st-wh-ic">📚</span>
     <span class="st-wh-text"><b>Darf deine Situation anderen helfen?</b><small>Deine Meisterin möchte daraus einen Lernfall ohne Namen machen</small></span>
     <span class="st-wh-los">Ansehen →</span>
   </a>
 
-  <a class="st-wh" id="st-3m" hidden href="https://mirjamwalenta-a11y.github.io/lernquiz.greathairday/lernquiz.html?v=20261217i#dreiminuten">
+  <a class="st-wh" id="st-3m" hidden href="https://mirjamwalenta-a11y.github.io/lernquiz.greathairday/lernquiz.html?v=20261217j#dreiminuten">
     <span class="st-wh-ic">⏱</span>
     <span class="st-wh-text"><b>3 Minuten am Tag</b><small id="st-3m-text">6 kurze Fragen – Fälliges und was noch wackelt</small></span>
     <span class="st-wh-los">Los →</span>
@@ -393,7 +400,7 @@ body.mit-leiste .leiste{display:flex}
     <span class="st-wh-los">Los →</span>
   </a>
 
-  <a class="st-wh" id="st-wh" hidden href="https://mirjamwalenta-a11y.github.io/lernquiz.greathairday/lernquiz.html?v=20261217i#wiederholen">
+  <a class="st-wh" id="st-wh" hidden href="https://mirjamwalenta-a11y.github.io/lernquiz.greathairday/lernquiz.html?v=20261217j#wiederholen">
     <span class="st-wh-ic">🔁</span>
     <span class="st-wh-text"><b id="st-wh-titel"></b><small>Was du noch nicht sicher wusstest – kurz wiederholen</small></span>
     <span class="st-wh-los">Los →</span>
@@ -420,7 +427,7 @@ body.mit-leiste .leiste{display:flex}
     <button class="st-stat" onclick="zeige('progress')"><b id="st-n-offen">–</b><small id="st-l-offen">Themen noch offen</small></button>
   </div>
   <div class="st-hinweis" id="st-login-hinweis" style="display:none">
-    Im <a href="https://mirjamwalenta-a11y.github.io/lernquiz.greathairday/lernquiz.html?v=20261217i">Lernquiz einloggen</a>, dann siehst du hier deinen Lernstand.
+    Im <a href="https://mirjamwalenta-a11y.github.io/lernquiz.greathairday/lernquiz.html?v=20261217j">Lernquiz einloggen</a>, dann siehst du hier deinen Lernstand.
   </div>
 
   <!-- Prüfung nur situationsbezogen: in der Phase „LAP-Endspurt“ (Wörni-Phase aus Lehrbeginn, woerni-begleiter.js) -->
@@ -448,15 +455,40 @@ body.mit-leiste .leiste{display:flex}
   <div class="ww-platz" id="ww-b-ueben"></div>  <!-- Wörni: womit fängst du an? (woerni-weg.js) -->
   <div class="st-grid">
     <button class="st-kachel st-breit" onclick="lfOeffnen()"><div class="st-ic">📚</div><div><div class="st-t">Aus Fehlern lernen</div><div class="st-d">Echte Situationen aus dem Salon – was würdest du tun?</div></div></button>
-    <button class="st-kachel" onclick="window.location.href='https://mirjamwalenta-a11y.github.io/lernquiz.greathairday/lernquiz.html?v=20261217i'"><div class="st-ic">❓</div><div class="st-t">Quiz</div><div class="st-d">Schnell-Check oder Lerneinheit</div></button>
+    <button class="st-kachel" onclick="window.location.href='https://mirjamwalenta-a11y.github.io/lernquiz.greathairday/lernquiz.html?v=20261217j'"><div class="st-ic">❓</div><div class="st-t">Quiz</div><div class="st-d">Schnell-Check oder Lerneinheit</div></button>
     <button class="st-kachel" onclick="zeige('quiz')"><div class="st-ic">🎯</div><div class="st-t">Themen-Quiz</div><div class="st-d">Ein Thema gezielt üben</div></button>
     <button class="st-kachel st-breit" onclick="stWiederholenOeffnen()"><div class="st-ic">🔁</div><div><div class="st-t">Wiederholen</div><div class="st-d" id="st-wdh-desc">Was noch wackelt</div></div></button>
+    <button class="st-kachel st-breit" onclick="erkOeffnen()"><div class="st-ic">🗣</div><div><div class="st-t">Erklär's</div><div class="st-d">Ein Thema in eigenen Worten erklären – deine Meisterin gibt dir Rückmeldung</div></div></button>
     <button class="st-kachel st-breit" onclick="paareOeffnen()"><div class="st-ic">🧩</div><div><div class="st-t">Paare finden</div><div class="st-d">Fachbegriff und Situation aus dem Salon zusammenbringen</div></div></button>
     <button class="st-kachel st-breit" onclick="zeige('lernplan')"><div class="st-ic">📅</div><div><div class="st-t">Lernplan</div><div class="st-d">Wochenplan erstellen</div></div></button>
     <button class="st-kachel st-breit" onclick="zeige('fortschritt')"><div class="st-ic">💡</div><div><div class="st-t">Lerntipps</div><div class="st-d">Tipps pro Thema</div></div></button>
     <button class="st-kachel st-breit" onclick="pmtOeffnen()"><div class="st-ic">🔎</div><div><div class="st-t">Was trainieren wir heute?</div><div class="st-d">Thema aufklappen oder suchen, dann direkt loslegen.</div></div></button>
   </div>
 </div>
+<!-- „Lehrling erklärt“ (erklaeren.js, Tabelle erklaerungen) -->
+<div id="p-erklaeren" class="page">
+  <button class="back-btn" onclick="zeige('b-ueben')">← Zurück</button>
+  <div class="tag">greathairday · Lernen</div>
+  <h1>🗣 Erklär's</h1>
+  <div class="st-sub" style="margin-bottom:16px">Wer etwas erklären kann, hat es wirklich verstanden. Erkläre ein Thema in deinen eigenen Worten – so, dass es eine neue Kollegin versteht. Deine Meisterin liest es und gibt dir Rückmeldung.</div>
+  <div id="erk-hinweis" class="st-hinweis" hidden></div>
+  <div class="card" id="erk-form" hidden>
+    <div class="label">Was erklärst du?</div>
+    <select id="erk-wahl" aria-label="Erklär-Aufgabe"></select>
+    <input id="erk-eigen" hidden maxlength="300" placeholder="Was möchtest du erklären? z. B. Wie föhne ich mit der Rundbürste Volumen?" style="margin-top:8px" aria-label="Eigenes Thema">
+    <p id="erk-aufgabe" style="font-weight:600;color:#211D17;line-height:1.5;font-size:15px;margin:14px 0 4px"></p>
+    <p class="sub" style="margin-bottom:12px;font-size:13px">Erkläre in ganzen Sätzen: Was ist es, warum ist es wichtig, und wie machst du es im Salon?</p>
+    <button type="button" class="btn-primary" id="erk-mikro" hidden>🎤 Sprechen starten</button>
+    <p id="erk-status" style="font-size:12px;color:#6B6455;line-height:1.5;margin:6px 0 10px"></p>
+    <textarea id="erk-text" rows="7" maxlength="3000" placeholder="Deine Erklärung …"></textarea>
+    <div id="erk-zeichen" style="font-size:12px;color:#6B6455;margin-top:4px"></div>
+    <button type="button" class="btn-primary" id="erk-senden" style="margin-top:10px" onclick="erkSenden()">An die Meisterin schicken</button>
+    <div id="erk-meldung"></div>
+  </div>
+  <div class="label" id="erk-liste-lab" hidden style="margin-top:6px">Deine Erklärungen</div>
+  <div id="erk-liste"></div>
+</div>
+
 <div id="p-b-pruefung" class="page">
   <button class="back-btn" onclick="zeige('mehr')">← Zurück</button>
   <div class="tag">greathairday · Prüfung</div>
@@ -1026,7 +1058,7 @@ body.mit-leiste .leiste{display:flex}
 </div>
 
 <div id="p-admin" class="page">
-  <a class="back-btn" href="https://mirjamwalenta-a11y.github.io/lernquiz.greathairday/lernquiz.html?v=20261217i" style="display:inline-block;text-decoration:none">&#8592; Meisterin-Bereich im Lernquiz</a>
+  <a class="back-btn" href="https://mirjamwalenta-a11y.github.io/lernquiz.greathairday/lernquiz.html?v=20261217j" style="display:inline-block;text-decoration:none">&#8592; Meisterin-Bereich im Lernquiz</a>
   <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:4px">
     <div><div class="tag">Admin</div><h1 style="margin-bottom:0">Admin-Bereich</h1></div>
     <button onclick="adminLogout()" style="background:none;border:1.5px solid #E4DBC5;border-radius:6px;padding:6px 12px;font-size:12px;color:#6B6455;cursor:pointer;font-family:Poppins,system-ui">Abmelden</button>
@@ -5000,7 +5032,7 @@ var ST_WOCHENZIEL = 3;          // Standard, falls lehrlinge.wochenziel (noch) f
 function stWochenziel() { var z = ST.lehrling && parseInt(ST.lehrling.wochenziel, 10); return z >= 1 && z <= 7 ? z : ST_WOCHENZIEL; }
 var ST_SITZT_NACH_TAGEN = GHD_STAND.SITZT_NACH_TAGEN;
 var ST_LJ_KEY = 'lt_lehrjahr';
-var LQ_LOGIN = 'https://mirjamwalenta-a11y.github.io/lernquiz.greathairday/lernquiz.html?v=20261217i';
+var LQ_LOGIN = 'https://mirjamwalenta-a11y.github.io/lernquiz.greathairday/lernquiz.html?v=20261217j';
 // Hinweis, wenn kein Lehrling angemeldet ist: Meisterin → Meisterin-Bereich, sonst → Login
 function stOhneLehrling(text) {
   if (ST.meisterin) return 'Du bist als Meisterin angemeldet. Den Lernstand deiner Lehrlinge siehst du im <a href="' + LQ_LOGIN + '#meisterin">Meisterin-Bereich →</a>';
@@ -5161,6 +5193,7 @@ function stZeichnen() {
     document.getElementById('st-3m').hidden = true;
     document.getElementById('st-ch').hidden = true;
     document.getElementById('st-ff').hidden = true;
+    document.getElementById('st-erk').hidden = true;
     document.getElementById('st-rf').hidden = true;
     document.getElementById('st-pi').hidden = true;
     document.getElementById('st-rm').hidden = true;
@@ -5181,6 +5214,7 @@ function stZeichnen() {
   piZeichnen();
   rfBanner();
   fflBanner();
+  erkBanner();
   lfBanner();
   document.getElementById('st-rm').hidden = !rmFaellig();
 
@@ -5233,6 +5267,7 @@ async function stLaden() {
     ST.verlauf = res[1].data || [];
     await rmLaden();
     await fflLaden();
+    try { await erkLaden(); } catch (e) {}
     try { await rfLaden(); } catch (e) {}
     try { await piLaden(); } catch (e) {}
     try { await lfLaden(); } catch (e) {}
@@ -5397,7 +5432,7 @@ function stWiederholenOeffnen() {
         b.onclick = function(){ stThemaUeben(x.th); };
       } else {
         b.textContent = 'Im Lernquiz →';
-        b.onclick = function(){ window.location.href = 'https://mirjamwalenta-a11y.github.io/lernquiz.greathairday/lernquiz.html?v=20261217i'; };
+        b.onclick = function(){ window.location.href = 'https://mirjamwalenta-a11y.github.io/lernquiz.greathairday/lernquiz.html?v=20261217j'; };
       }
       el.appendChild(txt); el.appendChild(b);
       box.appendChild(el);
@@ -5743,7 +5778,7 @@ async function lkLaden() {
 function lkUeben(th) {
   lkSchliessen();
   if ((FRAGEN[th] || []).length) stThemaUeben(th);
-  else window.location.href = 'https://mirjamwalenta-a11y.github.io/lernquiz.greathairday/lernquiz.html?v=20261217i';
+  else window.location.href = 'https://mirjamwalenta-a11y.github.io/lernquiz.greathairday/lernquiz.html?v=20261217j';
 }
 
 function lkTipp(th) {
@@ -6161,6 +6196,121 @@ function fflBanner() {
   else if (rueck) { document.getElementById('st-ff-titel').textContent = 'Rückmeldung zu deinem Farb-Plan'; document.getElementById('st-ff-text').textContent = 'Deine Meisterin hat deinen Plan angeschaut.'; }
 }
 function fflEsc(t) { var d = document.createElement('div'); d.textContent = t == null ? '' : String(t); return d.innerHTML; }
+
+// ── LEHRLING ERKLÄRT ───────────────────────────────────────────────
+// Der Lehrling erklärt ein Thema in eigenen Worten (getippt oder gesprochen), die
+// Meisterin gibt Rückmeldung. Tabelle erklaerungen, RLS aus supabase/20261217_erklaerungen.sql
+// (Lehrling: eigene lesen/anlegen, unbewertete löschen; bewerten nur die Meisterin).
+var ERK = {liste: [], an: false, mikro: null};
+async function erkLaden() {
+  ERK.an = false;
+  if (!ST.lehrling) return;
+  try {
+    var r = await sb2.from('erklaerungen').select('*').eq('lehrling_id', ST.lehrling.id).order('erstellt_am', {ascending: false}).limit(100);
+    if (r.error) return;
+    ERK.liste = r.data || []; ERK.an = true;
+  } catch (e) {}
+}
+function erkGesehen() { try { return localStorage.getItem('erk-gesehen') || ''; } catch (e) { return ''; } }
+function erkNeueRueck() { var g = erkGesehen(); return ERK.liste.filter(function(e){ return e.bewertet_am && e.bewertet_am > g; }); }
+function erkBanner() {
+  var b = document.getElementById('st-erk'); if (!b) return;
+  var n = ERK.an ? erkNeueRueck().length : 0;
+  b.hidden = !n;
+  if (n) document.getElementById('st-erk-text').textContent = n === 1 ? 'Deine Meisterin hat deine Erklärung gelesen.' : 'Deine Meisterin hat ' + n + ' Erklärungen gelesen.';
+}
+async function erkOeffnen() {
+  zeige('erklaeren');
+  var E = window.GHD_ERKLAEREN, hin = document.getElementById('erk-hinweis'), form = document.getElementById('erk-form');
+  hin.hidden = false; hin.textContent = 'Wird geladen…'; form.hidden = true;
+  document.getElementById('erk-liste').innerHTML = ''; document.getElementById('erk-liste-lab').hidden = true;
+  if (!ST.geladen) await stLaden();
+  if (!ST.lehrling) { hin.innerHTML = stOhneLehrling('deine Erklärungen'); return; }
+  await erkLaden();
+  if (!ERK.an || !E) { hin.textContent = 'Das Erklären ist noch nicht eingerichtet – deine Meisterin muss es einmal freischalten.'; return; }
+  hin.hidden = true; form.hidden = false;
+  erkFormFuellen();
+  erkListe();
+  try { localStorage.setItem('erk-gesehen', new Date().toISOString()); } catch (e) {}
+  erkBanner();
+}
+function erkFormFuellen() {
+  var E = window.GHD_ERKLAEREN, wahl = document.getElementById('erk-wahl'), eigen = document.getElementById('erk-eigen');
+  var themen = [];
+  E.AUFGABEN.forEach(function(a){ if (themen.indexOf(a[0]) < 0) themen.push(a[0]); });
+  wahl.innerHTML = themen.map(function(t){
+    return '<optgroup label="' + fflEsc(t) + '">' + E.AUFGABEN.map(function(a, i){ return a[0] === t ? '<option value="' + i + '">' + fflEsc(a[1]) + '</option>' : ''; }).join('') + '</optgroup>';
+  }).join('') + '<option value="eigen">' + fflEsc(E.EIGENES) + ' …</option>';
+  var v = E.vorschlag(ERK.liste.map(function(e){ return e.aufgabe; }));
+  wahl.value = String(E.AUFGABEN.indexOf(v));
+  wahl.onchange = erkAufgabeZeigen;
+  eigen.oninput = erkAufgabeZeigen;
+  erkAufgabeZeigen();
+  var ta = document.getElementById('erk-text'), knopf = document.getElementById('erk-mikro'), st = document.getElementById('erk-status');
+  var sprechen = !!(window.GHD_FACHGESPRAECH && GHD_FACHGESPRAECH.sprachMoeglich());
+  knopf.hidden = !sprechen; knopf.textContent = '🎤 Sprechen starten';
+  st.textContent = sprechen ? 'Du kannst sprechen oder tippen. Die Spracherkennung deines Handys macht aus deiner Stimme Text (je nach Handy über Google oder Apple). Nenne keine Namen von echten Kundinnen.'
+    : 'Nenne keine Namen von echten Kundinnen.';
+  if (sprechen) ERK.mikro = GHD_FACHGESPRAECH.mikro(knopf, ta, st);
+  ta.oninput = erkZeichen; erkZeichen();
+  document.getElementById('erk-meldung').innerHTML = '';
+}
+function erkAufgabe() {
+  var E = window.GHD_ERKLAEREN, v = document.getElementById('erk-wahl').value;
+  if (v === 'eigen') return [E.EIGENES, document.getElementById('erk-eigen').value.trim()];
+  return E.AUFGABEN[+v] || E.AUFGABEN[0];
+}
+function erkAufgabeZeigen() {
+  var eigen = document.getElementById('erk-wahl').value === 'eigen';
+  document.getElementById('erk-eigen').hidden = !eigen;
+  document.getElementById('erk-aufgabe').textContent = eigen ? '' : erkAufgabe()[1];
+}
+function erkZeichen() {
+  var n = document.getElementById('erk-text').value.trim().length, min = window.GHD_ERKLAEREN.TEXT_MIN;
+  document.getElementById('erk-zeichen').textContent = n < min ? 'Noch ' + (min - n) + ' Zeichen, dann kannst du es schicken.' : n + ' Zeichen';
+}
+async function erkSenden() {
+  var E = window.GHD_ERKLAEREN, a = erkAufgabe(), ta = document.getElementById('erk-text'), m = document.getElementById('erk-meldung');
+  var text = ta.value.trim().slice(0, E.TEXT_MAX);
+  if (ERK.mikro && ERK.mikro.laeuft()) ERK.mikro.stopp();
+  if (a[1].length < 5) { m.innerHTML = '<div class="fb-o" style="font-size:13px">Schreib kurz dazu, was du erklären möchtest.</div>'; return; }
+  if (text.length < E.TEXT_MIN) { m.innerHTML = '<div class="fb-o" style="font-size:13px">Erkläre noch etwas mehr – ein paar ganze Sätze.</div>'; return; }
+  var b = document.getElementById('erk-senden'); b.disabled = true;
+  try {
+    var r = await sb2.from('erklaerungen').insert({lehrling_id: ST.lehrling.id, thema: a[0].slice(0, 80), aufgabe: a[1].slice(0, 300), text: text});
+    if (r.error) throw r.error;
+    ta.value = ''; document.getElementById('erk-eigen').value = '';
+    await erkLaden();
+    erkFormFuellen();
+    erkListe();
+    document.getElementById('erk-meldung').innerHTML = '<div class="fb-g" style="font-size:13px">✓ Geschickt! Deine Meisterin liest deine Erklärung und gibt dir Rückmeldung. Hier ist schon die nächste Aufgabe.</div>';
+  } catch (e) {
+    m.innerHTML = '<div class="fb-r" style="font-size:13px">Konnte nicht geschickt werden. Bist du online? Dein Text bleibt stehen.</div>';
+  }
+  b.disabled = false;
+}
+function erkListe() {
+  var E = window.GHD_ERKLAEREN, box = document.getElementById('erk-liste');
+  document.getElementById('erk-liste-lab').hidden = !ERK.liste.length;
+  box.innerHTML = ERK.liste.map(function(e){
+    var st = E.status(e, 'lehrling');
+    return '<div class="card" style="padding:14px 16px">' +
+      '<div style="display:flex;justify-content:space-between;gap:8px;font-size:12px;color:#6B6455"><span>' + fflEsc(new Date(e.erstellt_am).toLocaleDateString('de-AT')) + ' · ' + fflEsc(e.thema) + '</span>' +
+      '<b style="color:' + st.farbe + '">' + fflEsc(st.text) + '</b></div>' +
+      '<div style="font-weight:600;color:#211D17;font-size:14px;line-height:1.5;margin:6px 0">' + fflEsc(e.aufgabe) + '</div>' +
+      '<div style="font-size:13px;color:#211D17;line-height:1.6;white-space:pre-wrap">' + fflEsc(e.text) + '</div>' +
+      (e.rueckmeldung ? '<div class="fb-g" style="font-size:13px;line-height:1.5"><b>Deine Meisterin:</b> „' + fflEsc(e.rueckmeldung) + '“</div>' : '') +
+      (e.bewertung == null ? '<button type="button" class="btn-ghost" style="margin-top:10px;font-size:12px;padding:6px 12px" data-erkweg="' + fflEsc(String(e.id)) + '">Zurückziehen</button>' : '') +
+      '</div>';
+  }).join('');
+  box.querySelectorAll('[data-erkweg]').forEach(function(b){ b.onclick = async function(){
+    if (!confirm('Diese Erklärung zurückziehen? Deine Meisterin sieht sie dann nicht mehr.')) return;
+    b.disabled = true;
+    var r = await sb2.from('erklaerungen').delete().eq('id', b.getAttribute('data-erkweg'));
+    if (r && r.error) { b.disabled = false; alert('Konnte nicht gelöscht werden.'); return; }
+    await erkLaden(); erkListe();
+  }; });
+}
 function fflKurz(f) { return (f.gefaerbt ? 'Nachfärbung' : 'Naturhaar') + ' · Tonhöhe ' + f.ist_th + ' · ' + FFL_WEISS[f.weiss || 0] + ' · Wunsch ' + f.wunsch; }
 async function fflOeffnen() {
   zeige('farbfaelle');

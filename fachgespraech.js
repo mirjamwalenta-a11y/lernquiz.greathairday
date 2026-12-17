@@ -207,28 +207,17 @@
   var SR = window.SpeechRecognition || window.webkitSpeechRecognition;
   function sprachMoeglich() { return !!SR; }
 
-  // Oberfläche im Element box für eine Frage. opt.muster(): Musterlösung zeigen
-  function aufbauen(box, frage, opt) {
-    opt = opt || {};
-    var liste = punkte(frage), rec = null, aktiv = false, basis = '';
-    box.innerHTML =
-      '<div class="label">🎤 Fachgespräch üben</div>' +
-      '<p class="sub" style="margin-bottom:10px">Antworte laut, wie im Fachgespräch bei der LAP – in ganzen Sätzen, so als würde die Prüferin vor dir sitzen. Danach siehst du, was du schon angesprochen hast.</p>' +
-      (SR ? '<button type="button" class="btn-primary" data-fg="mikro">🎤 Sprechen starten</button>' +
-        '<p data-fg="status" style="font-size:12px;color:#6B6455;line-height:1.5;margin:6px 0 10px">Die Spracherkennung deines Handys macht aus deiner Stimme Text (je nach Handy über Google oder Apple). Nenne keine Namen von echten Kundinnen. Gespeichert wird nichts.</p>'
-        : '<p style="font-size:12px;color:#6B6455;line-height:1.5;margin-bottom:10px">Sprechen geht in diesem Browser nicht – tippe deine Antwort einfach ein.</p>') +
-      '<textarea data-fg="text" rows="6" maxlength="6000" placeholder="' + (SR ? 'Hier erscheint, was du sagst. Du kannst auch tippen oder ausbessern.' : 'Deine Antwort …') + '"></textarea>' +
-      '<div style="display:flex;gap:8px;margin-top:10px;flex-wrap:wrap"><button type="button" class="btn-ghost" data-fg="auswerten">Auswerten →</button></div>' +
-      '<div data-fg="ergebnis"></div>';
-    var $ = function (k) { return box.querySelector('[data-fg="' + k + '"]'); };
-    var ta = $('text'), knopf = $('mikro'), status = $('status');
-
+  // Mikrofon-Knopf: Sprache in ein Textfeld schreiben (auch für „Lehrling erklärt“).
+  // knopf/status dürfen fehlen (ohne Spracherkennung). Liefert {stopp, laeuft}.
+  function mikro(knopf, ta, status) {
+    var rec = null, aktiv = false, basis = '', start = knopf ? knopf.textContent : '';
+    function meldung(t) { if (status) status.textContent = t; }
     function stopp() {
       aktiv = false;
       if (rec) { try { rec.stop(); } catch (e) {} }
       if (knopf) knopf.textContent = '🎤 Weitersprechen';
     }
-    if (knopf) knopf.onclick = function () {
+    if (knopf && SR) knopf.onclick = function () {
       if (aktiv) { stopp(); return; }
       rec = new SR();
       rec.lang = 'de-AT'; rec.continuous = true; rec.interimResults = true;
@@ -240,21 +229,40 @@
           else zwischen += ev.results[i][0].transcript;
         }
         ta.value = basis + fertig + zwischen;
+        try { ta.dispatchEvent(new Event('input')); } catch (e) {}
       };
       rec.onerror = function (ev) {
-        if (ev.error === 'not-allowed' || ev.error === 'service-not-allowed') { status.textContent = 'Das Mikrofon ist nicht erlaubt. Erlaube es in den Einstellungen oder tippe deine Antwort.'; stopp(); }
-        else if (ev.error === 'network') { status.textContent = 'Für die Spracherkennung braucht es Internet. Du kannst auch tippen.'; stopp(); }
+        if (ev.error === 'not-allowed' || ev.error === 'service-not-allowed') { meldung('Das Mikrofon ist nicht erlaubt. Erlaube es in den Einstellungen oder tippe deine Antwort.'); stopp(); }
+        else if (ev.error === 'network') { meldung('Für die Spracherkennung braucht es Internet. Du kannst auch tippen.'); stopp(); }
       };
       rec.onend = function () {
         // manche Handys beenden nach einer Pause von selbst: weitermachen, solange aktiv
         if (aktiv) { basis = ta.value.replace(/\s*$/, ' '); try { rec.start(); } catch (e) { stopp(); } }
       };
       try { rec.start(); aktiv = true; knopf.textContent = '⏹ Fertig gesprochen'; }
-      catch (e) { status.textContent = 'Die Spracherkennung konnte nicht starten. Tippe deine Antwort.'; }
+      catch (e) { meldung('Die Spracherkennung konnte nicht starten. Tippe deine Antwort.'); }
     };
+    return { stopp: stopp, laeuft: function () { return aktiv; } };
+  }
 
+  // Oberfläche im Element box für eine Frage. opt.muster(): Musterlösung zeigen
+  function aufbauen(box, frage, opt) {
+    opt = opt || {};
+    var liste = punkte(frage);
+    box.innerHTML =
+      '<div class="label">🎤 Fachgespräch üben</div>' +
+      '<p class="sub" style="margin-bottom:10px">Antworte laut, wie im Fachgespräch bei der LAP – in ganzen Sätzen, so als würde die Prüferin vor dir sitzen. Danach siehst du, was du schon angesprochen hast.</p>' +
+      (SR ? '<button type="button" class="btn-primary" data-fg="mikro">🎤 Sprechen starten</button>' +
+        '<p data-fg="status" style="font-size:12px;color:#6B6455;line-height:1.5;margin:6px 0 10px">Die Spracherkennung deines Handys macht aus deiner Stimme Text (je nach Handy über Google oder Apple). Nenne keine Namen von echten Kundinnen. Gespeichert wird nichts.</p>'
+        : '<p style="font-size:12px;color:#6B6455;line-height:1.5;margin-bottom:10px">Sprechen geht in diesem Browser nicht – tippe deine Antwort einfach ein.</p>') +
+      '<textarea data-fg="text" rows="6" maxlength="6000" placeholder="' + (SR ? 'Hier erscheint, was du sagst. Du kannst auch tippen oder ausbessern.' : 'Deine Antwort …') + '"></textarea>' +
+      '<div style="display:flex;gap:8px;margin-top:10px;flex-wrap:wrap"><button type="button" class="btn-ghost" data-fg="auswerten">Auswerten →</button></div>' +
+      '<div data-fg="ergebnis"></div>';
+    var $ = function (k) { return box.querySelector('[data-fg="' + k + '"]'); };
+    var ta = $('text'), m = mikro($('mikro'), ta, $('status'));
+    var stopp = m.stopp, laeuft = m.laeuft;
     $('auswerten').onclick = function () {
-      if (aktiv) stopp();
+      if (laeuft()) stopp();
       var text = ta.value.trim(), erg = $('ergebnis');
       if (text.split(/\s+/).length < 5) { erg.innerHTML = '<div class="fb-o" style="font-size:13px">Sag oder schreib noch etwas mehr – mindestens ein paar Sätze.</div>'; return; }
       var r = pruefen(text, liste), n = r.filter(function (x) { return x.ok; }).length;
@@ -270,5 +278,5 @@
     };
   }
 
-  window.GHD_FACHGESPRAECH = { punkte: punkte, pruefen: pruefen, sprachMoeglich: sprachMoeglich, aufbauen: aufbauen, ALLGEMEIN: ALLGEMEIN };
+  window.GHD_FACHGESPRAECH = { mikro: mikro, punkte: punkte, pruefen: pruefen, sprachMoeglich: sprachMoeglich, aufbauen: aufbauen, ALLGEMEIN: ALLGEMEIN };
 })();
