@@ -1,6 +1,6 @@
 -- ════════════════════════════════════════════════════════════════════════
 -- Meisterin-Bereich: „Einreichungen & Projekte“ – neuer Wettbewerb
--- „Best-Practice Award“ (Supabase-Projekt wrxlaltgtgkdomklgrlj)
+-- „Best-Practice Award (EAKON)“ (Supabase-Projekt wrxlaltgtgkdomklgrlj)
 --
 -- Die Spalte einreichungen.wettbewerb erlaubt zusätzlich 'bestpractice'.
 -- Keine neue Tabelle, kein neuer Login-Weg, keine neuen Rechte: RLS, Grants

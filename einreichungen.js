@@ -94,11 +94,12 @@
                        'Was fehlt, damit die Relevanz auch für Außenstehende sofort verständlich wird?']
       }
     },
-    // Best-Practice Award: ein Good-Practice-Beispiel aus der Ausbildung,
-    // so beschrieben, dass andere Lehrbetriebe es nachmachen können
-    // (Ziel/Beweggrund, Ablauf & Umsetzung, Ergebnis, Learnings, Tipp).
+    // Best-Practice Award der EAKON (Europäische Ausbildungskonferenz):
+    // ein Ausbildungsprojekt, schriftlich im Formular beschrieben (Ziel/
+    // Beweggrund, Ablauf & Umsetzung …), Fotos optional. Zuerst bewertet eine
+    // Jury aus Lehrlingen, im Finale auf der EAKON stimmt das Publikum live ab.
     bestpractice: {
-      name: 'Best-Practice Award',
+      name: 'Best-Practice Award (EAKON)',
       fragen: {
         ausgangslage: ['Was ist das Ziel des Projekts, was war der Beweggrund für die Maßnahme?',
                        'Welches konkrete Problem in der Ausbildung war vorher da?'],
@@ -107,10 +108,10 @@
         wirkung:      ['Was hat sich für Lehrlinge, Ausbildung und Betrieb verändert?',
                        'Welche Herausforderungen gab es, und was habt ihr daraus gelernt?'],
         belege:       ['Welches Feedback gibt es von Lehrling(en) und Ausbilder*innen?',
-                       'Welche Beispiele, Fotos, Screenshots oder Zahlen zeigen, dass es wirkt?'],
-        luecken:      ['Welchen Tipp gebt ihr anderen Lehrbetrieben, die das nachmachen wollen?',
+                       'Welche Beispiele, Fotos oder Zahlen zeigen, dass es wirkt? (Fotos kann man beim Formular optional hochladen.)'],
+        luecken:      ['Zuerst bewertet eine Jury aus Lehrlingen: Versteht ein Lehrling sofort, was das Projekt ist und was es ihm bringt?',
                        'Was ist noch zu allgemein oder nicht belegt?',
-                       'Welche Vorgaben der Ausschreibung (Felder, Zeichenzahl, Video) sind noch offen?']
+                       'Passt jedes Feld in das Zeichenlimit des Formulars? Welche Felder sind noch leer?']
       }
     }
   };
