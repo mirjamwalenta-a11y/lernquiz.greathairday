@@ -1,0 +1,303 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="robots" content="noindex, nofollow">  <!-- nicht in Suchmaschinen: erreichbar nur über den Link -->
+<script src="https://mirjamwalenta-a11y.github.io/abwesenheiten-ghd/ghd-sitzung.js"></script>  <!-- automatisch abmelden nach 15 min ohne Bedienung -->
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="theme-color" content="#1c1917">
+<title>Challenge der Woche · A Great Hair Day</title>
+<link rel="stylesheet" href="fonts/poppins.css?v=20261112">  <!-- Schrift selbst gehostet, kein Google -->
+<!--
+  Challenge der Woche: Farbtöne sortieren. Jede Woche 3 Runden Haarfarben (für alle
+  gleich), von dunkel nach hell antippen. Es zählt das Auge, nicht das Fachwissen –
+  Lehrling und Meisterin haben dieselbe Chance. Kein Gegeneinander: Die Punkte beider
+  zählen zusammen für ein gemeinsames Wochenziel. Gewertet wird der erste Versuch der Woche.
+  Logik und Farben: challenge-woche.js.
+  Speichern: Lehrling → verlauf (modus 'challenge'), Meisterin → lerntool_daten
+  (typ 'farbchallenge'; schreiben nur Meisterin per RLS ist_meisterin()). Die Rolle
+  wird am Server geprüft (meisterin-rolle.js); die Seite blendet damit nur Texte ein.
+  Keine neue Tabelle. Aussehen wie kundinnen-rollenspiel.html, Kacheln wie die
+  Sortier-Aufgabe im Farblabor.
+-->
+<style>
+:root{
+  --bg:#F8F4EA; --surface:#FFFFFF; --surface-2:#F0E9D8; --ink:#211D17; --muted:#6B6455; --line:#E4DBC5;
+  --accent:#896C32;--accent-text:#806530; --accent-soft:#F3EBD9; --accent-ink:#FFFFFF;
+  --mono:ui-monospace,"SFMono-Regular",Menlo,Consolas,monospace;
+  color-scheme:light;
+}
+*{box-sizing:border-box}
+@media (prefers-reduced-motion: reduce){*{animation:none!important;transition:none!important}}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.55 Poppins,system-ui,-apple-system,"Segoe UI",sans-serif;-webkit-font-smoothing:antialiased}
+[hidden]{display:none!important}
+.wrap{max-width:1120px;margin:0 auto;padding-inline:16px}
+h1,h2,h3{line-height:1.15;text-wrap:balance;margin:0}
+h1{font-size:clamp(1.7rem,4.5vw,2.4rem);font-weight:600}
+h2{font-size:clamp(1.3rem,3vw,1.7rem);font-weight:600}
+h3{font-size:1.08rem;font-weight:600}
+p{margin:0;max-width:65ch}
+.tag{font-size:10px;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;color:var(--accent-text)}
+.muted{color:var(--muted)}
+header.top{padding-block:20px 18px;display:grid;gap:8px}
+.back-link{justify-self:start;color:var(--muted);font-size:13px;text-decoration:none}
+.back-link:hover{color:var(--accent)}
+header.top p{color:var(--muted)}
+section.block{padding-block:20px 4px;display:grid;gap:16px}
+.panel{background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:18px;display:grid;gap:12px;align-content:start}
+button:focus-visible,a:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.btn{appearance:none;border:1px solid var(--accent);background:var(--accent);color:#fff;font:600 14px Poppins,system-ui;padding:10px 16px;border-radius:6px;cursor:pointer;text-decoration:none;justify-self:start}
+.btn.ghost{background:transparent;color:var(--accent-text)}
+.btn:disabled{opacity:.45;cursor:default}
+.fb{margin:0;font-size:14px}
+.fb.ok{color:var(--accent);font-weight:600}
+.fb.no{color:#C44030}
+.score{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+.score .num{font:600 1.5rem var(--mono);color:var(--accent)}
+.bar{height:6px;border-radius:3px;background:var(--surface-2);overflow:hidden}
+.bar i{display:block;height:100%;background:var(--accent);transition:width .3s}
+.tip{background:var(--accent-soft);border:1px solid var(--accent);border-radius:8px;padding:10px 12px;font-size:14px}
+.lab{font-size:10px;font-weight:700;letter-spacing:1px;text-transform:uppercase;color:var(--muted)}
+/* Kacheln wie die Sortier-Aufgabe im Farblabor */
+.sortier{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;max-width:520px}
+.sortier button{appearance:none;border:1.5px solid var(--line);background:#fff;border-radius:10px;padding:6px;cursor:pointer;display:grid;position:relative}
+.sortier button .feld{display:block;height:58px;border-radius:6px}
+.sortier button .platz{position:absolute;top:4px;left:6px;font:700 12px Poppins,system-ui;color:#fff;background:var(--accent);border-radius:999px;width:20px;height:20px;display:grid;place-items:center}
+.sortier button[aria-pressed="true"]{border-color:var(--accent);box-shadow:0 0 0 1px var(--accent)}
+.sortier button:disabled{cursor:default}
+.sortier button.richtig{border-color:var(--accent)}
+.sortier button.falsch{border-color:#C44030}
+.sortier button.falsch .platz{background:#C44030}
+.reihe{display:flex;gap:4px;max-width:520px}
+.reihe span{flex:1;height:30px;border-radius:4px}
+.team{display:grid;gap:8px}
+.team .zeile{display:flex;justify-content:space-between;gap:10px;font-size:14px}
+footer{padding-block:40px 36px;color:#6B6455;font-size:12px;text-align:center}
+</style>
+<link rel="stylesheet" href="lern-stil.css?v=20261203b">  <!-- gemeinsames Aussehen der Lern-Seiten -->
+
+<script src="lib/supabase-2.120.0.js"></script>
+<script src="quiz-verlauf.js?v=20261203b"></script>  <!-- gemeinsame Supabase-Verbindung (ghdSupabase) -->
+<script src="meisterin-rolle.js?v=20261108a"></script>  <!-- Meisterin-Rolle: Server-Prüfung -->
+<script src="challenge-woche.js?v=20261217h"></script>  <!-- Farben der Woche, Wertung, Wochenziel -->
+<script src="https://mirjamwalenta-a11y.github.io/abwesenheiten-ghd/ghd-offline.js" data-schluessel="en_meisterin,m_eingeloggt"></script>  <!-- offline nutzbar: Service Worker, gemerkte Daten, Nachsync -->
+<link rel="apple-touch-icon" href="https://mirjamwalenta-a11y.github.io/abwesenheiten-ghd/icon-512.png">
+</head>
+<body>
+
+<div class="wrap">
+  <header class="top">
+    <a class="back-link" id="zurueck-link" href="lerntool.html?v=20261217h">← Lern-Tool</a>
+    <span class="tag">greathairday · Challenge der Woche</span>
+    <h1>Farbtöne sortieren 🏆</h1>
+    <p>Jede Woche neue Farben: Tippe sie von dunkel nach hell an. Hier zählt dein Auge, nicht das Fachwissen. Ihr spielt zusammen, nicht gegeneinander: Die Punkte von Lehrling und Meisterin zählen gemeinsam für das Wochenziel.</p>
+  </header>
+</div>
+
+<main class="wrap">
+  <section class="block">
+    <div class="panel" id="team"><div class="muted">Wird geladen…</div></div>
+
+    <div class="panel" id="start" hidden>
+      <h3 id="startTitel">3 Runden · 22 Farben</h3>
+      <p class="muted" id="startText" style="font-size:14px"></p>
+      <button class="btn" id="los">Los geht’s →</button>
+    </div>
+
+    <div class="panel" id="spiel" hidden>
+      <div style="display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap"><span class="tag" id="rTitel"></span><span class="tag" id="rPunkte"></span></div>
+      <p id="rAuftrag" style="font-size:14px"></p>
+      <div class="sortier" id="kacheln"></div>
+      <p class="muted" id="rHinweis" style="font-size:12px"></p>
+      <div id="rLoesung" hidden style="display:grid;gap:6px">
+        <div class="lab">Richtig: dunkel → hell</div>
+        <div class="reihe" id="rReihe"></div>
+      </div>
+      <p class="fb" id="rErgebnis" aria-live="polite"></p>
+      <div style="display:flex;gap:8px;flex-wrap:wrap">
+        <button class="btn" id="pruefen" disabled>Prüfen</button>
+        <button class="btn ghost" id="leeren">Alle zurücknehmen</button>
+        <button class="btn" id="weiter" hidden>Weiter →</button>
+      </div>
+    </div>
+
+    <div class="panel" id="ende" hidden>
+      <div class="score"><span class="num" id="endeZahl"></span><span class="muted" id="endeText"></span></div>
+      <span class="muted" id="endeSpeicher" style="font-size:12px"></span>
+      <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn" id="nochmal">Nochmal üben</button></div>
+    </div>
+  </section>
+
+  <footer>Challenge der Woche · greathairday Lern-Tool</footer>
+</main>
+
+<script>
+(function(){
+'use strict';
+const $=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const C=window.GHD_CHALLENGE;
+const W=C.woche();
+const ZIEL=C.ziel(2);
+
+// Wer spielt? Lehrling (Zeile in lehrlinge) oder Meisterin (Rolle am Server geprüft)
+let client=null, wer=null, ich=null, leute=[], lehrlingW={}, meisterinW={};
+
+async function laden(){
+  try{
+    client=window.ghdSupabase&&ghdSupabase();
+    const s=client&&(await client.auth.getSession()).data.session;
+    if(!s) return anzeigen();
+    const l=await client.from('lehrlinge').select('id,name,lehrjahr').eq('user_id',s.user.id).maybeSingle();
+    if(l.data){ wer='lehrling'; ich=l.data; leute=[l.data]; }
+    else if(window.lqIstMeisterin&&await lqIstMeisterin(client)){
+      wer='meisterin';
+      const lr=await client.from('lehrlinge').select('*').order('name');
+      leute=(lr.data||[]).filter(x=>x.aktiv!==false&&!x.nur_test);
+    }
+    await ergebnisseLaden();
+  }catch(e){}
+  anzeigen();
+}
+async function ergebnisseLaden(){
+  lehrlingW={}; meisterinW={};
+  try{
+    const d=await client.from('lerntool_daten').select('schluessel,wert').eq('typ','farbchallenge');
+    meisterinW=C.ausDaten(d.data);
+  }catch(e){}
+  for(const l of leute){
+    let m=Object.assign({},C.lokal(l.id));
+    try{
+      const v=await client.from('verlauf').select('erstellt_am,richtig,gesamt,modus').eq('lehrling_id',l.id).eq('modus','challenge').order('erstellt_am',{ascending:true}).limit(300);
+      if(!v.error) m=Object.assign(m,C.ausVerlauf(v.data));
+    }catch(e){}
+    lehrlingW[l.id]=m;
+  }
+}
+
+function teamHTML(l){
+  const lw=lehrlingW[l.id]||{}, a=lw[W], m=meisterinW[W], summe=(a||0)+(m||0), fertig=summe>=ZIEL;
+  const name=wer==='lehrling'?'Du':esc(l.name||'Lehrling'), mName=wer==='meisterin'?'Du (Meisterin)':'Meisterin';
+  let t;
+  if(fertig) t='Wochenziel geschafft – super Teamarbeit! 🎉';
+  else if(a!=null&&m!=null) t='Knapp daneben – nächste Woche klappt’s gemeinsam.';
+  else t='Noch '+(ZIEL-summe)+' Punkte bis zum Ziel. '+(a==null&&m==null?'Ihr habt beide noch nicht gespielt.':a==null?(wer==='lehrling'?'Jetzt bist du dran.':esc(l.name||'Der Lehrling')+' hat noch nicht gespielt.'):(wer==='meisterin'?'Jetzt bist du dran.':'Jetzt ist die Meisterin dran.'));
+  const n=C.serie(lw,meisterinW);
+  const frueher=Object.keys(Object.assign({},lw,meisterinW)).filter(x=>x<W).sort().slice(-5);
+  return '<div class="team">'+
+    (leute.length>1?'<h3>'+esc(l.name||'')+'</h3>':'')+
+    '<div class="bar" role="img" aria-label="'+summe+' von '+ZIEL+' Punkten"><i style="width:'+Math.min(100,Math.round(summe/ZIEL*100))+'%"></i></div>'+
+    '<div class="zeile"><span>'+name+'</span><b>'+(a!=null?a+' Punkte':'noch nicht gespielt')+'</b></div>'+
+    '<div class="zeile"><span>'+mName+'</span><b>'+(m!=null?m+' Punkte':'noch nicht gespielt')+'</b></div>'+
+    '<div class="zeile"><span>Zusammen</span><b>'+summe+' von '+ZIEL+'</b></div>'+
+    '<p class="fb'+(fertig?' ok':'')+'">'+t+'</p>'+
+    (n>1?'<p class="fb ok">🔥 '+n+' Wochen in Folge geschafft</p>':'')+
+    (frueher.length?'<p class="muted" style="font-size:12px">'+frueher.map(x=>{const s=(lw[x]||0)+(meisterinW[x]||0);return C.kw(x)+': '+s+'/'+ZIEL+(s>=ZIEL?' ✓':'');}).join(' · ')+'</p>':'')+
+    '</div>';
+}
+function gespielt(){ return wer==='lehrling'?(lehrlingW[ich.id]||{})[W]!=null:wer==='meisterin'?meisterinW[W]!=null:false; }
+
+function anzeigen(){
+  if(wer==='meisterin'){ $('#zurueck-link').href='lernquiz.html?v=20261217h'; $('#zurueck-link').textContent='← Meisterin-Bereich'; }
+  let h='<span class="lab">Diese Woche · '+C.kw(W)+' · gemeinsames Wochenziel: '+ZIEL+' Punkte</span>';
+  if(!wer) h+='<p class="muted" style="font-size:14px">Du bist nicht angemeldet. Du kannst trotzdem spielen, aber dein Ergebnis zählt erst, wenn du im <a href="lernquiz.html?v=20261217h">Lernquiz</a> eingeloggt bist.</p>';
+  else if(!leute.length) h+='<p class="muted" style="font-size:14px">Noch keine Lehrlinge angelegt.</p>';
+  else h+=leute.map(teamHTML).join('<hr style="border:0;border-top:1px solid var(--line);margin:6px 0">');
+  $('#team').innerHTML=h;
+  if($('#spiel').hidden&&$('#ende').hidden){
+    $('#start').hidden=false;
+    const g=gespielt();
+    $('#startTitel').textContent=C.RUNDEN+' Runden · '+C.GESAMT+' Farben';
+    $('#startText').textContent=g?'Du hast diese Woche schon gespielt. Du kannst nochmal üben – gewertet bleibt dein erstes Ergebnis.':'Jede richtig sortierte Farbe gibt einen Punkt. Es zählt dein erster Versuch dieser Woche – nimm dir kurz Ruhe und gutes Licht.';
+    $('#los').textContent=g?'Nochmal üben →':'Los geht’s →';
+  }
+}
+
+/* ---------- Spiel ---------- */
+let R=[], ri=0, reihe=[], punkte=0, geprueft=false, uebung=false;
+function starten(){
+  R=C.runden(W); ri=0; punkte=0; uebung=gespielt();
+  $('#start').hidden=true; $('#ende').hidden=true; $('#spiel').hidden=false;
+  rundeZeigen();
+  $('#spiel').scrollIntoView({block:'start',behavior:'smooth'});
+}
+function rundeZeigen(){
+  const r=R[ri]; reihe=[]; geprueft=false;
+  $('#rTitel').textContent=(uebung?'Übung · ':'')+'Runde '+(ri+1)+' von '+R.length+' · '+r.n+' Farben';
+  $('#rPunkte').textContent=punkte+' Punkte';
+  $('#rAuftrag').innerHTML='<b>Tippe die Farben von dunkel nach hell an.</b> Nochmal tippen nimmt eine Farbe wieder heraus.';
+  $('#rHinweis').textContent=r.gemischt?'Achtung: verschiedene Farbrichtungen. Es zählt nur, wie hell oder dunkel eine Farbe ist.':ri===1?'Jetzt liegen die Farben näher beieinander.':'';
+  $('#rLoesung').hidden=true; $('#rErgebnis').textContent=''; $('#rErgebnis').className='fb';
+  $('#pruefen').hidden=false; $('#leeren').hidden=false; $('#weiter').hidden=true;
+  kachelnZeichnen();
+}
+function kachelnZeichnen(){
+  const r=R[ri];
+  $('#kacheln').innerHTML=r.kacheln.map((k,i)=>{
+    const p=reihe.indexOf(i), cls=geprueft?(k.rang===p?'richtig':'falsch'):'';
+    const platz=geprueft?(k.rang===p?'✓':String(k.rang+1)):(p>=0?String(p+1):'');
+    return '<button type="button" data-i="'+i+'" class="'+cls+'" aria-pressed="'+(p>=0)+'" aria-label="Farbe '+(i+1)+(p>=0?', Platz '+(p+1):'')+(geprueft?', richtig wäre Platz '+(k.rang+1):'')+'"'+(geprueft?' disabled':'')+'>'+
+      '<span class="feld" style="background:'+k.farbe+'"></span>'+(platz?'<span class="platz">'+platz+'</span>':'')+'</button>';
+  }).join('');
+  $('#kacheln').querySelectorAll('button').forEach(b=>b.onclick=()=>{
+    const i=+b.dataset.i, p=reihe.indexOf(i);
+    if(p>=0) reihe.splice(p,1); else reihe.push(i);
+    kachelnZeichnen();
+  });
+  $('#pruefen').disabled=reihe.length!==r.n;
+}
+$('#leeren').onclick=()=>{reihe=[];kachelnZeichnen();};
+$('#pruefen').onclick=()=>{
+  const r=R[ri], p=C.bewerten(r,reihe);
+  punkte+=p; geprueft=true;
+  kachelnZeichnen();
+  $('#rReihe').innerHTML=r.kacheln.slice().sort((a,b)=>a.rang-b.rang).map(k=>'<span style="background:'+k.farbe+'"></span>').join('');
+  $('#rLoesung').hidden=false;
+  $('#rErgebnis').textContent=(p===r.n?'✓ Perfekt sortiert! ':'')+p+' von '+r.n+' Farben am richtigen Platz.'+(p<r.n?' Die Zahl auf einer Farbe zeigt ihren richtigen Platz.':'');
+  $('#rErgebnis').className='fb'+(p===r.n?' ok':'');
+  $('#rPunkte').textContent=punkte+' Punkte';
+  $('#pruefen').hidden=true; $('#leeren').hidden=true; $('#weiter').hidden=false;
+  $('#weiter').textContent=ri<R.length-1?'Weiter →':'Ergebnis ansehen →';
+  $('#weiter').focus({preventScroll:true});
+};
+$('#weiter').onclick=()=>{ if(ri<R.length-1){ri++;rundeZeigen();} else fertig(); };
+
+async function fertig(){
+  $('#spiel').hidden=true; $('#ende').hidden=false;
+  $('#endeZahl').textContent=punkte+' / '+C.GESAMT;
+  $('#endeText').textContent=punkte>=C.GESAMT*.9?'Super Auge!':punkte>=C.GESAMT*.7?'Gut sortiert!':'Gar nicht so leicht – nächste Woche gibt es neue Farben.';
+  const info=$('#endeSpeicher');
+  if(uebung){ info.textContent='Übungsrunde – gewertet bleibt dein erstes Ergebnis dieser Woche.'; }
+  else if(wer==='lehrling'){
+    info.textContent='Wird gespeichert…';
+    C.lokalMerken(ich.id,W,punkte);
+    try{
+      const e={lehrling_id:ich.id,datum:new Date().toLocaleDateString('de-AT'),lehrjahr:ich.lehrjahr||1,richtig:punkte,falsch:C.GESAMT-punkte,gesamt:C.GESAMT,punkte:punkte*10,schwach:[],modus:'challenge'};
+      const v=await client.from('verlauf').insert(e);
+      if(v.error) throw v.error;
+      info.textContent='✓ Gespeichert – die Meisterin sieht dein Ergebnis.';
+    }catch(err){ info.textContent='Auf diesem Gerät gemerkt, aber nicht gespeichert. Bist du online?'; }
+  }
+  else if(wer==='meisterin'){
+    info.textContent='Wird gespeichert…';
+    try{
+      const v=await client.from('lerntool_daten').insert({typ:'farbchallenge',schluessel:W,wert:JSON.stringify({p:punkte})});
+      if(v.error) throw v.error;
+      info.textContent='✓ Gespeichert – zählt fürs gemeinsame Wochenziel.';
+    }catch(err){ info.textContent='Konnte nicht gespeichert werden. Bist du online?'; }
+  }
+  else info.textContent='Nicht gespeichert – bitte im Lernquiz einloggen.';
+  if(wer){ await ergebnisseLaden(); }
+  anzeigen();
+  $('#team').scrollIntoView({block:'start',behavior:'smooth'});
+}
+$('#los').onclick=starten;
+$('#nochmal').onclick=starten;
+
+laden();
+})();
+</script>
+<script src="lern-leiste.js?v=20261208a" data-aktiv="lernen" defer></script>  <!-- Leiste unten: Heute, Üben, Praxis, Fortschritt -->
+<script src="rechtliches-fuss.js?v=20261203b" defer></script>  <!-- Links: Impressum, Datenschutz, Nutzungsbedingungen -->
+</body>
+</html>
