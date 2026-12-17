@@ -7,6 +7,9 @@
 -- (Lernquiz-Modus „3 Minuten am Tag“). Damit zählt die Serie
 -- „Tage in Folge“ auch über mehrere Geräte.
 --
+-- Enthält auch 'challenge' (Challenge der Woche), damit die Reihenfolge der
+-- beiden Migrationen vom 2026-12-17 egal ist.
+--
 -- Keine neue Tabelle, keine neue Spalte, keine neue Regel: RLS und GRANTs
 -- auf verlauf bleiben unverändert (Lehrling liest/legt an nur eigene Zeilen,
 -- Meisterin alles, anon nichts).
@@ -21,7 +24,7 @@ BEGIN;
 
 ALTER TABLE public.verlauf DROP CONSTRAINT IF EXISTS verlauf_modus_werte;
 ALTER TABLE public.verlauf
-  ADD CONSTRAINT verlauf_modus_werte CHECK (modus IS NULL OR modus IN ('schnell', 'tief', 'lap', 'uebung', 'drei'));
+  ADD CONSTRAINT verlauf_modus_werte CHECK (modus IS NULL OR modus IN ('schnell', 'tief', 'lap', 'uebung', 'drei', 'challenge'));
 
 COMMIT;
 
