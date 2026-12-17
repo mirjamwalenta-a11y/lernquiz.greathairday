@@ -1,0 +1,71 @@
+// „3 Minuten am Tag“: gemeinsame Helfer für Lernquiz (Modus) und Lern-Tool (Karte „Heute“).
+//
+// Erledigte Tage kommen aus zwei Quellen:
+//   - Server: verlauf.modus = 'drei' (braucht supabase/20261217_verlauf_modus_drei.sql;
+//     ohne die Migration speichert das Lernquiz den Verlauf ohne Modus)
+//   - dieses Gerät: localStorage 'ghd-3min-tage' (pro Lehrling-ID, nur Datumsangaben)
+// Die Kalender-Erinnerung ist eine .ics-Datei, die nur auf dem Gerät entsteht
+// (kein Server, keine Push-Anmeldung).
+(function () {
+  var KEY = 'ghd-3min-tage';
+  var LINK = 'https://mirjamwalenta-a11y.github.io/lernquiz.greathairday/lernquiz.html#dreiminuten';
+
+  function iso(d) { return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); }
+  function alle() { try { return JSON.parse(localStorage.getItem(KEY) || '{}') || {}; } catch (e) { return {}; } }
+
+  // Tage (ISO) mit erledigten 3 Minuten auf diesem Gerät
+  function tageLokal(lid) { var a = alle()[String(lid)]; return Array.isArray(a) ? a : []; }
+  function merken(lid) {
+    if (!lid) return;
+    var a = alle(), t = tageLokal(lid), h = iso(new Date());
+    if (t.indexOf(h) < 0) t.push(h);
+    a[String(lid)] = t.sort().slice(-60);
+    try { localStorage.setItem(KEY, JSON.stringify(a)); } catch (e) {}
+  }
+  // tage: Liste von ISO-Daten. Zählt Tage in Folge bis heute (oder bis gestern, wenn heute noch offen)
+  function serie(tage) {
+    var s = {}; (tage || []).forEach(function (t) { s[t] = true; });
+    var d = new Date();
+    if (!s[iso(d)]) d.setDate(d.getDate() - 1);
+    var n = 0;
+    while (s[iso(d)]) { n++; d.setDate(d.getDate() - 1); }
+    return n;
+  }
+  function heuteErledigt(tage) { return (tage || []).indexOf(iso(new Date())) >= 0; }
+
+  // Tägliche Erinnerung als Kalender-Termin (wiederholt sich jeden Tag, Uhrzeit im Kalender änderbar)
+  function erinnerung(uhr) {
+    uhr = /^\d{2}:\d{2}$/.test(uhr || '') ? uhr : '18:00';
+    var jetzt = new Date();
+    var stamp = jetzt.toISOString().replace(/[-:]/g, '').replace(/\.\d+Z$/, 'Z');
+    var zeilen = [
+      'BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Great Hair Day Academy//3 Minuten am Tag//DE', 'CALSCALE:GREGORIAN',
+      'BEGIN:VEVENT',
+      'UID:drei-minuten-' + jetzt.getTime() + '@greathairday',
+      'DTSTAMP:' + stamp,
+      'DTSTART:' + iso(jetzt).replace(/-/g, '') + 'T' + uhr.replace(':', '') + '00',
+      'DURATION:PT5M',
+      'RRULE:FREQ=DAILY',
+      'SUMMARY:3 Minuten am Tag – Great Hair Day',
+      'DESCRIPTION:6 kurze Fragen\\, ca. 3 Minuten: ' + LINK,
+      'URL:' + LINK,
+      'BEGIN:VALARM', 'ACTION:DISPLAY', 'DESCRIPTION:3 Minuten am Tag', 'TRIGGER:PT0M', 'END:VALARM',
+      'END:VEVENT', 'END:VCALENDAR'
+    ];
+    // Zeilen über 75 Zeichen nach RFC 5545 umbrechen (Folgezeile beginnt mit Leerzeichen)
+    var text = zeilen.map(function (z) {
+      var teile = [];
+      while (z.length > 70) { teile.push(z.slice(0, 70)); z = ' ' + z.slice(70); }
+      teile.push(z);
+      return teile.join('\r\n');
+    }).join('\r\n') + '\r\n';
+    var blob = new Blob([text], { type: 'text/calendar;charset=utf-8' });
+    var a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = '3-minuten-am-tag.ics';
+    document.body.appendChild(a); a.click();
+    setTimeout(function () { URL.revokeObjectURL(a.href); a.remove(); }, 1000);
+  }
+
+  window.GHD_DREI = { iso: iso, tageLokal: tageLokal, merken: merken, serie: serie, heuteErledigt: heuteErledigt, erinnerung: erinnerung };
+})();
