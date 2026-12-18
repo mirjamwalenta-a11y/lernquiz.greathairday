@@ -26,6 +26,12 @@ node video-aufnahme/aufnahme.js videos                    # alle
 node video-aufnahme/aufnahme.js videos praxis-nachweis    # nur eines
 ```
 
+Alle zu einem Film mit Titelkarten zusammenschneiden (nach der Aufnahme):
+
+```
+node video-aufnahme/zusammenschnitt.js videos   # → videos/great-hair-day-academy-gesamt.mp4
+```
+
 Braucht Node mit Playwright (Chromium) und ffmpeg. Abläufe und Untertitel
 stehen in `aufnahme.js` unter `VIDEOS`. Die fertigen Videos nicht ins
 Repo committen (GitHub Pages würde sie öffentlich ausliefern).
