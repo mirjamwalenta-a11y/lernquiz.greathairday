@@ -155,7 +155,11 @@ function daten() {
     {lehrling_id: MIA, stand: null, bestaetigt_am: vor(100).toISOString()}
   ];
 
-  return {lehrlinge, kompetenz, verlauf, praxis_eintraege, pruefgespraeche, farb_plaene, regeln_bestaetigung};
+  // Bedarf & Sollzeiten: Damenschnitt mit Sollzeit für Lena (für den Praxis-Check)
+  const salon_bedarf = [{id: 1, leistung: 'Damenschnitt', praxis_check: 'damenschnitt', mit_zeit: true, reihenfolge: 1}];
+  const sollzeiten = [{bedarf_id: 1, lehrling_id: LENA, minuten: 45}];
+
+  return {salon_bedarf, sollzeiten, lehrlinge, kompetenz, verlauf, praxis_eintraege, pruefgespraeche, farb_plaene, regeln_bestaetigung};
 }
 
 module.exports = {daten, LENA, MIA, LENA_USER, MIA_USER};

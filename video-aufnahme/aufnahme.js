@@ -414,6 +414,61 @@ const VIDEOS = {
     await f.halten(3);
   },
 
+  // 7 · Praxis-Check beim Abhaken (Meisterin schaut bei einer echten Behandlung zu)
+  'praxis-check': async (f) => {
+    const p = f.page;
+    await meisterinStart(p);
+    await lenaOeffnen(f, 'karte');
+    await f.untertitel('Lena hat schon 4 Damenschnitte im Salon gemacht');
+    await f.halten(1.5);
+    await f.zuText('Schnitt & Form', 2.2, 30);
+    await f.halten(3);
+    await f.untertitel('Kompetenz antippen: Praxis-Check starten');
+    await f.halten(1);
+    await f.tippen('#detail-inhalt [data-komp="damenschnitt"]', 900);
+    await p.evaluate(() => window.scrollTo(0, 0));
+    await f.untertitel('Die Meisterin schaut bei einer echten Behandlung zu');
+    await f.laufen(0.3); await f.halten(2.5);
+    await f.untertitel('Punkt für Punkt abhaken, was Lena richtig macht');
+    for (let i = 0; i < 8; i++) {
+      await f.tippen('[data-px-ok="' + i + '"]', 350);
+      await f.laufen(0.25);
+      await f.halten(0.35);
+    }
+    await f.untertitel('Dauer eintragen – mit Lenas Sollzeit verglichen');
+    await f.zuText('Dauer der Behandlung', 1.5, 120);
+    await f.tippen('#px-dauer', 300);
+    for (const t of ['4', '45']) { await p.fill('#px-dauer', t); await f.bild(); await f.bild(); await f.bild(); }
+    await p.dispatchEvent('#px-dauer', 'change');
+    await p.waitForTimeout(300);
+    await f.halten(2);
+    await f.untertitel('Notiz für Lena – sie sieht sie im eigenen Verlauf');
+    await f.tippen('#px-notiz', 300);
+    const notiz = 'Abteilungen jetzt sauber, Form auf beiden Seiten gleich. Super!';
+    for (let i = 3; i <= notiz.length + 2; i += 3) { await p.fill('#px-notiz', notiz.slice(0, i)); await f.bild(); }
+    await f.halten(1);
+    await f.untertitel('Alle Punkte ✓ – Vorschlag: Sicher');
+    await f.zuText('Wie sicher war die Behandlung?', 1.2, 200);
+    await f.halten(2);
+    await f.tippen('[data-px-erg="verstanden"]', 1500);
+    await p.evaluate(() => window.scrollTo(0, 0));
+    await f.untertitel('Gespeichert: 8 von 8 Punkten, 45 Minuten');
+    await f.laufen(0.3); await f.halten(3.5);
+    await f.untertitel('Zurück zu Lena');
+    await f.tippen('#px-fertig', 2200);
+    await p.locator('#detail-inhalt [data-dtab="karte"]').click();
+    await p.evaluate(() => window.scrollTo(0, 0));
+    await p.waitForTimeout(300);
+    await f.untertitel('Damenschnitt ist jetzt bestätigt');
+    await f.zuText('Schnitt & Form', 2.2, 30);
+    await f.halten(4);
+    await f.untertitel('Nachweis im Reiter „Gespräche“ – mit Datum, Ergebnis und Notiz');
+    await p.evaluate(() => window.scrollTo(0, 0));
+    await f.tippen('#detail-inhalt [data-dtab="gespr"]', 700);
+    await f.scrollen('#detail-inhalt [data-dpanel="gespr"]', 1.5);
+    await f.halten(4);
+  },
+
   // 5 · Sicht des Lehrlings: Mein Weg / Fortschritt im Lern-Tool
   'lehrling-fortschritt': async (f) => {
     await f.page.goto(BASIS + 'lerntool.html#meinweg');

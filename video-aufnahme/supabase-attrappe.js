@@ -3,8 +3,9 @@
 // Es wird NICHTS an den echten Server geschickt und nichts dort gelesen.
 //
 // Kann genug PostgREST für die Seiten: select, eq/neq/in/is/gt/gte/lt/lte,
-// order, limit, count=exact (head), single/maybeSingle. Schreiben (insert,
-// update, delete) wird bestätigt, aber nicht gespeichert.
+// order, limit, count=exact (head), single/maybeSingle. Neue Zeilen (insert)
+// bleiben bis zum Ende der Aufnahme im Speicher, damit die Seite danach den
+// neuen Stand zeigt; update und delete werden nur bestätigt.
 const SB_HOST = 'wrxlaltgtgkdomklgrlj.supabase.co';
 const STORAGE_KEY = 'sb-wrxlaltgtgkdomklgrlj-auth-token';
 
@@ -65,7 +66,7 @@ function sortieren(zeilen, order) {
 }
 
 // Antwort für eine REST-Anfrage
-function rest(db, method, url, headers) {
+function rest(db, method, url, headers, body) {
   const u = new URL(url);
   const pfad = u.pathname.replace(/^\/rest\/v1\//, '');
   const params = [...u.searchParams.entries()];
@@ -74,9 +75,16 @@ function rest(db, method, url, headers) {
     const antworten = {ist_meisterin: true, meine_probezeit: null};
     return {status: 200, body: JSON.stringify(fn in antworten ? antworten[fn] : null)};
   }
+  if (method === 'POST') {
+    // Einfügen: nur im Speicher dieser Aufnahme
+    const neu = (Array.isArray(body) ? body : body ? [body] : []).map(z => Object.assign(
+      {id: 'neu-' + Math.random().toString(36).slice(2), erstellt_am: new Date().toISOString()}, z));
+    (db[pfad] = db[pfad] || []).push(...neu);
+    return {status: 201, body: JSON.stringify(neu)};
+  }
   if (method !== 'GET' && method !== 'HEAD') {
-    // Schreiben: bestätigen, nichts speichern
-    return {status: method === 'POST' ? 201 : 200, body: '[]'};
+    // Ändern/Löschen: bestätigen, nichts speichern
+    return {status: 200, body: '[]'};
   }
   let zeilen = filtern(db[pfad] || [], params);
   const gesamt = zeilen.length;
@@ -107,7 +115,8 @@ async function anhaengen(context, db, userId) {
     if (pfad.startsWith('/auth/v1/token')) return route.fulfill({status: 200, headers: cors, body: JSON.stringify(s)});
     if (pfad.startsWith('/auth/v1/')) return route.fulfill({status: 200, headers: cors, body: '{}'});
     if (pfad.startsWith('/rest/v1/')) {
-      const r = rest(db, method, url, req.headers());
+      let body = null; try { body = req.postDataJSON(); } catch (e) { /* kein JSON */ }
+      const r = rest(db, method, url, req.headers(), body);
       return route.fulfill({status: r.status, headers: Object.assign({}, cors, r.headers || {}), body: r.body});
     }
     if (pfad.startsWith('/storage/v1/')) return route.fulfill({status: 200, headers: cors, body: '[]'});

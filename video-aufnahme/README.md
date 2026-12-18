@@ -16,6 +16,7 @@ Videos:
 | `ausbildungsbericht` | Ausbildungsbericht mit Verlauf pro Monat |
 | `lehrling-fortschritt` | Sicht des Lehrlings: Mein Weg → Kompetenz-Landkarte |
 | `quiz-ablauf` | Quiz vom Start bis zur Auswertung (Schnell-Check, 2. Lehrjahr) |
+| `praxis-check` | Praxis-Check Damenschnitt abhaken → Kompetenz wird bestätigt |
 
 ## Aufnehmen
 
