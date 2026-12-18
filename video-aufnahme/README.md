@@ -15,6 +15,7 @@ Videos:
 | `praxis-nachweis` | Praxis-Tagebuch, Auszug & Nachweis (Stunden pro Bereich) |
 | `ausbildungsbericht` | Ausbildungsbericht mit Verlauf pro Monat |
 | `lehrling-fortschritt` | Sicht des Lehrlings: Mein Weg → Kompetenz-Landkarte |
+| `quiz-ablauf` | Quiz vom Start bis zur Auswertung (Schnell-Check, 2. Lehrjahr) |
 
 ## Aufnehmen
 

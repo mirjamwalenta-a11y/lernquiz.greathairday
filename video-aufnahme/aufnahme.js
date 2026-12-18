@@ -52,6 +52,7 @@ class Film {
   // Mehrere Bilder echt aufnehmen (für Übergänge/Animationen der Seite)
   async laufen(sek) { const a = Math.round(sek * FPS); for (let i = 0; i < a; i++) await this.bild(); }
   async untertitel(text, unten) {
+    if (text === null) return;
     await this.page.evaluate(([t, css, u]) => {
       if (!document.getElementById('vid-css')) { const s = document.createElement('style'); s.id = 'vid-css'; s.textContent = css; document.head.appendChild(s); }
       let e = document.getElementById('vid-ut');
@@ -120,6 +121,8 @@ async function neueSeite(browser, userId) {
   // Nichts nach außen: nur die lokale Seite und die Attrappe
   await ctx.route(u => u.hostname !== 'localhost' && !/supabase\.co$/.test(u.hostname), r => r.abort());
   await anhaengen(ctx, db, userId);
+  // Fester Zufall: jede Aufnahme zeigt dieselben Fragen in derselben Reihenfolge
+  await ctx.addInitScript(() => { let a = 20261218; Math.random = () => { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; });
   const page = await ctx.newPage();
   page.on('pageerror', e => console.log('  Seitenfehler:', e.message));
   return {ctx, page};
@@ -266,6 +269,151 @@ const VIDEOS = {
     await f.halten(3);
   },
 
+  // 6 · Quiz vom Start bis zur Auswertung (Sicht des Lehrlings)
+  'quiz-ablauf': async (f) => {
+    const p = f.page;
+    await p.goto(BASIS + 'lernquiz.html');
+    await p.waitForSelector('#btn-quiz-los:visible', {timeout: 15000});
+    await p.waitForTimeout(2500);
+    // Abzeichen-Meldungen von früher (Demo hat keine gemerkten Abzeichen) wegklicken
+    await p.evaluate(() => { if (window.SP_Q) SP_Q.length = 0; document.getElementById('sp-overlay').classList.remove('an'); });
+    await p.waitForTimeout(500);
+    await f.untertitel('Lena startet ein Quiz', 84);
+    await f.halten(2.5);
+    await f.untertitel('Lehrjahr und Modus wählen');
+    await f.tippen('#lj2', 500);
+    await f.laufen(0.3);
+    await f.tippen('#mod-schnell', 500);
+    await f.halten(1.2);
+    await f.untertitel('Schnell-Check: 10 Fragen aus dem 2. Lehrjahr');
+    await f.tippen('#btn-quiz-los', 900);
+    await p.evaluate(() => window.scrollTo(0, 0));
+
+    // Aktuelle Frage beantworten. art: 'richtig' | 'falsch'; mitBild: echt aufnehmen
+    const frage = () => p.evaluate(() => { const q = QFRAGEN[QIDX]; return {t: q.t, r: q.r, n: q.o ? q.o.length : 0, ml: q.ml || '', zusatz: !!q.haupt}; });
+    async function mc(q, richtig, mitBild) {
+      const wahl = richtig ? q.r : (q.r + 1) % q.n;
+      const knopf = p.locator('#q-antwort .opt[data-orig="' + wahl + '"]');
+      if (mitBild) { await f.tippen(knopf, 500); await f.halten(1); await f.tippen('#btn-sicher', 700); }
+      else { await knopf.click(); await p.click('#btn-sicher'); }
+    }
+    async function offen(q, mitBild) {
+      // Antwort aus der Musterlösung (gekürzt), damit die Auswertung Punkte findet
+      const text = q.ml.replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 170);
+      if (mitBild) {
+        await f.tippen('#ta-antwort', 300);
+        for (let i = 6; i <= text.length + 5; i += 6) {
+          await p.fill('#ta-antwort', text.slice(0, i));
+          await f.bild();
+        }
+        await f.halten(1);
+        await f.tippen('#btn-senden', 700);
+      } else { await p.fill('#ta-antwort', text); await p.click('#btn-senden'); }
+    }
+    async function weiter(mitBild) {
+      const b = p.locator('#q-btns button.btn-g').last();
+      if (mitBild) await f.tippen(b, 700); else { await b.click(); await p.waitForTimeout(250); }
+      await p.evaluate(() => window.scrollTo(0, 0));
+    }
+    async function feedbackZeigen(sek) {
+      await f.laufen(0.3);
+      await f.halten(1.2);
+      await f.scrollen(await p.evaluate(() => { const e = document.getElementById('q-feedback'); return e.getBoundingClientRect().bottom + scrollY - innerHeight + 140; }), 1.2);
+      await f.halten(sek || 2.5);
+    }
+
+    // Je eine Frage ausführlich: Multiple Choice richtig, offene Frage, „sicher, aber falsch“.
+    // Danach der Rest im Zeitraffer.
+    const gezeigt = {mc: false, of: false, falsch: false, zusatz: false};
+    let zeitraffer = false, q;
+    for (let schritt = 0; schritt < 40; schritt++) {
+      if (schritt > 0) {
+        const btxt = await p.locator('#q-btns button.btn-g').last().textContent().catch(() => '');
+        if (/Auswertung|wiederholen/.test(btxt)) break;
+        await weiter(!zeitraffer);
+      }
+      q = await frage();
+      if (zeitraffer) {
+        if (q.t === 'mc') await mc(q, true, false); else await offen(q, false);
+        await p.waitForTimeout(200);
+        await f.laufen(0.4);
+        continue;
+      }
+      await f.halten(1);
+      if (q.zusatz && !gezeigt.zusatz) {
+        gezeigt.zusatz = true;
+        await f.untertitel('Zusatzfrage: Hat sie es verstanden – oder nur auswendig gelernt?');
+        await f.halten(2);
+      }
+      if (q.t === 'of' && !gezeigt.of) {
+        gezeigt.of = true;
+        await f.untertitel('Offene Fragen: in eigenen Worten antworten');
+        await offen(q, true);
+        await f.untertitel('Punkte und Musterlösung zum Vergleich');
+        await feedbackZeigen(3);
+      } else if (q.t === 'mc' && !gezeigt.mc) {
+        gezeigt.mc = true;
+        await f.untertitel('Antwort wählen – und sagen, wie sicher man ist');
+        await mc(q, true, true);
+        await f.untertitel('Sofort Rückmeldung mit Erklärung');
+        await feedbackZeigen(2.5);
+      } else if (q.t === 'mc' && !gezeigt.falsch) {
+        gezeigt.falsch = true;
+        await f.untertitel('Auch Fehler zählen: „sicher, aber falsch“ wird erkannt');
+        await mc(q, false, true);
+        await feedbackZeigen(3);
+      } else {
+        await f.untertitel('Frage für Frage …');
+        if (q.t === 'mc') await mc(q, true, false); else await offen(q, false);
+        await f.laufen(0.3); await f.halten(0.8);
+      }
+      if (gezeigt.mc && gezeigt.of && gezeigt.falsch) {
+        await f.untertitel('… und so weiter bis Frage 10');
+        zeitraffer = true;
+      }
+    }
+    // Wiederholungsrunde für die falschen Fragen
+    const btxt = await p.locator('#q-btns button.btn-g').last().textContent();
+    if (/wiederholen/.test(btxt)) {
+      await f.untertitel('Falsche Fragen kommen gleich nochmal');
+      await f.halten(1.5);
+      await weiter(true);
+      await f.laufen(0.5);
+      for (let i = 0; i < 10; i++) {
+        q = await frage();
+        await f.untertitel(i === 0 ? 'Diesmal richtig – so festigt sich das Wissen' : null);
+        if (q.t === 'mc') await mc(q, true, i === 0); else await offen(q, i === 0);
+        if (i === 0) await feedbackZeigen(2);
+        const t2 = await p.locator('#q-btns button.btn-g').last().textContent();
+        if (/Auswertung/.test(t2)) break;
+        await weiter(false);
+      }
+    }
+    await f.untertitel('Zur Auswertung');
+    await weiter(true);
+    await p.waitForTimeout(1500);
+    await p.evaluate(() => window.scrollTo(0, 0));
+    if (await p.locator('#sp-overlay.an').count()) {
+      await f.untertitel('Neues Abzeichen freigeschaltet');
+      await f.laufen(0.4); await f.halten(2.5);
+      await f.tippen('#sp-overlay .sp-weiter', 900);
+      await p.evaluate(() => { if (window.SP_Q) SP_Q.length = 0; document.getElementById('sp-overlay').classList.remove('an'); });
+      await p.waitForTimeout(500);
+    }
+    await f.untertitel('Ergebnis: Note, richtige Antworten und Punkte');
+    await f.laufen(0.3); await f.halten(3.5);
+    await f.untertitel('Stand je Thema – wird automatisch gespeichert');
+    await f.zuText('Fortschritt pro Thema', 2.2);
+    await f.halten(3.5);
+    await f.untertitel('Jede einzelne Frage – richtig, geraten oder falsch');
+    await f.zuText('Einzelfragen', 2.2);
+    await f.halten(2);
+    await f.scrollen(await p.evaluate(() => scrollY + 420), 3);
+    await f.halten(2.5);
+    await f.untertitel('Die Meisterin sieht das Ergebnis sofort im Verlauf');
+    await f.halten(3);
+  },
+
   // 5 · Sicht des Lehrlings: Mein Weg / Fortschritt im Lern-Tool
   'lehrling-fortschritt': async (f) => {
     await f.page.goto(BASIS + 'lerntool.html#meinweg');
@@ -298,7 +446,8 @@ const VIDEOS = {
   for (const [name, ablauf] of Object.entries(VIDEOS)) {
     if (NUR.length && !NUR.includes(name)) continue;
     console.log('Aufnahme:', name);
-    const {ctx, page} = await neueSeite(browser, name === 'lehrling-fortschritt' ? LENA_USER : 'demo-meisterin');
+    const alsLena = name === 'lehrling-fortschritt' || name === 'quiz-ablauf';
+    const {ctx, page} = await neueSeite(browser, alsLena ? LENA_USER : 'demo-meisterin');
     const f = new Film(page, name);
     try { await ablauf(f); await f.untertitel(''); await f.laufen(0.4); f.fertig(); }
     catch (e) { console.log('  Fehler in', name + ':', e.message); }
