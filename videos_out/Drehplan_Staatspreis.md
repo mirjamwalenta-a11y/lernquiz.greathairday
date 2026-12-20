@@ -33,20 +33,24 @@ Tipp: Gesprochen klingt „Kundinnen und Kunden“ oft natürlicher.
 
 Eine ruhige Sprachaufnahme nah am Handy reicht.
 
-### 3. Statement eines Lehrlings (im Bild, 10–15 s)
-Wird im Video **und** in der Projektdokumentation verlangt. Mögliche Fragen (eine auswählen):
-- Was hilft dir die App im Salonalltag?
-- Wann hast du die App zuletzt benutzt – und wofür?
-- Was ist anders, seit es Wörni und die Kompetenz-Landkarte gibt?
+### 3. Stimme aus der Praxis (im Bild, ca. 10 s)
+In der Projektdokumentation ist ein Statement von „mindestens einem Lehrling“ verlangt. Laut Veranstaltern gibst du **1 Lehrling** an. Ideal wäre ein kurzes Statement von genau diesem Lehrling, auch wenn er gerade pausiert bzw. aufgehört hat. Falls er nicht möchte, **bei den Veranstaltern nachfragen**, ob stattdessen jemand anderer das Statement geben darf, z. B.:
+- ein anderer ehemaliger Lehrling
+- ein Schnupperlehrling oder eine Praktikantin, die die App ausprobiert hat
+- eine Mitarbeiterin, die die App getestet hat
 
-Wichtig: in eigenen Worten antworten lassen, nicht ablesen. Einverständnis (bei Minderjährigen auch der Eltern) schriftlich einholen.
+Mögliche Fragen (eine auswählen):
+- Was hat dir die App beim Ausprobieren gebracht?
+- Was hättest du dir in deiner Lehrzeit so gewünscht?
+- Was ist dir an Wörni oder an der Kompetenz-Landkarte aufgefallen?
+
+Wichtig: in eigenen Worten antworten lassen, nicht ablesen. Einverständnis schriftlich einholen (bei Minderjährigen auch der Eltern).
 
 ### 4. Echte Salon-Szenen (je 3–5 s, ohne Ton nötig)
-Ersetzen die KI-generierten Szenen und wirken auf die Jury deutlich glaubwürdiger:
-- Lehrling arbeitet am Tablet/Handy mit der App (Bildschirm sichtbar)
-- Lehrling an der Übungspuppe, du schaust zu
-- du bestätigst einen Praxis-Check am Handy
-- Team im Salon, Kundin im Stuhl (Einverständnis!)
+Die nachgestellten KI-Szenen bleiben im Video, gekennzeichnet mit „Szene nachgestellt (KI)“. Ein paar echte Szenen machen es trotzdem persönlicher:
+- du arbeitest mit der App am Handy (Bildschirm sichtbar), z. B. Praxis-Check bestätigen
+- du an der Übungspuppe, zeigst eine Schnitttechnik
+- dein Salon im Alltag, Team und Kundin im Stuhl (Einverständnis!)
 
 ---
 
@@ -78,6 +82,6 @@ Dazwischen kurze Szenen: du erklärst, zeigst vor, schaust zu, lobst.
 
 ## Nach dem Dreh
 
-Schick mir alle Aufnahmen (gern direkt vom Handy). Ich setze sie in Hauptvideo und Teaser an die Platzhalter, tausche die KI-Szenen gegen die echten aus und schneide das persönliche Video.
+Schick mir alle Aufnahmen (gern direkt vom Handy). Ich setze sie in Hauptvideo und Teaser an die Platzhalter, ergänze echte Salon-Szenen und schneide das persönliche Video.
 
 Danach fehlen noch die zwei PDFs (Begleit-PDF max. 5 Seiten, Projektdokumentation max. 10 Seiten). Die kann ich vorbereiten.
