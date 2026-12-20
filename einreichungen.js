@@ -51,7 +51,10 @@
 // löschen. Aus einem PDF liest pdf.js (lib/pdfjs-4.10.38, nur im Browser) den
 // Text und verteilt ihn nach Vorschau auf die leeren Felder von „Was fehlt“.
 //
-// Braucht aus lernquiz.html: sb, ISTMEISTERIN, escHtml, zeige, ladeDashboard, MB_BEREICH.
+// „Zahlen aus der App holen“ (Wirkung in Zahlen): Lernzeit und Kompetenz-Stand
+// aus der eigenen App, als Vorschlag mit Vorschau.
+//
+// Braucht aus lernquiz.html: sb, ISTMEISTERIN, escHtml, zeige, ladeDashboard, MB_BEREICH, MB_TEAM.
 (function () {
   var BUCKET = 'einreichung-belege';
   var MAX_PX = 1800;
@@ -2188,7 +2191,7 @@
           {key: 'uebertragbarkeit', art: 'text', name: 'Übertragbarkeit', frage: 'Was können andere Betriebe übernehmen, auch in anderen Berufen?', zeilen: 4, kopf: ['Übertragbarkeit']},
           {key: 'neu', art: 'text', name: 'Was ist neu?', frage: 'Wie war Lernen vorher, wie ist es jetzt?', zeilen: 3, kopf: ['Was ist neu?', 'Was ist neu']}
         ]},
-        {name: 'Wirkung in Zahlen', hinweis: 'Hier will die Jury sehen, woran man die Wirkung erkennt. Je ein, zwei Sätze, mit echter Zahl oder echtem Beispiel, ohne Namen.', punkte: [
+        {name: 'Wirkung in Zahlen', appZahlen: true, hinweis: 'Hier will die Jury sehen, woran man die Wirkung erkennt. Je ein, zwei Sätze, mit echter Zahl oder echtem Beispiel, ohne Namen.', punkte: [
           {key: 'k_lernzeit', art: 'text', name: 'Lernzeit', frage: 'Durchschnittliche Lernzeit pro Woche über einige Wochen (steht im Ausbildungsbericht).', zeilen: 2, max: 600, zahl: true, kopf: ['Lernzeit'], zeile: true},
           {key: 'k_kompetenzen', art: 'text', name: 'Kompetenzen', frage: 'Bestätigte Kompetenzen zu Beginn und heute.', zeilen: 2, max: 600, zahl: true, kopf: ['Kompetenzen'], zeile: true},
           {key: 'k_beispiel', art: 'text', name: 'Beispiel', frage: 'Ein Lehrling, bei dem eine Lücke früh sichtbar wurde, und was du daraufhin getan hast.', zeilen: 3, max: 1000, kopf: ['Beispiel'], zeile: true},
@@ -2402,6 +2405,7 @@
     d.gruppen.forEach(function (g) {
       h += '<div class="lab" style="margin:18px 0 8px">' + esc(g.name) + '</div>';
       if (g.hinweis) h += '<div class="tb-mnotiz" style="margin:0 0 10px">' + esc(g.hinweis) + '</div>';
+      if (g.appZahlen) h += '<div class="tb-knoepfe" style="margin:-2px 0 10px"><button class="tb-los" id="er-w-app-auf">Zahlen aus der App holen</button></div><div id="er-w-app"></div>';
       g.punkte.forEach(function (pt) { h += punktKarte(pt); });
     });
     h += '<div id="er-fehler" class="pte-fehler" aria-live="polite"></div>' +
@@ -2427,6 +2431,7 @@
     };
     $('er-w-kopieren').onclick = function () { felderLesen(); textKopieren(gesamtText(), $('er-w-kopiert')); };
     $('er-w-einf-auf').onclick = function () { einfuegenZeigen(''); };
+    if ($('er-w-app-auf')) $('er-w-app-auf').onclick = function () { appZahlenHolen(this); };
     $('er-tab').querySelectorAll('[data-er-w-hoch]').forEach(function (b) {
       b.onclick = function () { dateienZeigen(b.dataset.erWHoch); };
     });
@@ -2959,6 +2964,103 @@
     } catch (err) {
       knopf.disabled = false; knopf.textContent = vorher;
       if (info) info.textContent = (err && err.message) || String(err);
+    }
+  }
+
+  // ── „Zahlen aus der App holen“ (Wirkung in Zahlen) ────────────────
+  // Liest in der angemeldeten App der Meisterin – mit ihren Rechten, RLS wie
+  // überall – die Lernzeit (Tabelle lernzeit) und den Kompetenz-Stand (gleiche
+  // Rechnung wie Meisterin-Übersicht und Landkarte, MB_TEAM aus lernquiz.html)
+  // und schlägt daraus Sätze vor. Nur echte, aktive Lehrlinge (keine
+  // Testzugänge, keine Stylistinnen), keine Namen im Text. Nichts verlässt die
+  // App; in die Felder kommt erst etwas nach Vorschau und Knopfdruck.
+  function montagVon(iso) { var d = new Date(String(iso).slice(0, 10) + 'T12:00:00'); d.setDate(d.getDate() - ((d.getDay() + 6) % 7)); return d; }
+  function isoVon(d) { return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); }
+  function dauerText(min) {
+    min = Math.round(min / 5) * 5;
+    var h = Math.floor(min / 60), m = min % 60;
+    if (!h) return m + ' Minuten';
+    return (m ? h + (h === 1 ? ' Stunde ' : ' Stunden ') + m + ' Minuten' : 'rund ' + h + (h === 1 ? ' Stunde' : ' Stunden'));
+  }
+  async function appZahlenHolen(knopf) {
+    var box = $('er-w-app'), vorher = knopf.textContent;
+    knopf.disabled = true; knopf.textContent = 'Zahlen werden geholt…';
+    try {
+      if (!window.MB_TEAM && typeof ladeDashboard === 'function') { try { await ladeDashboard(); } catch (err) { /* unten Hinweis */ } }
+      var team = window.MB_TEAM;
+      if (!team || !team.lehrlinge || !team.lehrlinge.length) throw new Error('Keine aktiven Lehrlinge gefunden. Öffne einmal die Meisterin-Übersicht und versuch es dann noch einmal.');
+      var leh = team.lehrlinge, ids = leh.map(function (l) { return l.id; });
+      // Lernzeit: abgeschlossene Wochen seit der ersten Messung (höchstens 26 Wochen)
+      var seit = new Date(); seit.setDate(seit.getDate() - 7 * 26);
+      var r = await sb.from('lernzeit').select('lehrling_id,datum,sekunden').in('lehrling_id', ids).gte('datum', isoVon(seit)).limit(10000);
+      var lz = null;
+      if (!r.error && r.data && r.data.length) {
+        var erste = r.data.reduce(function (a, x) { return String(x.datum) < a ? String(x.datum) : a; }, '9999');
+        var von = montagVon(erste), bis = montagVon(heuteISO()), teilweise = false;
+        if (bis <= von) { bis = new Date(von); bis.setDate(bis.getDate() + 7); teilweise = true; }
+        var wochen = Math.round((bis - von) / 604800000), mit = {}, sek = 0;
+        r.data.forEach(function (x) { var d = montagVon(x.datum); if (d >= von && d < bis) { sek += +x.sekunden || 0; mit[x.lehrling_id] = 1; } });
+        var n = Object.keys(mit).length;
+        if (n) lz = {min: sek / 60 / wochen / n, wochen: wochen, n: n, ab: erste, teilweise: teilweise};
+      }
+      // Kompetenzen: bestätigt je Lehrling
+      var komp = leh.map(function (l) { return team.kompetenzVon[l.id] || []; }).filter(function (k) { return k.length; });
+      var kz = null, bestaetigtIds = {};
+      if (komp.length) {
+        var best = komp.map(function (k) { return k.filter(function (s) { return s.stand === 'bestaetigt'; }); });
+        var weg = komp.map(function (k) { return k.filter(function (s) { return ['salon', 'anwenden', 'wissen'].indexOf(s.stand) >= 0; }).length; });
+        best.forEach(function (b) { b.forEach(function (s) { bestaetigtIds[s.id] = 1; }); });
+        var schnitt = function (a) { return Math.round(a.reduce(function (s, x) { return s + x; }, 0) / a.length * 10) / 10; };
+        kz = {n: komp[0].length, best: schnitt(best.map(function (b) { return b.length; })), weg: schnitt(weg), leute: komp.length};
+      }
+      var namen = (window.GHD_KOMPETENZEN || []).filter(function (k) { return bestaetigtIds[k.id]; }).map(function (k) { return k.name; });
+      var zahl = function (x) { return String(x).replace('.', ','); };
+      var txt = {};
+      if (lz) txt.k_lernzeit = 'Seit ' + datumDE(lz.ab) + ' erfasst die App die aktive Lernzeit. Im Durchschnitt ' +
+        (lz.n === 1 ? 'lernt unser Lehrling ' : 'lernen unsere ' + lz.n + ' Lehrlinge je ') + dauerText(lz.min) + ' pro Woche mit der App' +
+        (lz.teilweise ? ' (bisher erst in dieser Woche gemessen)' : ' (über ' + lz.wochen + (lz.wochen === 1 ? ' Woche' : ' Wochen') + ')') +
+        '. Gezählt wird nur die Zeit, in der wirklich geübt wird.';
+      if (kz) txt.k_kompetenzen = 'Heute sind ' + (kz.leute === 1 ? '' : 'je Lehrling im Schnitt ') + zahl(kz.best) + ' von ' + kz.n + ' Kompetenzen der Kompetenz-Landkarte bestätigt' +
+        (kz.weg === 1 ? ', eine weitere ist auf dem Weg' : kz.weg ? ', weitere ' + zahl(kz.weg) + ' sind auf dem Weg' : '') + '.';
+      var h = '<div class="paz-karte" style="margin-top:8px"><div class="lab">Aus deiner App</div>';
+      if (!lz && !kz) h += '<p class="tb-d">Noch keine Lernzeit und keine Kompetenzen gefunden.</p>';
+      [['k_lernzeit', 'Lernzeit'], ['k_kompetenzen', 'Kompetenzen']].forEach(function (x) {
+        if (!txt[x[0]]) { h += '<p class="tb-d"><b style="color:#211D17">' + x[1] + ':</b> keine Daten gefunden.</p>'; return; }
+        h += '<label class="tb-d" style="display:flex;gap:8px;align-items:flex-start;margin-bottom:8px"><input type="checkbox" data-er-app="' + x[0] + '" checked style="width:auto;margin:3px 0 0">' +
+          '<span><b style="color:#211D17">' + x[1] + ':</b> ' + esc(txt[x[0]]) + '</span></label>';
+      });
+      if (kz) h += '<div class="tb-mnotiz" style="margin:0 0 10px">Wie viele Kompetenzen waren es zu Beginn? Die Zahl speichert die App nicht. Ergänze sie danach im Feld „Kompetenzen“, z. B. „Zu Beginn waren es …“.</div>';
+      if (namen.length) {
+        h += '<div class="pte-l" style="margin-top:0">Sitzt jetzt sicherer: welche bestätigten Kompetenzen?</div>' +
+          namen.map(function (nm, i) { return '<label class="tb-d" style="display:flex;gap:8px;align-items:center;margin-bottom:4px"><input type="checkbox" data-er-app-sitzt="' + i + '"' + (i < 2 ? ' checked' : '') + ' style="width:auto;margin:0">' + esc(nm) + '</label>'; }).join('');
+      }
+      h += '<div id="er-w-app-fehler" class="pte-fehler" aria-live="polite"></div>' +
+        (lz || kz || namen.length ? '<button class="btn btn-g" id="er-w-app-ok" style="margin-top:8px">In die Felder übernehmen</button>' : '') +
+        '<button class="mb-abm" id="er-w-app-zu" style="width:100%">Schließen</button></div>';
+      box.innerHTML = h;
+      knopf.disabled = false; knopf.textContent = vorher;
+      $('er-w-app-zu').onclick = function () { box.innerHTML = ''; };
+      if (!$('er-w-app-ok')) return;
+      $('er-w-app-ok').onclick = function () {
+        felderLesen();
+        var neu = {};
+        box.querySelectorAll('[data-er-app]').forEach(function (c) { if (c.checked) neu[c.dataset.erApp] = txt[c.dataset.erApp]; });
+        var wahl = []; box.querySelectorAll('[data-er-app-sitzt]').forEach(function (c) { if (c.checked) wahl.push(namen[+c.dataset.erAppSitzt]); });
+        if (wahl.length) neu.k_sicherer = 'Sitzt jetzt sicher und ist bestätigt: ' + (wahl.length === 1 ? wahl[0] : wahl.slice(0, -1).join(', ') + ' und ' + wahl[wahl.length - 1]) + '.';
+        var keys = Object.keys(neu);
+        if (!keys.length) { $('er-w-app-fehler').textContent = 'Bitte mindestens einen Punkt auswählen.'; return; }
+        var f = ER.akt.punkte.felder;
+        var ueber = keys.filter(function (k) { var t = String(f[k] || '').trim(); return t && !PLATZ.test(t); });
+        if (ueber.length && !confirm('In ' + ueber.map(function (k) { return PUNKT_DEF(k, ER.akt).name; }).join(', ') + ' steht schon Text. Ersetzen?')) return;
+        keys.forEach(function (k) { f[k] = neu[k]; var el = $('er-w-' + k); if (el) el.value = neu[k]; });
+        ER.geaendert = true; box.innerHTML = '';
+        punkteAktualisieren();
+        var fe = $('er-fehler'); if (fe) { fe.style.color = '#5B8A4A'; fe.textContent = keys.length + (keys.length === 1 ? ' Feld wurde' : ' Felder wurden') + ' gefüllt. Bitte durchlesen und speichern.'; }
+        var karte = $('er-w-karte-' + keys[0]); if (karte) karte.scrollIntoView({behavior: 'smooth', block: 'center'});
+      };
+    } catch (err) {
+      knopf.disabled = false; knopf.textContent = vorher;
+      box.innerHTML = '<p class="pte-fehler">' + esc((err && err.message) || String(err)) + '</p>';
     }
   }
 
