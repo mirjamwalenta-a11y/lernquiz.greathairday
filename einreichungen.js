@@ -2396,9 +2396,9 @@
     var d = PUNKTE[e.wettbewerb];
     var h = '<p class="mb-sub">Alle Punkte deiner ' + (e.wettbewerb === 'staatspreis_fokus' ? 'Video-Einreichung mit Begleitdokument' : 'Dokumentation') +
       ' auf einer Seite. Oben steht, was noch fehlt oder einen [Platzhalter] hat. Was schon im Reiter „Einreichung“ steht, wird von dort gelesen.</p>' +
-      '<div class="paz-karte"><div class="lab">Stand</div><div id="er-w-uebersicht"></div></div>' +
       '<div class="tb-knoepfe" style="margin:-4px 0 14px"><button class="tb-edit" id="er-w-einf-auf">Text aus deinem Dokument einfügen</button></div>' +
-      '<div id="er-w-einf" hidden></div>' + dateienKarteHtml();
+      '<div id="er-w-einf" hidden></div>' +
+      '<div class="paz-karte"><div class="lab">Stand</div><div id="er-w-uebersicht"></div></div>' + dateienKarteHtml();
     d.gruppen.forEach(function (g) {
       h += '<div class="lab" style="margin:18px 0 8px">' + esc(g.name) + '</div>';
       if (g.hinweis) h += '<div class="tb-mnotiz" style="margin:0 0 10px">' + esc(g.hinweis) + '</div>';
@@ -2432,6 +2432,10 @@
     });
     dateienZeigen();
     punkteAktualisieren();
+    // Noch nichts übernommen: das Einfügen gleich offen zeigen, damit klar ist,
+    // dass die Felder aus dem eigenen PDF gefüllt werden
+    var leer = punkteListe(e.wettbewerb).every(function (pt) { return pt.art !== 'text' || !String(e.punkte.felder[pt.key] || '').trim(); });
+    if (leer) einfuegenZeigen('', true);
   }
   function punktKarte(pt) {
     var e = ER.akt, k = pt.key, h = '<div class="paz-karte" id="er-w-karte-' + k + '">' +
@@ -2511,9 +2515,13 @@
 
   // Text aus dem eigenen Dokument einfügen: nach Überschriften aufteilen,
   // nur leere Felder füllen, vorher zeigen, was wohin kommt.
-  function einfuegenZeigen(text) {
+  function einfuegenZeigen(text, vonSelbst) {
     var box = $('er-w-einf'); box.hidden = false; $('er-w-einf-auf').hidden = true;
+    var pdf = (ER.dateien || []).filter(function (d) { return d.mime === 'application/pdf'; }).slice(-1)[0];
     box.innerHTML = '<div class="paz-karte"><div class="lab">Text aus deinem Dokument</div>' +
+      (vonSelbst ? '<div class="tb-mnotiz" style="margin:0 0 10px"><b>Noch ist alles leer.</b> Die App füllt die Felder aus deinem eigenen PDF: ' +
+        (pdf ? 'tippe auf „Hochgeladenes PDF übernehmen“.' : 'wähle hier dein PDF aus, dann „Felder füllen“ und „Speichern“.') + '</div>' : '') +
+      (pdf ? '<div class="tb-knoepfe" style="margin:0 0 10px"><button class="tb-los" id="er-w-pdf-da">Hochgeladenes PDF übernehmen</button></div>' : '') +
       '<p class="tb-d" style="margin-bottom:8px">Wähle dein PDF aus – oder kopiere den Text aus deinem Dokument und füge ihn hier ein. Die App teilt den Text nach den Überschriften auf und zeigt dir vorher, was wohin kommt. Felder, in denen schon etwas steht, bleiben unverändert.</p>' +
       '<label class="pte-l" for="er-w-pdf" style="margin-top:0">PDF auswählen</label><input type="file" id="er-w-pdf" accept=".pdf,application/pdf" style="margin-bottom:6px">' +
       '<div class="tb-d" id="er-w-pdf-info" aria-live="polite" style="margin-bottom:6px"></div>' +
@@ -2526,8 +2534,9 @@
       try { $('er-w-roh').value = await pdfText(x); info.textContent = '✓ Text gelesen.'; $('er-w-teilen').click(); }
       catch (err) { info.textContent = 'Das PDF konnte nicht gelesen werden (' + ((err && err.message) || err) + '). Bitte den Text kopieren und einfügen.'; }
     };
+    if ($('er-w-pdf-da')) $('er-w-pdf-da').onclick = function () { pdfUebernehmen(pdf, this); };
     if (text) { $('er-w-roh').value = text; setTimeout(function () { $('er-w-teilen').click(); box.scrollIntoView({behavior: 'smooth', block: 'start'}); }, 0); }
-    else $('er-w-roh').focus();
+    else if (!vonSelbst) $('er-w-roh').focus();
     $('er-w-einf-zu').onclick = function () { box.hidden = true; box.innerHTML = ''; $('er-w-einf-auf').hidden = false; };
     $('er-w-teilen').onclick = function () {
       felderLesen();
