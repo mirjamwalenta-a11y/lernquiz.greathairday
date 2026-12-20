@@ -45,6 +45,12 @@
 // Text aus dem eigenen Dokument einfügen, und eine Jury-Bewertung nach den
 // Kriterien der Selbsteinschätzung. Keine KI.
 //
+// Dateien (supabase/20261221_einreichungen_dateien.sql, Tabelle
+// einreichung_dateien, privater Bucket einreichung-dateien): Dokumentation bzw.
+// Begleitdokument als PDF und die Videos hochladen, ansehen, bearbeiten und
+// löschen. Aus einem PDF liest pdf.js (lib/pdfjs-4.10.38, nur im Browser) den
+// Text und verteilt ihn nach Vorschau auf die leeren Felder von „Was fehlt“.
+//
 // Braucht aus lernquiz.html: sb, ISTMEISTERIN, escHtml, zeige, ladeDashboard, MB_BEREICH.
 (function () {
   var BUCKET = 'einreichung-belege';
@@ -151,7 +157,7 @@
   var STUFEN = [['klar', 'klar', '#5B8A4A'], ['teilweise', 'teilweise klar', '#C4A830'], ['allgemein', 'zu allgemein', '#C44030']];
   var STUFE = {}; STUFEN.forEach(function (s) { STUFE[s[0]] = s; });
 
-  var ER = {liste: [], akt: null, belege: [], bilder: {}, tab: 'text', geaendert: false, beleg: null};
+  var ER = {liste: [], akt: null, belege: [], bilder: {}, tab: 'text', geaendert: false, beleg: null, dateien: [], dateienAlle: [], dateienFehlt: false};
 
   function $(id) { return document.getElementById(id); }
   function esc(t) { return escHtml(t); }
@@ -201,6 +207,10 @@
       var b = await sb.from('einreichung_belege').select('einreichung_id');
       (b.data || []).forEach(function (x) { zahl[x.einreichung_id] = (zahl[x.einreichung_id] || 0) + 1; });
     } catch (e) { /* nur die Anzahl */ }
+    try {
+      var dl = await sb.from('einreichung_dateien').select('id,einreichung_id,zweck');
+      ER.dateienAlle = dl.error ? [] : (dl.data || []);
+    } catch (e) { ER.dateienAlle = []; }
     listeZeigen(zahl);
   }
 
@@ -270,6 +280,7 @@
     var box = $('er-inhalt'); box.innerHTML = '<div class="laden">Wird geladen…</div>';
     window.scrollTo(0, 0);
     await belegeLaden();
+    await dateienLaden();
     detailZeigen();
   }
 
@@ -338,6 +349,7 @@
     h += textFeld('loesung', 'Lösung', w.fragen.loesung, e.loesung);
     h += textFeld('wirkung', 'Wirkung', w.fragen.wirkung, e.wirkung);
     h += '<div class="paz-karte" id="er-belege-karte"><div class="lab">Belege</div>' + fragenListe(w.fragen.belege) + '<div id="er-belege"></div></div>';
+    h += dateienKarteHtml();
     h += textFeld('luecken', 'Offene Lücken', w.fragen.luecken, e.luecken);
     h += '<div id="er-fehler" class="pte-fehler" aria-live="polite"></div>' +
       '<button class="btn btn-g" id="er-speichern" style="margin-top:6px">Speichern</button>' +
@@ -355,6 +367,7 @@
     };
     $('er-loeschen').onclick = loeschen;
     belegeZeigen();
+    dateienZeigen();
   }
 
   function felderLesen() {
@@ -422,7 +435,8 @@
 
   async function loeschen() {
     var e = ER.akt;
-    if (!confirm('„' + e.titel + '“ mit allen ' + ER.belege.length + ' Belegen endgültig löschen?')) return;
+    if (!confirm('„' + e.titel + '“ mit allen ' + ER.belege.length + ' Belegen' + (ER.dateien && ER.dateien.length ? ' und ' + ER.dateien.length + (ER.dateien.length === 1 ? ' Datei' : ' Dateien') : '') + ' endgültig löschen?')) return;
+    if (!(await dateienAlleLoeschen())) return;
     var pfade = ER.belege.filter(function (b) { return b.bild_pfad; }).map(function (b) { return b.bild_pfad; });
     if (pfade.length) {
       var s = await sb.storage.from(BUCKET).remove(pfade);
@@ -2152,14 +2166,17 @@
   // Meisterin selbst ein (oder fügt den Text ihres Dokuments ein).
   //
   // art: 'text' = eigenes Feld · 'aus' = steht schon im Reiter „Einreichung“ ·
-  // 'haken' = erledigt ja/nein mit kurzer Notiz (Link, wo abgelegt).
+  // 'haken' = erledigt ja/nein mit kurzer Notiz (Link, wo abgelegt) ·
+  // 'datei' = fertig, wenn eine Datei dieses Zwecks hochgeladen ist (oder
+  // abgehakt „liegt woanders“, z. B. wenn das Video zu groß ist).
+  // vorspann: der erste längere Absatz vor der ersten Überschrift.
   // kopf: Überschriften im eigenen Dokument, für „Text einfügen“.
   // zeile: die Überschrift steht vorne in derselben Zeile wie der Inhalt.
   var PUNKTE = {
     staatspreis: {
       gruppen: [
         {name: 'Unternehmen', punkte: [
-          {key: 'einleitung', art: 'text', name: 'Einleitung', frage: 'Zwei bis vier Sätze ganz oben: Welches Problem, welche Lösung, was wird dadurch besser?', zeilen: 4, max: 1200},
+          {key: 'einleitung', art: 'text', vorspann: true, name: 'Einleitung', frage: 'Zwei bis vier Sätze ganz oben: Welches Problem, welche Lösung, was wird dadurch besser?', zeilen: 4, max: 1200},
           {key: 'unternehmen', art: 'text', name: 'Unser Unternehmen', frage: 'Betrieb und Geschichte, seit wann Lehrbetrieb, Team, wie viele Lehrlinge jetzt und bisher, Auszeichnungen.', zeilen: 6, kopf: ['Unser Unternehmen']}
         ]},
         {name: 'Good-Practice-Beispiel', punkte: [
@@ -2199,10 +2216,11 @@
           {key: 'kernaussage', art: 'text', name: 'Kernaussage', frage: 'Drei, vier Sätze zum Schluss: Was zeigt das Projekt?', zeilen: 4, max: 1200, kopf: ['Kernaussage']}
         ]},
         {name: 'Bilder, Videos, Öffentlichkeit', punkte: [
+          {key: 'pdf', art: 'datei', zweck: ['dokumentation'], name: 'Dokumentation als PDF', frage: 'Die fertige Dokumentation als PDF, so wie du sie einreichst.'},
           {key: 'bilder', art: 'haken', name: 'App-Bilder', frage: 'Echte Bildschirmaufnahmen mit Demo-Daten, keine echten Namen sichtbar. Optional ein Bild aus der LAP-Praxis.', kopf: ['Weitere Bilder'], zeile: true},
           {key: 'ki_hinweis', art: 'haken', name: 'KI-Szenen gekennzeichnet', frage: 'Mit KI nachgestellte Szenen tragen in Video und Dokumentation den Hinweis „Szene nachgestellt (KI)“.', kopf: ['Hinweis zu den Bildern'], zeile: true},
-          {key: 'video_haupt', art: 'haken', name: 'Hauptvideo', frage: 'Querformat 16:9, ca. 2:50 Minuten: Ausgangssituation, Umsetzung, Wirkung.', kopf: ['Hauptvideo'], zeile: true},
-          {key: 'video_teaser', art: 'haken', name: 'Teaser', frage: 'Querformat 16:9, ca. 1:05 Minuten, für Social Media und Preisverleihung.', kopf: ['Teaser'], zeile: true},
+          {key: 'video_haupt', art: 'datei', zweck: ['hauptvideo'], name: 'Hauptvideo', frage: 'Querformat 16:9, ca. 2:50 Minuten: Ausgangssituation, Umsetzung, Wirkung.', kopf: ['Hauptvideo'], zeile: true},
+          {key: 'video_teaser', art: 'datei', zweck: ['teaser'], name: 'Teaser', frage: 'Querformat 16:9, ca. 1:05 Minuten, für Social Media und Preisverleihung.', kopf: ['Teaser'], zeile: true},
           {key: 'oe_social', art: 'haken', name: 'Social Media', frage: 'Video auf Instagram, Facebook bzw. LinkedIn mit #wirsinddabei #staatspreis #bestelehrbetriebe und Verlinkung @Q-Lehre Forum. Screenshot als Nachweis.', kopf: ['Social Media'], zeile: true},
           {key: 'oe_website', art: 'haken', name: 'Website', frage: 'Video auf der Salon-Website. Screenshot als Nachweis.', kopf: ['Website'], zeile: true},
           {key: 'oe_medien', art: 'haken', name: 'Medien', frage: 'Bezirkszeitung oder Branchenmedien: Artikel oder Anfrage.', optional: true, kopf: ['Medien'], zeile: true},
@@ -2228,7 +2246,7 @@
          extra: function (e) {
            var out = [], p = e.punkte;
            if (String(p.felder.zitat_lehrling || '').trim() && !p.haken.zitat_ok) out.push('Die Erlaubnis für das Lehrlings-Zitat ist noch nicht abgehakt.');
-           if (!p.haken.video_haupt) out.push('Das Hauptvideo ist noch nicht als fertig abgehakt.');
+           if (punktStatus(PUNKT_DEF('video_haupt', e), e).st !== 'fertig') out.push('Das Hauptvideo ist noch nicht hochgeladen.');
            if (!p.haken.bilder) out.push('Die App-Bilder sind noch nicht als fertig abgehakt.');
            return out;
          }}
@@ -2238,7 +2256,7 @@
       gruppen: [
         {name: 'Video', punkte: [
           {key: 'steckbrief', art: 'text', name: 'Steckbrief', frage: 'Titel des Videos, Ausbilderin, Betrieb, Lehrberuf, Erfahrung, Auszeichnungen, Video (Format, Länge).', zeilen: 7, kopf: ['Titel des Videos'], zeile: true, mitLabel: true},
-          {key: 'video', art: 'haken', name: 'Video fertig', frage: 'Hochformat 9:16, ca. 3 Minuten.'},
+          {key: 'video', art: 'datei', zweck: ['video', 'hauptvideo'], name: 'Video', frage: 'Hochformat 9:16, ca. 3 Minuten.'},
           {key: 'video_ablauf', art: 'text', name: 'Ablauf des Videos', frage: 'Was kommt wann? Mit Zeiten, eine Zeile pro Abschnitt.', zeilen: 6, kopf: ['Ablauf']},
           {key: 'foto', art: 'haken', name: 'Foto im Salon', frage: 'Ein Foto von dir im Salon, gern bei der Arbeit mit einem Lehrling (nur mit dessen Erlaubnis).'},
           {key: 'ki_hinweis', art: 'haken', name: 'KI-Szenen gekennzeichnet', frage: 'Mit KI nachgestellte Szenen tragen den Hinweis „Szene nachgestellt (KI)“.'}
@@ -2261,6 +2279,7 @@
           {key: 'foerdern', art: 'text', name: 'Individuell fördern', frage: 'Sprache, Lerntempo, Prüfungsangst, Fehlerkultur: Was tust du konkret?', zeilen: 5, kopf: ['Individuell fördern']}
         ]},
         {name: 'Abschluss', punkte: [
+          {key: 'pdf', art: 'datei', zweck: ['begleitdokument'], name: 'Begleitdokument als PDF', frage: 'Das fertige Begleitdokument als PDF, so wie du es einreichst.'},
           {key: 'schluss', art: 'text', name: 'Schlussgedanke', frage: 'Der eine Satz, der hängen bleiben soll.', zeilen: 2, max: 400, kopf: ['Schlussgedanke']},
           {key: 'bilder', art: 'haken', name: 'Bilder im Dokument', frage: 'Bildschirmaufnahmen mit Demo-Daten, keine echten Namen sichtbar.'},
           {key: 'kontakt', art: 'text', name: 'Kontakt', frage: 'Name, Salon, Adresse, Telefon, E-Mail.', zeilen: 4, max: 600, kopf: ['Kontakt']}
@@ -2285,7 +2304,7 @@
         {key: 'video', name: 'Video', fragen: ['Hält das Video die Vorgabe ein (Hochformat 9:16, ca. 3 Minuten)?', 'Zeigt es echte Szenen aus dem Salonalltag: erklären, vorzeigen, zuschauen, loben?'], quellen: ['video_ablauf'],
          extra: function (e) {
            var out = [];
-           if (!e.punkte.haken.video) out.push('Das Video ist noch nicht als fertig abgehakt.');
+           if (punktStatus(PUNKT_DEF('video', e), e).st !== 'fertig') out.push('Das Video ist noch nicht hochgeladen.');
            if (!e.punkte.haken.foto) out.push('Das Foto im Salon ist noch nicht abgehakt.');
            return out;
          }}
@@ -2324,6 +2343,10 @@
   function punktStatus(pt, e) {
     if (!pt) return {st: 'leer', text: 'fehlt noch'};
     if (pt.art === 'haken') return e.punkte.haken[pt.key] ? {st: 'fertig', text: '✓ erledigt'} : {st: 'offen', text: 'noch nicht erledigt'};
+    if (pt.art === 'datei') {
+      if (dateienDer(e).some(function (d) { return pt.zweck.indexOf(d.zweck) >= 0; })) return {st: 'fertig', text: '✓ hochgeladen'};
+      return e.punkte.haken[pt.key] ? {st: 'fertig', text: '✓ liegt woanders'} : {st: 'offen', text: 'noch nicht hochgeladen'};
+    }
     var t = punktText(pt, e).trim();
     if (!t) return {st: 'leer', text: 'fehlt noch'};
     if (PLATZ.test(t)) return {st: 'unfertig', text: 'noch ein [Platzhalter]'};
@@ -2375,7 +2398,7 @@
       ' auf einer Seite. Oben steht, was noch fehlt oder einen [Platzhalter] hat. Was schon im Reiter „Einreichung“ steht, wird von dort gelesen.</p>' +
       '<div class="paz-karte"><div class="lab">Stand</div><div id="er-w-uebersicht"></div></div>' +
       '<div class="tb-knoepfe" style="margin:-4px 0 14px"><button class="tb-edit" id="er-w-einf-auf">Text aus deinem Dokument einfügen</button></div>' +
-      '<div id="er-w-einf" hidden></div>';
+      '<div id="er-w-einf" hidden></div>' + dateienKarteHtml();
     d.gruppen.forEach(function (g) {
       h += '<div class="lab" style="margin:18px 0 8px">' + esc(g.name) + '</div>';
       if (g.hinweis) h += '<div class="tb-mnotiz" style="margin:0 0 10px">' + esc(g.hinweis) + '</div>';
@@ -2403,7 +2426,11 @@
       if (ok) { this.textContent = '✓ Gespeichert'; var b = this; setTimeout(function () { b.textContent = 'Speichern'; }, 1800); }
     };
     $('er-w-kopieren').onclick = function () { felderLesen(); textKopieren(gesamtText(), $('er-w-kopiert')); };
-    $('er-w-einf-auf').onclick = einfuegenZeigen;
+    $('er-w-einf-auf').onclick = function () { einfuegenZeigen(''); };
+    $('er-tab').querySelectorAll('[data-er-w-hoch]').forEach(function (b) {
+      b.onclick = function () { dateienZeigen(b.dataset.erWHoch); };
+    });
+    dateienZeigen();
     punkteAktualisieren();
   }
   function punktKarte(pt) {
@@ -2415,6 +2442,12 @@
       h += '<div class="tb-mnotiz" style="margin:6px 0 0">Steht im Reiter „Einreichung“ unter <b>' + esc(PUNKT_ABSCHNITT[k] || k) + '</b>.' +
         (t ? '<div style="margin-top:4px;color:#211D17">' + esc(t.length > 220 ? t.slice(0, 220) + ' …' : t) + '</div>' : '') + '</div>' +
         '<div class="tb-knoepfe"><button class="tb-edit" data-er-w-zu="' + k + '">Dort bearbeiten</button></div>';
+    } else if (pt.art === 'datei') {
+      h += '<p class="tb-d" style="margin:4px 0 8px">' + esc(pt.frage) + '</p>' +
+        '<div id="er-w-dl-' + k + '"></div>' +
+        '<div class="tb-knoepfe" style="margin-bottom:8px"><button class="tb-edit" data-er-w-hoch="' + esc(pt.zweck[0]) + '">Hochladen</button></div>' +
+        '<label class="tb-d" style="display:flex;gap:8px;align-items:center;margin-bottom:6px"><input type="checkbox" id="er-wh-' + k + '" data-er-wh="' + k + '" style="width:auto;margin:0"' + (e.punkte.haken[k] ? ' checked' : '') + '> liegt woanders (z. B. zu groß zum Hochladen)</label>' +
+        '<input id="er-w-' + k + '" data-er-w="' + k + '" maxlength="400" style="margin-bottom:0" placeholder="Notiz: Link, wo abgelegt" value="' + esc(e.punkte.felder[k] || '') + '">';
     } else if (pt.art === 'haken') {
       h += '<p class="tb-d" style="margin:4px 0 8px">' + esc(pt.frage) + '</p>' +
         '<label class="tb-d" style="display:flex;gap:8px;align-items:center;margin-bottom:6px"><input type="checkbox" id="er-wh-' + k + '" data-er-wh="' + k + '" style="width:auto;margin:0"' + (e.punkte.haken[k] ? ' checked' : '') + '> erledigt</label>' +
@@ -2429,6 +2462,11 @@
     felderLesen();
     var e = ER.akt, s = punkteStand(e); if (!s) return;
     punkteListe(e.wettbewerb).forEach(function (pt) {
+      var dl = $('er-w-dl-' + pt.key);
+      if (dl) {
+        var da = (ER.dateien || []).filter(function (d) { return pt.zweck.indexOf(d.zweck) >= 0; });
+        dl.innerHTML = da.map(function (d) { return '<div class="tb-d" style="margin-bottom:4px"><b style="color:#211D17">' + esc(d.titel) + '</b> · ' + esc(groesseText(d.groesse)) + '</div>'; }).join('');
+      }
       var el = $('er-w-st-' + pt.key); if (!el) return;
       var r = punktStatus(pt, e), farbe = r.st !== 'fertig' && pt.optional ? '#6B6455' : ST_FARBE[r.st];
       el.className = 'tb-d'; el.style.color = farbe; el.style.fontWeight = '600';
@@ -2463,7 +2501,7 @@
   function gesamtText() {
     var e = ER.akt, d = PUNKTE[e.wettbewerb], t = (e.titel || '') + '\n';
     d.gruppen.forEach(function (g) {
-      var teile = g.punkte.filter(function (pt) { return pt.art !== 'haken' && punktText(pt, e).trim(); });
+      var teile = g.punkte.filter(function (pt) { return pt.art !== 'haken' && pt.art !== 'datei' && punktText(pt, e).trim(); });
       if (!teile.length) return;
       t += '\n' + g.name.toUpperCase() + '\n';
       teile.forEach(function (pt) { t += '\n' + pt.name + '\n' + punktText(pt, e).trim() + '\n'; });
@@ -2473,14 +2511,23 @@
 
   // Text aus dem eigenen Dokument einfügen: nach Überschriften aufteilen,
   // nur leere Felder füllen, vorher zeigen, was wohin kommt.
-  function einfuegenZeigen() {
+  function einfuegenZeigen(text) {
     var box = $('er-w-einf'); box.hidden = false; $('er-w-einf-auf').hidden = true;
     box.innerHTML = '<div class="paz-karte"><div class="lab">Text aus deinem Dokument</div>' +
-      '<p class="tb-d" style="margin-bottom:8px">Öffne deine Dokumentation (z. B. das PDF), markiere alles, kopiere es und füge es hier ein. Die App teilt den Text nach den Überschriften auf und zeigt dir vorher, was wohin kommt. Felder, in denen schon etwas steht, bleiben unverändert.</p>' +
-      '<textarea id="er-w-roh" rows="8" maxlength="60000" placeholder="Hier den kopierten Text einfügen"></textarea>' +
+      '<p class="tb-d" style="margin-bottom:8px">Wähle dein PDF aus – oder kopiere den Text aus deinem Dokument und füge ihn hier ein. Die App teilt den Text nach den Überschriften auf und zeigt dir vorher, was wohin kommt. Felder, in denen schon etwas steht, bleiben unverändert.</p>' +
+      '<label class="pte-l" for="er-w-pdf" style="margin-top:0">PDF auswählen</label><input type="file" id="er-w-pdf" accept=".pdf,application/pdf" style="margin-bottom:6px">' +
+      '<div class="tb-d" id="er-w-pdf-info" aria-live="polite" style="margin-bottom:6px"></div>' +
+      '<textarea id="er-w-roh" rows="8" maxlength="60000" placeholder="Oder hier den kopierten Text einfügen"></textarea>' +
       '<div class="tb-knoepfe"><button class="tb-edit" id="er-w-teilen">Aufteilen</button><button class="tb-edit" id="er-w-einf-zu">Schließen</button></div>' +
       '<div id="er-w-vorschau"></div></div>';
-    $('er-w-roh').focus();
+    $('er-w-pdf').onchange = async function () {
+      var x = this.files && this.files[0], info = $('er-w-pdf-info'); if (!x) return;
+      info.textContent = 'PDF wird gelesen…';
+      try { $('er-w-roh').value = await pdfText(x); info.textContent = '✓ Text gelesen.'; $('er-w-teilen').click(); }
+      catch (err) { info.textContent = 'Das PDF konnte nicht gelesen werden (' + ((err && err.message) || err) + '). Bitte den Text kopieren und einfügen.'; }
+    };
+    if (text) { $('er-w-roh').value = text; setTimeout(function () { $('er-w-teilen').click(); box.scrollIntoView({behavior: 'smooth', block: 'start'}); }, 0); }
+    else $('er-w-roh').focus();
     $('er-w-einf-zu').onclick = function () { box.hidden = true; box.innerHTML = ''; $('er-w-einf-auf').hidden = false; };
     $('er-w-teilen').onclick = function () {
       felderLesen();
@@ -2517,9 +2564,10 @@
     var koepfe = [];
     punkteListe(wb).forEach(function (pt) { (pt.kopf || []).forEach(function (k) { koepfe.push({pt: pt, k: norm(k)}); }); });
     koepfe.sort(function (a, b) { return b.k.length - a.k.length; });   // längste Überschrift zuerst
-    var erg = {}, akt = null;
+    var erg = {}, akt = null, schonUeberschrift = false, vorspann = [];
     String(roh || '').split(/\r?\n/).forEach(function (zeile) {
       var z = zeile.trim();
+      if (!schonUeberschrift) vorspann.push(z);
       if (!z) { if (akt) erg[akt.key].push(''); return; }
       if (/·/.test(z) && /seite\s+\d+\s*$/i.test(z)) return;   // Fußzeile
       // Tabellenzeile „Bezeichnung        Inhalt“ → „Bezeichnung: Inhalt“
@@ -2536,7 +2584,8 @@
         }
       }
       if (treffer) {
-        if (treffer.pt.art === 'haken') { akt = null; return; }   // nur als Grenze
+        if (treffer.pt.art === 'haken' || treffer.pt.art === 'datei') { akt = null; return; }   // nur als Grenze
+        schonUeberschrift = true;
         akt = treffer.pt;
         if (!erg[akt.key]) erg[akt.key] = []; else erg[akt.key].push('');
         var t = akt.mitLabel ? zc : rest;
@@ -2547,6 +2596,14 @@
       if (z === z.toUpperCase() && /[A-ZÄÖÜ]{4}/.test(z)) { akt = null; return; }
       if (akt) erg[akt.key].push(tabelle ? '\u0001' + zc : zc);   // Tabellenzeile: eigene Zeile
     });
+    // Vorspann: der erste Absatz vor der ersten Überschrift mit mindestens 150 Zeichen
+    var vp = punkteListe(wb).filter(function (pt) { return pt.vorspann; })[0];
+    if (vp && !erg[vp.key]) {
+      var absatz = vorspann.filter(function (z) { return !(z && z === z.toUpperCase() && /[A-ZÄÖÜ]{4}/.test(z)); })
+        .join('\n').split(/\n\s*\n/).map(function (a) { return a.trim(); })
+        .filter(function (a) { return a.length >= 150 && /[.!?“]$/.test(a); })[0];   // ein richtiger Absatz, kein Titelblock
+      if (absatz) erg[vp.key] = absatz.split('\n').map(function (z) { return z.trim().replace(/\s+/g, ' '); });
+    }
     // Zeilen zu Absätzen: im Satz umbrochene Zeilen zusammenziehen
     Object.keys(erg).forEach(function (k) {
       var out = '', vor = '', vorNeu = true;
@@ -2560,6 +2617,9 @@
         vorNeu = neueZeile; vor = z;
       });
       out = out.replace(/\n{3,}/g, '\n\n').trim();
+      // Tabellenzeilen („Name: …“, „Telefon: …“) ohne Leerzeile dazwischen
+      for (var i = 0; i < 20 && /^[^\n:]{1,30}: [^\n]*\n\n(?=[^\n:]{1,30}: )/m.test(out); i++)
+        out = out.replace(/^([^\n:]{1,30}: [^\n]*)\n\n(?=[^\n:]{1,30}: )/gm, '$1\n');
       if (out) erg[k] = out; else delete erg[k];
     });
     return erg;
@@ -2642,6 +2702,255 @@
     d.jury.forEach(function (k) { var hw = juryHinweise(k, e); if (hw.auto === 'leer' || hw.auto === 'unfertig') zuerst.push(k.name + ': ' + hw.liste[0]); });
     if (zuerst.length) h += '<div class="pte-l" style="margin-top:8px">Zuerst nachschärfen</div><ul class="ber-meth" style="margin:0">' + zuerst.slice(0, 5).map(function (x) { return '<li>' + esc(x) + '</li>'; }).join('') + '</ul>';
     box.innerHTML = h;
+  }
+
+  // ── Dateien (PDF und Video) ───────────────────────────────────────
+  // Die fertige Dokumentation bzw. das Begleitdokument als PDF und die Videos
+  // direkt bei der Einreichung: hochladen, ansehen, bearbeiten (Titel, Zweck,
+  // Datei ersetzen) und löschen. Tabelle einreichung_dateien, privater Bucket
+  // einreichung-dateien (supabase/20261221_einreichungen_dateien.sql), nur die
+  // Meisterin. Ansehen über einen signierten Link, der nach einer Stunde
+  // abläuft. Aus einem PDF kann die App den Text lesen und – nach Vorschau –
+  // in die leeren Felder von „Was fehlt“ übernehmen (pdf.js, liegt in lib/,
+  // läuft nur im Browser, nichts geht an fremde Server).
+  var DATEI_BUCKET = 'einreichung-dateien';
+  var DATEI_MAX = 524288000;   // 500 MB, wie im Bucket
+  var ZWECKE = [['dokumentation', 'Dokumentation (PDF)', 'pdf'], ['begleitdokument', 'Begleitdokument (PDF)', 'pdf'],
+                ['hauptvideo', 'Hauptvideo', 'video'], ['teaser', 'Teaser', 'video'], ['video', 'Video', 'video'], ['sonstiges', 'Sonstiges', '']];
+  var ZWECK = {}; ZWECKE.forEach(function (z) { ZWECK[z[0]] = z; });
+  var DATEI_TYPEN = {pdf: 'application/pdf', mp4: 'video/mp4', mov: 'video/quicktime', webm: 'video/webm', m4v: 'video/x-m4v'};
+  var DATEI_ENDUNG = {}; Object.keys(DATEI_TYPEN).forEach(function (k) { DATEI_ENDUNG[DATEI_TYPEN[k]] = k; });
+
+  function groesseText(b) { b = +b || 0; return b >= 1048576 ? (b / 1048576).toFixed(1).replace('.', ',') + ' MB' : Math.max(1, Math.round(b / 1024)) + ' KB'; }
+  function dateiTyp(f) {
+    var end = String(f.name || '').toLowerCase().split('.').pop();
+    var mime = DATEI_TYPEN[end] || (DATEI_ENDUNG[f.type] ? f.type : '');
+    return mime ? {mime: mime, endung: DATEI_ENDUNG[mime]} : null;
+  }
+  function dateienDer(e) { return (ER.dateienAlle || []).filter(function (d) { return String(d.einreichung_id) === String(e.id); }); }
+
+  async function dateienLaden() {
+    ER.dateienFehlt = false;
+    var r;
+    try { r = await sb.from('einreichung_dateien').select('*').eq('einreichung_id', ER.akt.id).order('erstellt_am', {ascending: true}); } catch (err) { r = {error: err}; }
+    if (r.error) { ER.dateien = []; ER.dateienFehlt = true; return; }
+    ER.dateien = r.data || [];
+    ER.dateienAlle = (ER.dateienAlle || []).filter(function (d) { return String(d.einreichung_id) !== String(ER.akt.id); })
+      .concat(ER.dateien.map(function (d) { return {id: d.id, einreichung_id: d.einreichung_id, zweck: d.zweck}; }));
+  }
+
+  // Karte „Dateien“ – im Reiter „Einreichung“ und in „Was fehlt“
+  function dateienKarteHtml() {
+    return '<div class="paz-karte" id="er-dateien-karte"><div class="lab">Dateien (PDF, Video)</div><div id="er-dateien"></div></div>';
+  }
+  function dateienZeigen(zweckVorwahl) {
+    var box = $('er-dateien'); if (!box) return;
+    if (ER.dateienFehlt) { box.innerHTML = '<p class="tb-d">Zum Hochladen braucht es noch die Datenbank-Änderung (supabase/20261221_einreichungen_dateien.sql im Supabase SQL-Editor ausführen).</p>'; return; }
+    var h = '<p class="tb-d" style="margin-bottom:8px">Die fertige Dokumentation als PDF und deine Videos. Nur du siehst sie.</p>';
+    if (!ER.dateien.length) h += '<p class="tb-d" style="margin-bottom:8px">Noch keine Datei hochgeladen.</p>';
+    ER.dateien.forEach(function (d) {
+      var istPdf = d.mime === 'application/pdf';
+      h += '<div class="tb-e" style="border-left-color:#896C32;padding:10px 12px;margin-bottom:8px">' +
+        '<div class="tb-k"><span><b>' + esc((ZWECK[d.zweck] || [0, d.zweck])[1]) + '</b></span><span>' + esc(groesseText(d.groesse)) + ' · ' + esc(datumDE(d.geaendert_am || d.erstellt_am)) + '</span></div>' +
+        '<div class="tb-w">' + esc(d.titel) + '</div>' +
+        (d.dateiname && d.dateiname !== d.titel ? '<div class="tb-d">' + esc(d.dateiname) + '</div>' : '') +
+        '<div class="tb-knoepfe"><button class="tb-los" data-erd-auf="' + esc(d.id) + '">Ansehen</button>' +
+          (istPdf && PUNKTE[ER.akt.wettbewerb] ? '<button class="tb-edit" data-erd-text="' + esc(d.id) + '">Text in „Was fehlt“ übernehmen</button>' : '') +
+          '<button class="tb-edit" data-erd-edit="' + esc(d.id) + '">Bearbeiten</button>' +
+          '<button class="tb-edit" data-erd-weg="' + esc(d.id) + '">Löschen</button></div>' +
+        '<div class="tb-d" id="erd-info-' + esc(d.id) + '" aria-live="polite"></div></div>';
+    });
+    h += '<button class="mb-neu" id="erd-neu">+ Datei hochladen</button><div id="erd-form" hidden></div>';
+    box.innerHTML = h;
+    var finde = function (id) { return ER.dateien.filter(function (d) { return String(d.id) === String(id); })[0]; };
+    box.querySelectorAll('[data-erd-auf]').forEach(function (b) { b.onclick = function () { dateiAnsehen(finde(b.dataset.erdAuf)); }; });
+    box.querySelectorAll('[data-erd-text]').forEach(function (b) { b.onclick = function () { pdfUebernehmen(finde(b.dataset.erdText), b); }; });
+    box.querySelectorAll('[data-erd-edit]').forEach(function (b) { b.onclick = function () { dateiForm(finde(b.dataset.erdEdit)); }; });
+    box.querySelectorAll('[data-erd-weg]').forEach(function (b) { b.onclick = function () { dateiLoeschen(finde(b.dataset.erdWeg)); }; });
+    $('erd-neu').onclick = function () { dateiForm(null); };
+    if (zweckVorwahl) dateiForm(null, zweckVorwahl);
+  }
+
+  function zweckVorschlag() {
+    var wb = ER.akt.wettbewerb, da = ER.dateien.map(function (d) { return d.zweck; });
+    if (wb === 'staatspreis_fokus') return da.indexOf('begleitdokument') < 0 ? 'begleitdokument' : 'video';
+    if (wb === 'staatspreis') return da.indexOf('dokumentation') < 0 ? 'dokumentation' : da.indexOf('hauptvideo') < 0 ? 'hauptvideo' : 'teaser';
+    return 'dokumentation';
+  }
+  function dateiForm(d, zweckVorwahl) {
+    var f = $('erd-form'); f.hidden = false; $('erd-neu').hidden = true;
+    var zweck = d ? d.zweck : (zweckVorwahl || zweckVorschlag());
+    f.innerHTML = '<div class="paz-karte" style="margin-top:8px"><div class="lab">' + (d ? 'Datei bearbeiten' : 'Datei hochladen') + '</div>' +
+      '<label class="pte-l" for="erd-zweck">Wofür</label><select id="erd-zweck">' +
+        ZWECKE.map(function (z) { return '<option value="' + z[0] + '"' + (z[0] === zweck ? ' selected' : '') + '>' + esc(z[1]) + '</option>'; }).join('') + '</select>' +
+      '<label class="pte-l" for="erd-datei">' + (d ? 'Datei ersetzen <span>(optional)</span>' : 'Datei') + '</label>' +
+      '<input type="file" id="erd-datei" accept=".pdf,.mp4,.mov,.webm,.m4v,application/pdf,video/mp4,video/quicktime,video/webm" style="margin-bottom:0">' +
+      '<p class="tb-d" style="margin-top:4px">PDF oder Video (MP4, MOV, WebM), höchstens 500 MB. Große Videos brauchen beim Hochladen einige Minuten.</p>' +
+      '<label class="pte-l" for="erd-titel">Titel</label><input id="erd-titel" maxlength="160" style="margin-bottom:0" placeholder="z. B. Dokumentation – Endfassung" value="' + esc(d ? d.titel : '') + '">' +
+      '<div id="erd-fehler" class="pte-fehler" aria-live="polite"></div>' +
+      '<button class="btn btn-g" id="erd-ok" style="margin-top:10px">' + (d ? 'Speichern' : 'Hochladen') + '</button>' +
+      '<button class="mb-abm" id="erd-abbr" style="width:100%">Abbrechen</button></div>';
+    $('erd-datei').onchange = function () {
+      var x = this.files && this.files[0];
+      if (x && !$('erd-titel').value.trim()) $('erd-titel').value = x.name.replace(/\.[a-z0-9]+$/i, '').slice(0, 160);
+      if (x && !d) { var t = dateiTyp(x); if (t && t.mime !== 'application/pdf' && ZWECK[$('erd-zweck').value][2] === 'pdf') $('erd-zweck').value = ER.akt.wettbewerb === 'staatspreis_fokus' ? 'video' : 'hauptvideo'; }
+    };
+    $('erd-abbr').onclick = function () { f.hidden = true; f.innerHTML = ''; $('erd-neu').hidden = false; };
+    $('erd-ok').onclick = function () { dateiSpeichern(d, this); };
+    f.scrollIntoView({behavior: 'smooth', block: 'center'});
+  }
+
+  async function dateiSpeichern(d, knopf) {
+    var fe = $('erd-fehler'); fe.textContent = '';
+    var datei = $('erd-datei').files && $('erd-datei').files[0];
+    var zweck = $('erd-zweck').value, titel = $('erd-titel').value.trim().slice(0, 160);
+    if (!d && !datei) { fe.textContent = 'Bitte eine Datei auswählen.'; return; }
+    var typ = null;
+    if (datei) {
+      typ = dateiTyp(datei);
+      if (!typ) { fe.textContent = 'Nur PDF oder Video (MP4, MOV, WebM, M4V).'; return; }
+      if (datei.size > DATEI_MAX) { fe.textContent = 'Die Datei ist ' + groesseText(datei.size) + ' groß, erlaubt sind höchstens 500 MB. Das Video bitte vorher verkleinern (z. B. als MP4 in 1080p exportieren).'; return; }
+    }
+    var mime = typ ? typ.mime : d.mime, art = ZWECK[zweck][2];
+    if (art === 'pdf' && mime !== 'application/pdf') { fe.textContent = '„' + ZWECK[zweck][1] + '“ muss ein PDF sein.'; return; }
+    if (art === 'video' && mime === 'application/pdf') { fe.textContent = '„' + ZWECK[zweck][1] + '“ muss ein Video sein.'; return; }
+    if (!titel) titel = (datei ? datei.name : (d && d.titel) || ZWECK[zweck][1]).slice(0, 160);
+    knopf.disabled = true; knopf.textContent = datei ? 'Wird hochgeladen… ' + groesseText(datei.size) : 'Wird gespeichert…';
+    try {
+      if (!d) {
+        var id = uuid(), pfad = ER.akt.id + '/' + id + '.' + typ.endung;
+        var zeile = {id: id, einreichung_id: ER.akt.id, zweck: zweck, titel: titel, dateiname: datei.name.slice(0, 200), mime: mime, groesse: datei.size, pfad: pfad};
+        var r = await sb.from('einreichung_dateien').insert(zeile);   // Zeile zuerst: die Storage-Regel verlangt sie
+        if (r.error) throw r.error;
+        var u = await sb.storage.from(DATEI_BUCKET).upload(pfad, datei, {contentType: mime, upsert: false});
+        if (u.error) { await sb.from('einreichung_dateien').delete().eq('id', id); throw new Error(uploadFehler(u.error)); }
+      } else {
+        var neu = {zweck: zweck, titel: titel};
+        if (datei) {
+          var alt = d.pfad, pfadNeu = ER.akt.id + '/' + d.id + '-' + Date.now() + '.' + typ.endung;
+          Object.assign(neu, {dateiname: datei.name.slice(0, 200), mime: mime, groesse: datei.size, pfad: pfadNeu});
+          var r2 = await sb.from('einreichung_dateien').update(neu).eq('id', d.id);
+          if (r2.error) throw r2.error;
+          var u2 = await sb.storage.from(DATEI_BUCKET).upload(pfadNeu, datei, {contentType: mime, upsert: false});
+          if (u2.error) {   // alte Datei bleibt, Zeile zurück
+            await sb.from('einreichung_dateien').update({dateiname: d.dateiname, mime: d.mime, groesse: d.groesse, pfad: alt}).eq('id', d.id);
+            throw new Error(uploadFehler(u2.error));
+          }
+          await sb.storage.from(DATEI_BUCKET).remove([alt]);   // misslingt das, bleibt nur eine verwaiste Datei
+        } else {
+          var r3 = await sb.from('einreichung_dateien').update(neu).eq('id', d.id);
+          if (r3.error) throw r3.error;
+        }
+      }
+    } catch (err) {
+      knopf.disabled = false; knopf.textContent = d ? 'Speichern' : 'Hochladen';
+      fe.textContent = (err && err.message) || String(err);
+      return;
+    }
+    await dateienLaden();
+    dateienZeigen();
+    if (ER.tab === 'punkte') punkteAktualisieren();
+  }
+  function uploadFehler(e) {
+    var m = String((e && e.message) || e || '');
+    if (/maximum allowed size|too large|payload/i.test(m))
+      return 'Die Datei ist zu groß für den Speicher. Im Supabase-Dashboard unter Storage → Settings das Upload-Limit prüfen (im Free-Plan höchstens 50 MB) oder das Video verkleinern.';
+    return 'Die Datei konnte nicht hochgeladen werden (' + m + ').';
+  }
+  async function dateiLink(d) {
+    var s = await sb.storage.from(DATEI_BUCKET).createSignedUrl(d.pfad, 3600);
+    if (s.error || !s.data) throw new Error('Link konnte nicht erstellt werden: ' + ((s.error && s.error.message) || ''));
+    return s.data.signedUrl;
+  }
+  async function dateiAnsehen(d) {
+    if (!d) return;
+    var fenster = window.open('', '_blank');   // sofort öffnen, sonst blockt der Browser das Fenster
+    var info = $('erd-info-' + d.id);
+    try {
+      var url = await dateiLink(d);
+      if (fenster) fenster.location.href = url;
+      else if (info) info.innerHTML = '<a href="' + esc(url) + '" target="_blank" rel="noopener">Datei öffnen</a> (Link gilt eine Stunde)';
+    } catch (err) {
+      if (fenster) fenster.close();
+      if (info) info.textContent = err.message;
+    }
+  }
+  async function dateiLoeschen(d) {
+    if (!d || !confirm('„' + d.titel + '“ endgültig löschen?')) return;
+    var s = await sb.storage.from(DATEI_BUCKET).remove([d.pfad]);
+    if (s.error) { alert('Datei konnte nicht gelöscht werden: ' + s.error.message); return; }
+    var r = await sb.from('einreichung_dateien').delete().eq('id', d.id);
+    if (r.error) { alert('Eintrag konnte nicht gelöscht werden: ' + r.error.message); return; }
+    await dateienLaden();
+    dateienZeigen();
+    if (ER.tab === 'punkte') punkteAktualisieren();
+  }
+  async function dateienAlleLoeschen() {
+    if (!ER.dateien || !ER.dateien.length) return true;
+    var s = await sb.storage.from(DATEI_BUCKET).remove(ER.dateien.map(function (d) { return d.pfad; }));
+    if (s.error) { alert('Dateien konnten nicht gelöscht werden: ' + s.error.message); return false; }
+    var r = await sb.from('einreichung_dateien').delete().eq('einreichung_id', ER.akt.id);
+    if (r.error) { alert('Dateien konnten nicht gelöscht werden: ' + r.error.message); return false; }
+    return true;
+  }
+
+  // Text aus einem PDF lesen (pdf.js, nur bei Bedarf geladen). Zeilen werden
+  // nach ihrer Lage auf der Seite zusammengesetzt; eine breite Lücke in der
+  // Zeile (Tabelle „Bezeichnung   Inhalt“) bleibt als Lücke erhalten, ein
+  // größerer Abstand nach unten wird ein Absatz.
+  async function pdfText(datei) {
+    var basis = new URL('lib/pdfjs-4.10.38/', location.href).href;
+    var pdfjs = await import(basis + 'pdf.min.mjs');
+    pdfjs.GlobalWorkerOptions.workerSrc = basis + 'pdf.worker.min.mjs';
+    var doc = await pdfjs.getDocument({data: new Uint8Array(await datei.arrayBuffer()), isEvalSupported: false}).promise;
+    var zeilen = [];
+    for (var n = 1; n <= doc.numPages; n++) {
+      var seite = await doc.getPage(n), inhalt = await seite.getTextContent(), reihen = [];
+      inhalt.items.forEach(function (it) {
+        if (!it.str || !it.str.trim()) return;   // Leerzeichen-Stücke überbrücken sonst Spalten
+        var y = it.transform[5], h = Math.abs(it.transform[3]) || it.height || 10;
+        var r = reihen.filter(function (x) { return Math.abs(x.y - y) < h * 0.4; })[0];
+        if (!r) { r = {y: y, h: h, teile: []}; reihen.push(r); }
+        r.h = Math.max(r.h, h);
+        r.teile.push({x: it.transform[4], w: it.width, s: it.str});
+      });
+      reihen.sort(function (a, b) { return b.y - a.y; });
+      var vor = null;
+      reihen.forEach(function (r) {
+        r.teile.sort(function (a, b) { return a.x - b.x; });
+        var t = '', ende = null;
+        r.teile.forEach(function (tl) {
+          if (ende !== null) {
+            var luecke = tl.x - ende;
+            if (luecke > r.h * 0.8) t = t.replace(/\s+$/, '') + '     ';   // Spalte (Tabelle)
+            else if (luecke > r.h * 0.12 && !/\s$/.test(t) && !/^\s/.test(tl.s)) t += ' ';
+          }
+          t += tl.s; ende = tl.x + tl.w;
+        });
+        if (vor && vor.y - r.y > Math.max(vor.h, r.h) * 1.9) zeilen.push('');   // Absatz
+        if (t.trim()) zeilen.push(t.replace(/\s+$/, ''));
+        vor = r;
+      });
+      zeilen.push('');
+    }
+    return zeilen.join('\n');
+  }
+  async function pdfUebernehmen(d, knopf) {
+    if (!d) return;
+    var info = $('erd-info-' + d.id), vorher = knopf.textContent;
+    knopf.disabled = true; knopf.textContent = 'PDF wird gelesen…';
+    try {
+      var url = await dateiLink(d);
+      var antwort = await fetch(url);
+      if (!antwort.ok) throw new Error('PDF konnte nicht geladen werden (' + antwort.status + ').');
+      var text = await pdfText(await antwort.blob());
+      if (ER.geaendert && !(await speichern())) throw new Error('Bitte zuerst die Änderungen speichern.');
+      ER.tab = 'punkte'; detailZeigen();
+      einfuegenZeigen(text);
+    } catch (err) {
+      knopf.disabled = false; knopf.textContent = vorher;
+      if (info) info.textContent = (err && err.message) || String(err);
+    }
   }
 
   window.zeigeEinreichungen = zeigeEinreichungen;
