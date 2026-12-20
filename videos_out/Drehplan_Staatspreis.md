@@ -26,6 +26,8 @@ Einreichfrist: **31. März 2027** · zwei Projekte im Portal beste-lehrbetriebe.
 ### 1. Dein Anfang (im Bild, ca. 13 s)
 > „Ausbildung muss im Salonalltag funktionieren. Genau dort, wo Kund:innen da sind, Zeit zählt und fachliche Sicherheit gefragt ist. Aus diesem Alltag heraus ist diese Lösung entstanden.“
 
+Im **Teaser** startet das Video mit einer Frage und der Szene „Wörni kommt aus dem Computer“. Dein Anfang läuft dort nur als Stimme darüber, du musst also nichts extra aufnehmen.
+
 Tipp: Gesprochen klingt „Kundinnen und Kunden“ oft natürlicher.
 
 ### 2. Dein Ende (nur Stimme, ca. 12 s)
