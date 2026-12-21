@@ -49,8 +49,8 @@
 // Zahlen, zu knappe Sätze). Keine KI.
 // Je Kriterium zusätzlich „Tipps und Beispiele“ (JURY_TIPPS): wie man dort
 // Punkte holt, dazu ein schwacher und ein starker Satz zum Vergleich.
-// Beim Mercur Innovationspreis dasselbe je Abschnitt im Wettbewerbs-Check
-// (CHECK_TIPPS).
+// Beim Mercur Innovationspreis, Best-Practice Award und „Förderung & Angebot“
+// dasselbe je Abschnitt im Wettbewerbs-Check (CHECK_TIPPS).
 //
 // „App-Bilder“ in „Was fehlt“: Bilder direkt dort hochladen; sie werden als
 // Belege (Art Screenshot, Bucket einreichung-belege) gespeichert, ab einem
@@ -2894,6 +2894,56 @@
         schwach: 'Noch offen: ein paar Kleinigkeiten verbessern.',
         stark: 'Noch offen: Zeitersparnis der Ausbilderin ist nur geschätzt – vier Wochen mitschreiben. Übertragbarkeit nur behauptet – Rückmeldung des Testsalons einholen.',
         warum: 'Konkrete Lücken mit einem nächsten Schritt kannst du bis zur Deadline schließen. „Kleinigkeiten“ nicht.'}
+    },
+    // Best-Practice Award (EAKON): zuerst bewertet eine Jury aus Lehrlingen,
+    // im Finale stimmt das Publikum ab. Also: einfache Sprache, aus Sicht
+    // des Lehrlings, kurz genug für die Zeichenlimits des Formulars.
+    bestpractice: {
+      ausgangslage: {tipps: ['Ziel und Beweggrund aus Sicht eines Lehrlings schreiben: Was war für ihn vorher schwierig?', 'Kurze Sätze, keine Fachwörter aus der Ausbildungsordnung – die erste Jury sind Lehrlinge.', 'Ein Satz zum Ziel, den man sich merken kann.'],
+        schwach: 'Ziel des Projekts ist die Optimierung der Ausbildungsqualität im Betrieb.',
+        stark: 'Unsere Lehrlinge haben sich nicht getraut zu fragen, wenn sie etwas nicht verstanden haben. Ziel war: Jeder kann üben, ohne sich zu blamieren.',
+        warum: 'Eine Lehrlings-Jury erkennt sich im starken Satz wieder. „Optimierung der Ausbildungsqualität“ sagt ihr nichts.'},
+      loesung: {tipps: ['Schritt für Schritt: Wie hat es angefangen, wie läuft es heute?', 'Wer macht was, wann und wie oft – mit einer Uhrzeit oder einem Wochentag.', 'Ehrlich sagen, was am Anfang nicht geklappt hat und was ihr geändert habt.'],
+        schwach: 'Das Projekt wurde erfolgreich im Betrieb eingeführt und wird laufend umgesetzt.',
+        stark: 'Jeden Dienstag vor Dienstbeginn üben die Lehrlinge zehn Minuten. Am Anfang war es nach Dienstschluss – da war niemand mehr konzentriert, also haben wir es verlegt.',
+        warum: 'Der starke Satz zeigt den Alltag und einen echten Lernschritt. „Erfolgreich eingeführt“ kann jeder schreiben.'},
+      wirkung: {tipps: ['Getrennt sagen, was sich für Lehrlinge, für die Ausbildung und für den Betrieb verändert hat.', 'Eine Herausforderung nennen und was ihr daraus gelernt habt – das ist im Formular ausdrücklich gefragt.', 'Ein Vorher–Nachher, das sich ein Lehrling vorstellen kann.'],
+        schwach: 'Alle sind sehr zufrieden und die Stimmung ist viel besser.',
+        stark: 'Vorher hat ein Lehrling bei Fragen zur Farbe lieber geraten. Heute fragt er nach, bevor er anmischt. Schwierig war, dass am Anfang nur einer mitgemacht hat – geholfen hat, dass die Ausbilderin selbst mitgeübt hat.',
+        warum: 'Vorher–Nachher und eine ehrliche Herausforderung machen das Projekt glaubwürdig. „Alle zufrieden“ wirkt geschönt.'},
+      belege: {tipps: ['Ein Satz von einem Lehrling, wörtlich und mit Erlaubnis – das wirkt bei einer Lehrlings-Jury am stärksten.', 'Auch eine Stimme der Ausbilderin oder des Ausbilders.', 'Fotos aus dem echten Alltag (optional im Formular), ohne Kundinnen und nur mit Erlaubnis.'],
+        schwach: 'Das Feedback der Lehrlinge ist durchwegs positiv.',
+        stark: '„Ich kann jetzt üben, wann ich Zeit hab, und keiner schaut mir dabei zu.“ (Lehrling, 1. Lehrjahr, mit Erlaubnis; das Zitat ist nur ein Muster)',
+        warum: 'Ein echtes Zitat in Lehrlingssprache überzeugt Lehrlinge und Publikum mehr als jede Zusammenfassung.'},
+      luecken: {tipps: ['Einem Lehrling vorlesen: Versteht er sofort, was das Projekt ist und was es ihm bringt?', 'Jedes Feld gegen das Zeichenlimit prüfen – lieber ein Beispiel als drei allgemeine Sätze.', 'Fürs Finale: Wie würdest du es dem Publikum in 30 Sekunden erzählen?'],
+        schwach: 'Noch offen: Text noch einmal überarbeiten.',
+        stark: 'Noch offen: Feld „Ablauf“ ist 300 Zeichen zu lang – Aufzählung streichen, das Dienstag-Beispiel behalten. Lehrlings-Zitat: Erlaubnis noch einholen.',
+        warum: 'Eine konkrete Aufgabe pro Lücke lässt sich vor der Deadline erledigen.'}
+    },
+    // Förderung & Angebot (kein Wettbewerb): eine Förderstelle (z. B. WKO-
+    // Lehrlingsförderung, waff) prüft Bedarf, Angebot, Nachweis und Wirkung.
+    // Die genauen Voraussetzungen stehen in deren Richtlinien.
+    foerderung: {
+      ausgangslage: {tipps: ['Den Bedarf aus Sicht der Lehrbetriebe beschreiben, nicht nur des eigenen Salons.', 'Sagen, was es heute schon gibt (Berufsschule, Kurse) und welche Lücke bleibt.', 'Für wen genau: Lehrberuf, Lehrjahr, Zielgruppe.'],
+        schwach: 'Es gibt einen großen Bedarf an moderner Ausbildung.',
+        stark: 'Friseur-Lehrbetriebe haben kaum Zeit, Fachtheorie im Salon zu wiederholen. Die Berufsschule deckt sie blockweise ab; dazwischen fehlt ein Angebot, das im Betrieb passiert.',
+        warum: 'Eine Förderstelle fördert eine nachvollziehbare Lücke, nicht einen allgemeinen Bedarf.'},
+      loesung: {tipps: ['Inhalte, Umfang in Stunden und Lernform genau angeben.', 'Wie die Teilnahme nachgewiesen wird (Lernzeit, Teilnahmebestätigung).', 'Wer das Angebot durchführt und wer verantwortlich ist.'],
+        schwach: 'Wir bieten ein flexibles digitales Lernangebot für Lehrlinge an.',
+        stark: 'Der Lehrgang umfasst [Anzahl] Stunden in [Anzahl] Modulen (Farbe, Schnitt, Fachgespräch). Die Lernzeit wird erfasst, am Ende gibt es eine Teilnahmebestätigung.',
+        warum: '„Flexibel und digital“ kann niemand fördern. Stunden, Module und Nachweis sind das, was eine Förderstelle prüft. (Die Platzhalter mit deinen echten Werten füllen.)'},
+      wirkung: {tipps: ['Was Lehrlinge danach können, als Kompetenzen formuliert.', 'Was der Lehrbetrieb davon hat, auch über die Lehrabschlussprüfung hinaus.', 'Woran man die Wirkung misst.'],
+        schwach: 'Die Lehrlinge sind danach besser ausgebildet.',
+        stark: 'Nach dem Modul Farbe kann der Lehrling eine Farbformel selbst erstellen und begründen. Der Betrieb sieht im Bericht, welche Kompetenzen bestätigt sind.',
+        warum: '„Besser ausgebildet“ ist nicht messbar. Eine benannte Kompetenz und ein Nachweis schon.'},
+      belege: {tipps: ['Ergebnisse aus dem eigenen Salon mit Zahl und Zeitraum.', 'Rückmeldungen von Lehrlingen, Berufsschule oder anderen Betrieben.', 'Bestätigungen oder Interesse von außen (z. B. ein Betrieb, der teilnehmen möchte).'],
+        schwach: 'Das Konzept hat sich in der Praxis bewährt.',
+        stark: 'Im eigenen Salon seit [Monat] im Einsatz, [Anzahl] Lehrlinge, im Schnitt [Zahl] Minuten Lernzeit pro Woche (Ausbildungsbericht). Zwei Betriebe haben Interesse angemeldet.',
+        warum: '„Bewährt“ muss man glauben. Zahlen aus dem Ausbildungsbericht kann die Förderstelle nachvollziehen. (Platzhalter mit echten Werten füllen.)'},
+      luecken: {tipps: ['Die Richtlinien der Förderstelle Punkt für Punkt durchgehen und notieren, was noch fehlt.', 'Offene Fragen an WKO oder waff als Liste – und wer sie bis wann stellt.', 'Klären, ob ein anerkannter Bildungsträger oder ein Präsenzanteil nötig ist.'],
+        schwach: 'Noch offen: Förderung abklären.',
+        stark: 'Noch offen: Ist ein Präsenzanteil Pflicht? Braucht es einen zertifizierten Bildungsträger? Beides bis [Datum] bei der Förderstelle nachfragen.',
+        warum: 'Konkrete Fragen bekommen konkrete Antworten. „Abklären“ bleibt liegen.'}
     }
   };
   function juryTippsHtml(key, t) {
