@@ -49,6 +49,8 @@
 // Zahlen, zu knappe Sätze). Keine KI.
 // Je Kriterium zusätzlich „Tipps und Beispiele“ (JURY_TIPPS): wie man dort
 // Punkte holt, dazu ein schwacher und ein starker Satz zum Vergleich.
+// Beim Mercur Innovationspreis dasselbe je Abschnitt im Wettbewerbs-Check
+// (CHECK_TIPPS).
 //
 // „App-Bilder“ in „Was fehlt“: Bilder direkt dort hochladen; sie werden als
 // Belege (Art Screenshot, Bucket einreichung-belege) gespeichert, ab einem
@@ -679,6 +681,7 @@
       h += '<div class="tb-e" id="er-c-' + k + '" style="border-left-color:' + (st ? st[2] : '#E4DBC5') + ';padding:14px;margin-bottom:12px">' +
         '<div class="lab">' + esc(a[1]) + '</div>' + fragenListe(w.fragen[k]) +
         '<div class="tb-mnotiz" style="margin:0 0 10px">' + (auff.length ? '<b>Auffällig im Text</b><ul class="ber-meth" style="margin:4px 0 0">' + auff.map(function (x) { return '<li>' + esc(x) + '</li>'; }).join('') + '</ul>' : 'Im Text fällt nichts Formales auf. Ob es inhaltlich trägt, entscheidest du.') + '</div>' +
+        (CHECK_TIPPS[e.wettbewerb] ? juryTippsHtml('c-' + k, CHECK_TIPPS[e.wettbewerb][k]) : '') +
         '<div class="pte-l" style="margin-top:0">Einschätzung</div><div class="tb-filter" style="margin-bottom:6px">' +
           STUFEN.map(function (s) { return '<button data-er-stufe="' + k + '" data-wert="' + s[0] + '" aria-pressed="' + (c.stufe === s[0]) + '">' + esc(s[1]) + '</button>'; }).join('') + '</div>' +
         '<label class="pte-l" for="er-c-' + k + '-tragfaehig">Schon tragfähig</label><textarea id="er-c-' + k + '-tragfaehig" data-er-c rows="2" maxlength="1000">' + esc(c.tragfaehig) + '</textarea>' +
@@ -694,6 +697,7 @@
       '<button class="btn btn-g" id="er-c-speichern" style="margin:6px 0 20px">Check speichern</button>';
     $('er-tab').innerHTML = h;
     $('er-tab').querySelectorAll('[data-er-c]').forEach(function (el) { el.addEventListener('input', function () { ER.geaendert = true; }); });
+    tippsKnoepfe();
     $('er-tab').querySelectorAll('[data-er-stufe]').forEach(function (b) {
       b.onclick = function () {
         var k = b.dataset.erStufe, c = ER.akt.pruefung.abschnitte[k];
@@ -2864,8 +2868,36 @@
       stark: 'Video beginnt mit Händen am Übungskopf und einer Frage des Lehrlings, danach kurze Szenen aus dem Alltag, dazwischen ein, zwei Sätze von dir.',
       warum: 'Die Jury will sehen, wie du ausbildest, nicht nur hören, dass du es tust.'}
   };
-  function juryTippsHtml(key) {
-    var t = JURY_TIPPS[key]; if (!t) return '';
+  // Mercur Innovationspreis: dieselben Tipps und Beispiele je Abschnitt im
+  // Reiter „Wettbewerbs-Check“. Die Mercur-Jury fragt: Was ist der
+  // Innovationskern, welcher betriebliche Nutzen ist gezeigt (Zeit, Kosten,
+  // Qualität), und ist es mehr als ein internes Bastelprojekt?
+  var CHECK_TIPPS = {
+    mercur: {
+      ausgangslage: {tipps: ['Das Problem als betrieblichen Engpass beschreiben: Was kostet es heute an Zeit, Material oder Qualität?', 'Sagen, warum die üblichen Wege (Kurs, Berufsschule, Zettel, gängige Apps) es nicht lösen.', 'Zeigen, dass es nicht nur euch betrifft: Wie viele Salons oder Lehrbetriebe kennen das?'],
+        schwach: 'Die Ausbildung von Lehrlingen ist heute eine große Herausforderung.',
+        stark: 'Fachwissen erklären wir zwischen zwei Kundinnen. Dafür fehlt die Zeit, also passieren Fehler beim Anmischen erst an der Kundin – und kosten Material und Nacharbeit.',
+        warum: '„Große Herausforderung“ sagt jede Einreichung. Die Mercur-Jury will einen Engpass sehen, der Zeit oder Geld kostet.'},
+      loesung: {tipps: ['Den Innovationskern in einem Satz: „Statt … machen wir …“.', 'Den Ablauf beschreiben, den man sieht: Wer tut was, wann, mit welchem Gerät?', 'Höchstens zwei Funktionen nennen, die das Problem direkt lösen – keine Funktionsliste.'],
+        schwach: 'Unsere App bietet zahlreiche innovative Features für modernes Lernen.',
+        stark: 'Statt Farbe zuerst an der Kundin zu üben, mischt der Lehrling sie am Handy an und sieht sofort, ob der Untergrund neutralisiert ist. Die Ausbilderin sieht danach, wo sie nachfassen muss.',
+        warum: 'Eine Liste von Features überzeugt keine Jury. Ein Ablauf, den man sich vorstellen kann, zeigt, was neu ist.'},
+      wirkung: {tipps: ['Nutzen in den Kategorien der Ausschreibung: Struktur, Zeit, Qualität, Ausbildung, Zusammenarbeit.', 'Ein Vorher–Nachher mit Zahl und Zeitraum.', 'Auch den Nutzen für die Inhaberin nennen: Was sieht oder spart sie jetzt?'],
+        schwach: 'Der Betrieb profitiert enorm von der neuen Lösung.',
+        stark: 'Die Ausbilderin braucht für die Wochenbesprechung statt 30 nur noch 10 Minuten, weil sie vorher sieht, wo es hakt. (Die Zahlen sind nur ein Muster – deine müssen echt sein.)',
+        warum: '„Profitiert enorm“ ist eine Behauptung. Eine gemessene Zeit- oder Qualitätsveränderung ist ein Nutzen, den die Jury nachprüfen kann.'},
+      belege: {tipps: ['Zeigen, dass es im echten Betrieb läuft: seit wann, wie viele nutzen es, wie oft.', 'Rückmeldungen wörtlich (mit Erlaubnis), Screenshots mit Demo-Daten.', 'Was es über ein Bastelprojekt hinaushebt: Test in einem zweiten Betrieb, Berufsschule, Innung, Anfrage von außen.'],
+        schwach: 'Die App wird von unseren Lehrlingen gut angenommen.',
+        stark: 'Seit Mai täglich im Einsatz, drei Lehrlinge nutzen sie im Schnitt vier Mal pro Woche. Ein zweiter Salon testet sie seit Oktober. (Die Zahlen sind nur ein Muster.)',
+        warum: '„Gut angenommen“ kann man nicht prüfen. Dauer, Nutzung und ein Test außerhalb des eigenen Salons zeigen, dass es trägt.'},
+      luecken: {tipps: ['Den Innovationskern laut in einem Satz sagen. Gelingt das nicht, ist er noch nicht klar.', 'Jede Nutzen-Aussage prüfen: Steht ein Beleg daneben?', 'Einer Person außerhalb der Branche vorlesen: Versteht sie in 30 Sekunden, warum das wichtig ist?'],
+        schwach: 'Noch offen: ein paar Kleinigkeiten verbessern.',
+        stark: 'Noch offen: Zeitersparnis der Ausbilderin ist nur geschätzt – vier Wochen mitschreiben. Übertragbarkeit nur behauptet – Rückmeldung des Testsalons einholen.',
+        warum: 'Konkrete Lücken mit einem nächsten Schritt kannst du bis zur Deadline schließen. „Kleinigkeiten“ nicht.'}
+    }
+  };
+  function juryTippsHtml(key, t) {
+    t = t || JURY_TIPPS[key]; if (!t) return '';
     return '<div class="tb-knoepfe" style="margin-top:0"><button class="tb-edit" data-er-jt="' + esc(key) + '" aria-expanded="false">Tipps und Beispiele</button></div>' +
       '<div id="er-jt-' + esc(key) + '" hidden style="margin-bottom:10px">' +
         '<div class="pte-l" style="margin-top:8px">So holst du hier Punkte</div><ul class="ber-meth" style="margin:2px 0 0">' + t.tipps.map(function (x) { return '<li>' + esc(x) + '</li>'; }).join('') + '</ul>' +
@@ -2875,6 +2907,11 @@
       '</div>';
   }
 
+  function tippsKnoepfe() {
+    $('er-tab').querySelectorAll('[data-er-jt]').forEach(function (b) {
+      b.onclick = function () { var box = $('er-jt-' + b.dataset.erJt), auf = box.hidden; box.hidden = !auf; b.setAttribute('aria-expanded', String(auf)); };
+    });
+  }
   var JURY_AUTO = {leer: ['fehlt noch', '#C44030'], unfertig: ['noch unfertig', '#C4A830'], pruefen: ['steht da, aber genau prüfen', '#C4A830'], gut: ['wirkt vollständig', '#5B8A4A']};
 
   function juryZeigen() {
@@ -2906,9 +2943,7 @@
       '<button class="btn btn-g" id="er-j-speichern" style="margin:6px 0 20px">Jury-Bewertung speichern</button>';
     $('er-tab').innerHTML = h;
     $('er-tab').querySelectorAll('[data-er-jn]').forEach(function (el) { el.addEventListener('input', function () { ER.geaendert = true; }); });
-    $('er-tab').querySelectorAll('[data-er-jt]').forEach(function (b) {
-      b.onclick = function () { var box = $('er-jt-' + b.dataset.erJt), auf = box.hidden; box.hidden = !auf; b.setAttribute('aria-expanded', String(auf)); };
-    });
+    tippsKnoepfe();
     $('er-tab').querySelectorAll('[data-er-j]').forEach(function (b) {
       b.onclick = function () {
         var key = b.dataset.erJ, p = ER.akt.punkte;
