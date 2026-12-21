@@ -55,7 +55,8 @@
 // Dateien (supabase/20261221_einreichungen_dateien.sql, Tabelle
 // einreichung_dateien, privater Bucket einreichung-dateien): Dokumentation bzw.
 // Begleitdokument als PDF und die Videos hochladen, ansehen, bearbeiten und
-// löschen. Aus einem PDF liest pdf.js (lib/pdfjs-4.10.38, nur im Browser) den
+// löschen, und für die Jury einen Link zum Teilen erstellen (signiert, 30 Tage
+// bis 1 Jahr gültig, nichts wird gespeichert). Aus einem PDF liest pdf.js (lib/pdfjs-4.10.38, nur im Browser) den
 // Text und verteilt ihn nach Vorschau auf die leeren Felder von „Was fehlt“.
 //
 // „Zahlen aus der App holen“ (Wirkung in Zahlen): Lernzeit und Kompetenz-Stand
@@ -2927,7 +2928,7 @@
   function dateienZeigen(zweckVorwahl) {
     var box = $('er-dateien'); if (!box) return;
     if (ER.dateienFehlt) { box.innerHTML = '<p class="tb-d">Zum Hochladen braucht es noch die Datenbank-Änderung (supabase/20261221_einreichungen_dateien.sql im Supabase SQL-Editor ausführen).</p>'; return; }
-    var h = '<p class="tb-d" style="margin-bottom:8px">Die fertige Dokumentation als PDF und deine Videos. Nur du siehst sie.</p>';
+    var h = '<p class="tb-d" style="margin-bottom:8px">Die fertige Dokumentation als PDF und deine Videos. Nur du siehst sie – außer du erstellst einen Link zum Teilen.</p>';
     if (!ER.dateien.length) h += '<p class="tb-d" style="margin-bottom:8px">Noch keine Datei hochgeladen.</p>';
     ER.dateien.forEach(function (d) {
       var istPdf = d.mime === 'application/pdf';
@@ -2937,9 +2938,10 @@
         (d.dateiname && d.dateiname !== d.titel ? '<div class="tb-d">' + esc(d.dateiname) + '</div>' : '') +
         '<div class="tb-knoepfe"><button class="tb-los" data-erd-auf="' + esc(d.id) + '">Ansehen</button>' +
           (istPdf && PUNKTE[ER.akt.wettbewerb] ? '<button class="tb-edit" data-erd-text="' + esc(d.id) + '">Text in „Was fehlt“ übernehmen</button>' : '') +
+          '<button class="tb-edit" data-erd-teilen="' + esc(d.id) + '">Link zum Teilen</button>' +
           '<button class="tb-edit" data-erd-edit="' + esc(d.id) + '">Bearbeiten</button>' +
           '<button class="tb-edit" data-erd-weg="' + esc(d.id) + '">Löschen</button></div>' +
-        '<div class="tb-d" id="erd-info-' + esc(d.id) + '" aria-live="polite"></div></div>';
+        '<div class="tb-d" id="erd-info-' + esc(d.id) + '" aria-live="polite"></div><div id="erd-teilen-' + esc(d.id) + '"></div></div>';
     });
     h += '<button class="mb-neu" id="erd-neu">+ Datei hochladen</button><div id="erd-form" hidden></div>';
     box.innerHTML = h;
@@ -2947,6 +2949,7 @@
     box.querySelectorAll('[data-erd-auf]').forEach(function (b) { b.onclick = function () { dateiAnsehen(finde(b.dataset.erdAuf)); }; });
     box.querySelectorAll('[data-erd-text]').forEach(function (b) { b.onclick = function () { pdfUebernehmen(finde(b.dataset.erdText), b); }; });
     box.querySelectorAll('[data-erd-edit]').forEach(function (b) { b.onclick = function () { dateiForm(finde(b.dataset.erdEdit)); }; });
+    box.querySelectorAll('[data-erd-teilen]').forEach(function (b) { b.onclick = function () { teilenForm(finde(b.dataset.erdTeilen)); }; });
     box.querySelectorAll('[data-erd-weg]').forEach(function (b) { b.onclick = function () { dateiLoeschen(finde(b.dataset.erdWeg)); }; });
     $('erd-neu').onclick = function () { dateiForm(null); };
     if (zweckVorwahl) dateiForm(null, zweckVorwahl);
@@ -3042,6 +3045,40 @@
     var s = await sb.storage.from(DATEI_BUCKET).createSignedUrl(d.pfad, 3600);
     if (s.error || !s.data) throw new Error('Link konnte nicht erstellt werden: ' + ((s.error && s.error.message) || ''));
     return s.data.signedUrl;
+  }
+  // Link zum Teilen (z. B. für die Jury): ein signierter Link mit gewählter
+  // Gültigkeit, ohne Anmeldung abrufbar. Erstellen darf ihn nur die Meisterin
+  // (Storage-Regel wie beim Ansehen); in der Datenbank wird nichts gespeichert.
+  // Vorzeitig ungültig wird er, wenn die Datei ersetzt (neuer Pfad, alte Datei
+  // gelöscht) oder gelöscht wird.
+  var TEILEN_TAGE = [[30, '30 Tage'], [90, '3 Monate'], [180, '6 Monate'], [365, '1 Jahr']];
+  function teilenForm(d) {
+    if (!d) return;
+    var box = $('erd-teilen-' + d.id); if (!box) return;
+    if (box.innerHTML) { box.innerHTML = ''; return; }   // nochmal tippen = zuklappen
+    var art = d.mime === 'application/pdf' ? 'das PDF' : 'das Video';
+    box.innerHTML = '<div class="tb-mnotiz" style="margin:8px 0 4px">' +
+      '<label class="pte-l" for="erd-t-tage-' + esc(d.id) + '" style="margin-top:0">Link gültig für</label>' +
+      '<select id="erd-t-tage-' + esc(d.id) + '">' + TEILEN_TAGE.map(function (t) { return '<option value="' + t[0] + '"' + (t[0] === 180 ? ' selected' : '') + '>' + t[1] + '</option>'; }).join('') + '</select>' +
+      '<button class="btn btn-g" id="erd-t-los-' + esc(d.id) + '" style="margin:0">Link erstellen</button>' +
+      '<div id="erd-t-erg-' + esc(d.id) + '"></div></div>';
+    $('erd-t-los-' + d.id).onclick = async function () {
+      var knopf = this, erg = $('erd-t-erg-' + d.id), tage = +$('erd-t-tage-' + d.id).value || 180;
+      knopf.disabled = true; erg.innerHTML = '<p class="tb-d" style="margin-top:8px">Link wird erstellt…</p>';
+      var s = await sb.storage.from(DATEI_BUCKET).createSignedUrl(d.pfad, tage * 86400);
+      knopf.disabled = false;
+      if (s.error || !s.data || !s.data.signedUrl) { erg.innerHTML = '<p class="pte-fehler">Link konnte nicht erstellt werden' + (s.error && s.error.message ? ': ' + esc(s.error.message) : '') + '.</p>'; return; }
+      var bis = new Date(); bis.setDate(bis.getDate() + tage);
+      var bisText = bis.getDate() + '.' + (bis.getMonth() + 1) + '.' + bis.getFullYear();
+      erg.innerHTML = '<input id="erd-t-url-' + esc(d.id) + '" readonly style="margin:10px 0 6px" value="' + esc(s.data.signedUrl) + '">' +
+        '<div class="tb-knoepfe" style="margin-top:0"><button class="tb-edit" id="erd-t-kop-' + esc(d.id) + '">Link kopieren</button>' +
+        '<a class="tb-edit" href="' + esc(s.data.signedUrl) + '" target="_blank" rel="noopener" style="text-decoration:none">Testen</a>' +
+        '<span class="tb-d" id="erd-t-info-' + esc(d.id) + '" aria-live="polite"></span></div>' +
+        '<p class="tb-d" style="margin-top:6px">Wer diesen Link hat, kann ' + art + ' ohne Anmeldung ansehen und herunterladen – bis ' + esc(bisText) + '. ' +
+        'Danach einfach einen neuen Link erstellen. Vorher ungültig wird er nur, wenn du die Datei ersetzt oder löschst. Den Link gibt es nur hier, die App merkt ihn sich nicht – kopier ihn gleich.</p>';
+      $('erd-t-url-' + d.id).onfocus = function () { this.select(); };
+      $('erd-t-kop-' + d.id).onclick = function () { textKopieren(s.data.signedUrl, $('erd-t-info-' + d.id)); };
+    };
   }
   async function dateiAnsehen(d) {
     if (!d) return;
