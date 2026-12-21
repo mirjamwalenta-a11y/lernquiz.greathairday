@@ -48,6 +48,10 @@
 // Jury-Fragen, Widersprüche bei der Lernzeit, unbestimmte Angaben, veraltete
 // Zahlen, zu knappe Sätze). Keine KI.
 //
+// Reiter „Checkliste“ (alle Wettbewerbe, Spalte punkte → liste): was dem
+// Wettbewerb noch fehlt, zum Abhaken – Punkte der App plus eigene Punkte,
+// einzeln oder als kopierte Liste eingefügt; als Text kopierbar.
+//
 // Dateien (supabase/20261221_einreichungen_dateien.sql, Tabelle
 // einreichung_dateien, privater Bucket einreichung-dateien): Dokumentation bzw.
 // Begleitdokument als PDF und die Videos hochladen, ansehen, bearbeiten und
@@ -242,6 +246,7 @@
         '<button class="tb-edit" data-er-pitch="' + esc(e.id) + '">2-Minuten-Pitch</button>' +
         '<button class="tb-edit" data-er-kurz="' + esc(e.id) + '">Kurzbeschreibung</button>' +
         (PUNKTE[e.wettbewerb] ? '<button class="tb-edit" data-er-punkte="' + esc(e.id) + '">Was fehlt</button><button class="tb-edit" data-er-jury="' + esc(e.id) + '">Jury-Bewertung</button>' : '') +
+        '<button class="tb-edit" data-er-liste="' + esc(e.id) + '">Checkliste</button>' +
         '</div></div>';
     });
     h += '<button class="mb-neu" id="er-neu">+ Neue Einreichung</button><div id="er-neu-form" hidden></div>';
@@ -252,6 +257,7 @@
     box.querySelectorAll('[data-er-kurz]').forEach(function (b) { b.onclick = function () { oeffnen(b.dataset.erKurz, 'kurz'); }; });
     box.querySelectorAll('[data-er-punkte]').forEach(function (b) { b.onclick = function () { oeffnen(b.dataset.erPunkte, 'punkte'); }; });
     box.querySelectorAll('[data-er-jury]').forEach(function (b) { b.onclick = function () { oeffnen(b.dataset.erJury, 'jury'); }; });
+    box.querySelectorAll('[data-er-liste]').forEach(function (b) { b.onclick = function () { oeffnen(b.dataset.erListe, 'liste'); }; });
     $('er-neu').onclick = neuForm;
   }
 
@@ -315,7 +321,8 @@
         '<button data-er-tab="pitch" aria-pressed="' + (ER.tab === 'pitch') + '">2-Minuten-Pitch</button>' +
         '<button data-er-tab="kurz" aria-pressed="' + (ER.tab === 'kurz') + '">Kurzbeschreibung</button>' +
         (mitPunkten ? '<button data-er-tab="punkte" aria-pressed="' + (ER.tab === 'punkte') + '">Was fehlt</button>' +
-                      '<button data-er-tab="jury" aria-pressed="' + (ER.tab === 'jury') + '">Jury-Bewertung</button>' : '') + '</div>' +
+                      '<button data-er-tab="jury" aria-pressed="' + (ER.tab === 'jury') + '">Jury-Bewertung</button>' : '') +
+        '<button data-er-tab="liste" aria-pressed="' + (ER.tab === 'liste') + '">Checkliste</button></div>' +
       '<div id="er-tab"></div>';
     $('er-inhalt').innerHTML = h;
     $('er-zur-liste').onclick = async function () { if (await verlassenOk()) zeigeEinreichungen(); };
@@ -327,7 +334,7 @@
       };
     });
     if (ER.tab === 'check') checkZeigen(); else if (ER.tab === 'pitch') pitchZeigen(); else if (ER.tab === 'kurz') kurzZeigen();
-    else if (ER.tab === 'punkte') punkteZeigen(); else if (ER.tab === 'jury') juryZeigen(); else textZeigen();
+    else if (ER.tab === 'punkte') punkteZeigen(); else if (ER.tab === 'jury') juryZeigen(); else if (ER.tab === 'liste') listeCheckZeigen(); else textZeigen();
   }
 
   // Ungespeicherte Änderungen: beim Verlassen speichern oder verwerfen
@@ -2340,6 +2347,14 @@
       var j = istObjekt(p.jury[k]) ? p.jury[k] : {};
       p.jury[k] = {stufe: STUFE[j.stufe] ? j.stufe : '', notiz: String(j.notiz || '')};
     });
+    // Checkliste: abgehakte Punkte der App (Schlüssel = Prüfsumme des Textes) und eigene Punkte
+    var l = istObjekt(p.liste) ? p.liste : {};
+    var erl = istObjekt(l.erledigt) ? l.erledigt : {};
+    l.erledigt = {}; Object.keys(erl).slice(0, 400).forEach(function (k) { if (erl[k] === true) l.erledigt[k] = true; });
+    l.eigene = (Array.isArray(l.eigene) ? l.eigene : []).filter(istObjekt).slice(0, CL_MAX)
+      .map(function (x) { return {id: String(x.id || uuid()).slice(0, 40), text: String(x.text || '').slice(0, 300), ok: x.ok === true}; })
+      .filter(function (x) { return x.text.trim(); });
+    p.liste = l;
     e.punkte = p;
   }
   function punktText(pt, e) {
@@ -2751,6 +2766,123 @@
     d.jury.forEach(function (k) { var hw = juryHinweise(k, e); if (hw.auto === 'leer' || hw.auto === 'unfertig') zuerst.push(k.name + ': ' + hw.liste[0]); });
     if (zuerst.length) h += '<div class="pte-l" style="margin-top:8px">Zuerst nachschärfen</div><ul class="ber-meth" style="margin:0">' + zuerst.slice(0, 5).map(function (x) { return '<li>' + esc(x) + '</li>'; }).join('') + '</ul>';
     box.innerHTML = h;
+  }
+
+
+  // ── Reiter „Checkliste“ (alle Wettbewerbe) ────────────────────────
+  // Was dem jeweiligen Wettbewerb noch fehlt, als Liste zum Abhaken: die
+  // Punkte, die die App selbst findet (bei den Staatspreis-Einreichungen aus
+  // „Was fehlt“ und „Jury-Bewertung“, sonst aus dem Wettbewerbs-Check), dazu
+  // eigene Punkte – einzeln oder als ganze Liste eingefügt. Gespeichert in
+  // punkte.liste: erledigt (Prüfsumme des Textes → true; ändert sich der
+  // Text, z. B. eine neue Zahl, erscheint der Punkt wieder offen) und eigene.
+  var CL_MAX = 100;
+  function clSchluessel(t) {
+    var h = 5381; t = String(t);
+    for (var i = 0; i < t.length; i++) h = ((h << 5) + h + t.charCodeAt(i)) | 0;
+    return 'a' + (h >>> 0).toString(36);
+  }
+  function clAppPunkte(e) {
+    var gruppen = [], d = PUNKTE[e.wettbewerb];
+    function gruppe(name, liste) { liste = liste.filter(Boolean); if (liste.length) gruppen.push({name: name, punkte: liste}); }
+    gruppe('Kopfdaten', kopfAuffaelligkeiten().concat(e.deadline ? [] : ['Deadline eintragen.']));
+    if (d) {
+      d.gruppen.forEach(function (g) {
+        gruppe(g.name, g.punkte.map(function (pt) {
+          var r = punktStatus(pt, e);
+          return r.st === 'fertig' ? '' : pt.name.replace(/[?:]$/, '') + (pt.optional ? ' (optional)' : '') + ': ' + r.text;
+        }));
+      });
+      d.jury.forEach(function (k) {
+        // leer und [Platzhalter] stehen schon oben bei den Punkten
+        gruppe('Jury: ' + k.name, juryHinweise(k, e).liste.filter(function (x) { return !/^(Noch ein \[Platzhalter\]|Noch leer:|Dazu steht noch nichts)|noch nicht hochgeladen|noch nicht (als fertig )?abgehakt|Das konkrete Beispiel fehlt noch/.test(x); }));
+      });
+    } else {
+      ABSCHNITTE.forEach(function (a) { gruppe(a[1], auffaelligkeiten(a[0])); });
+    }
+    return gruppen;
+  }
+  function clZaehlen(e, gruppen) {
+    var l = e.punkte.liste, n = 0, ok = 0;
+    gruppen.forEach(function (g) { g.punkte.forEach(function (t) { n++; if (l.erledigt[clSchluessel(g.name + '|' + t)]) ok++; }); });
+    l.eigene.forEach(function (x) { n++; if (x.ok) ok++; });
+    return {n: n, ok: ok};
+  }
+  function clText(e, gruppen) {
+    var w = WETTBEWERBE[e.wettbewerb] || {name: e.wettbewerb}, l = e.punkte.liste;
+    var t = 'Checkliste – ' + w.name + ': ' + e.titel + '\n';
+    gruppen.forEach(function (g) {
+      t += '\n' + g.name + '\n' + g.punkte.map(function (p) { return (l.erledigt[clSchluessel(g.name + '|' + p)] ? '☑ ' : '☐ ') + p; }).join('\n') + '\n';
+    });
+    if (l.eigene.length) t += '\nEigene Punkte\n' + l.eigene.map(function (x) { return (x.ok ? '☑ ' : '☐ ') + x.text; }).join('\n') + '\n';
+    return t;
+  }
+  function clZeile(attr, wert, text, ok, extra) {
+    return '<div style="display:flex;gap:8px;align-items:flex-start;margin-bottom:6px">' +
+      '<label class="tb-d" style="display:flex;gap:8px;align-items:flex-start;flex:1;margin:0' + (ok ? ';text-decoration:line-through' : '') + '">' +
+      '<input type="checkbox" ' + attr + '="' + esc(wert) + '" style="width:auto;margin:3px 0 0"' + (ok ? ' checked' : '') + '><span' + (ok ? '' : ' style="color:#211D17"') + '>' + esc(text) + '</span></label>' + (extra || '') + '</div>';
+  }
+  function listeCheckZeigen() {
+    var e = ER.akt;
+    if (!e.punkte) { $('er-tab').innerHTML = punkteFehltHinweis(); return; }
+    var gruppen = clAppPunkte(e), l = e.punkte.liste, z = clZaehlen(e, gruppen), w = WETTBEWERBE[e.wettbewerb] || {name: e.wettbewerb};
+    // Haken von Punkten, die es nicht mehr gibt (erledigt oder Text geändert), aufräumen
+    var gibt = {};
+    gruppen.forEach(function (g) { g.punkte.forEach(function (t) { gibt[clSchluessel(g.name + '|' + t)] = 1; }); });
+    Object.keys(l.erledigt).forEach(function (k) { if (!gibt[k]) delete l.erledigt[k]; });
+    var h = '<p class="mb-sub">Alles, was für „' + esc(w.name) + '“ noch fehlt, zum Abhaken. Die Punkte der App kommen aus ' +
+      (PUNKTE[e.wettbewerb] ? '„Was fehlt“ und „Jury-Bewertung“' : 'dem Wettbewerbs-Check') +
+      ' und verschwinden von selbst, sobald sie im Text erledigt sind. Abhaken kannst du sie auch selbst, z. B. wenn du es woanders erledigt hast. Eigene Punkte fügst du unten ein.</p>' +
+      '<div class="paz-karte"><div class="lab">Stand</div><p class="tb-d"><b style="color:#211D17">' + z.ok + ' von ' + z.n + '</b> Punkten abgehakt' +
+      (z.n && z.ok === z.n ? ' – alles erledigt.' : '') + '</p>' +
+      '<div class="tb-knoepfe"><button class="tb-edit" id="er-cl-kopieren">Checkliste kopieren</button><span class="tb-d" id="er-cl-info" aria-live="polite"></span></div></div>';
+    h += '<div class="paz-karte"><div class="lab">Aus der App</div>' +
+      (gruppen.length ? gruppen.map(function (g) {
+        return '<div class="pte-l" style="margin-top:8px">' + esc(g.name) + '</div>' +
+          g.punkte.map(function (t) { var k = clSchluessel(g.name + '|' + t); return clZeile('data-er-cl', k, t, !!l.erledigt[k]); }).join('');
+      }).join('') : '<p class="tb-d">Die App findet nichts mehr, was fehlt.</p>') + '</div>';
+    h += '<div class="paz-karte"><div class="lab">Eigene Punkte</div>' +
+      (l.eigene.length ? l.eigene.map(function (x) {
+        return clZeile('data-er-cle', x.id, x.text, x.ok, '<button class="tb-edit" data-er-cle-weg="' + esc(x.id) + '" aria-label="Punkt löschen" style="margin:0">Löschen</button>');
+      }).join('') : '<p class="tb-d" style="margin-bottom:8px">Noch keine eigenen Punkte.</p>') +
+      '<label class="pte-l" for="er-cl-neu">Punkte einfügen <span>(eine Zeile pro Punkt, z. B. aus einer kopierten Liste)</span></label>' +
+      '<textarea id="er-cl-neu" rows="3" maxlength="6000" placeholder="z. B. Video auf Instagram posten"></textarea>' +
+      '<div id="er-fehler" class="pte-fehler" aria-live="polite"></div>' +
+      '<button class="btn btn-g" id="er-cl-dazu" style="margin:8px 0 0">Hinzufügen</button></div>';
+    $('er-tab').innerHTML = h;
+
+    async function sichern() {
+      ER.geaendert = true;
+      var y = window.scrollY;
+      if (await speichern()) { listeCheckZeigen(); window.scrollTo(0, y); }
+    }
+    $('er-tab').querySelectorAll('[data-er-cl]').forEach(function (c) {
+      c.onchange = function () { var p = ER.akt.punkte.liste; if (c.checked) p.erledigt[c.dataset.erCl] = true; else delete p.erledigt[c.dataset.erCl]; sichern(); };
+    });
+    $('er-tab').querySelectorAll('[data-er-cle]').forEach(function (c) {
+      c.onchange = function () { ER.akt.punkte.liste.eigene.forEach(function (x) { if (x.id === c.dataset.erCle) x.ok = c.checked; }); sichern(); };
+    });
+    $('er-tab').querySelectorAll('[data-er-cle-weg]').forEach(function (b) {
+      b.onclick = function () {
+        var p = ER.akt.punkte.liste, x = p.eigene.filter(function (y) { return y.id === b.dataset.erCleWeg; })[0];
+        if (!x || !confirm('„' + x.text + '“ löschen?')) return;
+        p.eigene = p.eigene.filter(function (y) { return y !== x; }); sichern();
+      };
+    });
+    $('er-cl-dazu').onclick = function () {
+      var p = ER.akt.punkte.liste, f = $('er-fehler');
+      var zeilen = $('er-cl-neu').value.split(/\r?\n/).map(function (z) {
+        var ok = /^\s*(☑|✓|✔|\[x\])/i.test(z);
+        return {ok: ok, text: z.replace(/^\s*(☐|☑|✓|✔|\[[ x]?\]|[-–•*·]|\d+[.)])\s*/i, '').trim().slice(0, 300)};
+      }).filter(function (z) { return z.text; });
+      if (!zeilen.length) { f.textContent = 'Bitte mindestens einen Punkt eingeben.'; return; }
+      var da = {}; p.eigene.forEach(function (x) { da[x.text.toLowerCase()] = 1; });
+      zeilen = zeilen.filter(function (z) { var k = z.text.toLowerCase(); if (da[k]) return false; da[k] = 1; return true; });
+      if (p.eigene.length + zeilen.length > CL_MAX) { f.textContent = 'Höchstens ' + CL_MAX + ' eigene Punkte. Lösch erledigte, dann ist wieder Platz.'; return; }
+      zeilen.forEach(function (z) { p.eigene.push({id: uuid(), text: z.text, ok: z.ok}); });
+      sichern();
+    };
+    $('er-cl-kopieren').onclick = function () { textKopieren(clText(ER.akt, gruppen), $('er-cl-info')); };
   }
 
   // ── Dateien (PDF und Video) ───────────────────────────────────────
