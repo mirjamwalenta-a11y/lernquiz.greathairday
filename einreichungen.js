@@ -48,6 +48,10 @@
 // Jury-Fragen, Widersprüche bei der Lernzeit, unbestimmte Angaben, veraltete
 // Zahlen, zu knappe Sätze). Keine KI.
 //
+// „App-Bilder“ in „Was fehlt“: Bilder direkt dort hochladen; sie werden als
+// Belege (Art Screenshot, Bucket einreichung-belege) gespeichert, ab einem
+// Bild ist der Punkt fertig.
+//
 // Reiter „Checkliste“ (alle Wettbewerbe, Spalte punkte → liste): was dem
 // Wettbewerb noch fehlt, zum Abhaken – Punkte der App plus eigene Punkte,
 // einzeln oder als kopierte Liste eingefügt; als Text kopierbar.
@@ -215,8 +219,12 @@
     ER.liste = r.data || [];
     var zahl = {};
     try {
-      var b = await sb.from('einreichung_belege').select('einreichung_id');
-      (b.data || []).forEach(function (x) { zahl[x.einreichung_id] = (zahl[x.einreichung_id] || 0) + 1; });
+      var b = await sb.from('einreichung_belege').select('einreichung_id,art,bild_pfad');
+      ER.bilderZahl = {};
+      (b.data || []).forEach(function (x) {
+        zahl[x.einreichung_id] = (zahl[x.einreichung_id] || 0) + 1;
+        if (istAppBild(x)) ER.bilderZahl[x.einreichung_id] = (ER.bilderZahl[x.einreichung_id] || 0) + 1;
+      });
     } catch (e) { /* nur die Anzahl */ }
     try {
       var dl = await sb.from('einreichung_dateien').select('id,einreichung_id,zweck');
@@ -2231,7 +2239,7 @@
         ]},
         {name: 'Bilder, Videos, Öffentlichkeit', punkte: [
           {key: 'pdf', art: 'datei', zweck: ['dokumentation'], name: 'Dokumentation als PDF', frage: 'Die fertige Dokumentation als PDF, so wie du sie einreichst.'},
-          {key: 'bilder', art: 'haken', name: 'App-Bilder', frage: 'Echte Bildschirmaufnahmen mit Demo-Daten, keine echten Namen sichtbar. Optional ein Bild aus der LAP-Praxis.', kopf: ['Weitere Bilder'], zeile: true},
+          {key: 'bilder', art: 'haken', bildUpload: true, name: 'App-Bilder', frage: 'Echte Bildschirmaufnahmen mit Demo-Daten, keine echten Namen sichtbar. Optional ein Bild aus der LAP-Praxis.', kopf: ['Weitere Bilder'], zeile: true},
           {key: 'ki_hinweis', art: 'haken', name: 'KI-Szenen gekennzeichnet', frage: 'Mit KI nachgestellte Szenen tragen in Video und Dokumentation den Hinweis „Szene nachgestellt (KI)“.', kopf: ['Hinweis zu den Bildern'], zeile: true},
           {key: 'video_haupt', art: 'datei', zweck: ['hauptvideo'], name: 'Hauptvideo', frage: 'Querformat 16:9, ca. 2:50 Minuten: Ausgangssituation, Umsetzung, Wirkung.', kopf: ['Hauptvideo'], zeile: true},
           {key: 'video_teaser', art: 'datei', zweck: ['teaser'], name: 'Teaser', frage: 'Querformat 16:9, ca. 1:05 Minuten, für Social Media und Preisverleihung.', kopf: ['Teaser'], zeile: true},
@@ -2262,7 +2270,7 @@
            var out = [], p = e.punkte;
            if (String(p.felder.zitat_lehrling || '').trim() && !p.haken.zitat_ok) out.push('Die Erlaubnis für das Lehrlings-Zitat ist noch nicht abgehakt.');
            if (punktStatus(PUNKT_DEF('video_haupt', e), e).st !== 'fertig') out.push('Das Hauptvideo ist noch nicht hochgeladen.');
-           if (!p.haken.bilder) out.push('Die App-Bilder sind noch nicht als fertig abgehakt.');
+           if (punktStatus(PUNKT_DEF('bilder', e), e).st !== 'fertig') out.push('Die App-Bilder fehlen noch.');
            return out;
          }}
       ]
@@ -2296,7 +2304,7 @@
         {name: 'Abschluss', punkte: [
           {key: 'pdf', art: 'datei', zweck: ['begleitdokument'], name: 'Begleitdokument als PDF', frage: 'Das fertige Begleitdokument als PDF, so wie du es einreichst.'},
           {key: 'schluss', art: 'text', name: 'Schlussgedanke', frage: 'Der eine Satz, der hängen bleiben soll.', zeilen: 2, max: 400, kopf: ['Schlussgedanke']},
-          {key: 'bilder', art: 'haken', name: 'Bilder im Dokument', frage: 'Bildschirmaufnahmen mit Demo-Daten, keine echten Namen sichtbar.'},
+          {key: 'bilder', art: 'haken', bildUpload: true, name: 'Bilder im Dokument', frage: 'Bildschirmaufnahmen mit Demo-Daten, keine echten Namen sichtbar.'},
           {key: 'kontakt', art: 'text', name: 'Kontakt', frage: 'Name, Salon, Adresse, Telefon, E-Mail.', zeilen: 4, max: 600, kopf: ['Kontakt']}
         ]}
       ],
@@ -2365,7 +2373,11 @@
   // st: fertig | unfertig | leer | offen (Haken nicht gesetzt)
   function punktStatus(pt, e) {
     if (!pt) return {st: 'leer', text: 'fehlt noch'};
-    if (pt.art === 'haken') return e.punkte.haken[pt.key] ? {st: 'fertig', text: '✓ erledigt'} : {st: 'offen', text: 'noch nicht erledigt'};
+    if (pt.bildUpload) {
+      var nb = appBilderAnzahl(e);
+      if (nb) return {st: 'fertig', text: '✓ ' + nb + (nb === 1 ? ' Bild' : ' Bilder')};
+    }
+    if (pt.art === 'haken') return e.punkte.haken[pt.key] ? {st: 'fertig', text: '✓ erledigt'} : {st: 'offen', text: pt.bildUpload ? 'noch keine Bilder' : 'noch nicht erledigt'};
     if (pt.art === 'datei') {
       if (dateienDer(e).some(function (d) { return pt.zweck.indexOf(d.zweck) >= 0; })) return {st: 'fertig', text: '✓ hochgeladen'};
       return e.punkte.haken[pt.key] ? {st: 'fertig', text: '✓ liegt woanders'} : {st: 'offen', text: 'noch nicht hochgeladen'};
@@ -2412,6 +2424,80 @@
     if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(t).then(ok, alt); else alt();
   }
 
+  // ── App-Bilder direkt bei „App-Bilder“ hochladen ──────────────────
+  // Die Bilder werden als Belege gespeichert (Art „Screenshot / Foto“, zu
+  // „Lösung“, Tabelle einreichung_belege, Bucket einreichung-belege – gleiche
+  // Regeln wie jeder Beleg: nur die Meisterin). Jeder Beleg dieser Art mit
+  // Bild zählt als App-Bild; ab einem Bild ist der Punkt fertig.
+  function istAppBild(b) { return b && b.art === 'screenshot' && !!b.bild_pfad; }
+  function appBilderAnzahl(e) {
+    if (ER.akt && String(ER.akt.id) === String(e.id)) return (ER.belege || []).filter(istAppBild).length;
+    return (ER.bilderZahl || {})[e.id] || 0;
+  }
+  function bildTitel(name) {
+    var t = String(name || '').replace(/\.[a-z0-9]+$/i, '').replace(/^\d+[\s._-]*/, '').replace(/[_-]+/g, ' ').trim();
+    return (t ? t.charAt(0).toUpperCase() + t.slice(1) : 'App-Bild').slice(0, 160);
+  }
+  function appBilderHtml() {
+    var liste = (ER.belege || []).filter(istAppBild);
+    return '<div id="er-ab">' +
+      (liste.length ? '<div style="display:flex;flex-wrap:wrap;gap:8px;margin-bottom:8px">' + liste.map(function (b) {
+        var url = ER.bilder[b.bild_pfad];
+        return '<div style="width:104px">' +
+          (url ? '<a href="' + esc(url) + '" target="_blank" rel="noopener"><img src="' + esc(url) + '" alt="' + esc(b.titel) + '" style="display:block;width:104px;height:150px;object-fit:cover;object-position:top;border-radius:8px;border:1px solid #E4DBC5"></a>'
+               : '<div class="tb-d" style="height:150px">Bild gerade nicht ladbar</div>') +
+          '<div class="tb-d" style="margin-top:4px;overflow-wrap:anywhere">' + esc(b.titel) + '</div>' +
+          '<button class="tb-edit" data-er-ab-weg="' + esc(b.id) + '" style="margin-top:4px">Löschen</button></div>';
+      }).join('') + '</div>' : '') +
+      '<input type="file" id="er-ab-datei" accept="image/*" multiple hidden>' +
+      '<div class="tb-knoepfe" style="margin:0 0 8px"><button class="tb-edit" id="er-ab-hoch">Bild hochladen</button><span class="tb-d" id="er-ab-info" aria-live="polite"></span></div>' +
+      '<p class="tb-d" style="margin:0 0 8px">Mehrere Bilder auf einmal gehen. Sie landen auch bei den Belegen (Reiter „Einreichung“), dort kannst du Titel und Text bearbeiten.</p></div>';
+  }
+  function appBilderNeu() {
+    felderLesen();
+    var y = window.scrollY; punkteZeigen(); window.scrollTo(0, y);
+  }
+  function appBilderVerbinden() {
+    if (!$('er-ab-hoch')) return;
+    $('er-ab-hoch').onclick = function () { $('er-ab-datei').click(); };
+    $('er-ab-datei').onchange = async function () {
+      var dateien = Array.prototype.slice.call(this.files || []), info = $('er-ab-info'), knopf = $('er-ab-hoch'), fehler = [];
+      if (!dateien.length) return;
+      knopf.disabled = true;
+      for (var i = 0; i < dateien.length; i++) {
+        var d = dateien[i];
+        info.textContent = 'Bild ' + (i + 1) + ' von ' + dateien.length + ' wird hochgeladen…';
+        if (!/^image\//.test(d.type)) { fehler.push(d.name + ': kein Bild'); continue; }
+        var id = uuid(), pfad = ER.akt.id + '/' + id + '.jpg';
+        try {
+          var blob = await verkleinern(d);
+          // Zeile zuerst: die Storage-Regel verlangt sie
+          var r = await sb.from('einreichung_belege').insert({id: id, einreichung_id: ER.akt.id, art: 'screenshot', abschnitt: 'loesung',
+            titel: bildTitel(d.name), inhalt: '', datum: heuteISO(), quelle: 'App-Bild', bild_pfad: pfad});
+          if (r.error) throw r.error;
+          var u = await sb.storage.from(BUCKET).upload(pfad, blob, {contentType: 'image/jpeg', upsert: true});
+          if (u.error) { await sb.from('einreichung_belege').delete().eq('id', id); throw u.error; }
+        } catch (err) { fehler.push(d.name + ': ' + ((err && err.message) || err)); }
+      }
+      await belegeLaden();
+      appBilderNeu();
+      if (fehler.length && $('er-ab-info')) $('er-ab-info').textContent = 'Nicht hochgeladen: ' + fehler.join(' · ');
+    };
+    $('er-tab').querySelectorAll('[data-er-ab-weg]').forEach(function (k) {
+      k.onclick = async function () {
+        var b = (ER.belege || []).filter(function (x) { return String(x.id) === k.dataset.erAbWeg; })[0];
+        if (!b || !confirm('Bild „' + b.titel + '“ löschen?')) return;
+        k.disabled = true;
+        var s = await sb.storage.from(BUCKET).remove([b.bild_pfad]);
+        if (s.error) { alert('Bild konnte nicht gelöscht werden: ' + s.error.message); k.disabled = false; return; }
+        var r = await sb.from('einreichung_belege').delete().eq('id', b.id);
+        if (r.error) { alert('Konnte nicht gelöscht werden: ' + r.error.message); k.disabled = false; return; }
+        await belegeLaden();
+        appBilderNeu();
+      };
+    });
+  }
+
   // ── Reiter „Was fehlt“ ────────────────────────────────────────────
   function punkteZeigen() {
     var e = ER.akt;
@@ -2455,6 +2541,7 @@
     $('er-tab').querySelectorAll('[data-er-w-hoch]').forEach(function (b) {
       b.onclick = function () { dateienZeigen(b.dataset.erWHoch); };
     });
+    appBilderVerbinden();
     dateienZeigen();
     punkteAktualisieren();
     // Noch nichts übernommen: das Einfügen gleich offen zeigen, damit klar ist,
@@ -2478,7 +2565,7 @@
         '<label class="tb-d" style="display:flex;gap:8px;align-items:center;margin-bottom:6px"><input type="checkbox" id="er-wh-' + k + '" data-er-wh="' + k + '" style="width:auto;margin:0"' + (e.punkte.haken[k] ? ' checked' : '') + '> liegt woanders (z. B. zu groß zum Hochladen)</label>' +
         '<input id="er-w-' + k + '" data-er-w="' + k + '" maxlength="400" style="margin-bottom:0" placeholder="Notiz: Link, wo abgelegt" value="' + esc(e.punkte.felder[k] || '') + '">';
     } else if (pt.art === 'haken') {
-      h += '<p class="tb-d" style="margin:4px 0 8px">' + esc(pt.frage) + '</p>' +
+      h += '<p class="tb-d" style="margin:4px 0 8px">' + esc(pt.frage) + '</p>' + (pt.bildUpload ? appBilderHtml() : '') +
         '<label class="tb-d" style="display:flex;gap:8px;align-items:center;margin-bottom:6px"><input type="checkbox" id="er-wh-' + k + '" data-er-wh="' + k + '" style="width:auto;margin:0"' + (e.punkte.haken[k] ? ' checked' : '') + '> erledigt</label>' +
         '<input id="er-w-' + k + '" data-er-w="' + k + '" maxlength="400" style="margin-bottom:0" placeholder="Notiz: Link, wo abgelegt, was noch fehlt" value="' + esc(e.punkte.felder[k] || '') + '">';
     } else {
