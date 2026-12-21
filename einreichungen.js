@@ -43,7 +43,10 @@
 // und Sonderpreis „Ausbilder*innen im Fokus“): alle Punkte der Dokumentation
 // bzw. des Begleitdokuments mit Stand (fertig / [Platzhalter] / fehlt),
 // Text aus dem eigenen Dokument einfügen, und eine Jury-Bewertung nach den
-// Kriterien der Selbsteinschätzung. Keine KI.
+// Kriterien der Selbsteinschätzung. Je Kriterium listet die App nach festen
+// Regeln, was die Jury noch vermissen würde (leer, [Platzhalter], offene
+// Jury-Fragen, Widersprüche bei der Lernzeit, unbestimmte Angaben, veraltete
+// Zahlen, zu knappe Sätze). Keine KI.
 //
 // Dateien (supabase/20261221_einreichungen_dateien.sql, Tabelle
 // einreichung_dateien, privater Bucket einreichung-dateien): Dokumentation bzw.
@@ -2232,19 +2235,20 @@
         ]}
       ],
       jury: [
-        {key: 'innovativ', name: 'Innovativ', fragen: ['Was ist neu – über die Digitalisierung hinaus?', 'Was unterscheidet das von dem, was andere Lehrbetriebe schon machen?'], quellen: ['sk_innovativ', 'innovation', 'neu']},
+        {key: 'innovativ', name: 'Innovativ', fragen: ['Was ist neu – über die Digitalisierung hinaus?', 'Was unterscheidet das von dem, was andere Lehrbetriebe schon machen?'], quellen: ['sk_innovativ', 'innovation', 'neu'], erwartet: [[/anders als|statt |bisher|früher|im unterschied|nicht nur|neu ist|das neue/i, 'Was genau anders ist als bei anderen Lehrbetrieben – am besten als Gegenüberstellung: „Statt … machen wir …“.']]},
         {key: 'wirksam', name: 'Wirksam', fragen: ['Woran sieht man, dass Lehrlinge besser, sicherer oder selbstständiger lernen?', 'Gibt es echte Zahlen, ein Vorher–Nachher, ein konkretes Beispiel?'],
          quellen: ['sk_wirksam', 'wirkung', 'k_lernzeit', 'k_kompetenzen', 'k_beispiel', 'k_sicherer', 'k_beobachtung'],
+         erwartet: [[/von\s+[^.\n]{0,25}?\d[^.\n]{0,40}?\bauf\s+[^.\n]{0,10}?\d|\d\s*%?\s*(→|->)\s*\d|vorher|früher|vor der app|vorher[–-]nachher/i, 'Ein Vorher–Nachher mit Zahl (z. B. „von 59 % auf 96 %“).']],
          extra: function (e) {
            // leer und [Platzhalter] meldet juryHinweise schon, hier nur die fehlende Zahl
            var ohneZahl = ['k_lernzeit', 'k_kompetenzen'].filter(function (k) { return punktStatus(PUNKT_DEF(k, e), e).text === 'Zahl fehlt'; });
            return ohneZahl.length ? ['Bei ' + ohneZahl.map(function (k) { return '„' + PUNKT_DEF(k, e).name + '“'; }).join(' und ') + ' fehlt noch eine Zahl.'] : [];
          }},
-        {key: 'praxisnah', name: 'Praxisnah', fragen: ['Wie läuft es im Salonalltag ab – wann, wie oft, wer macht was?', 'Wie kommt das Geübte an den nächsten Arbeitstag?'], quellen: ['sk_praxisnah', 'loesung', 'zeit_salon']},
-        {key: 'pruefungsnah', name: 'Prüfungsnah', fragen: ['Wie bereitet es auf Basiskompetenzen und Lehrabschlussprüfung vor?', 'Woran orientiert sich die Vorbereitung?'], quellen: ['sk_pruefungsnah', 'loesung']},
-        {key: 'inklusiv', name: 'Inklusiv', fragen: ['Wie werden Lehrlinge mit unterschiedlichen Voraussetzungen mitgenommen (Sprache, Lerntempo)?', 'Gibt es ein Beispiel dafür?'], quellen: ['sk_inklusiv', 'learnings']},
-        {key: 'uebertragbar', name: 'Übertragbar', fragen: ['Könnten andere Betriebe das übernehmen – was genau?', 'Gibt es einen konkreten Tipp für andere Lehrbetriebe?'], quellen: ['sk_uebertragbar', 'uebertragbarkeit', 'tipp']},
-        {key: 'nachhaltig', name: 'Nachhaltig', fragen: ['Bleibt es dauerhaft im Betrieb, ohne den Alltag zu überladen?', 'Ist die Ausbildung dokumentiert, wie geht es weiter?'], quellen: ['sk_nachhaltig', 'zeit_salon', 'unternehmen']},
+        {key: 'praxisnah', name: 'Praxisnah', fragen: ['Wie läuft es im Salonalltag ab – wann, wie oft, wer macht was?', 'Wie kommt das Geübte an den nächsten Arbeitstag?'], quellen: ['sk_praxisnah', 'loesung', 'zeit_salon'], erwartet: [[/täglich|pro woche|wöchentlich|jede[nrs]? |minuten|stunden|uhr\b|vor dienstbeginn|pause|zwischendurch|leerlauf|vormittag|nachmittag/i, 'Wann und wie oft im Salonalltag geübt wird (z. B. „10 Minuten vor Dienstbeginn“ oder „in Leerzeiten zwischen Kundinnen“).'], [/nächste|am (salon|übungs)kopf|am kunden|an der kundin|in der praxis|umsetz|anwend|zeig/i, 'Wie das Geübte am nächsten Arbeitstag am Kopf oder an der Kundin ankommt.']]},
+        {key: 'pruefungsnah', name: 'Prüfungsnah', fragen: ['Wie bereitet es auf Basiskompetenzen und Lehrabschlussprüfung vor?', 'Woran orientiert sich die Vorbereitung?'], quellen: ['sk_pruefungsnah', 'loesung'], erwartet: [[/lehrabschluss|\blap\b|basiskompetenz|prüfung/i, 'Wie es konkret auf Basiskompetenzen und Lehrabschlussprüfung vorbereitet.'], [/berufsbild|ausbildungsordnung|lehrplan|prüfungsordnung|kompetenz/i, 'Woran sich die Inhalte orientieren (z. B. Berufsbild, Ausbildungsordnung, Kompetenzen der Prüfung).']]},
+        {key: 'inklusiv', name: 'Inklusiv', fragen: ['Wie werden Lehrlinge mit unterschiedlichen Voraussetzungen mitgenommen (Sprache, Lerntempo)?', 'Gibt es ein Beispiel dafür?'], quellen: ['sk_inklusiv', 'learnings'], erwartet: [[/sprach|deutsch|vorles|übersetz|einfach/i, 'Wie Lehrlinge mitkommen, deren Deutsch noch nicht so sicher ist.'], [/tempo|eigene[nm]? zeit|wiederhol|langsam|schnell/i, 'Wie unterschiedliches Lerntempo berücksichtigt wird.']]},
+        {key: 'uebertragbar', name: 'Übertragbar', fragen: ['Könnten andere Betriebe das übernehmen – was genau?', 'Gibt es einen konkreten Tipp für andere Lehrbetriebe?'], quellen: ['sk_uebertragbar', 'uebertragbarkeit', 'tipp'], erwartet: [[/andere[nrs]? (betrieb|lehrbetrieb|salon|branche)|übernehm|übertrag/i, 'Was andere Betriebe genau übernehmen können – und was sie dafür brauchen.']]},
+        {key: 'nachhaltig', name: 'Nachhaltig', fragen: ['Bleibt es dauerhaft im Betrieb, ohne den Alltag zu überladen?', 'Ist die Ausbildung dokumentiert, wie geht es weiter?'], quellen: ['sk_nachhaltig', 'zeit_salon', 'unternehmen'], erwartet: [[/dauerhaft|fix|fest(er|en)? |routine|seit |jede woche|bleibt|weiterhin|langfristig/i, 'Woran man sieht, dass es dauerhaft bleibt (z. B. „seit … fixer Teil jeder Woche“).'], [/dokumentiert|nachvollzieh|bericht|ausbildungsnachweis|festgehalten/i, 'Wie die Ausbildung festgehalten wird (z. B. Ausbildungsbericht aus der App).'], [/weiter|nächste[nrs]? (schritt|jahr|lehrjahr)|künftig|geplant|ausbau/i, 'Wie es weitergeht – was als Nächstes geplant ist.']]},
         {key: 'belegt', name: 'Glaubwürdig belegt', fragen: ['Gibt es Stimmen von Lehrlingen oder anderen Beteiligten?', 'Zeigen Bilder und Video echte Praxis, nicht nur eine gute Idee?'], quellen: ['zitat_lehrling', 'zitat_drittes'],
          extra: function (e) {
            var out = [], p = e.punkte;
@@ -2289,10 +2293,10 @@
         ]}
       ],
       jury: [
-        {key: 'haltung', name: 'Haltung und Motivation', fragen: ['Warum bildest du aus – ist das persönlich und spürbar?', 'Was ist dir im Umgang mit Lehrlingen wichtig?'], quellen: ['kernbotschaft', 'motivation', 'werte']},
+        {key: 'haltung', name: 'Haltung und Motivation', fragen: ['Warum bildest du aus – ist das persönlich und spürbar?', 'Was ist dir im Umgang mit Lehrlingen wichtig?'], quellen: ['kernbotschaft', 'motivation', 'werte'], erwartet: [[/weil|deshalb|darum|mir ist wichtig|für mich/i, 'Ein persönlicher Grund, warum du ausbildest – in deinen eigenen Worten („Ich bilde aus, weil …“).']]},
         {key: 'begleiten', name: 'Begleiten im Alltag', fragen: ['Wie begleitest du Lehrlinge an einem normalen Salontag?', 'Gibt es ein konkretes Beispiel, nicht nur Aussagen?'], quellen: ['begleiten', 'beispiel'],
          extra: function (e) { return String(e.punkte.felder.beispiel || '').trim() ? [] : ['Das konkrete Beispiel fehlt noch – genau das will die Jury im Video sehen.']; }},
-        {key: 'motivieren', name: 'Motivieren', fragen: ['Wie motivierst du, wie werden Erfolge sichtbar?', 'Was tust du, wenn es einmal nicht läuft?'], quellen: ['motivieren', 'moment']},
+        {key: 'motivieren', name: 'Motivieren', fragen: ['Wie motivierst du, wie werden Erfolge sichtbar?', 'Was tust du, wenn es einmal nicht läuft?'], quellen: ['motivieren', 'moment'], erwartet: [[/wenn es (einmal )?nicht|nicht läuft|fehler|schwierig|rückschlag|frust/i, 'Was du tust, wenn es einmal nicht läuft.'], [/lob|erfolg|stolz|feier|sichtbar|zeig/i, 'Wie Erfolge sichtbar werden.']]},
         {key: 'foerdern', name: 'Individuell fördern', fragen: ['Wie gehst du auf Sprache, Lerntempo und Prüfungsangst ein?', 'Wird jede und jeder dort abgeholt, wo sie oder er steht?'], quellen: ['foerdern'],
          extra: function (e) {
            var t = String(e.punkte.felder.foerdern || '').toLowerCase(), fehlt = [];
@@ -2302,8 +2306,8 @@
            if (!/prüfung|angst/.test(t)) fehlt.push('Prüfungsangst');
            return fehlt.length ? ['Noch nicht angesprochen: ' + fehlt.join(', ') + '.'] : [];
          }},
-        {key: 'weitergeben', name: 'Was du weitergibst', fragen: ['Was sollen junge Menschen von dir mitnehmen?', 'Bleibt am Ende ein Satz hängen?'], quellen: ['werte', 'schluss']},
-        {key: 'erfahrung', name: 'Erfahrung und Wirkung', fragen: ['Was zeigt deine Erfahrung als Ausbilderin (Jahre, Lehrlinge, Prüferin, Auszeichnungen)?', 'Was ist aus deinen Lehrlingen geworden?'], quellen: ['steckbrief', 'ausbildung']},
+        {key: 'weitergeben', name: 'Was du weitergibst', fragen: ['Was sollen junge Menschen von dir mitnehmen?', 'Bleibt am Ende ein Satz hängen?'], quellen: ['werte', 'schluss'], erwartet: [[/„|"|»/, 'Ein Satz, der hängen bleibt – am besten wörtlich, in Anführungszeichen.']]},
+        {key: 'erfahrung', name: 'Erfahrung und Wirkung', fragen: ['Was zeigt deine Erfahrung als Ausbilderin (Jahre, Lehrlinge, Prüferin, Auszeichnungen)?', 'Was ist aus deinen Lehrlingen geworden?'], quellen: ['steckbrief', 'ausbildung'], erwartet: [[/\d+\s*(jahre|lehrling)/i, 'Zahlen zu deiner Erfahrung: wie viele Jahre, wie viele Lehrlinge.'], [/geworden|heute|selbstständig|eigene[nm]? salon|meister|arbeitet/i, 'Was aus deinen Lehrlingen geworden ist.']]},
         {key: 'video', name: 'Video', fragen: ['Hält das Video die Vorgabe ein (Hochformat 9:16, ca. 3 Minuten)?', 'Zeigt es echte Szenen aus dem Salonalltag: erklären, vorzeigen, zuschauen, loben?'], quellen: ['video_ablauf'],
          extra: function (e) {
            var out = [];
@@ -2653,8 +2657,39 @@
     var allg = allgemeineWoerter(alle);
     if (allg.length) out.push('Allgemeine Wörter: ' + allg.slice(0, 5).map(function (w) { return '„' + w + '“'; }).join(', ') + ' – woran genau sieht man das?');
     var extra = k.extra ? k.extra(e) : [];
-    out = out.concat(extra);
+    out = out.concat(extra, juryVermisst(k, mit));
     return {auto: platz.length || leer.length ? 'unfertig' : out.length ? 'pruefen' : 'gut', liste: out, mit: mit};
+  }
+  // Was eine strenge Jury beim Lesen vermissen würde – feste Regeln, keine KI:
+  // Fragen der Jury, die im Text noch nicht vorkommen, Widersprüche bei
+  // Stunden, unbestimmte Angaben, veraltete Zahlen und zu knappe Sätze.
+  function juryVermisst(k, mit) {
+    var out = [], alle = mit.map(function (x) { return x.t; }).join('\n');
+    (k.erwartet || []).forEach(function (r) { if (!r[0].test(alle)) out.push('Fehlt noch: ' + r[1]); });
+    var std = [];
+    mit.forEach(function (x) {
+      if (!/lern/i.test(x.pt.name + ' ' + x.t)) return;   // nur Angaben zur Lernzeit vergleichen
+      var re = /(\d+(?:[,.]\d+)?)\s*(?:std\b|stunden?\b)/gi, m;
+      while ((m = re.exec(x.t))) std.push({w: parseFloat(m[1].replace(',', '.')), name: x.pt.name, roh: m[0]});
+    });
+    if (std.some(function (a) { return std.some(function (b) { return a.w !== b.w; }); }))
+      out.push('Widerspruch: ' + std.map(function (a) { return a.roh + ' (' + a.name + ')'; }).filter(function (v, i, l) { return l.indexOf(v) === i; }).join(' gegen ') + '. Dann glaubt die Jury keiner der Zahlen mehr – überall dieselbe Zahl verwenden.');
+    var vage = [];
+    mit.forEach(function (x) {
+      var re = /(^|\s)(einige[nr]?|mehrere[nr]?|manche[nr]?|ein paar|gewisse[nr]?|ca\.|circa|ungefähr)(?=\s|$)(\s+[^\s,;]+)?/gi, m;
+      while ((m = re.exec(x.t))) vage.push('„' + (m[2] + (m[3] || '')).replace(/\.$/, '') + '“ (' + x.pt.name + ')');
+    });
+    if (vage.length) out.push('Unbestimmt: ' + vage.join(', ') + ' – wie viel genau?');
+    var heute = new Date(), alt = [];
+    mit.forEach(function (x) {
+      var re = /\b(\d{1,2})\.(\d{1,2})\.(20\d\d)\b/g, m, neu = null;
+      while ((m = re.exec(x.t))) { var d = new Date(+m[3], +m[2] - 1, +m[1]); if (!neu || d > neu.d) neu = {d: d, roh: m[0]}; }
+      if (neu && (heute - neu.d) / 864e5 > 21 && /\d+\s*(%|quiz|lerntag|lehrling|gespräch|prüfgespräch)/i.test(x.t)) alt.push(x.pt.name + ' (Stand ' + neu.roh + ')');
+    });
+    if (alt.length) out.push('Veraltete Zahlen: ' + alt.join(', ') + ' – vor dem Einreichen mit den aktuellen Zahlen ersetzen.');
+    var knapp = mit.filter(function (x) { return x.pt.art === 'text' && !x.pt.zahl && x.t.replace(/\[[^\]\n]*\]/g, '').trim().length < 70 && !/\d/.test(x.t) && !PLATZ.test(x.t); });
+    if (knapp.length) out.push('Zu knapp: ' + knapp.map(function (x) { return x.pt.name; }).join(', ') + ' – das bleibt allgemein. Ein echtes Erlebnis aus dem Salon (wer, wann, was genau) überzeugt die Jury mehr.');
+    return out;
   }
   var JURY_AUTO = {leer: ['fehlt noch', '#C44030'], unfertig: ['noch unfertig', '#C4A830'], pruefen: ['steht da, aber genau prüfen', '#C4A830'], gut: ['wirkt vollständig', '#5B8A4A']};
 
@@ -2664,7 +2699,7 @@
     var d = PUNKTE[e.wettbewerb];
     var h = '<p class="mb-sub">So schaut eine strenge Jury auf deine Einreichung. Die Kriterien kommen aus ' +
       (e.wettbewerb === 'staatspreis_fokus' ? 'dem Ablauf deines Videos und dem Begleitdokument' : 'der Selbsteinschätzung deiner Dokumentation') +
-      '. Unter jedem Kriterium steht, was du dazu geschrieben hast und was auffällt. Die Wertung triffst du. Vergleiche die Kriterien auch mit der Ausschreibung (Kopfdaten → „Was verlangt dieser Wettbewerb“).</p>' +
+      '. Unter jedem Kriterium steht, was du dazu geschrieben hast und was die Jury noch vermissen würde – mit Hinweis, wie du es verbesserst. Die Wertung triffst du. Vergleiche die Kriterien auch mit der Ausschreibung (Kopfdaten → „Was verlangt dieser Wettbewerb“).</p>' +
       '<div class="paz-karte"><div class="lab">Stand</div><div id="er-j-stand"></div></div>';
     d.jury.forEach(function (k) {
       var j = e.punkte.jury[k.key] || {stufe: '', notiz: ''}, st = STUFE[j.stufe], hw = juryHinweise(k, e), au = JURY_AUTO[hw.auto];
@@ -2675,11 +2710,11 @@
         '<div class="pte-l" style="margin-top:4px">Was du dazu geschrieben hast</div>' +
         (hw.mit.length ? hw.mit.map(function (x) { return '<div class="tb-d" style="margin-bottom:4px"><b style="color:#211D17">' + esc(x.pt.name.replace(/[?:]$/, '')) + ':</b> ' + esc(x.t.length > 260 ? x.t.slice(0, 260) + ' …' : x.t) + '</div>'; }).join('')
                        : '<div class="tb-d">Noch nichts.</div>') +
-        (hw.liste.length ? '<div class="tb-mnotiz" style="margin:8px 0 10px"><b>Auffällig</b><ul class="ber-meth" style="margin:4px 0 0">' + hw.liste.map(function (x) { return '<li>' + esc(x) + '</li>'; }).join('') + '</ul></div>'
-                         : '<div class="tb-mnotiz" style="margin:8px 0 10px">Formal fällt nichts auf. Ob es die Jury überzeugt, entscheidest du.</div>') +
+        (hw.liste.length ? '<div class="tb-mnotiz" style="margin:8px 0 10px"><b>Was die Jury noch vermissen würde</b><ul class="ber-meth" style="margin:4px 0 0">' + hw.liste.map(function (x) { return '<li>' + esc(x) + '</li>'; }).join('') + '</ul></div>'
+                         : '<div class="tb-mnotiz" style="margin:8px 0 10px"><b>Was die Jury noch vermissen würde</b><br>Die App findet nichts mehr, was fehlt. Lies es trotzdem einmal mit den Augen der Jury: Beantwortet der Text die Fragen oben?</div>') +
         '<div class="pte-l" style="margin-top:0">Deine Wertung</div><div class="tb-filter" style="margin-bottom:6px">' +
           STUFEN.map(function (s) { return '<button data-er-j="' + k.key + '" data-wert="' + s[0] + '" aria-pressed="' + (j.stufe === s[0]) + '">' + esc(s[1]) + '</button>'; }).join('') + '</div>' +
-        '<label class="pte-l" for="er-jn-' + k.key + '">Was die Jury noch vermissen würde</label><textarea id="er-jn-' + k.key + '" data-er-jn="' + k.key + '" rows="2" maxlength="600">' + esc(j.notiz) + '</textarea>' +
+        '<label class="pte-l" for="er-jn-' + k.key + '">Deine Notiz dazu (optional)</label><textarea id="er-jn-' + k.key + '" data-er-jn="' + k.key + '" rows="2" maxlength="600">' + esc(j.notiz) + '</textarea>' +
         '</div>';
     });
     h += '<div id="er-fehler" class="pte-fehler" aria-live="polite"></div>' +
