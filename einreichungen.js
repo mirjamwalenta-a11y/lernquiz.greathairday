@@ -47,6 +47,10 @@
 // Regeln, was die Jury noch vermissen würde (leer, [Platzhalter], offene
 // Jury-Fragen, Widersprüche bei der Lernzeit, unbestimmte Angaben, veraltete
 // Zahlen, zu knappe Sätze). Keine KI.
+// Je Kriterium zusätzlich „Tipps und Beispiele“ (JURY_TIPPS): wie man dort
+// Punkte holt, dazu ein schwacher und ein starker Satz zum Vergleich.
+// Beim Mercur Innovationspreis, Best-Practice Award und „Förderung & Angebot“
+// dasselbe je Abschnitt im Wettbewerbs-Check (CHECK_TIPPS).
 //
 // „App-Bilder“ in „Was fehlt“: Bilder direkt dort hochladen; sie werden als
 // Belege (Art Screenshot, Bucket einreichung-belege) gespeichert, ab einem
@@ -677,6 +681,7 @@
       h += '<div class="tb-e" id="er-c-' + k + '" style="border-left-color:' + (st ? st[2] : '#E4DBC5') + ';padding:14px;margin-bottom:12px">' +
         '<div class="lab">' + esc(a[1]) + '</div>' + fragenListe(w.fragen[k]) +
         '<div class="tb-mnotiz" style="margin:0 0 10px">' + (auff.length ? '<b>Auffällig im Text</b><ul class="ber-meth" style="margin:4px 0 0">' + auff.map(function (x) { return '<li>' + esc(x) + '</li>'; }).join('') + '</ul>' : 'Im Text fällt nichts Formales auf. Ob es inhaltlich trägt, entscheidest du.') + '</div>' +
+        (CHECK_TIPPS[e.wettbewerb] ? juryTippsHtml('c-' + k, CHECK_TIPPS[e.wettbewerb][k]) : '') +
         '<div class="pte-l" style="margin-top:0">Einschätzung</div><div class="tb-filter" style="margin-bottom:6px">' +
           STUFEN.map(function (s) { return '<button data-er-stufe="' + k + '" data-wert="' + s[0] + '" aria-pressed="' + (c.stufe === s[0]) + '">' + esc(s[1]) + '</button>'; }).join('') + '</div>' +
         '<label class="pte-l" for="er-c-' + k + '-tragfaehig">Schon tragfähig</label><textarea id="er-c-' + k + '-tragfaehig" data-er-c rows="2" maxlength="1000">' + esc(c.tragfaehig) + '</textarea>' +
@@ -692,6 +697,7 @@
       '<button class="btn btn-g" id="er-c-speichern" style="margin:6px 0 20px">Check speichern</button>';
     $('er-tab').innerHTML = h;
     $('er-tab').querySelectorAll('[data-er-c]').forEach(function (el) { el.addEventListener('input', function () { ER.geaendert = true; }); });
+    tippsKnoepfe();
     $('er-tab').querySelectorAll('[data-er-stufe]').forEach(function (b) {
       b.onclick = function () {
         var k = b.dataset.erStufe, c = ER.akt.pruefung.abschnitte[k];
@@ -2794,6 +2800,168 @@
     if (knapp.length) out.push('Zu knapp: ' + knapp.map(function (x) { return x.pt.name; }).join(', ') + ' – das bleibt allgemein. Ein echtes Erlebnis aus dem Salon (wer, wann, was genau) überzeugt die Jury mehr.');
     return out;
   }
+  // Tipps und Beispiele je Jury-Kriterium (Reiter „Jury-Bewertung“): wie man
+  // es verbessert, dazu ein schwacher und ein starker Satz zum Vergleich.
+  // Allgemein gehalten, keine Fakten über den eigenen Betrieb – die Zahlen
+  // und Erlebnisse in den starken Beispielen zeigen nur, wie es klingen kann.
+  var JURY_TIPPS = {
+    // Staatspreis „Beste Lehrbetriebe – Ausbildungsinitiativen“
+    innovativ: {tipps: ['Als Gegenüberstellung schreiben: „Statt … machen wir …“.', 'Das Neue liegt oft im Ablauf, nicht in der Technik: Wer übt wann, wer sieht was?', 'Ein Satz, was andere Lehrbetriebe heute üblicherweise machen – dann wird der Unterschied sichtbar.'],
+      schwach: 'Wir setzen auf moderne digitale Lernmethoden.',
+      stark: 'Statt Fachwissen erst in der Berufsschule zu hören, übt der Lehrling es in kurzen Einheiten im Salon – und die Ausbilderin sieht danach, wo sie nachfassen muss.',
+      warum: '„Modern“ und „digital“ sagt jede Einreichung. Das Gegenüber „statt … machen wir …“ zeigt, was wirklich neu ist.'},
+    wirksam: {tipps: ['Ein Vorher–Nachher mit Zahl und Zeitraum (z. B. „von … auf … in … Wochen“).', 'Eine Beobachtung, die man sich vorstellen kann: Was macht ein Lehrling jetzt anders?', 'Überall dieselbe Zahl verwenden und den Stand dazuschreiben.'],
+      schwach: 'Die Lehrlinge sind dadurch viel motivierter und lernen besser.',
+      stark: 'Bei den Fachbegriffen stieg die Trefferquote eines Lehrlings in sechs Wochen von 59 % auf 96 %. Vorher hat er beim Anmischen geraten, jetzt fragt er nach dem Prozent.',
+      warum: '„Motivierter“ ist eine Behauptung. Zahl, Zeitraum und eine Beobachtung sind ein Beleg. (Die Zahlen hier sind nur ein Muster – deine müssen echt sein.)'},
+    praxisnah: {tipps: ['Sagen, wann geübt wird: vor Dienstbeginn, in Leerzeiten, an welchem Wochentag, wie viele Minuten.', 'Den Weg zur Praxis beschreiben: Was wird am nächsten Tag am Übungskopf oder an der Kundin gemacht?', 'Wer macht was: Lehrling, Ausbilderin, Team.'],
+      schwach: 'Die Lehrlinge können jederzeit und überall lernen.',
+      stark: 'In Leerzeiten zwischen zwei Kundinnen übt der Lehrling zehn Minuten. Was er dabei falsch hatte, macht er am nächsten Morgen mit der Ausbilderin am Übungskopf.',
+      warum: '„Jederzeit und überall“ heißt für die Jury: nirgends fix. Uhrzeit, Dauer und der nächste Schritt am Kopf zeigen gelebten Alltag.'},
+    pruefungsnah: {tipps: ['Die Lehrabschlussprüfung und die Basiskompetenzen ausdrücklich nennen.', 'Sagen, woran sich die Inhalte orientieren (Berufsbild, Ausbildungsordnung, Prüfungsteile).', 'Ein Beispiel, wie eine Prüfungssituation geübt wird.'],
+      schwach: 'Die Lehrlinge sind gut auf die Prüfung vorbereitet.',
+      stark: 'Die Übungen folgen dem Berufsbild. Vor der Lehrabschlussprüfung übt der Lehrling das Fachgespräch so, wie es die Prüfungskommission führt – mit Fragen, die er laut beantworten muss.',
+      warum: '„Gut vorbereitet“ kann man nicht prüfen. Der Bezug zu Berufsbild und Prüfungsteil schon.'},
+    inklusiv: {tipps: ['Sprache: Was hilft Lehrlingen, deren Deutsch noch nicht sicher ist (Vorlesen, einfache Sprache, Übersetzung)?', 'Lerntempo: Wie kann jemand langsamer oder öfter wiederholen?', 'Ein Beispiel ohne Namen, wem es konkret geholfen hat.'],
+      schwach: 'Bei uns sind alle willkommen, egal woher sie kommen.',
+      stark: 'Ein Lehrling, dessen Muttersprache nicht Deutsch ist, lässt sich Fachbegriffe vorlesen und wiederholt sie so oft er will. Niemand im Team muss dafür extra Zeit freimachen.',
+      warum: 'Haltung allein reicht der Jury nicht. Sie will sehen, was konkret anders gemacht wird – und für wen.'},
+    uebertragbar: {tipps: ['Konkret sagen, was ein anderer Betrieb übernehmen kann – und was er dafür braucht (Zeit, Geräte, Kosten).', 'Auch an andere Lehrberufe denken: Was davon passt nicht nur zum Friseurhandwerk?', 'Ein Tipp in einem Satz, mit dem ein anderer Betrieb morgen anfangen könnte.'],
+      schwach: 'Das Konzept ist auch für andere Betriebe geeignet.',
+      stark: 'Was andere Betriebe übernehmen können: zehn Minuten Fachwissen pro Tag, fix im Dienstplan, und einmal pro Woche ein kurzes Gespräch darüber. Dafür reicht ein Handy.',
+      warum: '„Geeignet“ bleibt offen. Was genau, wie viel Aufwand, womit – das kann ein anderer Betrieb nachmachen.'},
+    nachhaltig: {tipps: ['Seit wann läuft es, und ist es fix im Ablauf (z. B. „jede Woche“)?', 'Wie wird die Ausbildung festgehalten (Bericht, Ausbildungsnachweis)?', 'Was ist der nächste Schritt im kommenden Lehrjahr?'],
+      schwach: 'Wir wollen das Projekt auch in Zukunft weiterführen.',
+      stark: 'Seit März ist das Üben fixer Teil jeder Woche. Einmal im Monat halten wir den Stand im Ausbildungsbericht fest. Als Nächstes kommt das zweite Lehrjahr dazu.',
+      warum: '„Wollen“ ist eine Absicht. „Seit … fix“ und ein geplanter nächster Schritt zeigen, dass es bleibt.'},
+    belegt: {tipps: ['Eine echte Stimme eines Lehrlings, wörtlich und mit Erlaubnis.', 'Eine zweite Stimme von außen: Berufsschule, Kundin, Kollegin.', 'Bilder und Video zeigen echte Szenen im Salon, nicht nur Bildschirme.'],
+      schwach: 'Unsere Lehrlinge sind begeistert.',
+      stark: '„Früher hab ich mich nicht getraut zu fragen. Jetzt weiß ich, was ich nicht weiß.“ (Lehrling, 2. Lehrjahr, Zitat mit Erlaubnis)',
+      warum: 'Ein wörtliches Zitat glaubt die Jury mehr als jede Beschreibung. Ohne Namen, aber mit Lehrjahr. (Das Zitat ist nur ein Muster.)'},
+    // Sonderpreis „Ausbilder*innen im Fokus“
+    haltung: {tipps: ['Mit „Ich bilde aus, weil …“ anfangen – in deinen eigenen Worten.', 'Ein Erlebnis nennen, das dich geprägt hat (z. B. deine eigene Lehrzeit).', 'Ein Satz, was dir im Umgang mit Lehrlingen nicht verhandelbar ist.'],
+      schwach: 'Ausbildung liegt mir sehr am Herzen.',
+      stark: 'Ich bilde aus, weil ich in meiner Lehre selbst erlebt habe, wie viel eine Meisterin ausmacht, die sich Zeit nimmt. Mir ist wichtig, dass keiner Angst hat, eine Frage zu stellen.',
+      warum: '„Liegt mir am Herzen“ schreiben alle. Ein persönlicher Grund und eine klare Regel machen dich als Ausbilderin sichtbar.'},
+    begleiten: {tipps: ['Einen normalen Salontag beschreiben: Was passiert morgens, zwischendurch, am Abend?', 'Ein konkretes Beispiel mit vier Schritten: erklären, vorzeigen, selbst machen lassen, Rückmeldung.', 'Dasselbe Beispiel wie im Video verwenden.'],
+      schwach: 'Ich begleite meine Lehrlinge jeden Tag und stehe immer für Fragen bereit.',
+      stark: 'Beim ersten Ansatz an einer Kundin stehe ich daneben. Vorher zeige ich am Übungskopf, wie ich abteile. Dann macht der Lehrling, ich sage nichts, bis er fertig ist – danach reden wir über eine Sache, nicht über zehn.',
+      warum: 'Die Jury will dich bei der Arbeit sehen. Ein Ablauf mit Schritten zeigt, wie du begleitest.'},
+    motivieren: {tipps: ['Wie Fortschritt sichtbar wird (Liste, Gespräch, kleines Ritual).', 'Was du tust, wenn etwas länger nicht klappt – das fragt die Jury fast immer.', 'Ein Moment, in dem ein Lehrling stolz war.'],
+      schwach: 'Ich lobe meine Lehrlinge regelmäßig.',
+      stark: 'Wenn ein Lehrling eine Technik zum ersten Mal alleine schafft, sagen wir es im ganzen Team. Wenn etwas drei Wochen nicht klappt, teilen wir es in kleinere Schritte und üben einen davon.',
+      warum: 'Loben ist selbstverständlich. Sichtbar machen und der Umgang mit Rückschlägen unterscheiden dich.'},
+    foerdern: {tipps: ['Sprache, Lerntempo und Prüfungsangst einzeln ansprechen – je ein Satz, was du konkret tust.', 'Fehlerkultur: Was passiert bei dir, wenn ein Fehler passiert?', 'Ein Beispiel ohne Namen.'],
+      schwach: 'Ich gehe auf jeden Lehrling individuell ein.',
+      stark: 'Wer Prüfungsangst hat, übt bei uns das Fachgespräch zuerst mit mir allein, dann vor dem Team. Fehler besprechen wir sofort und ohne Kundin daneben.',
+      warum: '„Individuell“ ist ein Versprechen. Was du für wen konkret tust, ist der Beweis.'},
+    weitergeben: {tipps: ['Ein Satz, den deine Lehrlinge von dir kennen – wörtlich, in Anführungszeichen.', 'Werte an einem Verhalten zeigen: Woran merkt man sie im Salon?', 'Der Schlussgedanke soll in einem Atemzug sagbar sein.'],
+      schwach: 'Ich möchte Werte wie Respekt und Verlässlichkeit vermitteln.',
+      stark: 'Meine Lehrlinge kennen den Satz: „Die Kundin merkt sich nicht den Schnitt, sondern wie sie sich bei uns gefühlt hat.“',
+      warum: 'Wertewörter bleiben nicht hängen. Ein eigener Satz schon.'},
+    erfahrung: {tipps: ['Zahlen: seit wie vielen Jahren, wie viele Lehrlinge, Prüferin, Auszeichnungen.', 'Was aus ehemaligen Lehrlingen geworden ist (ohne Namen).', 'Nur Zahlen, die du belegen kannst.'],
+      schwach: 'Ich habe schon viele Lehrlinge erfolgreich ausgebildet.',
+      stark: 'Ich bilde seit 15 Jahren aus, 12 Lehrlinge haben bei mir abgeschlossen, zwei führen heute einen eigenen Salon.',
+      warum: '„Viele“ und „erfolgreich“ kann die Jury nicht einordnen. Zahlen und Werdegänge schon. (Die Zahlen sind nur ein Muster.)'},
+    video: {tipps: ['Vorgabe einhalten: Hochformat 9:16, ca. 3 Minuten.', 'Echte Szenen: erklären, vorzeigen, zuschauen, loben – nicht nur reden in die Kamera.', 'In den ersten 10 Sekunden eine Szene aus dem Salon, nicht den Firmennamen.', 'Nachgestellte Szenen kennzeichnen.'],
+      schwach: 'Video beginnt mit Logo und Begrüßung, danach drei Minuten Interview vor der Wand.',
+      stark: 'Video beginnt mit Händen am Übungskopf und einer Frage des Lehrlings, danach kurze Szenen aus dem Alltag, dazwischen ein, zwei Sätze von dir.',
+      warum: 'Die Jury will sehen, wie du ausbildest, nicht nur hören, dass du es tust.'}
+  };
+  // Mercur Innovationspreis: dieselben Tipps und Beispiele je Abschnitt im
+  // Reiter „Wettbewerbs-Check“. Die Mercur-Jury fragt: Was ist der
+  // Innovationskern, welcher betriebliche Nutzen ist gezeigt (Zeit, Kosten,
+  // Qualität), und ist es mehr als ein internes Bastelprojekt?
+  var CHECK_TIPPS = {
+    mercur: {
+      ausgangslage: {tipps: ['Das Problem als betrieblichen Engpass beschreiben: Was kostet es heute an Zeit, Material oder Qualität?', 'Sagen, warum die üblichen Wege (Kurs, Berufsschule, Zettel, gängige Apps) es nicht lösen.', 'Zeigen, dass es nicht nur euch betrifft: Wie viele Salons oder Lehrbetriebe kennen das?'],
+        schwach: 'Die Ausbildung von Lehrlingen ist heute eine große Herausforderung.',
+        stark: 'Fachwissen erklären wir zwischen zwei Kundinnen. Dafür fehlt die Zeit, also passieren Fehler beim Anmischen erst an der Kundin – und kosten Material und Nacharbeit.',
+        warum: '„Große Herausforderung“ sagt jede Einreichung. Die Mercur-Jury will einen Engpass sehen, der Zeit oder Geld kostet.'},
+      loesung: {tipps: ['Den Innovationskern in einem Satz: „Statt … machen wir …“.', 'Den Ablauf beschreiben, den man sieht: Wer tut was, wann, mit welchem Gerät?', 'Höchstens zwei Funktionen nennen, die das Problem direkt lösen – keine Funktionsliste.'],
+        schwach: 'Unsere App bietet zahlreiche innovative Features für modernes Lernen.',
+        stark: 'Statt Farbe zuerst an der Kundin zu üben, mischt der Lehrling sie am Handy an und sieht sofort, ob der Untergrund neutralisiert ist. Die Ausbilderin sieht danach, wo sie nachfassen muss.',
+        warum: 'Eine Liste von Features überzeugt keine Jury. Ein Ablauf, den man sich vorstellen kann, zeigt, was neu ist.'},
+      wirkung: {tipps: ['Nutzen in den Kategorien der Ausschreibung: Struktur, Zeit, Qualität, Ausbildung, Zusammenarbeit.', 'Ein Vorher–Nachher mit Zahl und Zeitraum.', 'Auch den Nutzen für die Inhaberin nennen: Was sieht oder spart sie jetzt?'],
+        schwach: 'Der Betrieb profitiert enorm von der neuen Lösung.',
+        stark: 'Die Ausbilderin braucht für die Wochenbesprechung statt 30 nur noch 10 Minuten, weil sie vorher sieht, wo es hakt. (Die Zahlen sind nur ein Muster – deine müssen echt sein.)',
+        warum: '„Profitiert enorm“ ist eine Behauptung. Eine gemessene Zeit- oder Qualitätsveränderung ist ein Nutzen, den die Jury nachprüfen kann.'},
+      belege: {tipps: ['Zeigen, dass es im echten Betrieb läuft: seit wann, wie viele nutzen es, wie oft.', 'Rückmeldungen wörtlich (mit Erlaubnis), Screenshots mit Demo-Daten.', 'Was es über ein Bastelprojekt hinaushebt: Test in einem zweiten Betrieb, Berufsschule, Innung, Anfrage von außen.'],
+        schwach: 'Die App wird von unseren Lehrlingen gut angenommen.',
+        stark: 'Seit Mai täglich im Einsatz, drei Lehrlinge nutzen sie im Schnitt vier Mal pro Woche. Ein zweiter Salon testet sie seit Oktober. (Die Zahlen sind nur ein Muster.)',
+        warum: '„Gut angenommen“ kann man nicht prüfen. Dauer, Nutzung und ein Test außerhalb des eigenen Salons zeigen, dass es trägt.'},
+      luecken: {tipps: ['Den Innovationskern laut in einem Satz sagen. Gelingt das nicht, ist er noch nicht klar.', 'Jede Nutzen-Aussage prüfen: Steht ein Beleg daneben?', 'Einer Person außerhalb der Branche vorlesen: Versteht sie in 30 Sekunden, warum das wichtig ist?'],
+        schwach: 'Noch offen: ein paar Kleinigkeiten verbessern.',
+        stark: 'Noch offen: Zeitersparnis der Ausbilderin ist nur geschätzt – vier Wochen mitschreiben. Übertragbarkeit nur behauptet – Rückmeldung des Testsalons einholen.',
+        warum: 'Konkrete Lücken mit einem nächsten Schritt kannst du bis zur Deadline schließen. „Kleinigkeiten“ nicht.'}
+    },
+    // Best-Practice Award (EAKON): zuerst bewertet eine Jury aus Lehrlingen,
+    // im Finale stimmt das Publikum ab. Also: einfache Sprache, aus Sicht
+    // des Lehrlings, kurz genug für die Zeichenlimits des Formulars.
+    bestpractice: {
+      ausgangslage: {tipps: ['Ziel und Beweggrund aus Sicht eines Lehrlings schreiben: Was war für ihn vorher schwierig?', 'Kurze Sätze, keine Fachwörter aus der Ausbildungsordnung – die erste Jury sind Lehrlinge.', 'Ein Satz zum Ziel, den man sich merken kann.'],
+        schwach: 'Ziel des Projekts ist die Optimierung der Ausbildungsqualität im Betrieb.',
+        stark: 'Unsere Lehrlinge haben sich nicht getraut zu fragen, wenn sie etwas nicht verstanden haben. Ziel war: Jeder kann üben, ohne sich zu blamieren.',
+        warum: 'Eine Lehrlings-Jury erkennt sich im starken Satz wieder. „Optimierung der Ausbildungsqualität“ sagt ihr nichts.'},
+      loesung: {tipps: ['Schritt für Schritt: Wie hat es angefangen, wie läuft es heute?', 'Wer macht was, wann und wie oft – mit einer Uhrzeit oder einem Wochentag.', 'Ehrlich sagen, was am Anfang nicht geklappt hat und was ihr geändert habt.'],
+        schwach: 'Das Projekt wurde erfolgreich im Betrieb eingeführt und wird laufend umgesetzt.',
+        stark: 'Jeden Dienstag vor Dienstbeginn üben die Lehrlinge zehn Minuten. Am Anfang war es nach Dienstschluss – da war niemand mehr konzentriert, also haben wir es verlegt.',
+        warum: 'Der starke Satz zeigt den Alltag und einen echten Lernschritt. „Erfolgreich eingeführt“ kann jeder schreiben.'},
+      wirkung: {tipps: ['Getrennt sagen, was sich für Lehrlinge, für die Ausbildung und für den Betrieb verändert hat.', 'Eine Herausforderung nennen und was ihr daraus gelernt habt – das ist im Formular ausdrücklich gefragt.', 'Ein Vorher–Nachher, das sich ein Lehrling vorstellen kann.'],
+        schwach: 'Alle sind sehr zufrieden und die Stimmung ist viel besser.',
+        stark: 'Vorher hat ein Lehrling bei Fragen zur Farbe lieber geraten. Heute fragt er nach, bevor er anmischt. Schwierig war, dass am Anfang nur einer mitgemacht hat – geholfen hat, dass die Ausbilderin selbst mitgeübt hat.',
+        warum: 'Vorher–Nachher und eine ehrliche Herausforderung machen das Projekt glaubwürdig. „Alle zufrieden“ wirkt geschönt.'},
+      belege: {tipps: ['Ein Satz von einem Lehrling, wörtlich und mit Erlaubnis – das wirkt bei einer Lehrlings-Jury am stärksten.', 'Auch eine Stimme der Ausbilderin oder des Ausbilders.', 'Fotos aus dem echten Alltag (optional im Formular), ohne Kundinnen und nur mit Erlaubnis.'],
+        schwach: 'Das Feedback der Lehrlinge ist durchwegs positiv.',
+        stark: '„Ich kann jetzt üben, wann ich Zeit hab, und keiner schaut mir dabei zu.“ (Lehrling, 1. Lehrjahr, mit Erlaubnis; das Zitat ist nur ein Muster)',
+        warum: 'Ein echtes Zitat in Lehrlingssprache überzeugt Lehrlinge und Publikum mehr als jede Zusammenfassung.'},
+      luecken: {tipps: ['Einem Lehrling vorlesen: Versteht er sofort, was das Projekt ist und was es ihm bringt?', 'Jedes Feld gegen das Zeichenlimit prüfen – lieber ein Beispiel als drei allgemeine Sätze.', 'Fürs Finale: Wie würdest du es dem Publikum in 30 Sekunden erzählen?'],
+        schwach: 'Noch offen: Text noch einmal überarbeiten.',
+        stark: 'Noch offen: Feld „Ablauf“ ist 300 Zeichen zu lang – Aufzählung streichen, das Dienstag-Beispiel behalten. Lehrlings-Zitat: Erlaubnis noch einholen.',
+        warum: 'Eine konkrete Aufgabe pro Lücke lässt sich vor der Deadline erledigen.'}
+    },
+    // Förderung & Angebot (kein Wettbewerb): eine Förderstelle (z. B. WKO-
+    // Lehrlingsförderung, waff) prüft Bedarf, Angebot, Nachweis und Wirkung.
+    // Die genauen Voraussetzungen stehen in deren Richtlinien.
+    foerderung: {
+      ausgangslage: {tipps: ['Den Bedarf aus Sicht der Lehrbetriebe beschreiben, nicht nur des eigenen Salons.', 'Sagen, was es heute schon gibt (Berufsschule, Kurse) und welche Lücke bleibt.', 'Für wen genau: Lehrberuf, Lehrjahr, Zielgruppe.'],
+        schwach: 'Es gibt einen großen Bedarf an moderner Ausbildung.',
+        stark: 'Friseur-Lehrbetriebe haben kaum Zeit, Fachtheorie im Salon zu wiederholen. Die Berufsschule deckt sie blockweise ab; dazwischen fehlt ein Angebot, das im Betrieb passiert.',
+        warum: 'Eine Förderstelle fördert eine nachvollziehbare Lücke, nicht einen allgemeinen Bedarf.'},
+      loesung: {tipps: ['Inhalte, Umfang in Stunden und Lernform genau angeben.', 'Wie die Teilnahme nachgewiesen wird (Lernzeit, Teilnahmebestätigung).', 'Wer das Angebot durchführt und wer verantwortlich ist.'],
+        schwach: 'Wir bieten ein flexibles digitales Lernangebot für Lehrlinge an.',
+        stark: 'Der Lehrgang umfasst [Anzahl] Stunden in [Anzahl] Modulen (Farbe, Schnitt, Fachgespräch). Die Lernzeit wird erfasst, am Ende gibt es eine Teilnahmebestätigung.',
+        warum: '„Flexibel und digital“ kann niemand fördern. Stunden, Module und Nachweis sind das, was eine Förderstelle prüft. (Die Platzhalter mit deinen echten Werten füllen.)'},
+      wirkung: {tipps: ['Was Lehrlinge danach können, als Kompetenzen formuliert.', 'Was der Lehrbetrieb davon hat, auch über die Lehrabschlussprüfung hinaus.', 'Woran man die Wirkung misst.'],
+        schwach: 'Die Lehrlinge sind danach besser ausgebildet.',
+        stark: 'Nach dem Modul Farbe kann der Lehrling eine Farbformel selbst erstellen und begründen. Der Betrieb sieht im Bericht, welche Kompetenzen bestätigt sind.',
+        warum: '„Besser ausgebildet“ ist nicht messbar. Eine benannte Kompetenz und ein Nachweis schon.'},
+      belege: {tipps: ['Ergebnisse aus dem eigenen Salon mit Zahl und Zeitraum.', 'Rückmeldungen von Lehrlingen, Berufsschule oder anderen Betrieben.', 'Bestätigungen oder Interesse von außen (z. B. ein Betrieb, der teilnehmen möchte).'],
+        schwach: 'Das Konzept hat sich in der Praxis bewährt.',
+        stark: 'Im eigenen Salon seit [Monat] im Einsatz, [Anzahl] Lehrlinge, im Schnitt [Zahl] Minuten Lernzeit pro Woche (Ausbildungsbericht). Zwei Betriebe haben Interesse angemeldet.',
+        warum: '„Bewährt“ muss man glauben. Zahlen aus dem Ausbildungsbericht kann die Förderstelle nachvollziehen. (Platzhalter mit echten Werten füllen.)'},
+      luecken: {tipps: ['Die Richtlinien der Förderstelle Punkt für Punkt durchgehen und notieren, was noch fehlt.', 'Offene Fragen an WKO oder waff als Liste – und wer sie bis wann stellt.', 'Klären, ob ein anerkannter Bildungsträger oder ein Präsenzanteil nötig ist.'],
+        schwach: 'Noch offen: Förderung abklären.',
+        stark: 'Noch offen: Ist ein Präsenzanteil Pflicht? Braucht es einen zertifizierten Bildungsträger? Beides bis [Datum] bei der Förderstelle nachfragen.',
+        warum: 'Konkrete Fragen bekommen konkrete Antworten. „Abklären“ bleibt liegen.'}
+    }
+  };
+  function juryTippsHtml(key, t) {
+    t = t || JURY_TIPPS[key]; if (!t) return '';
+    return '<div class="tb-knoepfe" style="margin-top:0"><button class="tb-edit" data-er-jt="' + esc(key) + '" aria-expanded="false">Tipps und Beispiele</button></div>' +
+      '<div id="er-jt-' + esc(key) + '" hidden style="margin-bottom:10px">' +
+        '<div class="pte-l" style="margin-top:8px">So holst du hier Punkte</div><ul class="ber-meth" style="margin:2px 0 0">' + t.tipps.map(function (x) { return '<li>' + esc(x) + '</li>'; }).join('') + '</ul>' +
+        '<div class="tb-d" style="margin-top:8px"><b>Schwach:</b> „' + esc(t.schwach) + '“</div>' +
+        '<div class="tb-d" style="margin-top:4px"><b>Stark:</b> „' + esc(t.stark) + '“</div>' +
+        '<div class="tb-mnotiz">' + esc(t.warum) + '</div>' +
+      '</div>';
+  }
+
+  function tippsKnoepfe() {
+    $('er-tab').querySelectorAll('[data-er-jt]').forEach(function (b) {
+      b.onclick = function () { var box = $('er-jt-' + b.dataset.erJt), auf = box.hidden; box.hidden = !auf; b.setAttribute('aria-expanded', String(auf)); };
+    });
+  }
   var JURY_AUTO = {leer: ['fehlt noch', '#C44030'], unfertig: ['noch unfertig', '#C4A830'], pruefen: ['steht da, aber genau prüfen', '#C4A830'], gut: ['wirkt vollständig', '#5B8A4A']};
 
   function juryZeigen() {
@@ -2802,7 +2970,7 @@
     var d = PUNKTE[e.wettbewerb];
     var h = '<p class="mb-sub">So schaut eine strenge Jury auf deine Einreichung. Die Kriterien kommen aus ' +
       (e.wettbewerb === 'staatspreis_fokus' ? 'dem Ablauf deines Videos und dem Begleitdokument' : 'der Selbsteinschätzung deiner Dokumentation') +
-      '. Unter jedem Kriterium steht, was du dazu geschrieben hast und was die Jury noch vermissen würde – mit Hinweis, wie du es verbesserst. Die Wertung triffst du. Vergleiche die Kriterien auch mit der Ausschreibung (Kopfdaten → „Was verlangt dieser Wettbewerb“).</p>' +
+      '. Unter jedem Kriterium steht, was du dazu geschrieben hast und was die Jury noch vermissen würde – mit Hinweis, wie du es verbesserst. Unter „Tipps und Beispiele“ siehst du je Kriterium einen schwachen und einen starken Satz zum Vergleich. Die Wertung triffst du. Vergleiche die Kriterien auch mit der Ausschreibung (Kopfdaten → „Was verlangt dieser Wettbewerb“).</p>' +
       '<div class="paz-karte"><div class="lab">Stand</div><div id="er-j-stand"></div></div>';
     d.jury.forEach(function (k) {
       var j = e.punkte.jury[k.key] || {stufe: '', notiz: ''}, st = STUFE[j.stufe], hw = juryHinweise(k, e), au = JURY_AUTO[hw.auto];
@@ -2815,6 +2983,7 @@
                        : '<div class="tb-d">Noch nichts.</div>') +
         (hw.liste.length ? '<div class="tb-mnotiz" style="margin:8px 0 10px"><b>Was die Jury noch vermissen würde</b><ul class="ber-meth" style="margin:4px 0 0">' + hw.liste.map(function (x) { return '<li>' + esc(x) + '</li>'; }).join('') + '</ul></div>'
                          : '<div class="tb-mnotiz" style="margin:8px 0 10px"><b>Was die Jury noch vermissen würde</b><br>Die App findet nichts mehr, was fehlt. Lies es trotzdem einmal mit den Augen der Jury: Beantwortet der Text die Fragen oben?</div>') +
+        juryTippsHtml(k.key) +
         '<div class="pte-l" style="margin-top:0">Deine Wertung</div><div class="tb-filter" style="margin-bottom:6px">' +
           STUFEN.map(function (s) { return '<button data-er-j="' + k.key + '" data-wert="' + s[0] + '" aria-pressed="' + (j.stufe === s[0]) + '">' + esc(s[1]) + '</button>'; }).join('') + '</div>' +
         '<label class="pte-l" for="er-jn-' + k.key + '">Deine Notiz dazu (optional)</label><textarea id="er-jn-' + k.key + '" data-er-jn="' + k.key + '" rows="2" maxlength="600">' + esc(j.notiz) + '</textarea>' +
@@ -2824,6 +2993,7 @@
       '<button class="btn btn-g" id="er-j-speichern" style="margin:6px 0 20px">Jury-Bewertung speichern</button>';
     $('er-tab').innerHTML = h;
     $('er-tab').querySelectorAll('[data-er-jn]').forEach(function (el) { el.addEventListener('input', function () { ER.geaendert = true; }); });
+    tippsKnoepfe();
     $('er-tab').querySelectorAll('[data-er-j]').forEach(function (b) {
       b.onclick = function () {
         var key = b.dataset.erJ, p = ER.akt.punkte;
