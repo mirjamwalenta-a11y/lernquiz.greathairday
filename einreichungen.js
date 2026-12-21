@@ -39,11 +39,11 @@
 // keine KI. Förderung darf erst in den Text, wenn sie schriftlich bestätigt ist.
 //
 // Reiter „Was fehlt“ und „Jury-Bewertung“ (supabase/20261220_einreichungen_punkte.sql,
-// Spalte punkte), nur bei den Staatspreis-Einreichungen (Ausbildungsinitiativen
-// und Sonderpreis „Ausbilder*innen im Fokus“): alle Punkte der Dokumentation
-// bzw. des Begleitdokuments mit Stand (fertig / [Platzhalter] / fehlt),
+// Spalte punkte), bei Staatspreis (Ausbildungsinitiativen und Sonderpreis
+// „Ausbilder*innen im Fokus“), Mercur Innovationspreis und Best-Practice Award
+// (EAKON): alle Punkte der Einreichung mit Stand (fertig / [Platzhalter] / fehlt),
 // Text aus dem eigenen Dokument einfügen, und eine Jury-Bewertung nach den
-// Kriterien der Selbsteinschätzung. Je Kriterium listet die App nach festen
+// Kriterien des jeweiligen Wettbewerbs. Je Kriterium listet die App nach festen
 // Regeln, was die Jury noch vermissen würde (leer, [Platzhalter], offene
 // Jury-Fragen, Widersprüche bei der Lernzeit, unbestimmte Angaben, veraltete
 // Zahlen, zu knappe Sätze). Keine KI.
@@ -2178,8 +2178,8 @@
   }
 
   // ── Reiter „Was fehlt“ und „Jury-Bewertung“ ───────────────────────
-  // Für die beiden Staatspreis-Einreichungen (Ausbildungsinitiativen und
-  // Sonderpreis „Ausbilder*innen im Fokus“): alle Punkte der Dokumentation
+  // Für Staatspreis (Ausbildungsinitiativen, Sonderpreis „Ausbilder*innen im
+  // Fokus“), Mercur Innovationspreis und Best-Practice Award (EAKON): alle Punkte der Dokumentation
   // bzw. des Begleitdokuments, je Punkt ein Feld oder ein Haken, und auf einen
   // Blick, was noch leer ist oder einen [Platzhalter] hat. Punkte, die schon in
   // den fünf Abschnitten stehen (Ausgangslage, Lösung, Wirkung, Kernbotschaft),
@@ -2336,6 +2336,150 @@
            if (punktStatus(PUNKT_DEF('video', e), e).st !== 'fertig') out.push('Das Video ist noch nicht hochgeladen.');
            if (!e.punkte.haken.foto) out.push('Das Foto im Salon ist noch nicht abgehakt.');
            return out;
+         }}
+      ]
+    },
+    // Mercur Innovationspreis (Wirtschaftskammer Wien): Einreichformular mit
+    // Projektbeschreibung (Entstehung, Innovationsgehalt), eine Kategorie
+    // (z. B. Digitalisierung, Kreativität). Bewertet werden u. a.
+    // Innovationsgrad, wirtschaftliche Verwertbarkeit, Marktreife und der
+    // Beitrag zum Wirtschaftsstandort Wien. Die genauen Kriterien der
+    // aktuellen Ausschreibung gehören ins Feld „Anforderungen“.
+    mercur: {
+      gruppen: [
+        {name: 'Projekt', punkte: [
+          {key: 'kurz', art: 'text', vorspann: true, name: 'Kurzbeschreibung', frage: 'Zwei bis vier Sätze ganz oben: Welches Problem, welche Innovation, welcher Nutzen?', zeilen: 4, max: 1200, kopf: ['Kurzbeschreibung']},
+          {key: 'kategorie', art: 'text', name: 'Kategorie', frage: 'In welcher Kategorie reichst du ein (z. B. Digitalisierung oder Kreativität) – und warum passt das Projekt genau dorthin?', zeilen: 2, max: 400, kopf: ['Kategorie'], zeile: true},
+          {key: 'unternehmen', art: 'text', name: 'Unternehmen', frage: 'Betrieb, Branche, Team, seit wann es den Betrieb gibt.', zeilen: 4, kopf: ['Unternehmen', 'Unser Unternehmen']}
+        ]},
+        {name: 'Projektbeschreibung', punkte: [
+          {key: 'ausgangslage', art: 'aus', name: 'Ausgangslage', kopf: ['Ausgangslage', 'Ausgangssituation']},
+          {key: 'entstehung', art: 'text', name: 'Entstehung', frage: 'Wie ist die Idee entstanden, und wie ging es von der Idee bis zur Umsetzung?', zeilen: 5, kopf: ['Entstehung', 'Entstehung des Projekts']},
+          {key: 'loesung', art: 'aus', name: 'Lösung', kopf: ['Lösung', 'Umsetzung', 'Projektbeschreibung']},
+          {key: 'innovation', art: 'text', name: 'Innovationsgehalt', frage: 'Was genau ist neu? In einem Satz, den auch jemand ohne Friseurausbildung versteht.', zeilen: 4, kopf: ['Innovationsgehalt', 'Innovation']},
+          {key: 'abgrenzung', art: 'text', name: 'Unterschied zu bestehenden Lösungen', frage: 'Was machen andere Lösungen (z. B. andere Lern-Apps, Kurse, Unterlagen) – und was macht deine anders?', zeilen: 4, kopf: ['Unterschied zu bestehenden Lösungen', 'Abgrenzung']}
+        ]},
+        {name: 'Nutzen in Zahlen', appZahlen: true, hinweis: 'Hier will die Jury sehen, dass der Nutzen messbar ist. Je ein, zwei Sätze, mit echter Zahl, ohne Namen.', punkte: [
+          {key: 'wirkung', art: 'aus', name: 'Wirkung', kopf: ['Wirkung', 'Nutzen']},
+          {key: 'nutzen_betrieb', art: 'text', name: 'Nutzen für den Betrieb', frage: 'Was spart oder verbessert es im Betrieb: Zeit, Material, Fehler, Qualität? Mit Zahl.', zeilen: 3, max: 1000, zahl: true, kopf: ['Nutzen für den Betrieb'], zeile: true},
+          {key: 'k_lernzeit', art: 'text', name: 'Lernzeit', frage: 'Durchschnittliche Lernzeit pro Woche über einige Wochen (steht im Ausbildungsbericht).', zeilen: 2, max: 600, zahl: true, kopf: ['Lernzeit'], zeile: true},
+          {key: 'k_kompetenzen', art: 'text', name: 'Kompetenzen', frage: 'Bestätigte Kompetenzen zu Beginn und heute.', zeilen: 2, max: 600, zahl: true, kopf: ['Kompetenzen'], zeile: true},
+          {key: 'k_sicherer', art: 'text', name: 'Sitzt jetzt sicherer', frage: 'Zwei Themen, die früher im Tagesgeschäft untergingen.', zeilen: 2, max: 600, optional: true, kopf: ['Sitzt jetzt sicherer'], zeile: true}
+        ]},
+        {name: 'Marktreife und Verwertung', punkte: [
+          {key: 'marktreife', art: 'text', name: 'Marktreife', frage: 'Seit wann ist es im Einsatz, wie viele nutzen es, was ist fertig und was noch nicht?', zeilen: 4, kopf: ['Marktreife', 'Umsetzungsstand']},
+          {key: 'verwertung', art: 'text', name: 'Wirtschaftliche Verwertbarkeit', frage: 'Wer könnte es außer dir nutzen oder kaufen (andere Salons, Lehrberufe, Schulen) – und wie (Lizenz, Abo, Partner)?', zeilen: 4, kopf: ['Wirtschaftliche Verwertbarkeit', 'Verwertbarkeit']},
+          {key: 'standort', art: 'text', name: 'Beitrag für Wien', frage: 'Was bringt das Projekt dem Wirtschaftsstandort Wien – z. B. für Wiener Lehrbetriebe, Lehrlinge, Arbeitsplätze?', zeilen: 3, kopf: ['Beitrag für Wien', 'Wirtschaftsstandort Wien']},
+          {key: 'naechste', art: 'text', name: 'Nächste Schritte', frage: 'Was ist als Nächstes geplant, bis wann?', zeilen: 3, kopf: ['Nächste Schritte', 'Ausblick']}
+        ]},
+        {name: 'Belege und Unterlagen', punkte: [
+          {key: 'rueckmeldung', art: 'text', name: 'Rückmeldungen und Tests', frage: 'Was sagen Lehrlinge, Ausbilderinnen oder andere Betriebe? Gab es einen Test? Kurz, wörtlich oder mit Zahl, ohne Namen.', zeilen: 4, max: 1200, kopf: ['Rückmeldungen und Tests', 'Rückmeldungen']},
+          {key: 'zitat_ok', art: 'haken', name: 'Erlaubnis für Zitate', frage: 'Wer zitiert wird (bei Minderjährigen auch die Eltern), ist einverstanden.'},
+          {key: 'bilder', art: 'haken', bildUpload: true, name: 'App-Bilder', frage: 'Echte Bildschirmaufnahmen mit Demo-Daten, keine echten Namen sichtbar.', kopf: ['Bilder'], zeile: true},
+          {key: 'pdf', art: 'datei', zweck: ['dokumentation'], name: 'Einreichung als PDF', frage: 'Das ausgefüllte Einreichformular bzw. deine Projektbeschreibung als PDF, so wie du sie einreichst.'},
+          {key: 'video', art: 'datei', zweck: ['video', 'hauptvideo'], name: 'Video', frage: 'Falls du eines mitschickst oder für die Präsentation brauchst.', optional: true},
+          {key: 'kontakt', art: 'text', name: 'Kontakt', frage: 'Name, Salon, Adresse, Telefon, E-Mail.', zeilen: 4, max: 600, kopf: ['Kontakt']}
+        ]}
+      ],
+      jury: [
+        {key: 'innovationsgrad', name: 'Innovationsgrad', fragen: ['Was genau ist neu – in einem Satz?', 'Was unterscheidet es von dem, was es schon gibt?'], quellen: ['innovation', 'abgrenzung', 'kurz'],
+         erwartet: [[/anders als|statt |bisher|andere[nr]? (lern-)?(apps?|lösungen|kurse)|gibt es (so )?(noch )?nicht|erstmals|im unterschied|nicht nur/i, 'Eine Gegenüberstellung zu bestehenden Lösungen: „Andere … – bei uns …“.']]},
+        {key: 'problem', name: 'Betriebliches Problem', fragen: ['Welcher Engpass war da, und warum war er wichtig genug für eine neue Lösung?', 'Was hat das Problem den Betrieb gekostet?'], quellen: ['ausgangslage', 'entstehung'],
+         erwartet: [[/zeit|material|kosten|kostet|fehler|aufwand|stunden|minuten|verloren|nachfrag/i, 'Was das Problem den Betrieb kostet: Zeit, Material, Fehler, Nachfragen.']]},
+        {key: 'umsetzung', name: 'Lösung im Alltag', fragen: ['Wie funktioniert die Lösung im Alltag konkret?', 'Wer nutzt sie wann und wie oft?'], quellen: ['loesung', 'entstehung'],
+         erwartet: [[/täglich|pro woche|wöchentlich|jede[nrs]? |minuten|leerlauf|zwischen|vor dem|nach dem|im salon/i, 'Wann und wie oft die Lösung im Alltag genutzt wird.']]},
+        {key: 'nutzen', name: 'Messbarer Nutzen', fragen: ['Was verbessert sich im Betrieb – woran sieht man es?', 'Gibt es Zahlen oder ein Vorher–Nachher?'], quellen: ['nutzen_betrieb', 'wirkung', 'k_lernzeit', 'k_kompetenzen', 'k_sicherer'],
+         erwartet: [[/von\s+[^.\n]{0,25}?\d[^.\n]{0,40}?\bauf\s+[^.\n]{0,10}?\d|\d\s*%?\s*(→|->)\s*\d|vorher|früher|vor der app|vorher[–-]nachher/i, 'Ein Vorher–Nachher mit Zahl.']],
+         extra: function (e) {
+           var ohneZahl = ['nutzen_betrieb', 'k_lernzeit', 'k_kompetenzen'].filter(function (k) { return punktStatus(PUNKT_DEF(k, e), e).text === 'Zahl fehlt'; });
+           return ohneZahl.length ? ['Bei ' + ohneZahl.map(function (k) { return '„' + PUNKT_DEF(k, e).name + '“'; }).join(' und ') + ' fehlt noch eine Zahl.'] : [];
+         }},
+        {key: 'verwertung', name: 'Wirtschaftliche Verwertbarkeit', fragen: ['Wer außer dir kann es nutzen oder kaufen?', 'Wie wird daraus ein Angebot (Preis, Lizenz, Partner)?'], quellen: ['verwertung'],
+         erwartet: [[/andere[nr]? (salons?|betriebe?|lehrbetriebe?|lehrberufe?)|schulen?|innung|branche/i, 'Für wen es außer dem eigenen Salon passt (andere Salons, Lehrberufe, Schulen).'],
+                    [/preis|lizenz|abo|euro|€|geschäftsmodell|verkauf|partner|förder/i, 'Wie daraus ein Angebot wird: Preis, Lizenz, Abo oder Partner.']]},
+        {key: 'marktreife', name: 'Marktreife', fragen: ['Ist es schon im Einsatz, nicht nur eine Idee?', 'Was ist fertig, was kommt als Nächstes?'], quellen: ['marktreife', 'naechste'],
+         erwartet: [[/seit|im einsatz|genutzt|nutzen|\d+\s*(lehrling|nutzer|salon|betrieb)/i, 'Seit wann es im Einsatz ist und wie viele es nutzen (mit Zahl).'],
+                    [/nächste|geplant|bis (ende|mitte|anfang|\d)|ausbau|als nächstes|künftig/i, 'Was als Nächstes kommt, mit Zeitpunkt.']]},
+        {key: 'standort', name: 'Beitrag für Wien', fragen: ['Was bringt das Projekt dem Wirtschaftsstandort Wien?'], quellen: ['standort'],
+         erwartet: [[/wien/i, 'Was es konkret für Wien bringt (Wiener Betriebe, Lehrlinge, Arbeitsplätze).']]},
+        {key: 'belegt', name: 'Glaubwürdig belegt', fragen: ['Gibt es Rückmeldungen, Tests oder Screenshots, die zeigen, dass es funktioniert?', 'Ist es mehr als ein internes Bastelprojekt?'], quellen: ['rueckmeldung'],
+         extra: function (e) {
+           var out = [];
+           if (String(e.punkte.felder.rueckmeldung || '').trim() && !e.punkte.haken.zitat_ok) out.push('Die Erlaubnis für die Zitate ist noch nicht abgehakt.');
+           if (punktStatus(PUNKT_DEF('bilder', e), e).st !== 'fertig') out.push('Die App-Bilder fehlen noch.');
+           return out;
+         }}
+      ]
+    },
+    // Best-Practice Award der EAKON: Formular mit Ziel/Beweggrund, Ablauf und
+    // Umsetzung, Wirkung, Herausforderungen und Learnings, Feedback von
+    // Lehrling und Ausbilder*in, Tipp für andere Lehrbetriebe; Fotos optional.
+    // Zuerst bewertet eine Jury aus Lehrlingen, im Finale stimmt das Publikum
+    // ab. Deshalb fragt die Jury-Bewertung hier auch: Versteht es ein Lehrling?
+    bestpractice: {
+      gruppen: [
+        {name: 'Projekt', punkte: [
+          {key: 'kurz', art: 'text', vorspann: true, name: 'Kurzbeschreibung', frage: 'Zwei, drei einfache Sätze: Was ist das Projekt, und was bringt es den Lehrlingen?', zeilen: 3, max: 800, kopf: ['Kurzbeschreibung']},
+          {key: 'kernbotschaft', art: 'aus', name: 'Kernbotschaft', kopf: ['Kernbotschaft']},
+          {key: 'unternehmen', art: 'text', name: 'Unser Betrieb', frage: 'Betrieb, Branche, wie viele Lehrlinge jetzt und bisher.', zeilen: 4, kopf: ['Unser Betrieb', 'Unternehmen']}
+        ]},
+        {name: 'Projektbeschreibung', punkte: [
+          {key: 'ausgangslage', art: 'aus', name: 'Ziel und Beweggrund', kopf: ['Ziel und Beweggrund', 'Ziel / Beweggrund', 'Beweggrund', 'Ziel']},
+          {key: 'loesung', art: 'aus', name: 'Ablauf und Umsetzung', kopf: ['Ablauf und Umsetzung', 'Ablauf & Umsetzung', 'Umsetzung']},
+          {key: 'zeit_salon', art: 'text', name: 'Wer, wann, wie oft', frage: 'Wer macht was, wann und wie oft im Ausbildungsalltag? Zum Beispiel feste Übungszeit pro Woche, Lernen in Leerzeiten.', zeilen: 3, kopf: ['Wer, wann, wie oft', 'Zeit im Salonalltag']},
+          {key: 'wirkung', art: 'aus', name: 'Wirkung', kopf: ['Wirkung', 'Ergebnis']},
+          {key: 'learnings', art: 'text', name: 'Herausforderungen und Learnings', frage: 'Was war schwierig, was habt ihr geändert, was habt ihr daraus gelernt?', zeilen: 5, kopf: ['Herausforderungen und Learnings', 'Herausforderungen', 'Learnings']}
+        ]},
+        {name: 'Wirkung in Zahlen', appZahlen: true, hinweis: 'Ein, zwei Sätze je Punkt, mit echter Zahl oder echtem Beispiel, ohne Namen.', punkte: [
+          {key: 'k_lernzeit', art: 'text', name: 'Lernzeit', frage: 'Durchschnittliche Lernzeit pro Woche über einige Wochen (steht im Ausbildungsbericht).', zeilen: 2, max: 600, zahl: true, kopf: ['Lernzeit'], zeile: true},
+          {key: 'k_kompetenzen', art: 'text', name: 'Kompetenzen', frage: 'Bestätigte Kompetenzen zu Beginn und heute.', zeilen: 2, max: 600, zahl: true, kopf: ['Kompetenzen'], zeile: true},
+          {key: 'k_sicherer', art: 'text', name: 'Sitzt jetzt sicherer', frage: 'Zwei Themen, die früher im Tagesgeschäft untergingen.', zeilen: 2, max: 600, kopf: ['Sitzt jetzt sicherer'], zeile: true}
+        ]},
+        {name: 'Feedback und Tipp', punkte: [
+          {key: 'feedback_lehrling', art: 'text', name: 'Feedback Lehrling', frage: 'Was sagt ein Lehrling dazu? Kurz und wörtlich, mit Vorname und Lehrjahr.', zeilen: 3, max: 800, kopf: ['Feedback Lehrling', 'Feedback der Lehrlinge', 'Lehrling']},
+          {key: 'zitat_ok', art: 'haken', name: 'Erlaubnis für das Zitat', frage: 'Der Lehrling (bei Minderjährigen auch die Eltern) ist einverstanden, dass Zitat und Vorname in der Einreichung stehen.'},
+          {key: 'feedback_ausbilderin', art: 'text', name: 'Feedback Ausbilder*in', frage: 'Was sagst du (oder wer im Betrieb ausbildet) dazu? Mit Funktion.', zeilen: 3, max: 800, kopf: ['Feedback Ausbilder*in', 'Feedback Ausbilderin', 'Ausbilder*in']},
+          {key: 'tipp', art: 'text', name: 'Tipp für andere Lehrbetriebe', frage: 'Ein Rat aus eigener Erfahrung, mit einem echten Beispiel.', zeilen: 4, kopf: ['Tipp für andere Lehrbetriebe', 'Unser Tipp für andere Lehrbetriebe']}
+        ]},
+        {name: 'Fotos und Formular', punkte: [
+          {key: 'bilder', art: 'haken', bildUpload: true, name: 'Fotos', frage: 'Im Formular optional – helfen aber der Lehrlings-Jury. Keine echten Namen sichtbar, Personen nur mit Erlaubnis.', optional: true},
+          {key: 'zeichen', art: 'haken', name: 'Zeichenlimit geprüft', frage: 'Jedes Feld passt in das Zeichenlimit des Formulars.'},
+          {key: 'pdf', art: 'datei', zweck: ['dokumentation'], name: 'Kopie der Einreichung', frage: 'Deine Einreichung als PDF, zum Nachlesen und Teilen.', optional: true},
+          {key: 'kontakt', art: 'text', name: 'Kontakt', frage: 'Name, Salon, Adresse, Telefon, E-Mail.', zeilen: 4, max: 600, kopf: ['Kontakt']}
+        ]}
+      ],
+      jury: [
+        {key: 'verstaendlich', name: 'Für Lehrlinge verständlich', fragen: ['Versteht ein Lehrling nach drei Sätzen, was das Projekt ist?', 'Ohne Fachwörter, ohne lange Sätze?'], quellen: ['kurz', 'ausgangslage', 'kernbotschaft'],
+         extra: function (e) {
+           var t = String(e.punkte.felder.kurz || '') + '\n' + String(e.ausgangslage || '');
+           if (!t.trim()) return [];
+           var lang = saetzeAlle(t).filter(function (s) { return wortZahl(s) > 25; }).length;
+           return lang ? [lang + (lang === 1 ? ' Satz ist' : ' Sätze sind') + ' länger als 25 Wörter – für die Lehrlings-Jury teilen.'] : [];
+         }},
+        {key: 'nutzen_lehrling', name: 'Was es Lehrlingen bringt', fragen: ['Was habe ich als Lehrling davon?', 'Was kann ich jetzt, was ich vorher nicht konnte?'], quellen: ['wirkung', 'k_sicherer', 'feedback_lehrling'],
+         erwartet: [[/lehrling|auszubildend/i, 'Die Lehrlinge selbst – genau die bewerten zuerst.'],
+                    [/jetzt|heute|seit|vorher|statt|inzwischen|nicht mehr|früher|sicherer|selbstständig/i, 'Was ein Lehrling jetzt anders macht als vorher.']]},
+        {key: 'ablauf', name: 'Ablauf im Alltag', fragen: ['Wie läuft das Projekt ab, Schritt für Schritt?', 'Wer macht was, wann und wie oft?'], quellen: ['loesung', 'zeit_salon'],
+         erwartet: [[/täglich|pro woche|wöchentlich|jede[nrs]? |minuten|stunden|vor dienstbeginn|pause|leerlauf|zwischen/i, 'Wann und wie oft (z. B. „10 Minuten vor Dienstbeginn“).']]},
+        {key: 'wirkung', name: 'Wirkung', fragen: ['Was hat sich für Lehrlinge, Ausbildung und Betrieb verändert?', 'Gibt es eine Zahl oder ein Vorher–Nachher?'], quellen: ['wirkung', 'k_lernzeit', 'k_kompetenzen'],
+         erwartet: [[/von\s+[^.\n]{0,25}?\d[^.\n]{0,40}?\bauf\s+[^.\n]{0,10}?\d|\d\s*%?\s*(→|->)\s*\d|vorher|früher|vor der app|vorher[–-]nachher/i, 'Ein Vorher–Nachher mit Zahl.']],
+         extra: function (e) {
+           var ohneZahl = ['k_lernzeit', 'k_kompetenzen'].filter(function (k) { return punktStatus(PUNKT_DEF(k, e), e).text === 'Zahl fehlt'; });
+           return ohneZahl.length ? ['Bei ' + ohneZahl.map(function (k) { return '„' + PUNKT_DEF(k, e).name + '“'; }).join(' und ') + ' fehlt noch eine Zahl.'] : [];
+         }},
+        {key: 'ehrlich', name: 'Herausforderungen ehrlich', fragen: ['Was hat nicht gleich geklappt?', 'Was habt ihr daraus gelernt und geändert?'], quellen: ['learnings'],
+         erwartet: [[/schwierig|herausforder|nicht (gleich|sofort)? ?(geklappt|funktioniert)|anfangs|am anfang|problem/i, 'Was konkret schwierig war.'],
+                    [/gelernt|geändert|seitdem|jetzt machen wir|deshalb|darum/i, 'Was ihr daraus gelernt oder geändert habt.']]},
+        {key: 'feedback', name: 'Stimmen von Lehrling und Ausbilder*in', fragen: ['Was sagt ein Lehrling, was sagt die Ausbilderin?', 'Klingt es echt, nicht nach Werbung?'], quellen: ['feedback_lehrling', 'feedback_ausbilderin'],
+         erwartet: [[/„|"|»/, 'Ein wörtliches Zitat in Anführungszeichen.']],
+         extra: function (e) {
+           return String(e.punkte.felder.feedback_lehrling || '').trim() && !e.punkte.haken.zitat_ok ? ['Die Erlaubnis für das Lehrlings-Zitat ist noch nicht abgehakt.'] : [];
+         }},
+        {key: 'uebertragbar', name: 'Tipp für andere', fragen: ['Kann ein anderer Lehrbetrieb das morgen ausprobieren?', 'Was braucht er dafür?'], quellen: ['tipp'],
+         erwartet: [[/andere[nrs]? (betrieb|lehrbetrieb|salon|branche)|übernehm|übertrag|ausprobier|anfangen|startet/i, 'Was andere Betriebe genau übernehmen können – und womit sie anfangen.']]},
+        {key: 'publikum', name: 'Bleibt im Finale hängen', fragen: ['Gibt es einen Satz oder ein Bild, das sich das Publikum merkt?'], quellen: ['kernbotschaft', 'kurz'],
+         extra: function (e) {
+           return punktStatus(PUNKT_DEF('bilder', e), e).st === 'fertig' ? [] : ['Noch keine Fotos. Im Formular optional, aber ein Foto bleibt bei Jury und Publikum eher hängen.'];
          }}
       ]
     }
@@ -2509,7 +2653,7 @@
     var e = ER.akt;
     if (!e.punkte) { $('er-tab').innerHTML = punkteFehltHinweis(); return; }
     var d = PUNKTE[e.wettbewerb];
-    var h = '<p class="mb-sub">Alle Punkte deiner ' + (e.wettbewerb === 'staatspreis_fokus' ? 'Video-Einreichung mit Begleitdokument' : 'Dokumentation') +
+    var h = '<p class="mb-sub">Alle Punkte deiner ' + ({staatspreis_fokus: 'Video-Einreichung mit Begleitdokument', mercur: 'Mercur-Einreichung', bestpractice: 'Einreichung für den Best-Practice Award'}[e.wettbewerb] || 'Dokumentation') +
       ' auf einer Seite. Oben steht, was noch fehlt oder einen [Platzhalter] hat. Was schon im Reiter „Einreichung“ steht, wird von dort gelesen.</p>' +
       '<div class="tb-knoepfe" style="margin:-4px 0 14px"><button class="tb-edit" id="er-w-einf-auf">Text aus deinem Dokument einfügen</button></div>' +
       '<div id="er-w-einf" hidden></div>' +
@@ -2946,6 +3090,79 @@
         warum: 'Konkrete Fragen bekommen konkrete Antworten. „Abklären“ bleibt liegen.'}
     }
   };
+  // Tipps und Beispiele für die Jury-Kriterien von Mercur und Best-Practice
+  // Award (eigene Liste, weil Schlüssel wie „belegt“ oder „uebertragbar“ beim
+  // Staatspreis schon anders belegt sind). Fehlt ein Eintrag, gilt JURY_TIPPS.
+  var JURY_TIPPS_WB = {
+    mercur: {
+      innovationsgrad: {tipps: ['Den Innovationskern in einem Satz: „Statt … machen wir …“.', 'Sagen, was bestehende Lösungen (andere Lern-Apps, Kurse, Unterlagen) tun – dann wird der Unterschied sichtbar.', 'Keine Funktionsliste: die eine Sache, die es so noch nicht gibt.'],
+        schwach: 'Unsere App ist eine innovative digitale Lösung für die Ausbildung.',
+        stark: 'Andere Lern-Apps zählen richtige Antworten. Unsere zeigt der Ausbilderin, wo ein Lehrling sicher ist und trotzdem falsch liegt.',
+        warum: '„Innovativ“ behauptet jede Einreichung. Die Gegenüberstellung zeigt der Jury, worin die Neuheit wirklich liegt.'},
+      problem: {tipps: ['Das Problem als betrieblichen Engpass beschreiben: Was kostet es heute an Zeit, Material oder Qualität?', 'Sagen, warum es wichtig genug war, dafür etwas Neues zu bauen.', 'Wie die Idee entstanden ist: ein Anlass, ein Moment im Betrieb.'],
+        schwach: 'Die Ausbildung ist heute eine große Herausforderung.',
+        stark: 'Erklärt wird zwischen zwei Kundinnen. Was dabei untergeht, sehen wir erst, wenn eine Farbe am Kopf der Kundin nicht passt.',
+        warum: 'Die Jury bewertet einen Betrieb. Ein Engpass mit Folgen ist greifbar, eine allgemeine Klage nicht.'},
+      umsetzung: {tipps: ['Den Ablauf beschreiben, den man sieht: Wer tut was, wann, mit welchem Gerät?', 'Wie oft wird es genutzt (täglich, pro Woche)?', 'Höchstens zwei Funktionen nennen, die das Problem direkt lösen.'],
+        schwach: 'Die App bietet zahlreiche Funktionen für modernes Lernen.',
+        stark: 'Jeden Morgen übt der Lehrling zehn Minuten am Handy. Die Ausbilderin sieht danach, bei welchem Thema sie nachfassen muss.',
+        warum: 'Ein Ablauf mit Uhrzeit und Rolle zeigt, dass die Lösung im Alltag läuft und keine Idee auf Papier ist.'},
+      nutzen: {tipps: ['Ein Vorher–Nachher mit Zahl und Zeitraum.', 'Den Nutzen für den Betrieb nennen: Zeit, Material, Fehler, Qualität.', 'Überall dieselbe Zahl verwenden und den Stand dazuschreiben.'],
+        schwach: 'Die Lehrlinge lernen dadurch effizienter.',
+        stark: 'Vorher kamen bei einem Thema viele Rückfragen pro Woche, heute deutlich weniger – gemessen über mehrere Wochen. (Nur mit deinen echten Zahlen.)',
+        warum: '„Effizienter“ kann die Jury nicht prüfen. Eine Zahl mit Zeitraum schon.'},
+      verwertung: {tipps: ['Für wen es außer dem eigenen Salon passt: andere Salons, andere Lehrberufe, Schulen.', 'Wie daraus ein Angebot wird: Preis, Lizenz, Abo oder Partner.', 'Was ein anderer Betrieb braucht, um anzufangen.'],
+        schwach: 'Die Lösung ist auch für andere interessant.',
+        stark: 'Andere Salons können die App pro Lehrling nutzen. Das Prinzip passt auf jeden Lehrberuf, in dem am Menschen oder am Material geübt wird.',
+        warum: 'Die Jury fragt, ob mehr daraus werden kann als ein internes Werkzeug. Wer, wie und wofür macht das sichtbar.'},
+      marktreife: {tipps: ['Seit wann es im Einsatz ist und wie viele es nutzen – mit Zahl.', 'Ehrlich sagen, was fertig ist und was noch nicht.', 'Den nächsten Schritt mit Zeitpunkt nennen.'],
+        schwach: 'Die App wird laufend weiterentwickelt.',
+        stark: 'Seit [Monat, Jahr] im täglichen Einsatz mit [Zahl] Lehrlingen. Als Nächstes testet ein zweiter Salon bis [Zeitpunkt].',
+        warum: 'Marktreife heißt: Es läuft schon. Zahlen und ein nächster Schritt mit Datum zeigen das.'},
+      standort: {tipps: ['Konkret sagen, was es für Wien bringt: Wiener Lehrbetriebe, Lehrlinge, Arbeitsplätze.', 'Entwickelt in Wien, für Wiener Betriebe – wenn es stimmt, ausdrücklich sagen.', 'Ein Satz zur Lehrlingsausbildung als Stärke des Standorts.'],
+        schwach: 'Das Projekt ist gut für die Wirtschaft.',
+        stark: 'Entwickelt in einem Wiener Salon. Wiener Lehrbetriebe können ihre Lehrlinge damit besser halten und ausbilden.',
+        warum: 'Der Beitrag zum Standort Wien ist ein eigenes Kriterium. Ohne das Wort „Wien“ und einen konkreten Nutzen bleibt es leer.'},
+      belegt: {tipps: ['Rückmeldungen wörtlich (mit Erlaubnis) und ohne Namen.', 'Screenshots mit Demo-Daten, die die Funktion zeigen.', 'Was es über ein Bastelprojekt hinaushebt: Test in einem zweiten Betrieb, Anfrage von außen.'],
+        schwach: 'Alle sind begeistert von der App.',
+        stark: '„Ich sehe jetzt, wo ich nachfragen muss, bevor es an die Kundin geht.“ (Ausbilderin, mit Erlaubnis)',
+        warum: 'Eine echte, wörtliche Stimme ist ein Beleg. „Alle sind begeistert“ ist eine Behauptung.'}
+    },
+    bestpractice: {
+      verstaendlich: {tipps: ['Einem Lehrling vorlesen: Versteht er nach drei Sätzen, was das Projekt ist?', 'Kurze Sätze, höchstens 25 Wörter.', 'Fachwörter weglassen oder in einem Halbsatz erklären.'],
+        schwach: 'Im Rahmen einer innovativen Ausbildungsinitiative wurde ein digitales Kompetenzmodell implementiert.',
+        stark: 'Unsere Lehrlinge üben jeden Tag zehn Minuten am Handy. So sehen sie und wir, was schon sitzt.',
+        warum: 'Die erste Jury sind Lehrlinge. Was sie nicht sofort verstehen, bekommt keine Punkte.'},
+      nutzen_lehrling: {tipps: ['Aus Sicht des Lehrlings schreiben: Was habe ich davon?', 'Was ein Lehrling jetzt kann oder sich traut, was vorher nicht ging.', 'Ein Beispiel ohne Namen.'],
+        schwach: 'Das Projekt steigert die Ausbildungsqualität.',
+        stark: 'Früher hat sich ein Lehrling nicht getraut nachzufragen. Heute sieht er selbst, was ihm noch fehlt, und fragt gezielt.',
+        warum: 'Ein Lehrling in der Jury fragt sich: Würde mir das helfen? Ausbildungsqualität beantwortet das nicht.'},
+      ablauf: {tipps: ['Schritt für Schritt: Wie hat es angefangen, wie läuft es heute?', 'Wer macht was, wann und wie oft – mit Uhrzeit oder Wochentag.', 'Was die Ausbilderin dabei tut.'],
+        schwach: 'Die Lehrlinge lernen regelmäßig mit der App.',
+        stark: 'Jeden Dienstag vor Dienstbeginn übt jeder Lehrling 15 Minuten. Danach schauen wir gemeinsam, was am Übungskopf geübt wird.',
+        warum: '„Regelmäßig“ kann alles heißen. Tag, Uhrzeit und Dauer zeigen, dass es wirklich passiert.'},
+      wirkung: {tipps: ['Getrennt sagen, was sich für Lehrlinge, Ausbildung und Betrieb verändert hat.', 'Ein Vorher–Nachher mit Zahl und Zeitraum.', 'Überall dieselbe Zahl verwenden.'],
+        schwach: 'Die Lehrlinge sind viel motivierter.',
+        stark: 'Vorher war offen, wo jemand steht. Heute sind bei jedem Lehrling [Zahl] von [Zahl] Kompetenzen bestätigt. (Mit deinen echten Zahlen.)',
+        warum: 'Motivation behauptet jede Einreichung. Eine Zahl oder ein sichtbares Vorher–Nachher überzeugt.'},
+      ehrlich: {tipps: ['Eine echte Schwierigkeit nennen – das ist im Formular ausdrücklich gefragt.', 'Sagen, was ihr daraufhin geändert habt.', 'Kurz bleiben: Problem, Änderung, Ergebnis.'],
+        schwach: 'Es gab kleinere Startschwierigkeiten, die schnell gelöst wurden.',
+        stark: 'Am Anfang hat niemand freiwillig geübt. Seit wir eine feste Zeit vor Dienstbeginn haben, übt jeder.',
+        warum: 'Ehrlichkeit macht das Projekt glaubwürdig. Eine konkrete Schwierigkeit mit Lösung zeigt, dass es echt erprobt ist.'},
+      feedback: {tipps: ['Ein Satz von einem Lehrling, wörtlich und mit Erlaubnis.', 'Eine Stimme der Ausbilderin oder des Ausbilders, mit Funktion.', 'So, wie die Person wirklich spricht – nicht wie Werbung.'],
+        schwach: 'Die Lehrlinge sind sehr zufrieden mit dem Projekt.',
+        stark: '„Ich weiß jetzt vor der Prüfung, was ich noch üben muss.“ (Lehrling, 2. Lehrjahr)',
+        warum: 'Eine Lehrlings-Jury erkennt echte Stimmen sofort. Ein wörtlicher Satz wirkt stärker als jede Zusammenfassung.'},
+      uebertragbar: {tipps: ['Ein Tipp, mit dem ein anderer Betrieb morgen anfangen kann.', 'Sagen, was er dafür braucht (Zeit, Geräte, Kosten).', 'Aus eigener Erfahrung, mit Beispiel.'],
+        schwach: 'Wir können das Projekt allen Betrieben empfehlen.',
+        stark: 'Fangt klein an: eine feste Übungszeit pro Woche, zehn Minuten. Mehr braucht es am Anfang nicht.',
+        warum: 'Ein Tipp ist nur hilfreich, wenn man ihn sofort umsetzen kann.'},
+      publikum: {tipps: ['Ein Satz, den man nach dem Finale noch weiß.', 'Ein Foto aus dem echten Alltag (ohne Kundinnen, mit Erlaubnis).', 'Wie würdest du es dem Publikum in 30 Sekunden erzählen?'],
+        schwach: 'Wir freuen uns, unser Projekt präsentieren zu dürfen.',
+        stark: 'Grün wird es erst, wenn die Meisterin nickt.',
+        warum: 'Im Finale stimmt das Publikum ab. Hängen bleibt ein kurzer Satz oder ein Bild, kein Dank.'}
+    }
+  };
   function juryTippsHtml(key, t) {
     t = t || JURY_TIPPS[key]; if (!t) return '';
     return '<div class="tb-knoepfe" style="margin-top:0"><button class="tb-edit" data-er-jt="' + esc(key) + '" aria-expanded="false">Tipps und Beispiele</button></div>' +
@@ -2969,7 +3186,9 @@
     if (!e.punkte) { $('er-tab').innerHTML = punkteFehltHinweis(); return; }
     var d = PUNKTE[e.wettbewerb];
     var h = '<p class="mb-sub">So schaut eine strenge Jury auf deine Einreichung. Die Kriterien kommen aus ' +
-      (e.wettbewerb === 'staatspreis_fokus' ? 'dem Ablauf deines Videos und dem Begleitdokument' : 'der Selbsteinschätzung deiner Dokumentation') +
+      ({staatspreis_fokus: 'dem Ablauf deines Videos und dem Begleitdokument',
+        mercur: 'dem, was der Mercur öffentlich nennt (Innovationsgrad, wirtschaftliche Verwertbarkeit, Marktreife, Beitrag für Wien)',
+        bestpractice: 'dem Formular des Awards und der Lehrlings-Jury, die zuerst bewertet'}[e.wettbewerb] || 'der Selbsteinschätzung deiner Dokumentation') +
       '. Unter jedem Kriterium steht, was du dazu geschrieben hast und was die Jury noch vermissen würde – mit Hinweis, wie du es verbesserst. Unter „Tipps und Beispiele“ siehst du je Kriterium einen schwachen und einen starken Satz zum Vergleich. Die Wertung triffst du. Vergleiche die Kriterien auch mit der Ausschreibung (Kopfdaten → „Was verlangt dieser Wettbewerb“).</p>' +
       '<div class="paz-karte"><div class="lab">Stand</div><div id="er-j-stand"></div></div>';
     d.jury.forEach(function (k) {
@@ -2983,7 +3202,7 @@
                        : '<div class="tb-d">Noch nichts.</div>') +
         (hw.liste.length ? '<div class="tb-mnotiz" style="margin:8px 0 10px"><b>Was die Jury noch vermissen würde</b><ul class="ber-meth" style="margin:4px 0 0">' + hw.liste.map(function (x) { return '<li>' + esc(x) + '</li>'; }).join('') + '</ul></div>'
                          : '<div class="tb-mnotiz" style="margin:8px 0 10px"><b>Was die Jury noch vermissen würde</b><br>Die App findet nichts mehr, was fehlt. Lies es trotzdem einmal mit den Augen der Jury: Beantwortet der Text die Fragen oben?</div>') +
-        juryTippsHtml(k.key) +
+        juryTippsHtml(k.key, (JURY_TIPPS_WB[e.wettbewerb] || {})[k.key]) +
         '<div class="pte-l" style="margin-top:0">Deine Wertung</div><div class="tb-filter" style="margin-bottom:6px">' +
           STUFEN.map(function (s) { return '<button data-er-j="' + k.key + '" data-wert="' + s[0] + '" aria-pressed="' + (j.stufe === s[0]) + '">' + esc(s[1]) + '</button>'; }).join('') + '</div>' +
         '<label class="pte-l" for="er-jn-' + k.key + '">Deine Notiz dazu (optional)</label><textarea id="er-jn-' + k.key + '" data-er-jn="' + k.key + '" rows="2" maxlength="600">' + esc(j.notiz) + '</textarea>' +
@@ -3029,7 +3248,7 @@
 
   // ── Reiter „Checkliste“ (alle Wettbewerbe) ────────────────────────
   // Was dem jeweiligen Wettbewerb noch fehlt, als Liste zum Abhaken: die
-  // Punkte, die die App selbst findet (bei den Staatspreis-Einreichungen aus
+  // Punkte, die die App selbst findet (bei Wettbewerben mit eigenen Punkten aus
   // „Was fehlt“ und „Jury-Bewertung“, sonst aus dem Wettbewerbs-Check), dazu
   // eigene Punkte – einzeln oder als ganze Liste eingefügt. Gespeichert in
   // punkte.liste: erledigt (Prüfsumme des Textes → true; ändert sich der
@@ -3216,6 +3435,7 @@
     var wb = ER.akt.wettbewerb, da = ER.dateien.map(function (d) { return d.zweck; });
     if (wb === 'staatspreis_fokus') return da.indexOf('begleitdokument') < 0 ? 'begleitdokument' : 'video';
     if (wb === 'staatspreis') return da.indexOf('dokumentation') < 0 ? 'dokumentation' : da.indexOf('hauptvideo') < 0 ? 'hauptvideo' : 'teaser';
+    if (wb === 'mercur') return da.indexOf('dokumentation') < 0 ? 'dokumentation' : 'video';
     return 'dokumentation';
   }
   function dateiForm(d, zweckVorwahl) {
