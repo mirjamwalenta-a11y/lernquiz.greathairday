@@ -104,3 +104,6 @@ Entscheidungen der Inhaberin (2026-12-22), bei jeder Änderung einhalten:
 - **Praxis-Meilensteine** (3×, 10×, 25× sauber geschafft pro Bereich,
   `selbstcheck.js`): Es zählt die Summe, nie „hintereinander“. Ein
   misslungener Eintrag setzt nichts zurück.
+- **Anerkennung** (Tabelle `anerkennungen`): einmal im Monat pro Lehrling,
+  mit persönlichem Satz der Meisterin. Jeder Lehrling sieht nur die eigene;
+  wer keine hat, sieht auch keinen Hinweis darauf.
