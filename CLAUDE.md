@@ -101,3 +101,6 @@ Entscheidungen der Inhaberin (2026-12-22), bei jeder Änderung einhalten:
 - **Freie Zeiten** (Tabelle `lern_pausen`): nur von/bis, nie ein Grund
   (Gesundheitsdaten). Sie unterbrechen die Serie nicht; betroffene Wochen
   zählen beim Wochenziel neutral.
+- **Praxis-Meilensteine** (3×, 10×, 25× sauber geschafft pro Bereich,
+  `selbstcheck.js`): Es zählt die Summe, nie „hintereinander“. Ein
+  misslungener Eintrag setzt nichts zurück.
