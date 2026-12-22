@@ -22,13 +22,34 @@
     a[String(lid)] = t.sort().slice(-60);
     try { localStorage.setItem(KEY, JSON.stringify(a)); } catch (e) {}
   }
+  // Freie Zeiten (Tabelle lern_pausen, supabase/20261222_lern_pausen.sql): Liste von {von, bis}, ISO-Daten.
+  // Das Gerät merkt sich die der zuletzt angemeldeten Person (nur Daten, kein Name, kein Grund),
+  // damit auch die Farb-Challenge ohne Datenbank-Abfrage damit rechnen kann.
+  var FREI_KEY = 'ghd-frei-zeiten';
+  function freiLokal() { try { var a = JSON.parse(localStorage.getItem(FREI_KEY) || '[]'); return Array.isArray(a) ? a : []; } catch (e) { return []; } }
+  function freiMerken(pausen) {
+    try { localStorage.setItem(FREI_KEY, JSON.stringify((pausen || []).map(function (p) { return { von: p.von, bis: p.bis }; }))); } catch (e) {}
+  }
+  function istFrei(pausen, tag) { return (pausen || []).some(function (p) { return p.von <= tag && tag <= p.bis; }); }
+  // Woche ab Montag (ISO): Schon ein eingetragener freier Tag macht das Wochenziel neutral
+  function wocheFrei(pausen, montag) {
+    var so = new Date(montag + 'T12:00:00'); so.setDate(so.getDate() + 6); so = iso(so);
+    return (pausen || []).some(function (p) { return p.von <= so && p.bis >= montag; });
+  }
+
+  // Praxis-Wochenziel: so viele Einträge im Praxis-Tagebuch pro Woche. Es zählt der Eintrag,
+  // nicht erst die Bestätigung – sonst hinge das Ziel an der Zeit der Meisterin.
+  var PRAXIS_ZIEL = 1;
+
   // Lerntage in Serie (gemeinsame Regel für „Heute“, „3 Minuten am Tag“ und Farb-Challenge).
   // tage: Liste von ISO-Daten. Pro Woche (Mo–So) sind FREI_PRO_WOCHE Tage ohne Lernen frei,
   // egal welche (Entscheidung der Inhaberin: So + Mo geschlossen, 1 Tag Berufsschule).
   // Freie Tage zählen nicht mit; erst der nächste verpasste Tag derselben Woche beendet
   // die Serie. Heute gilt nicht als verpasst, solange der Tag noch läuft.
+  // Eingetragene freie Zeiten (Urlaub usw.) gelten nie als verpasst.
   var FREI_PRO_WOCHE = 3;
-  function serie(tage) {
+  function serie(tage, pausen) {
+    pausen = pausen || freiLokal();
     var s = {}; (tage || []).forEach(function (t) { s[t] = true; });
     var d = new Date(), n = 0, verpasst = 0;
     d.setHours(12, 0, 0, 0);
@@ -37,7 +58,7 @@
       if (d.getDay() === 1) verpasst = 0;   // von Montag zurück auf Sonntag: neue Woche
       d.setDate(d.getDate() - 1);
       if (s[iso(d)]) n++;
-      else if (++verpasst > FREI_PRO_WOCHE) return n;
+      else if (!istFrei(pausen, iso(d)) && ++verpasst > FREI_PRO_WOCHE) return n;
     }
   }
   function serieText(n) { return n + (n === 1 ? ' Lerntag' : ' Lerntage') + ' in Serie'; }
@@ -77,5 +98,5 @@
     setTimeout(function () { URL.revokeObjectURL(a.href); a.remove(); }, 1000);
   }
 
-  window.GHD_DREI = { iso: iso, tageLokal: tageLokal, merken: merken, serie: serie, serieText: serieText, heuteErledigt: heuteErledigt, erinnerung: erinnerung };
+  window.GHD_DREI = { iso: iso, tageLokal: tageLokal, merken: merken, serie: serie, serieText: serieText, istFrei: istFrei, wocheFrei: wocheFrei, freiMerken: freiMerken, PRAXIS_ZIEL: PRAXIS_ZIEL, heuteErledigt: heuteErledigt, erinnerung: erinnerung };
 })();
