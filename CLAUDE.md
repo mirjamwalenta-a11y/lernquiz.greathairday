@@ -95,3 +95,9 @@ Entscheidungen der Inhaberin (2026-12-22), bei jeder Änderung einhalten:
   in `serie()` in `drei-minuten.js`; keine zweite Rechnung danebenbauen.
 - **Anerkennung für jeden**, kein Wettbewerb: keine Rangliste und kein
   Vergleich zwischen Lehrlingen.
+- **Praxis-Wochenziel:** 1 Eintrag im Praxis-Tagebuch pro Woche
+  (`PRAXIS_ZIEL` in `drei-minuten.js`). Es zählt der Eintrag, nicht erst
+  die Bestätigung.
+- **Freie Zeiten** (Tabelle `lern_pausen`): nur von/bis, nie ein Grund
+  (Gesundheitsdaten). Sie unterbrechen die Serie nicht; betroffene Wochen
+  zählen beim Wochenziel neutral.
