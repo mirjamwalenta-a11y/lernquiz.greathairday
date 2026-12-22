@@ -85,3 +85,13 @@ auch wenn sie eigentlich etwas anderes betrifft (z. B. eine neue Funktion).
   nur die bereits vorhandenen Farben und Stile der jeweiligen Seite.
 - Ist eine sichtbare Änderung am Design wirklich nötig, vorher bei der
   Inhaberin nachfragen und erst nach Zustimmung umsetzen.
+
+# Lern-Serie und Anerkennung
+
+Entscheidungen der Inhaberin (2026-12-22), bei jeder Änderung einhalten:
+
+- **Lerntage in Serie:** Pro Woche (Mo–So) sind 3 Tage frei, egal welche
+  (Sonntag und Montag geschlossen, 1 Tag Berufsschule). Die Regel steht nur
+  in `serie()` in `drei-minuten.js`; keine zweite Rechnung danebenbauen.
+- **Anerkennung für jeden**, kein Wettbewerb: keine Rangliste und kein
+  Vergleich zwischen Lehrlingen.
