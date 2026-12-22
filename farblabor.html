@@ -309,7 +309,7 @@ body.nur-mischen #mischen{padding-top:8px}
 
 <div class="wrap">
   <header class="top">
-    <a class="back-link" id="zurueck" href="lerntool.html?v=20261222f">← Lern-Tool</a>
+    <a class="back-link" id="zurueck" href="lerntool.html?v=20261222g">← Lern-Tool</a>
     <span class="tag">greathairday · Farbenlehre</span>
     <h1>Farblabor 🎨</h1>
     <a class="spick-link" href="spickzettel.html?v=20261208a">🖨 Farb-Spickzettel drucken</a>
@@ -3182,7 +3182,9 @@ const SD_FOTOTEXT={folie:'Foliensträhnen: klar sichtbare helle Strähnen vom An
   face:'Face Framing: Das Helle sitzt vorne ums Gesicht, von hinten sieht man es kaum.'};
 // Fotos je Breite und Abstand (Datei foto-<technik>-<breite>-<abstand>.jpg, siehe bilder/straehnen/FOTO-VORLAGEN.md).
 // Nur die hier eingetragenen gibt es; sonst wird das Foto der Breite bzw. das Standardfoto der Technik gezeigt.
-const SD_VARIANTEN={folie:['breit-weit','fein-dicht','fein-weit','mittel-dicht','fein-mittel','breit-dicht','mittel-weit','breit-mittel']};
+const SD_VARIANTEN={folie:['breit-weit','fein-dicht','fein-weit','mittel-dicht','fein-mittel','breit-dicht','mittel-weit','breit-mittel','mittel-mittel']};
+// Mit KI bearbeitete Bilder: werden unter dem Bild so gekennzeichnet.
+const SD_KI=['foto-folie-mittel-mittel'];
 function sdFotoListe(t){
   const v=SD_BREITE[sd.breite]+'-'+SD_ABSTAND[sd.abstand];
   if((SD_VARIANTEN[t]||[]).includes(v))return [['foto-'+t+'-'+v,'Nachher']];
@@ -3197,7 +3199,7 @@ function sdFotoZeige(){
   const f=liste[sdFoto], img=$('#sdFoto'), datei=f[0]==='foto-folie-'?f[0]+SD_BREITE[sd.breite]:f[0];
   img.src=SD_BILD+datei+'.jpg?v=3';
   img.alt=sdFoto?'Übungskopf mit '+SD_TECH[sd.tech].n+' ('+f[1]+(t==='folie'?', '+SD_BREITE[sd.breite]+', Abstand '+SD_ABSTAND[sd.abstand]:'')+')':'Übungskopf vorher, Naturhaar mittelblond';
-  $('#sdFotoText').textContent=(sdFoto?SD_FOTOTEXT[t]+(t==='folie'?' '+SD_FOTOTEXT.folieBreite[sd.breite]:''):'Vorher: Naturhaar mittelblond.')+' Beispielfoto am Übungskopf.';
+  $('#sdFotoText').textContent=(sdFoto?SD_FOTOTEXT[t]+(t==='folie'?' '+SD_FOTOTEXT.folieBreite[sd.breite]:''):'Vorher: Naturhaar mittelblond.')+(SD_KI.includes(f[0])?' Beispielbild, mit KI bearbeitet. Zum Lernen extra deutlich gezeigt, im Salon werden die Übergänge weicher.':' Beispielfoto am Übungskopf.');
 }
 // Skizzen wie im Lern-Tool (Strähnentechniken & Balayage, nach den Schulungsunterlagen des Salons):
 // Passée als Dreieck (oben Ansatz, unten Spitzen) und Hinterkopf mit roten Abteilungslinien.
