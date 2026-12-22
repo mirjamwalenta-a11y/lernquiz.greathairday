@@ -175,7 +175,33 @@
     return z.join('<br>');
   }
 
+  // ── Praxis-Meilensteine: „3× sauber geschafft“ pro Bereich ──
+  // Sauber = von der Meisterin bestätigt und, falls sie bewertet hat, kein Punkt mit 😟.
+  // Es zählt die Summe, nicht „hintereinander“: Ein misslungener Eintrag setzt nichts zurück.
+  var MEILEN = [3, 10, 25];
+  function sauber(e) {
+    if (!e || e.bestaetigt !== true) return false;
+    return !((e.meisterin_check && e.meisterin_check.p) || []).some(function (x) { return x[1] === 0; });
+  }
+  // → [{bereich, n, stufe: erreichter Meilenstein (0 = noch keiner), naechste: nächster oder null}], meiste zuerst
+  function meilensteine(eintraege) {
+    var z = {};
+    (eintraege || []).forEach(function (e) { if (sauber(e)) z[e.bereich] = (z[e.bereich] || 0) + 1; });
+    return Object.keys(z).map(function (b) {
+      var n = z[b];
+      return { bereich: b, n: n, stufe: MEILEN.filter(function (m) { return n >= m; }).pop() || 0,
+        naechste: MEILEN.filter(function (m) { return n < m; })[0] || null };
+    }).sort(function (a, b) { return b.n - a.n || a.bereich.localeCompare(b.bereich, 'de'); });
+  }
+  // Der Meilenstein, zu dem am wenigsten fehlt (bei Gleichstand der kleinere)
+  function naechsterMeilenstein(liste) {
+    return (liste || []).filter(function (m) { return m.naechste; }).sort(function (a, b) {
+      return (a.naechste - a.n) - (b.naechste - b.n) || a.naechste - b.naechste;
+    })[0] || null;
+  }
+
   window.GHD_SELBSTCHECK = {
+    MEILEN: MEILEN, sauber: sauber, meilensteine: meilensteine, naechsterMeilenstein: naechsterMeilenstein,
     BEREICHE: BEREICHE, ALLGEMEIN: ALLGEMEIN, MIN: MIN, MAX: MAX, TEXT_MAX: TEXT_MAX,
     liste: liste, original: function (b) { return ORIG[schluessel(b)].slice(); }, geaendert: geaendert, schluessel: schluessel,
     laden: laden, speichern: speichern, zeichen: zeichen,
