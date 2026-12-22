@@ -18,7 +18,7 @@
 <script src="lern-themen.js?v=20261107e"></script>
 <script src="kompetenzen.js?v=20261205c"></script>  <!-- Kompetenz-Landkarte V2: 18 Kompetenzen -->
 <script src="kompetenz-stand.js?v=20261119a"></script>  <!-- gemeinsame Rechnung für Lernstand (Lehrling und Meisterin) -->
-<script src="drei-minuten.js?v=20261217d"></script>  <!-- „3 Minuten am Tag“: erledigte Tage und Serie (Karte auf „Heute“) -->
+<script src="drei-minuten.js?v=20261222a"></script>  <!-- „3 Minuten am Tag“: erledigte Tage und Serie (Karte auf „Heute“) -->
 <script src="challenge-woche.js?v=20261217h"></script>  <!-- „Challenge der Woche“: Karte auf „Heute“, bis diese Woche gespielt -->
 <script src="selbstcheck.js?v=20261217g"></script>  <!-- Praxis-Tagebuch: Selbstcheck-Punkte, Vergleich mit der Meisterin -->
 <script src="fachgespraech.js?v=20261217j"></script>  <!-- LAP-Fallbeispiele: laut antworten wie im Fachgespräch, Prüfpunkte; Mikrofon -->
@@ -5067,15 +5067,10 @@ function stWiederholListe() {
   return liste;
 }
 
-// Tage in Folge mit mindestens einer Lerneinheit (heute oder bis gestern)
+// Lerntage in Serie mit mindestens einer Lerneinheit (3 freie Tage pro Woche, Regel in drei-minuten.js)
 function stStreak() {
-  var tage = {};
-  ST.verlauf.forEach(function(v){ if (v.erstellt_am) tage[stISO(new Date(v.erstellt_am))] = true; });
-  var d = new Date();
-  if (!tage[stISO(d)]) d.setDate(d.getDate() - 1);
-  var n = 0;
-  while (tage[stISO(d)]) { n++; d.setDate(d.getDate() - 1); }
-  return n;
+  if (!window.GHD_DREI) return 0;
+  return GHD_DREI.serie(ST.verlauf.filter(function(v){ return v.erstellt_am; }).map(function(v){ return stISO(new Date(v.erstellt_am)); }));
 }
 // „3 Minuten am Tag“ (Lernquiz-Modus): Karte bis zur Erledigung heute, mit Serie
 function st3mTage() {
@@ -5090,7 +5085,7 @@ function st3mZeichnen() {
   el.hidden = GHD_DREI.heuteErledigt(tage);
   var n = GHD_DREI.serie(tage);
   document.getElementById('st-3m-text').textContent = n > 0
-    ? '🔥 ' + n + (n === 1 ? ' Tag' : ' Tage') + ' in Folge – heute weitermachen'
+    ? '🔥 ' + GHD_DREI.serieText(n) + ' – heute weitermachen'
     : '6 kurze Fragen – Fälliges und was noch wackelt';
 }
 // „Challenge der Woche“ (farb-challenge.html): Karte, bis diese Woche gespielt wurde
@@ -5204,7 +5199,7 @@ function stZeichnen() {
   var vorname = String(ST.lehrling.name || '').trim().split(/\s+/)[0];
   hallo.textContent = vorname ? 'Hallo ' + vorname + ' 👋' : 'Hallo 👋';
   var streak = stStreak();
-  sub.textContent = streak > 0 ? '🔥 ' + streak + (streak === 1 ? ' Tag' : ' Tage') + ' in Folge' : 'Schön, dass du da bist!';
+  sub.textContent = streak > 0 ? '🔥 ' + GHD_DREI.serieText(streak) : 'Schön, dass du da bist!';
   stWochenzielZeichnen();
   st3mZeichnen();
   stChZeichnen();

@@ -22,15 +22,25 @@
     a[String(lid)] = t.sort().slice(-60);
     try { localStorage.setItem(KEY, JSON.stringify(a)); } catch (e) {}
   }
-  // tage: Liste von ISO-Daten. Zählt Tage in Folge bis heute (oder bis gestern, wenn heute noch offen)
+  // Lerntage in Serie (gemeinsame Regel für „Heute“, „3 Minuten am Tag“ und Farb-Challenge).
+  // tage: Liste von ISO-Daten. Pro Woche (Mo–So) sind FREI_PRO_WOCHE Tage ohne Lernen frei,
+  // egal welche (Entscheidung der Inhaberin: So + Mo geschlossen, 1 Tag Berufsschule).
+  // Freie Tage zählen nicht mit; erst der nächste verpasste Tag derselben Woche beendet
+  // die Serie. Heute gilt nicht als verpasst, solange der Tag noch läuft.
+  var FREI_PRO_WOCHE = 3;
   function serie(tage) {
     var s = {}; (tage || []).forEach(function (t) { s[t] = true; });
-    var d = new Date();
-    if (!s[iso(d)]) d.setDate(d.getDate() - 1);
-    var n = 0;
-    while (s[iso(d)]) { n++; d.setDate(d.getDate() - 1); }
-    return n;
+    var d = new Date(), n = 0, verpasst = 0;
+    d.setHours(12, 0, 0, 0);
+    if (s[iso(d)]) n++;
+    for (;;) {
+      if (d.getDay() === 1) verpasst = 0;   // von Montag zurück auf Sonntag: neue Woche
+      d.setDate(d.getDate() - 1);
+      if (s[iso(d)]) n++;
+      else if (++verpasst > FREI_PRO_WOCHE) return n;
+    }
   }
+  function serieText(n) { return n + (n === 1 ? ' Lerntag' : ' Lerntage') + ' in Serie'; }
   function heuteErledigt(tage) { return (tage || []).indexOf(iso(new Date())) >= 0; }
 
   // Tägliche Erinnerung als Kalender-Termin (wiederholt sich jeden Tag, Uhrzeit im Kalender änderbar)
@@ -67,5 +77,5 @@
     setTimeout(function () { URL.revokeObjectURL(a.href); a.remove(); }, 1000);
   }
 
-  window.GHD_DREI = { iso: iso, tageLokal: tageLokal, merken: merken, serie: serie, heuteErledigt: heuteErledigt, erinnerung: erinnerung };
+  window.GHD_DREI = { iso: iso, tageLokal: tageLokal, merken: merken, serie: serie, serieText: serieText, heuteErledigt: heuteErledigt, erinnerung: erinnerung };
 })();

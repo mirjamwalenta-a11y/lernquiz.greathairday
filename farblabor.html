@@ -301,6 +301,7 @@ body.nur-mischen #mischen{padding-top:8px}
 <script src="farb-zeiten.js?v=20261115"></script>
 <script src="farb-nummern.js?v=20261115"></script>  <!-- Farb-Nummern eurer Farbkarte (Meisterin pflegt sie) -->  <!-- Farb-Zeiten laut Gebrauchsanweisung (Meisterin pflegt sie) -->
 <script src="quiz-verlauf.js?v=20261214a"></script>
+<script src="drei-minuten.js?v=20261222a"></script>  <!-- Lerntage in Serie: gemeinsame Regel (3 freie Tage pro Woche) -->
 <script src="farbkartei.js?v=20261214a"></script>  <!-- Fotos der Farbkartei (supabase/20261214_farbkartei.sql) -->  <!-- Quiz-Ergebnis im Verlauf/Kompetenz des Lehrlings speichern -->
 <script src="https://mirjamwalenta-a11y.github.io/abwesenheiten-ghd/ghd-offline.js" data-schluessel="en_meisterin,m_eingeloggt"></script>  <!-- offline nutzbar: Service Worker, gemerkte Daten, Nachsync -->
 </head>
@@ -1185,7 +1186,7 @@ body.nur-mischen #mischen{padding-top:8px}
     <header>
       <span class="tag2">Teil 23</span>
       <h2>Tägliche Farb-Challenge</h2>
-      <p class="muted">Jeden Tag drei neue Aufgaben aus dem ganzen Farblabor, für alle im Salon dieselben. Mach sie jeden Tag und bau deine Serie auf.</p>
+      <p class="muted">Jeden Tag drei neue Aufgaben aus dem ganzen Farblabor, für alle im Salon dieselben. Bau deine Serie auf – 3 Tage pro Woche sind frei.</p>
     </header>
     <div class="panel">
       <div class="spiel-kopf">
@@ -1537,7 +1538,7 @@ $('#mZurueck').onclick=()=>M.zurueck();
 $('#mLeeren').onclick=()=>M.leeren();
 mZeige();
 
-// ── Punkte: Ergebnis im Lernverlauf speichern → zählt für Serie (🔥 Tage in Folge),
+// ── Punkte: Ergebnis im Lernverlauf speichern → zählt für Serie (🔥 Lerntage in Serie),
 // Wochenziel und Abzeichen, genau wie ein Quiz. Nur mit Lehrlings-Login, nie im Schnupper-Modus.
 function punkteSpeichern(antworten,elId){
   const el=$('#'+elId), ok=antworten.filter(a=>a.korrekt).length, p=ok*10;
@@ -4515,10 +4516,17 @@ const TC_TYPEN=[
    return {t:'Farbton erkennen',f:'Welche Nummer hat diese Strähne?<div class="straehnen" style="margin-top:8px"><div>'+straehneSVG({a:nFarbe(c[0],c[1],'')},'tcs')+'</div></div>',o,r:richtig,e:richtig+' = '+esc(kaName(c[0],c[1]))+'. Teil 18 und 20.'};}
 ];
 function tcAufgaben(tag){const r=tcZufall('ghd-'+tag);return tcMisch(TC_TYPEN.map((_,i)=>i),r).slice(0,3).map(i=>{const a=TC_TYPEN[i](r);a.o=tcMisch(a.o,r);return a;});}
-function tcLaden(){try{return JSON.parse(localStorage.getItem(TC_KEY)||'null')||{serie:0,best:0,last:'',tage:{}};}catch(e){return {serie:0,best:0,last:'',tage:{}};}}
+function tcLaden(){
+  let s=null;try{s=JSON.parse(localStorage.getItem(TC_KEY)||'null');}catch(e){}
+  s=s||{best:0,tage:{},v:2};s.tage=s.tage||{};
+  // Alter Stand (nur 14 Tage gemerkt, Serie als Zahl): Tage der laufenden Serie nachtragen, damit nichts verloren geht
+  if(s.v!==2){if(s.last)for(let i=0;i<(s.serie||0);i++){const d=new Date(s.last+'T12:00:00');d.setDate(d.getDate()-i);const t=tcTag(d);if(s.tage[t]===undefined)s.tage[t]=0;}s.v=2;}
+  s.serie=GHD_DREI.serie(Object.keys(s.tage));s.best=Math.max(s.best||0,s.serie);
+  return s;
+}
 let tcListe=[],tcA=0,tcR=0,tcErg=[],tcUeben=false;
 function tcStart(ueben){tcUeben=ueben;tcListe=tcAufgaben(tcVor(0));tcA=0;tcR=0;tcErg=[];$('#tcSpeicher').textContent='';$('#tcWocheBox').hidden=true;$('#tcNochmal').hidden=true;tcZeige();}
-function tcSerieZeige(){const s=tcLaden(), aktiv=s.last===tcVor(0)||s.last===tcVor(1);$('#tcSerie').textContent='🔥 '+(aktiv?s.serie:0);}
+function tcSerieZeige(){$('#tcSerie').textContent='🔥 '+tcLaden().serie;}
 function tcZeige(){
   const a=tcListe[tcA];
   $('#tcFort').innerHTML=tcListe.map((_,i)=>'<span class="'+(i<tcA?'ok':i===tcA?'jetzt':'')+'"></span>').join('');
@@ -4538,15 +4546,15 @@ $('#tcWeiter').onclick=()=>{if(tcA<2){tcA++;tcZeige();return;}tcEnde();};
 function tcEnde(){
   const heute=tcVor(0), s=tcLaden();let neu=false;
   if(!tcUeben&&!s.tage[heute]){
-    s.serie=s.last===tcVor(1)?s.serie+1:1;s.best=Math.max(s.best||0,s.serie);s.last=heute;s.tage[heute]=tcR;neu=true;
-    Object.keys(s.tage).sort().slice(0,-14).forEach(k=>delete s.tage[k]);
+    s.tage[heute]=tcR;s.last=heute;s.serie=GHD_DREI.serie(Object.keys(s.tage));s.best=Math.max(s.best,s.serie);neu=true;
+    Object.keys(s.tage).sort().slice(0,-400).forEach(k=>delete s.tage[k]);
     try{localStorage.setItem(TC_KEY,JSON.stringify(s));}catch(e){}
     punkteSpeichern(tcErg,'tcSpeicher');
   }
   tcSerieZeige();
   $('#tcFort').innerHTML=tcListe.map(()=>'<span class="ok"></span>').join('');
   $('#tcKopf').innerHTML='<div class="auftrag"><b>'+(tcUeben?'Übungsrunde fertig!':tcR===3?'Alles richtig! 🎉':'Challenge für heute erledigt ✓')+'</b><span>'+tcR+' von 3 richtig.</span>'+
-    (tcUeben?'':'<span>🔥 Serie: <b>'+s.serie+(s.serie===1?' Tag':' Tage')+'</b> · Rekord: '+s.best+'</span><span class="muted">Morgen gibt es drei neue Aufgaben.</span>')+'</div>';
+    (tcUeben?'':'<span>🔥 <b>'+GHD_DREI.serieText(s.serie)+'</b> · Rekord: '+s.best+'</span><span class="muted">Morgen gibt es drei neue Aufgaben.</span>')+'</div>';
   $('#tcOpt').innerHTML='';$('#tcMeldung').hidden=true;$('#tcWeiter').hidden=true;$('#tcNochmal').hidden=false;
   tcWoche();
 }
@@ -4559,7 +4567,7 @@ $('#tcNochmal').onclick=()=>tcStart(true);
 (function(){const s=tcLaden();tcSerieZeige();
   if(s.tage[tcVor(0)]!==undefined){tcListe=tcAufgaben(tcVor(0));tcUeben=false;
     $('#tcFort').innerHTML=tcListe.map(()=>'<span class="ok"></span>').join('');
-    $('#tcKopf').innerHTML='<div class="auftrag"><b>Heute schon erledigt ✓</b><span>'+s.tage[tcVor(0)]+' von 3 richtig · 🔥 Serie: '+s.serie+(s.serie===1?' Tag':' Tage')+'</span><span class="muted">Morgen gibt es drei neue Aufgaben. Du kannst die heutigen nochmal üben.</span></div>';
+    $('#tcKopf').innerHTML='<div class="auftrag"><b>Heute schon erledigt ✓</b><span>'+s.tage[tcVor(0)]+' von 3 richtig · 🔥 '+GHD_DREI.serieText(s.serie)+'</span><span class="muted">Morgen gibt es drei neue Aufgaben. Du kannst die heutigen nochmal üben.</span></div>';
     $('#tcNochmal').hidden=false;tcWoche();}
   else tcStart(false);
 })();
