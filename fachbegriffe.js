@@ -28,9 +28,10 @@
 // (localStorage „fb_sprache“), als Bequemlichkeit.
 //
 // ÜBERSETZUNGEN: KI-Entwurf (2026-11-16), Korrekturen aus der Durchsicht vom
-// 2026-11-16 eingearbeitet (26 Begriffe). Noch NICHT von Muttersprachler:innen
-// bestätigt. Sobald eine Sprache gegengelesen ist, hier in GEPRUEFT auf true
-// setzen – dann fällt der Hinweis „noch nicht geprüft“ für sie weg.
+// 2026-11-16 eingearbeitet (26 Begriffe). Alle 7 Sprachen sind geprüft
+// (Auskunft der Inhaberin, 2026-12-23). Kommt eine neue, noch ungeprüfte
+// Sprache dazu, hier in GEPRUEFT auf false setzen – dann erscheint für sie
+// der Hinweis „noch nicht geprüft“.
 // Abschnitt „Schnitttechnik“, „Werkzeuge & Salon“ und „Frisur, Styling &
 // Gesicht“ (2026-11-18): Begriffe aus „Das kleine Wörterbuch der
 // Fachausdrücke FriseurInnen“ (AK/vida Wien). en/tr/BKS/ar daran angelehnt,
@@ -47,7 +48,7 @@
     {k: 'uk', n: 'Ukrainisch', e: 'Українська'},
     {k: 'ro', n: 'Rumänisch', e: 'Română'}
   ];
-  var GEPRUEFT = {en: false, tr: false, bs: false, ar: false, fa: false, uk: false, ro: false};
+  var GEPRUEFT = {en: true, tr: true, bs: true, ar: true, fa: true, uk: true, ro: true};
 
   var B = [
     // ── Haar ──
