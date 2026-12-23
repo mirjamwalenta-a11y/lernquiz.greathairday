@@ -67,6 +67,9 @@
 // bis 1 Jahr gültig, nichts wird gespeichert). Aus einem PDF liest pdf.js (lib/pdfjs-4.10.38, nur im Browser) den
 // Text und verteilt ihn nach Vorschau auf die leeren Felder von „Was fehlt“.
 //
+// Am Schluss von „Einreichung“ und „Was fehlt“: „Gesamttext kopieren“ und
+// „Text zu einer Frage einfügen“ (einen Text der gewählten Frage zuordnen).
+//
 // „Zahlen aus der App holen“ (Wirkung in Zahlen): Lernzeit und Kompetenz-Stand
 // aus der eigenen App, als Vorschlag mit Vorschau.
 //
@@ -377,8 +380,9 @@
     h += '<div class="paz-karte" id="er-belege-karte"><div class="lab">Belege</div>' + fragenListe(w.fragen.belege) + '<div id="er-belege"></div></div>';
     h += dateienKarteHtml();
     h += textFeld('luecken', 'Offene Lücken', w.fragen.luecken, e.luecken);
-    h += '<div id="er-fehler" class="pte-fehler" aria-live="polite"></div>' +
+    h += '<div id="er-te"></div><div id="er-fehler" class="pte-fehler" aria-live="polite"></div>' +
       '<button class="btn btn-g" id="er-speichern" style="margin-top:6px">Speichern</button>' +
+      gesamtKopierenHtml() +
       '<div class="tb-knoepfe" style="justify-content:flex-end;margin-bottom:20px"><button class="tb-edit" id="er-loeschen">Einreichung löschen</button></div>';
     $('er-tab').innerHTML = h;
     $('er-tab').querySelectorAll('[data-er-feld]').forEach(function (el) {
@@ -392,6 +396,9 @@
       if (ok) { this.textContent = '✓ Gespeichert'; var b = this; setTimeout(function () { b.textContent = 'Speichern'; }, 1800); }
     };
     $('er-loeschen').onclick = loeschen;
+    $('er-w-kopieren').onclick = gesamtKopieren;
+    $('er-f-wettbewerb').addEventListener('change', function () { felderLesen(); textZuFrageZeigen(); });   // andere Fragen
+    textZuFrageZeigen();
     belegeZeigen();
     dateienZeigen();
   }
@@ -2664,9 +2671,8 @@
       if (g.appZahlen) h += '<div class="tb-knoepfe" style="margin:-2px 0 10px"><button class="tb-los" id="er-w-app-auf">Zahlen aus der App holen</button></div><div id="er-w-app"></div>';
       g.punkte.forEach(function (pt) { h += punktKarte(pt); });
     });
-    h += '<div id="er-fehler" class="pte-fehler" aria-live="polite"></div>' +
-      '<button class="btn btn-g" id="er-w-speichern" style="margin-top:6px">Speichern</button>' +
-      '<div class="tb-knoepfe" style="margin-bottom:20px"><button class="tb-edit" id="er-w-kopieren">Gesamttext kopieren</button><span class="tb-d" id="er-w-kopiert" aria-live="polite"></span></div>';
+    h += '<div id="er-te"></div><div id="er-fehler" class="pte-fehler" aria-live="polite"></div>' +
+      '<button class="btn btn-g" id="er-w-speichern" style="margin-top:6px">Speichern</button>' + gesamtKopierenHtml();
     $('er-tab').innerHTML = h;
 
     var warten = null;
@@ -2685,7 +2691,8 @@
       this.disabled = false;
       if (ok) { this.textContent = '✓ Gespeichert'; var b = this; setTimeout(function () { b.textContent = 'Speichern'; }, 1800); }
     };
-    $('er-w-kopieren').onclick = function () { felderLesen(); textKopieren(gesamtText(), $('er-w-kopiert')); };
+    $('er-w-kopieren').onclick = gesamtKopieren;
+    textZuFrageZeigen();
     $('er-w-einf-auf').onclick = function () { einfuegenZeigen(''); };
     if ($('er-w-app-auf')) $('er-w-app-auf').onclick = function () { appZahlenHolen(this); };
     $('er-tab').querySelectorAll('[data-er-w-hoch]').forEach(function (b) {
@@ -2764,15 +2771,127 @@
     var f = $('er-f-' + key);
     if (f) { f.scrollIntoView({behavior: 'smooth', block: 'center'}); setTimeout(function () { f.focus({preventScroll: true}); }, 300); }
   }
+  // ── Gesamttext kopieren ───────────────────────────────────────────
+  // Alles, was in die Einreichung gehört: Abschnitte, Punkte aus „Was fehlt“
+  // und Belege mit Text. Nicht dabei: Anforderungen und „Offene Lücken“
+  // (eigene Notizen), Quellen der Belege, Haken und Dateien.
   function gesamtText() {
-    var e = ER.akt, d = PUNKTE[e.wettbewerb], t = (e.titel || '') + '\n';
-    d.gruppen.forEach(function (g) {
+    var e = ER.akt, d = e.punkte && PUNKTE[e.wettbewerb], t = (e.titel || '') + '\n';
+    var drin = d ? punkteListe(e.wettbewerb).map(function (pt) { return pt.key; }) : [];
+    ['kernbotschaft', 'ausgangslage', 'loesung', 'wirkung'].forEach(function (k) {
+      if (drin.indexOf(k) < 0 && String(e[k] || '').trim()) t += '\n' + (ABSCHNITT_NAME[k] || 'Kernbotschaft') + '\n' + e[k].trim() + '\n';
+    });
+    if (d) d.gruppen.forEach(function (g) {
       var teile = g.punkte.filter(function (pt) { return pt.art !== 'haken' && pt.art !== 'datei' && punktText(pt, e).trim(); });
       if (!teile.length) return;
       t += '\n' + g.name.toUpperCase() + '\n';
       teile.forEach(function (pt) { t += '\n' + pt.name + '\n' + punktText(pt, e).trim() + '\n'; });
     });
+    var bel = ER.belege.filter(function (b) { return String(b.inhalt || '').trim(); });
+    if (bel.length) t += '\nBELEGE\n' + bel.map(function (b) { return '\n' + b.titel + '\n' + b.inhalt.trim() + '\n'; }).join('');
     return t.trim();
+  }
+  function gesamtKopierenHtml() {
+    return '<div class="tb-knoepfe"><button class="tb-edit" id="er-w-kopieren">Gesamttext kopieren</button><span class="tb-d" id="er-w-kopiert" aria-live="polite"></span></div>' +
+      '<p class="tb-d" style="margin:6px 0 20px">Kopiert alle Antworten und Belege mit Überschriften. „Offene Lücken“ und die Anforderungen sind nicht dabei, das sind deine Notizen.</p>';
+  }
+  function gesamtKopieren() { felderLesen(); textKopieren(gesamtText(), $('er-w-kopiert')); }
+
+  // ── Einen Text zur richtigen Frage einfügen ───────────────────────
+  // Alle Textfelder der Einreichung, egal in welchem der beiden Reiter
+  function textFragen(e) {
+    var mit = e.punkte && PUNKTE[e.wettbewerb], l = [];
+    ['kernbotschaft', 'ausgangslage', 'loesung', 'wirkung', 'luecken'].forEach(function (k) {
+      var pt = mit && PUNKT_DEF(k, e), name = ABSCHNITT_NAME[k] || 'Kernbotschaft';
+      l.push({key: k, aus: true, gruppe: 'Reiter „Einreichung“', name: name + (pt && pt.name !== name ? ' (' + pt.name + ')' : ''),
+              koepfe: [name].concat(pt ? [pt.name].concat(pt.kopf || []) : []), max: PUNKT_MAX_AUS[k] || 8000});
+    });
+    if (mit) mit.gruppen.forEach(function (g) {
+      g.punkte.forEach(function (pt) {
+        if (pt.art === 'text') l.push({key: pt.key, aus: false, gruppe: g.name, name: pt.name, koepfe: [pt.name].concat(pt.kopf || []), max: pt.max || 3000});
+      });
+    });
+    return l;
+  }
+  // Steht die Überschrift einer Frage in der ersten Zeile? → {frage, rest}
+  function frageErkennen(text, fragen) {
+    var m = /^\s*([^\n]+)(?:\n([\s\S]*))?$/.exec(text); if (!m) return null;
+    function norm(s) { return s.toLowerCase().replace(/\s+/g, ' ').replace(/[\s:]+$/, '').trim(); }
+    var zeile = norm(m[1]), doppel = m[1].indexOf(':'), vorn = doppel > 0 ? norm(m[1].slice(0, doppel)) : '';
+    function suche(k) { return fragen.filter(function (f) { return f.koepfe.some(function (x) { return norm(x) === k; }); })[0]; }
+    var f = suche(zeile);
+    if (f) return {frage: f, rest: String(m[2] || '').trim()};
+    f = vorn && suche(vorn);
+    return f ? {frage: f, rest: (m[1].slice(doppel + 1) + (m[2] ? '\n' + m[2] : '')).trim()} : null;
+  }
+  function textZuFrageZeigen() {
+    var box = $('er-te'), fragen = textFragen(ER.akt), gruppe = '', selbst = false;
+    var alt = $('er-te-text') ? $('er-te-text').value : '';
+    var h = '<div class="paz-karte"><div class="lab">Text zu einer Frage einfügen</div>' +
+      '<label class="pte-l" for="er-te-text">Dein Text</label><textarea id="er-te-text" rows="5" maxlength="60000" placeholder="Hier den kopierten Text einfügen"></textarea>' +
+      '<label class="pte-l" for="er-te-frage">Zu welcher Frage gehört er?</label><select id="er-te-frage" style="margin-bottom:0"><option value="">Bitte wählen</option>';
+    fragen.forEach(function (f) {
+      if (f.gruppe !== gruppe) { h += (gruppe ? '</optgroup>' : '') + '<optgroup label="' + esc(f.gruppe) + '">'; gruppe = f.gruppe; }
+      h += '<option value="' + f.key + '">' + esc(f.name) + '</option>';
+    });
+    h += '</optgroup></select><div class="tb-d" id="er-te-stand" style="margin-top:6px"></div>' +
+      '<div class="tb-knoepfe"><button class="tb-edit" id="er-te-rein">Einfügen</button>' +
+      '<button class="tb-edit" id="er-te-ersetzen" hidden>Ersetzen</button><button class="tb-edit" id="er-te-kopieren" hidden>Antwort kopieren</button>' +
+      '<button class="tb-edit" id="er-te-alle" hidden></button></div>' +
+      '<div class="tb-d" id="er-te-info" aria-live="polite" style="margin-top:6px"></div></div>';
+    box.innerHTML = h;
+    var feld = $('er-te-text'), wahl = $('er-te-frage'), info = $('er-te-info');
+    function frage() { return fragen.filter(function (f) { return f.key === wahl.value; })[0]; }
+    function bisher(f) { felderLesen(); return String((f.aus ? ER.akt[f.key] : ER.akt.punkte.felder[f.key]) || '').trim(); }
+    function stand() {
+      var f = frage(), t = f ? bisher(f) : '';
+      $('er-te-stand').textContent = !f ? '' : t ? 'Hier steht schon: ' + (t.length > 140 ? t.slice(0, 140) + ' …' : t) : 'Noch leer.';
+      $('er-te-rein').textContent = t ? 'Darunter anfügen' : 'Einfügen';
+      $('er-te-ersetzen').hidden = $('er-te-kopieren').hidden = !t;
+    }
+    function einfuegen(ersetzen) {
+      var f = frage(), roh = feld.value.replace(/\r\n?/g, '\n').trim();
+      if (!roh) { info.textContent = 'Bitte zuerst einen Text einfügen.'; return; }
+      if (!f) { info.textContent = 'Bitte die Frage wählen.'; return; }
+      var k = frageErkennen(roh, fragen), alt = bisher(f), t = k && k.frage === f && k.rest ? k.rest : roh;   // Überschrift nicht doppelt
+      if (alt && !ersetzen) t = alt + '\n\n' + t;
+      if (t.length > f.max) { info.textContent = 'Zu lang für „' + f.name + '“: ' + t.length + ' von ' + f.max + ' Zeichen. Bitte kürzen.'; return; }
+      if (alt && ersetzen && !confirm('Den bisherigen Text bei „' + f.name + '“ ersetzen?')) return;
+      if (f.aus) ER.akt[f.key] = t; else ER.akt.punkte.felder[f.key] = t;
+      ER.geaendert = true;
+      var el = $((f.aus ? 'er-f-' : 'er-w-') + f.key), karte = f.aus && $('er-w-karte-' + f.key);
+      if (el) el.value = t;
+      if (karte) {   // „Was fehlt“ zeigt den Abschnitt nur als Vorschau
+        karte.outerHTML = punktKarte(PUNKT_DEF(f.key, ER.akt));
+        document.querySelector('[data-er-w-zu="' + f.key + '"]').onclick = function () { zumAbschnitt(f.key); };
+      }
+      if (ER.tab === 'punkte') punkteAktualisieren();
+      feld.value = ''; wahl.value = ''; selbst = false; $('er-te-alle').hidden = true; stand();
+      info.textContent = '✓ Eingefügt bei „' + f.name + '“' + (el || karte ? '' : ' (Reiter „' + (f.aus ? 'Einreichung' : 'Was fehlt') + '“)') + '. Bitte noch speichern.';
+    }
+    function gelesen() {
+      info.textContent = '';
+      var k = frageErkennen(feld.value.replace(/\r\n?/g, '\n'), fragen);
+      if (k && !selbst) { wahl.value = k.frage.key; info.textContent = 'Überschrift „' + k.frage.name + '“ erkannt.'; }
+      var n = ER.akt.punkte && PUNKTE[ER.akt.wettbewerb] ? Object.keys(aufteilen(feld.value, ER.akt.wettbewerb)).length : 0;
+      $('er-te-alle').hidden = n < 2; $('er-te-alle').textContent = 'Auf ' + n + ' Fragen aufteilen';
+      stand();
+    }
+    feld.addEventListener('input', gelesen);
+    wahl.addEventListener('change', function () { selbst = !!wahl.value; info.textContent = ''; stand(); });
+    $('er-te-rein').onclick = function () { einfuegen(false); };
+    $('er-te-ersetzen').onclick = function () { einfuegen(true); };
+    $('er-te-kopieren').onclick = function () { var f = frage(); if (f) textKopieren(bisher(f), info); };
+    // Text mit mehreren Überschriften: Vorschau und Aufteilen gibt es in „Was fehlt“
+    $('er-te-alle').onclick = async function () {
+      var t = feld.value;
+      if (ER.tab !== 'punkte') {
+        if (ER.geaendert && !(await speichern())) return;
+        ER.tab = 'punkte'; detailZeigen();
+      }
+      einfuegenZeigen(t);
+    };
+    if (alt) { feld.value = alt; gelesen(); }
   }
 
   // Text aus dem eigenen Dokument einfügen: nach Überschriften aufteilen,
@@ -2833,7 +2952,7 @@
   function aufteilen(roh, wb) {
     function norm(s) { return String(s).toLowerCase().replace(/\s+/g, ' ').replace(/[\s:]+$/, '').trim(); }
     var koepfe = [];
-    punkteListe(wb).forEach(function (pt) { (pt.kopf || []).forEach(function (k) { koepfe.push({pt: pt, k: norm(k)}); }); });
+    punkteListe(wb).forEach(function (pt) { (pt.kopf || []).concat(pt.art === 'text' || pt.art === 'aus' ? [pt.name] : []).forEach(function (k) { koepfe.push({pt: pt, k: norm(k)}); }); });
     koepfe.sort(function (a, b) { return b.k.length - a.k.length; });   // längste Überschrift zuerst
     var erg = {}, akt = null, schonUeberschrift = false, vorspann = [];
     String(roh || '').split(/\r?\n/).forEach(function (zeile) {
