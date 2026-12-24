@@ -25,6 +25,7 @@
 <script src="erklaeren.js?v=20261217k"></script>  <!-- „Lehrling erklärt“: Erklär-Aufgaben, Bewertung der Meisterin -->
 <script src="leistung-stand.js?v=20261205a"></script>  <!-- Bedarfsliste: wann ist eine Leistung erreicht (Lehrling und Meisterin) -->
 <script src="quiz-verlauf.js?v=20261203b"></script>  <!-- Übungs-Quizze im Verlauf/Kompetenz speichern -->
+<script src="fragen-pause.js?v=20261224a"></script>  <!-- Fragen, die schon gewusst werden, machen Pause -->
 <script src="paare-finden.js?v=20261203b"></script>  <!-- Üben: Paare finden (Fachbegriff ↔ Situation) -->
 <script src="woerni-texte-daten.js?v=20261126a"></script>  <!-- Änderungen der Meisterin an Wörni-Texten (lerntool_daten) -->
 <script src="https://mirjamwalenta-a11y.github.io/abwesenheiten-ghd/ghd-offline.js" data-schluessel="en_meisterin,m_eingeloggt"></script>  <!-- offline nutzbar: Service Worker, gemerkte Daten, Nachsync -->
@@ -2028,9 +2029,36 @@ function quizInit() {
 
 function quizReset() {
   quizPufferSpeichern();
-  QUIZ_RICHTIG = 0; QUIZ_GESAMT = 0;
+  QUIZ_RICHTIG = 0; QUIZ_GESAMT = 0; QUIZ_TROTZDEM = false;
   document.getElementById('quiz-score').style.display = 'none';
   document.getElementById('quiz-bereich').innerHTML = '<button class="btn-primary" onclick="quizNeu()">Frage laden →</button>';
+}
+
+// Welche Frage kommt? Fragen in Pause (fragen-pause.js) nicht; von den übrigen immer
+// die, die am längsten nicht dran war – so kommt keine doppelt, solange andere offen sind.
+var QUIZ_TROTZDEM = false;       // „Trotzdem nochmal üben“: Pausen für dieses Thema ignorieren
+var QUIZ_ZULETZT = new Map();    // Frage → laufende Nummer der letzten Anzeige
+var QUIZ_NR = 0;
+function quizLid() { return ST.lehrling ? ST.lehrling.id : null; }
+function quizFertig(thema) {
+  var liste = THEMEN[LEHRJAHR] || [], ab = liste.indexOf(thema), naechstes = null;
+  for (var i = 1; i <= liste.length && !naechstes; i++) {
+    var t = liste[(ab + i) % liste.length];
+    if (t !== thema && GHD_PAUSE.offen(quizLid(), FRAGEN[t] || []).length) naechstes = t;
+  }
+  var box = document.getElementById('quiz-bereich');
+  box.innerHTML = '<div style="font-weight:600;color:#211D17;line-height:1.5;font-size:15px;margin-bottom:8px">✓ Für heute hast du hier alles gewusst.</div>' +
+    '<div style="color:#6B6455;font-size:13px;line-height:1.5;margin-bottom:14px">Richtig beantwortete Fragen kommen frühestens morgen wieder. Nach 2× richtig und sicher machen sie 14 Tage Pause.</div>';
+  function knopf(klasse, text, fn) {
+    var b = document.createElement('button');
+    b.className = klasse; b.textContent = text; b.onclick = fn;
+    if (box.querySelector('button')) b.style.marginTop = '10px';
+    box.appendChild(b);
+  }
+  if (naechstes) knopf('btn-primary', 'Weiter mit: ' + naechstes + ' →', function(){
+    document.getElementById('quiz-thema').value = naechstes; quizReset(); quizNeu();
+  });
+  knopf('btn-ghost', 'Trotzdem nochmal üben', function(){ QUIZ_TROTZDEM = true; quizNeu(); });
 }
 
 function quizNeu() {
@@ -2040,7 +2068,10 @@ function quizNeu() {
     document.getElementById('quiz-bereich').innerHTML = '<p style="color:#6B6455;font-size:13px">Für dieses Thema sind noch keine Fragen hinterlegt.</p><button class="btn-ghost" onclick="quizReset()" style="margin-top:10px">Anderes Thema</button>';
     return;
   }
-  var f = pool[Math.floor(Math.random() * pool.length)];
+  var offen = QUIZ_TROTZDEM ? pool.slice() : GHD_PAUSE.offen(quizLid(), pool);
+  if (!offen.length) { quizFertig(thema); return; }
+  var f = ltMischen(offen).sort(function(a, b){ return (QUIZ_ZULETZT.get(a) || 0) - (QUIZ_ZULETZT.get(b) || 0); })[0];
+  QUIZ_ZULETZT.set(f, ++QUIZ_NR);
   zeigeFrage(f);
 }
 
@@ -2079,6 +2110,7 @@ function quizPruefe(btn, gewaehlt, richtig, erklaerung, sicher) {
   var ok = gewaehlt === richtig, kor = ok && sicher, sfb = ltSicherFeedback(ok, sicher);
   QUIZ_GESAMT++;
   if (kor) QUIZ_RICHTIG++;
+  GHD_PAUSE.merken(quizLid(), LT_FRAGE, kor);
   QUIZ_PUFFER.push({thema:document.getElementById('quiz-thema').value, korrekt:kor, geraten:ok && !sicher, sicherFalsch:!ok && sicher});
   if (QUIZ_PUFFER.length >= 10) quizPufferSpeichern();
   var fb = document.createElement('div');

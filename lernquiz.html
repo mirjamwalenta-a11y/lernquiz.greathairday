@@ -18,6 +18,7 @@
 <script src="kompetenzen.js?v=20261205c"></script>  <!-- Kompetenz-Landkarte V2: 18 Kompetenzen -->
 <script src="kompetenz-stand.js?v=20261119a"></script>  <!-- gemeinsame Rechnung für Lernstand (Lehrling und Meisterin) -->
 <script src="drei-minuten.js?v=20261222b"></script>  <!-- „3 Minuten am Tag“: erledigte Tage, Serie, Kalender-Erinnerung -->
+<script src="fragen-pause.js?v=20261224a"></script>  <!-- Fragen, die schon gewusst werden, machen Pause -->
 <script src="selbstcheck.js?v=20261222d"></script>  <!-- Praxis-Tagebuch: Selbstcheck-Punkte (bearbeitbar), Bewertung, Vergleich -->
 <script src="erklaeren.js?v=20261217k"></script>  <!-- „Lehrling erklärt“: Erklärungen lesen und Rückmeldung geben -->
 <script src="leistung-stand.js?v=20261205a"></script>  <!-- Bedarfsliste: wann ist eine Leistung erreicht (Lehrling und Meisterin) -->
@@ -2161,7 +2162,8 @@ async function dmStarten(){
   var gew=[], ids={};
   function rein(q){ if(gew.length<DM_ANZAHL&&!ids[q.id]){ gew.push(q); ids[q.id]=true; } }
   function mc(q){ return !!(q&&q.id&&q.t==='mc'); }
-  function frisch(q){ var r=WH[q.id]; return !(r&&r.stufe>=WH_SITZT); }
+  var offen=pauseOffen(FB[LJ]||[]);
+  function frisch(q){ return offen.indexOf(q)>=0; }
   whFaelligeFragen().filter(mc).slice(0,DM_FAELLIG_MAX).forEach(rein);
   var pool=(FB[LJ]||[]).filter(mc);
   var wackelt=Object.keys(komp).filter(function(t){ var st=berechneStatus(komp[t]); return st==='unsicher'||st==='teilweise'; });
@@ -2199,13 +2201,24 @@ async function dmErgebnisHTML(){
     '<div style="font-size:12px;color:#6B6455;line-height:1.5;margin-top:6px">Legt einen Termin um 18:00 Uhr an, jeden Tag. Die Uhrzeit kannst du danach im Kalender ändern.</div></div>';
 }
 
+// Was sitzt (4 Wiederholungen) oder gerade Pause hat (fragen-pause.js), kommt nur
+// noch zum Auffüllen dran, wenn sonst zu wenige Fragen übrig sind.
+function pauseOffen(liste){
+  if(!whEchterLehrling()) return liste.slice();
+  return GHD_PAUSE.offen(AKTLEHRLING.id,liste).filter(function(q){var r=WH[q.id];return !(r&&r.stufe>=WH_SITZT);});
+}
+function pauseNachHinten(liste){
+  var o=pauseOffen(liste);
+  return o.concat(liste.filter(function(q){return o.indexOf(q)<0;}));
+}
+
 function starteQuiz(){
   if(MODUS==='drei'){ dmStarten(); return; }
   var pool=FB[LJ].slice();
-  var mc=pool.filter(function(q){return q.t==='mc';}).sort(function(){return Math.random()-.5;});
-  var of=pool.filter(function(q){return q.t==='of';}).sort(function(){return Math.random()-.5;});
+  var mc=pauseNachHinten(mischen(pool.filter(function(q){return q.t==='mc';})));
+  var of=pauseNachHinten(mischen(pool.filter(function(q){return q.t==='of';})));
   if(MODUS==='schnell') QFRAGEN=mc.slice(0,5).concat(of.slice(0,5)).sort(function(){return Math.random()-.5;});
-  else if(MODUS==='tief') QFRAGEN=pool.sort(function(){return Math.random()-.5;}).slice(0,15);
+  else if(MODUS==='tief') QFRAGEN=mischen(pauseNachHinten(mischen(pool)).slice(0,15));
   else QFRAGEN=pool.sort(function(){return Math.random()-.5;});
   QUIZ_ART='normal';
   if(MODUS==='schnell'||MODUS==='tief') QFRAGEN=whEinmischen(QFRAGEN);
@@ -2225,7 +2238,13 @@ function zusatzFragen(q){
   });
 }
 
+function pauseMerken(q,korrekt){
+  if(!whEchterLehrling()) return;
+  if(q.haupt){ if(!korrekt) GHD_PAUSE.merken(AKTLEHRLING.id,q.haupt,false); }
+  else GHD_PAUSE.merken(AKTLEHRLING.id,q,korrekt);
+}
 function nachAntwort(q,korrekt){
+  pauseMerken(q,korrekt);
   if(korrekt&&!q.haupt&&q.zf&&q.zf.length&&QUIZ_ART!=='drei'){
     var zs=zusatzFragen(q);
     QFRAGEN.splice.apply(QFRAGEN,[QIDX+1,0].concat(zs));
@@ -2320,6 +2339,7 @@ function zeigeFrage(){
     wb.className='btn btn-h';wb.textContent='Ich weiß es nicht – Lösung zeigen';
     wb.addEventListener('click',function(){
       QANT.push({q:QFRAGEN[QIDX],korrekt:false,punkte:0});
+      pauseMerken(QFRAGEN[QIDX],false);
       zeigeOffen(0,'Nicht gewusst – kein Problem!',null,QFRAGEN[QIDX].ml);
     });
     btnDiv.appendChild(wb);
