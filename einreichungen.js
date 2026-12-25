@@ -157,6 +157,7 @@
     // Jury aus Lehrlingen, im Finale auf der EAKON stimmt das Publikum live ab.
     bestpractice: {
       name: 'Best-Practice Award (EAKON)',
+      namen: {loesung: 'Ablauf und Umsetzung'},   // heißt im Formular so, nicht „Lösung“
       fragen: {
         ausgangslage: ['Was ist das Ziel des Projekts, was war der Beweggrund für die Maßnahme?',
                        'Welches konkrete Problem in der Ausbildung war vorher da?'],
@@ -174,6 +175,11 @@
   };
   var ABSCHNITTE = [['ausgangslage', 'Ausgangslage'], ['loesung', 'Lösung'], ['wirkung', 'Wirkung'], ['belege', 'Belege'], ['luecken', 'Offene Lücken']];
   var ABSCHNITT_NAME = {ausgangslage: 'Ausgangslage', loesung: 'Lösung', wirkung: 'Wirkung', belege: 'Belege', luecken: 'Offene Lücken', allgemein: 'allgemein'};
+  // Name eines Abschnitts, wie ihn der Wettbewerb nennt (WETTBEWERBE → namen)
+  function abName(k, wb) {
+    var w = WETTBEWERBE[wb || (ER.akt && ER.akt.wettbewerb)];
+    return (w && w.namen && w.namen[k]) || ABSCHNITT_NAME[k];
+  }
   var ARTEN = [['beobachtung', 'Beobachtung'], ['aussage', 'Aussage / Rückmeldung'], ['beispiel', 'Praxisbeispiel / Anwendungsfall'],
                ['zahl', 'Zahl / Vorher–Nachher'], ['screenshot', 'Screenshot / Foto'], ['dokument', 'Dokumentation / Test']];
   var ART_NAME = {}; ARTEN.forEach(function (a) { ART_NAME[a[0]] = a[1]; });
@@ -364,7 +370,7 @@
 
   // ── Tab „Einreichung“: Kopfdaten, fünf Abschnitte ─────────────────
   function textFeld(key, name, fr, wert) {
-    return '<div class="paz-karte"><div class="lab">' + esc(name) + '</div>' + fragenListe(fr) +
+    return '<div class="paz-karte"><div class="lab" id="er-lab-' + key + '">' + esc(name) + '</div>' + fragenListe(fr) +
       '<textarea id="er-f-' + key + '" data-er-feld="' + key + '" rows="7" maxlength="8000">' + esc(wert) + '</textarea></div>';
   }
   function textZeigen() {
@@ -377,7 +383,7 @@
       '<label class="pte-l" for="er-f-kernbotschaft">Kernbotschaft <span>(ein Satz)</span></label><textarea id="er-f-kernbotschaft" data-er-feld="kernbotschaft" rows="2" maxlength="400">' + esc(e.kernbotschaft) + '</textarea>' +
       '<label class="pte-l" for="er-f-anforderungen">Was verlangt dieser Wettbewerb ausdrücklich?</label><textarea id="er-f-anforderungen" data-er-feld="anforderungen" rows="4" maxlength="4000" placeholder="Kriterien und Vorgaben aus der Ausschreibung, möglichst wörtlich">' + esc(e.anforderungen) + '</textarea></div>';
     h += textFeld('ausgangslage', 'Ausgangslage', w.fragen.ausgangslage, e.ausgangslage);
-    h += textFeld('loesung', 'Lösung', w.fragen.loesung, e.loesung);
+    h += textFeld('loesung', abName('loesung'), w.fragen.loesung, e.loesung);
     h += textFeld('wirkung', 'Wirkung', w.fragen.wirkung, e.wirkung);
     h += '<div class="paz-karte" id="er-belege-karte"><div class="lab">Belege</div>' + fragenListe(w.fragen.belege) + '<div id="er-belege"></div></div>';
     h += dateienKarteHtml();
@@ -399,7 +405,7 @@
     };
     $('er-loeschen').onclick = loeschen;
     $('er-w-kopieren').onclick = gesamtKopieren;
-    $('er-f-wettbewerb').addEventListener('change', function () { felderLesen(); textZuFrageZeigen(); });   // andere Fragen
+    $('er-f-wettbewerb').addEventListener('change', function () { felderLesen(); $('er-lab-loesung').textContent = abName('loesung'); textZuFrageZeigen(); });   // andere Fragen
     textZuFrageZeigen();
     belegeZeigen();
     dateienZeigen();
@@ -493,7 +499,7 @@
     ER.belege.forEach(function (b) {
       var url = b.bild_pfad && ER.bilder[b.bild_pfad];
       h += '<div class="tb-e' + (b.abschnitt === 'wirkung' ? ' ok' : '') + '">' +
-        '<div class="tb-k"><span>' + esc(ART_NAME[b.art] || b.art) + ' · zu <b>' + esc(ABSCHNITT_NAME[b.abschnitt] || b.abschnitt) + '</b></span><span>' + esc(datumDE(b.datum)) + '</span></div>' +
+        '<div class="tb-k"><span>' + esc(ART_NAME[b.art] || b.art) + ' · zu <b>' + esc(abName(b.abschnitt) || b.abschnitt) + '</b></span><span>' + esc(datumDE(b.datum)) + '</span></div>' +
         '<div class="tb-w">' + esc(b.titel) + '</div>' +
         (b.inhalt ? '<div class="tb-d" style="white-space:pre-line">' + esc(b.inhalt) + '</div>' : '') +
         (b.quelle ? '<div class="tb-d" style="margin-top:4px">Quelle: ' + esc(b.quelle) + '</div>' : '') +
@@ -515,7 +521,7 @@
       '<p class="mb-sub" style="margin:0 0 6px">Ohne Namen von Lehrlingen oder Kundinnen. Zitate von Lehrlingen nur, wenn sie es erlaubt haben.</p>' +
       '<label class="pte-l" for="erb-art">Art</label><select id="erb-art" style="margin-bottom:0">' + sel(ARTEN, b ? b.art : 'beobachtung') + '</select>' +
       '<label class="pte-l" for="erb-abschnitt">Belegt</label><select id="erb-abschnitt" style="margin-bottom:0">' +
-        sel([['wirkung', 'Wirkung'], ['loesung', 'Lösung'], ['ausgangslage', 'Ausgangslage'], ['allgemein', 'allgemein']], b ? b.abschnitt : 'wirkung') + '</select>' +
+        sel([['wirkung', 'Wirkung'], ['loesung', abName('loesung')], ['ausgangslage', 'Ausgangslage'], ['allgemein', 'allgemein']], b ? b.abschnitt : 'wirkung') + '</select>' +
       '<label class="pte-l" for="erb-titel">Kurz: Was zeigt dieser Beleg?</label><input id="erb-titel" maxlength="160" style="margin-bottom:0" placeholder="z. B. Lehrling mischt Rezeptur jetzt ohne Nachfragen" value="' + esc(b ? b.titel : '') + '">' +
       '<label class="pte-l" for="erb-inhalt">Inhalt</label><textarea id="erb-inhalt" rows="4" maxlength="4000" placeholder="Was genau beobachtet, gesagt, gemessen? Wann, wie oft, vorher – nachher?">' + esc(b ? b.inhalt : '') + '</textarea>' +
       '<div class="pte-zeile"><div><label class="pte-l" for="erb-datum">Datum</label><input type="date" id="erb-datum" style="margin-bottom:0" value="' + esc(b && b.datum ? b.datum : '') + '"></div>' +
@@ -629,7 +635,7 @@
     if (key === 'belege') {
       var n = ER.belege.length;
       if (!n) return ['Noch keine Belege gesammelt.'];
-      ['ausgangslage', 'loesung', 'wirkung'].forEach(function (a) { if (!belegeZu(a)) out.push('Kein Beleg ist der ' + ABSCHNITT_NAME[a] + ' zugeordnet.'); });
+      ['ausgangslage', 'loesung', 'wirkung'].forEach(function (a) { if (!belegeZu(a)) out.push('Kein Beleg ist ' + (abName(a) === ABSCHNITT_NAME[a] ? 'der ' + abName(a) : '„' + abName(a) + '“') + ' zugeordnet.'); });
       var arten = {}; ER.belege.forEach(function (b) { arten[b.art] = (arten[b.art] || 0) + 1; });
       if (!arten.beobachtung && !arten.aussage) out.push('Keine Beobachtung und keine Aussage aus dem Alltag.');
       if (wb === 'mercur' && !arten.screenshot && !arten.zahl && !arten.dokument) out.push('Kein Screenshot, keine Zahl, kein Test – was zeigt, dass die Lösung im Betrieb funktioniert?');
@@ -645,7 +651,7 @@
     if (key === 'luecken') {
       if (!t) out.push('Noch keine Lücken notiert.');
       var leer = ['ausgangslage', 'loesung', 'wirkung'].filter(function (a) { return !String(e[a] || '').trim(); });
-      if (leer.length) out.push('Noch leer: ' + leer.map(function (a) { return ABSCHNITT_NAME[a]; }).join(', ') + '.');
+      if (leer.length) out.push('Noch leer: ' + leer.map(function (a) { return abName(a); }).join(', ') + '.');
       return out;
     }
     if (!t) return ['Noch leer.'];
@@ -688,7 +694,7 @@
     ABSCHNITTE.forEach(function (a) {
       var k = a[0], c = p.abschnitte[k], st = STUFE[c.stufe], auff = auffaelligkeiten(k);
       h += '<div class="tb-e" id="er-c-' + k + '" style="border-left-color:' + (st ? st[2] : '#E4DBC5') + ';padding:14px;margin-bottom:12px">' +
-        '<div class="lab">' + esc(a[1]) + '</div>' + fragenListe(w.fragen[k]) +
+        '<div class="lab">' + esc(abName(k)) + '</div>' + fragenListe(w.fragen[k]) +
         '<div class="tb-mnotiz" style="margin:0 0 10px">' + (auff.length ? '<b>Auffällig im Text</b><ul class="ber-meth" style="margin:4px 0 0">' + auff.map(function (x) { return '<li>' + esc(x) + '</li>'; }).join('') + '</ul>' : 'Im Text fällt nichts Formales auf. Ob es inhaltlich trägt, entscheidest du.') + '</div>' +
         (CHECK_TIPPS[e.wettbewerb] ? juryTippsHtml('c-' + k, CHECK_TIPPS[e.wettbewerb][k]) : '') +
         '<div class="pte-l" style="margin-top:0">Einschätzung</div><div class="tb-filter" style="margin-bottom:6px">' +
@@ -733,12 +739,12 @@
     felderLesen();
     var p = ER.akt.pruefung, v = [];
     function dazu(t) { t = String(t || '').trim(); if (t && v.indexOf(t) < 0) v.push(t); }
-    ABSCHNITTE.forEach(function (a) { var c = p.abschnitte[a[0]]; if (c.stufe === 'allgemein') dazu(a[1] + ': zu allgemein' + (c.unklar ? ' – ' + c.unklar : '')); });
-    ABSCHNITTE.forEach(function (a) { var c = p.abschnitte[a[0]]; if (c.unbelegt) dazu(a[1] + ': nicht belegt – ' + c.unbelegt); });
-    ABSCHNITTE.forEach(function (a) { var c = p.abschnitte[a[0]]; if (c.stufe === 'teilweise' && c.unklar) dazu(a[1] + ': ' + c.unklar); });
+    ABSCHNITTE.forEach(function (a) { var c = p.abschnitte[a[0]]; if (c.stufe === 'allgemein') dazu(abName(a[0]) + ': zu allgemein' + (c.unklar ? ' – ' + c.unklar : '')); });
+    ABSCHNITTE.forEach(function (a) { var c = p.abschnitte[a[0]]; if (c.unbelegt) dazu(abName(a[0]) + ': nicht belegt – ' + c.unbelegt); });
+    ABSCHNITTE.forEach(function (a) { var c = p.abschnitte[a[0]]; if (c.stufe === 'teilweise' && c.unklar) dazu(abName(a[0]) + ': ' + c.unklar); });
     ['wirkung', 'belege', 'loesung', 'ausgangslage'].forEach(function (k) {
       var auff = auffaelligkeiten(k)[0];
-      if (auff) dazu(ABSCHNITT_NAME[k] + ': ' + auff);
+      if (auff) dazu(abName(k) + ': ' + auff);
     });
     kopfAuffaelligkeiten().forEach(dazu);
     var schon = p.schwaechen.map(function (s) { return String(s || '').trim(); });
@@ -1635,7 +1641,7 @@
       } else if (q === 'kernbotschaft') {
         if (String(e.kernbotschaft || '').trim()) out.push({quelle: 'Kernbotschaft', text: e.kernbotschaft.trim()});
       } else {
-        saetze(e[q]).forEach(function (s) { out.push({quelle: ABSCHNITT_NAME[q], text: s}); });
+        saetze(e[q]).forEach(function (s) { out.push({quelle: abName(q), text: s}); });
       }
     });
     return out.slice(0, 14);
@@ -1644,7 +1650,7 @@
     var box = $('er-p-' + key + '-bst'), liste = bausteine(key), drin = $('er-p-' + key).value;
     if (!liste.length) {
       box.innerHTML = '<p class="tb-d" style="margin-top:8px">Dazu steht in der Einreichung noch nichts. Zuerst im Reiter „Einreichung“ ausfüllen: ' +
-        PITCH_TEIL[key].quellen.map(function (q) { return q === 'belege' ? 'Belege' : q === 'kernbotschaft' ? 'Kernbotschaft' : ABSCHNITT_NAME[q]; }).join(', ') + '.</p>';
+        PITCH_TEIL[key].quellen.map(function (q) { return q === 'belege' ? 'Belege' : q === 'kernbotschaft' ? 'Kernbotschaft' : abName(q); }).join(', ') + '.</p>';
       return;
     }
     box.innerHTML = '<p class="tb-d" style="margin:8px 0 2px">Wörtlich aus deiner Einreichung. Übernehmen hängt den Satz an, danach fürs Sprechen kürzen.</p>' +
@@ -2493,7 +2499,6 @@
       ]
     }
   };
-  var PUNKT_ABSCHNITT = {ausgangslage: 'Ausgangslage', loesung: 'Lösung', wirkung: 'Wirkung', kernbotschaft: 'Kopfdaten → Kernbotschaft'};
   var PUNKT_MAX_AUS = {kernbotschaft: 400, ausgangslage: 8000, loesung: 8000, wirkung: 8000};
   var PLATZ = /\[[^\]\n]{2,}\]/;
   var ST_FARBE = {fertig: '#5B8A4A', unfertig: '#C4A830', leer: '#C44030', offen: '#C44030', optional: '#E4DBC5'};
@@ -2714,7 +2719,7 @@
       '<span id="er-w-st-' + k + '"></span></div>';
     if (pt.art === 'aus') {
       var t = punktText(pt, e).trim();
-      h += '<div class="tb-mnotiz" style="margin:6px 0 0">Steht im Reiter „Einreichung“ unter <b>' + esc(PUNKT_ABSCHNITT[k] || k) + '</b>.' +
+      h += '<div class="tb-mnotiz" style="margin:6px 0 0">Steht im Reiter „Einreichung“ unter <b>' + esc(k === 'kernbotschaft' ? 'Kopfdaten → Kernbotschaft' : abName(k) || k) + '</b>.' +
         (t ? '<div style="margin-top:4px;color:#211D17">' + esc(t.length > 220 ? t.slice(0, 220) + ' …' : t) + '</div>' : '') + '</div>' +
         '<div class="tb-knoepfe"><button class="tb-edit" data-er-w-zu="' + k + '">Dort bearbeiten</button></div>';
     } else if (pt.art === 'datei') {
@@ -2781,7 +2786,7 @@
     var e = ER.akt, d = e.punkte && PUNKTE[e.wettbewerb], t = (e.titel || '') + '\n';
     var drin = d ? punkteListe(e.wettbewerb).map(function (pt) { return pt.key; }) : [];
     ['kernbotschaft', 'ausgangslage', 'loesung', 'wirkung'].forEach(function (k) {
-      if (drin.indexOf(k) < 0 && String(e[k] || '').trim()) t += '\n' + (ABSCHNITT_NAME[k] || 'Kernbotschaft') + '\n' + e[k].trim() + '\n';
+      if (drin.indexOf(k) < 0 && String(e[k] || '').trim()) t += '\n' + (abName(k) || 'Kernbotschaft') + '\n' + e[k].trim() + '\n';
     });
     if (d) d.gruppen.forEach(function (g) {
       var teile = g.punkte.filter(function (pt) { return pt.art !== 'haken' && pt.art !== 'datei' && punktText(pt, e).trim(); });
@@ -2804,9 +2809,9 @@
   function textFragen(e) {
     var mit = e.punkte && PUNKTE[e.wettbewerb], l = [];
     ['kernbotschaft', 'ausgangslage', 'loesung', 'wirkung', 'luecken'].forEach(function (k) {
-      var pt = mit && PUNKT_DEF(k, e), name = ABSCHNITT_NAME[k] || 'Kernbotschaft';
+      var pt = mit && PUNKT_DEF(k, e), name = abName(k, e.wettbewerb) || 'Kernbotschaft';
       l.push({key: k, aus: true, gruppe: 'Reiter „Einreichung“', name: name + (pt && pt.name !== name ? ' (' + pt.name + ')' : ''),
-              koepfe: [name].concat(pt ? [pt.name].concat(pt.kopf || []) : []), max: PUNKT_MAX_AUS[k] || 8000});
+              koepfe: [ABSCHNITT_NAME[k] || name].concat(pt ? [pt.name].concat(pt.kopf || []) : []), max: PUNKT_MAX_AUS[k] || 8000});
     });
     if (mit) mit.gruppen.forEach(function (g) {
       g.punkte.forEach(function (pt) {
@@ -3513,7 +3518,7 @@
         gruppe('Jury: ' + k.name, juryHinweise(k, e).liste.filter(function (x) { return !/^(Noch ein \[Platzhalter\]|Noch leer:|Dazu steht noch nichts)|noch nicht hochgeladen|noch nicht (als fertig )?abgehakt|Das konkrete Beispiel fehlt noch/.test(x); }));
       });
     } else {
-      ABSCHNITTE.forEach(function (a) { gruppe(a[1], auffaelligkeiten(a[0])); });
+      ABSCHNITTE.forEach(function (a) { gruppe(abName(a[0]), auffaelligkeiten(a[0])); });
     }
     return gruppen;
   }
