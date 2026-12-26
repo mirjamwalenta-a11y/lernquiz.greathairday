@@ -51,7 +51,8 @@
 // Punkte holt, dazu ein schwacher und ein starker Satz zum Vergleich.
 // „Neue Version testen“ in der Jury-Bewertung: eine zweite Fassung einer Antwort
 // (oder der ganzen Einreichung) neben der bisherigen prüfen, dann übernehmen oder
-// verwerfen. Gespeichert in punkte.entwurf, die echte Antwort bleibt bis dahin.
+// verwerfen. Dazu, was an welcher Version besser ist und warum (evStaerken,
+// feste Regeln, keine KI). Gespeichert in punkte.entwurf, die echte Antwort bleibt bis dahin.
 // Beim Mercur Innovationspreis, Best-Practice Award und „Förderung & Angebot“
 // dasselbe je Abschnitt im Wettbewerbs-Check (CHECK_TIPPS).
 //
@@ -3223,6 +3224,68 @@
     return '<div class="tb-mnotiz" style="margin:8px 0 0"><b>' + esc(titel) + '</b> – <span style="color:' + au[1] + ';font-weight:600">' + esc(au[0]) + '</span>' +
       (hw.liste.length ? '<ul class="ber-meth" style="margin:4px 0 0">' + hw.liste.map(function (x) { return '<li>' + esc(x) + '</li>'; }).join('') + '</ul>' : '<br>Die App findet nichts mehr, was fehlt.') + '</div>';
   }
+  // Was ist an einer Version besser, und warum? Grundlage sind die Hinweise
+  // beider Versionen: Was bei der einen auffällt und bei der anderen nicht (oder
+  // öfter), ist deren Stärke. Dazu der passende Satz aus dem Text, wenn es ihn gibt.
+  var EV_REGELN = [
+    {rx: /^Noch leer: /, was: 'Mehr Fragen sind beantwortet.', warum: 'Zu einer leeren Antwort kann die Jury keine Punkte geben.'},
+    {rx: /^Noch ein \[Platzhalter\]/, was: 'Weniger offene [Platzhalter].', warum: 'Ein Platzhalter wirkt, als wäre die Einreichung nicht fertig.'},
+    {rx: /^Keine Zahl und kein/, zeigt: /\d|beispiel|z\.\s?b\.|konkret|etwa |„|"|»/i, was: 'Nennt eine Zahl oder etwas Konkretes.', warum: 'Daran kann die Jury erkennen, dass es wirklich so ist. Eine Behauptung allein überzeugt nicht.'},
+    {rx: /fehlt noch eine Zahl\.$/, was: 'Nennt die Zahl, nach der gefragt ist.', warum: 'Eine Zahl kann die Jury vergleichen und sich merken.'},
+    {rx: /^Widerspruch: /, was: 'Die Angaben zur Lernzeit passen zusammen.', warum: 'Bei zwei verschiedenen Zahlen glaubt die Jury keiner davon.'},
+    {rx: /^Veraltete Zahlen: /, was: 'Die Zahlen sind aktueller.', warum: 'Alte Zahlen wirken, als würde das Projekt nicht mehr laufen.'},
+    {rx: /^Zu knapp: /, was: 'Erzählt mehr.', warum: 'Bei sehr kurzen Antworten kann sich die Jury den Salonalltag nicht vorstellen.'},
+    {rx: /^Das konkrete Beispiel fehlt/, was: 'Bringt ein Beispiel.', warum: 'Ein Beispiel zeigt, was du wirklich tust.'},
+    {rx: /^Noch nicht angesprochen: /, was: 'Geht auf mehr Themen ein, nach denen die Jury fragt.', warum: 'Was nicht im Text steht, kann die Jury nicht werten.'}
+  ];
+  function evTexte(hw) { return hw.mit.map(function (x) { return x.t; }).join('\n'); }
+  // Der Satz, in dem es steht (lange Sätze gekürzt), sonst ''
+  function evSatz(text, rx) {
+    var t = text.replace(/z\.\s?B\.\s/g, 'z.\u0002B.\u0002').replace(/(\d)\.\s(?=Jän|Jan|Feb|Mär|Apr|Mai|Jun|Jul|Aug|Sep|Okt|Nov|Dez|Lehrjahr)/g, '$1.\u0002');
+    var s = saetzeAlle(t).map(function (x) { return x.replace(/\u0002/g, ' ').trim(); }).filter(function (x) { return rx.test(x); })[0];
+    if (!s) return '';
+    var von = s.length > 160 ? Math.max(0, Math.min(rx.exec(s).index - 60, s.length - 160)) : 0;
+    return (von ? '… ' : '') + s.slice(von, von + 160).trim() + (von + 160 < s.length ? ' …' : '');
+  }
+  // Stärken von a gegenüber b → [{was, warum, satz}]
+  function evStaerken(k, a, b) {
+    var out = [], ta = evTexte(a), tb = evTexte(b);
+    if (!a.mit.length) return out;
+    if (!b.mit.length) return [{was: 'Hier steht eine Antwort.', warum: 'Ohne Text kann die Jury bei diesem Kriterium keine Punkte geben.'}];
+    function menge(hw, rx) { var x = hw.liste.filter(function (z) { return rx.test(z); })[0]; return x ? x.split(', ').length : 0; }
+    (k.erwartet || []).forEach(function (r) {
+      if (r[0].test(ta) && !r[0].test(tb)) out.push({was: 'Beantwortet, was die Jury wissen will: ' + r[1], warum: 'In der anderen Version findet die App dazu nichts, die Jury müsste nachfragen.', satz: evSatz(ta, r[0])});
+    });
+    EV_REGELN.forEach(function (g) {
+      if (menge(a, g.rx) < menge(b, g.rx)) out.push({was: g.was, warum: g.warum, satz: g.zeigt ? evSatz(ta, g.zeigt) : ''});
+    });
+    var wa = allgemeineWoerter(ta), wb = allgemeineWoerter(tb);
+    if (wa.length < wb.length) out.push({was: 'Weniger allgemeine Wörter. In der anderen Version stehen: ' + wb.filter(function (w) { return wa.indexOf(w) < 0; }).map(function (w) { return '„' + w + '“'; }).join(', ') + '.',
+      warum: 'Solche Wörter stehen in fast jeder Einreichung und beweisen nichts.'});
+    function vage(hw) { var x = hw.liste.filter(function (z) { return /^Unbestimmt: /.test(z); })[0]; return x ? x.split('„').length - 1 : 0; }
+    if (vage(a) < vage(b)) out.push({was: 'Genauere Angaben, weniger „einige“ oder „ca.“.', warum: 'Genaue Mengen wirken geprüft, ungefähre wirken geschätzt.'});
+    function lang(t) { return saetzeAlle(t).filter(function (s) { return wortZahl(s) > 25; }).length; }
+    if (lang(ta) < lang(tb)) out.push({was: 'Leichter zu lesen: weniger Sätze mit mehr als 25 Wörtern.', warum: 'Eine Jury liest viele Einreichungen. Kurze Sätze versteht sie beim ersten Lesen.'});
+    return out;
+  }
+  // Beide Richtungen. War die Antwort bisher leer, hat „Bisher“ keine Stärken.
+  function evVergleich(k, a, b, meine) {
+    var vorherLeer = meine.every(function (pt) { return !punktText(pt, ER.akt).trim(); });
+    return {neu: evStaerken(k, b, a), alt: vorherLeer ? [] : evStaerken(k, a, b)};
+  }
+  function evBesserHtml(v) {
+    function block(titel, liste) {
+      return !liste.length ? '' : '<div class="tb-mnotiz" style="margin:8px 0 0"><b>' + titel + '</b><ul class="ber-meth" style="margin:4px 0 0">' + liste.map(function (x) {
+        return '<li><b>' + esc(x.was) + '</b>' + (x.satz ? '<br>Im Text: „' + esc(x.satz) + '“' : '') + '<br>Warum: ' + esc(x.warum) + '</li>';
+      }).join('') + '</ul></div>';
+    }
+    if (!v.neu.length && !v.alt.length) return '<div class="tb-mnotiz" style="margin:8px 0 0"><b>Kein klarer Unterschied</b><br>Nach den Regeln der App ist keine Version stärker. Lies beide laut vor: Welche klingt mehr nach dir und eurem Salon?</div>';
+    return block('Besser an der neuen Version', v.neu) + block('Besser an der bisherigen Version', v.alt) +
+      (v.neu.length && v.alt.length ? '<p class="tb-d" style="margin-top:8px">Tipp: Nimm das Gute aus der bisherigen Version in die neue mit, bevor du sie übernimmst.</p>' : '');
+  }
+  function evBesserKurz(v) {
+    return v.neu.length ? (v.alt.length ? 'jede Version hat eigene Stärken' : 'neue Version stärker') : v.alt.length ? 'bisherige Version stärker' : 'kein klarer Unterschied';
+  }
   // Vergleiche neu zeichnen (die Textfelder bleiben, damit das Tippen nicht springt)
   function evZeigen() {
     if (!$('er-ev-stand')) return;
@@ -3232,18 +3295,19 @@
       var meine = evFragen(k).filter(function (pt) { return e.punkte.entwurf[pt.key]; }), feld = $(id + '-t'), key = $(id + '-f').value;
       if (feld !== document.activeElement && feld.value !== (e.punkte.entwurf[key] || '')) feld.value = e.punkte.entwurf[key] || '';
       if (!meine.length) { $(id + '-v').innerHTML = ''; return; }
-      var a = juryHinweise(k, e), b = juryHinweise(k, neu), pt = PUNKT_DEF(key, e), t = (e.punkte.entwurf[key] || '').trim(), lang = t.length > evMax(pt);
-      h += '<li>' + esc(k.name) + ': bisher ' + (a.auto === 'leer' ? 'noch kein Text' : evAnzahl(a.liste.length)) + ' → neu ' + evAnzahl(b.liste.length) + '</li>';
+      var a = juryHinweise(k, e), b = juryHinweise(k, neu), pt = PUNKT_DEF(key, e), t = (e.punkte.entwurf[key] || '').trim(), lang = t.length > evMax(pt), v = evVergleich(k, a, b, meine);
+      h += '<li>' + esc(k.name) + ': bisher ' + (a.auto === 'leer' ? 'noch kein Text' : evAnzahl(a.liste.length)) + ' → neu ' + evAnzahl(b.liste.length) + ' · <b>' + evBesserKurz(v) + '</b></li>';
       $(id + '-v').innerHTML = '<div class="pte-l" style="margin-top:10px">So kommt es an</div>' +
         (meine.length > 1 || meine[0] !== pt ? '<p class="tb-d">Mitgerechnet: neue Version von ' + esc(meine.map(function (x) { return x.name; }).join(', ')) + '.</p>' : '') +
-        evListeHtml('Bisher', a) + evListeHtml('Neue Version', b) +
+        evBesserHtml(v) +
+        '<div class="pte-l" style="margin-top:12px">Was noch auffällt</div>' + evListeHtml('Bisher', a) + evListeHtml('Neue Version', b) +
         (lang ? '<div class="tb-d" style="margin-top:8px;color:#C44030">Zu lang zum Übernehmen: ' + t.length + ' von ' + evMax(pt) + ' Zeichen. Bitte kürzen.</div>' : '') +
         (t ? '<div class="tb-knoepfe">' + (lang ? '' : '<button class="tb-los" data-er-ev-nimm="' + key + '">Neue Version übernehmen</button>') + '<button class="tb-edit" data-er-ev-weg="' + key + '">Verwerfen</button></div>' : '');
     });
     $('er-ev-stand').innerHTML = !offen.length ? '' :
       '<div class="pte-l" style="margin-top:12px">Neue Version von</div><p class="tb-d">' + esc(offen.map(function (pt) { return pt.name; }).join(', ')) + '</p>' +
-      (h ? '<div class="pte-l" style="margin-top:8px">Was die Jury noch vermissen würde</div><ul class="ber-meth" style="margin:0">' + h + '</ul>' : '') +
-      '<p class="tb-d" style="margin-top:6px">Gezählt nach festen Regeln, das ist kein Urteil einer echten Jury. Weniger Hinweise heißt nicht automatisch besser: Lies beide Versionen. Die Einzelheiten stehen unten bei jedem Kriterium.</p>' +
+      (h ? '<div class="pte-l" style="margin-top:8px">Vergleich je Kriterium</div><ul class="ber-meth" style="margin:0">' + h + '</ul>' : '') +
+      '<p class="tb-d" style="margin-top:6px">Gezählt nach festen Regeln, das ist kein Urteil einer echten Jury. Weniger Hinweise heißt nicht automatisch besser: Lies beide Versionen. Was besser ist und warum, steht unten bei jedem Kriterium.</p>' +
       '<div class="tb-knoepfe"><button class="tb-edit" data-er-ev-nimm="">Alle neuen übernehmen</button><button class="tb-edit" data-er-ev-weg="">Alle neuen verwerfen</button></div>';
     $('er-tab').querySelectorAll('[data-er-ev-nimm]').forEach(function (b) { b.onclick = function () { evAbschliessen(b.dataset.erEvNimm, true); }; });
     $('er-tab').querySelectorAll('[data-er-ev-weg]').forEach(function (b) { b.onclick = function () { evAbschliessen(b.dataset.erEvWeg, false); }; });
