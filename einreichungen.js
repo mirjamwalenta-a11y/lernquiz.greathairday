@@ -49,6 +49,9 @@
 // Zahlen, zu knappe Sätze). Keine KI.
 // Je Kriterium zusätzlich „Tipps und Beispiele“ (JURY_TIPPS): wie man dort
 // Punkte holt, dazu ein schwacher und ein starker Satz zum Vergleich.
+// „Neue Version testen“ in der Jury-Bewertung: eine zweite Fassung einer Antwort
+// (oder der ganzen Einreichung) neben der bisherigen prüfen, dann übernehmen oder
+// verwerfen. Gespeichert in punkte.entwurf, die echte Antwort bleibt bis dahin.
 // Beim Mercur Innovationspreis, Best-Practice Award und „Förderung & Angebot“
 // dasselbe je Abschnitt im Wettbewerbs-Check (CHECK_TIPPS).
 //
@@ -457,7 +460,7 @@
       luecken: e.luecken, pruefung: e.pruefung
     }, e.pitch ? {pitch: e.pitch} : {}, e.kurz ? {kurz: e.kurz} : {}, e.punkte ? {punkte: e.punkte} : {})).eq('id', e.id).select('*').single();
     if (r.error) {
-      var m = 'Konnte nicht gespeichert werden: ' + r.error.message;
+      var m = 'Konnte nicht gespeichert werden: ' + (/einreichungen_punkte_form/.test(r.error.message) ? 'Zu viel Text auf einmal. Bitte neue Versionen in der Jury-Bewertung übernehmen oder verwerfen.' : r.error.message);
       if (f) f.textContent = m; else alert(m);
       return false;
     }
@@ -2495,6 +2498,7 @@
   };
   var PUNKT_ABSCHNITT = {ausgangslage: 'Ausgangslage', loesung: 'Lösung', wirkung: 'Wirkung', kernbotschaft: 'Kopfdaten → Kernbotschaft'};
   var PUNKT_MAX_AUS = {kernbotschaft: 400, ausgangslage: 8000, loesung: 8000, wirkung: 8000};
+  var EV_MAX = 12000;   // längste neue Version zum Testen
   var PLATZ = /\[[^\]\n]{2,}\]/;
   var ST_FARBE = {fertig: '#5B8A4A', unfertig: '#C4A830', leer: '#C44030', offen: '#C44030', optional: '#E4DBC5'};
 
@@ -2515,6 +2519,9 @@
       var j = istObjekt(p.jury[k]) ? p.jury[k] : {};
       p.jury[k] = {stufe: STUFE[j.stufe] ? j.stufe : '', notiz: String(j.notiz || '')};
     });
+    // Neue Versionen zum Testen (Frage → Text), siehe „Neue Version testen“
+    var en = istObjekt(p.entwurf) ? p.entwurf : {};
+    p.entwurf = {}; Object.keys(en).forEach(function (k) { if (typeof en[k] === 'string' && en[k].trim()) p.entwurf[k] = en[k].slice(0, EV_MAX); });
     // Checkliste: abgehakte Punkte der App (Schlüssel = Prüfsumme des Textes) und eigene Punkte
     var l = istObjekt(p.liste) ? p.liste : {};
     var erl = istObjekt(l.erledigt) ? l.erledigt : {};
@@ -3182,6 +3189,130 @@
     if (knapp.length) out.push('Zu knapp: ' + knapp.map(function (x) { return x.pt.name; }).join(', ') + ' – das bleibt allgemein. Ein echtes Erlebnis aus dem Salon (wer, wann, was genau) überzeugt die Jury mehr.');
     return out;
   }
+  // ── Neue Version testen ───────────────────────────────────────────
+  // punkte.entwurf: Frage → neuer Text. Die Hinweise kommen aus denselben
+  // festen Regeln wie bei der bisherigen Antwort (juryHinweise), keine KI.
+  function evFragen(k) { return k.quellen.map(function (q) { return PUNKT_DEF(q, ER.akt); }).filter(function (pt) { return pt && (pt.art === 'text' || pt.art === 'aus'); }); }
+  function evMax(pt) { return pt.art === 'aus' ? PUNKT_MAX_AUS[pt.key] : (pt.max || 3000); }
+  function evOffen() { return punkteListe(ER.akt.wettbewerb).filter(function (pt) { return (pt.art === 'text' || pt.art === 'aus') && ER.akt.punkte.entwurf[pt.key]; }); }
+  // Die Einreichung so, als wären alle neuen Versionen schon übernommen
+  function evEinreichung() {
+    var neu = JSON.parse(JSON.stringify(ER.akt));
+    evOffen().forEach(function (pt) { var t = neu.punkte.entwurf[pt.key].trim(); if (pt.art === 'aus') neu[pt.key] = t; else neu.punkte.felder[pt.key] = t; });
+    return neu;
+  }
+  function evAnzahl(n) { return n === 1 ? '1 Hinweis' : n + ' Hinweise'; }
+  function evSetzen(key, t) {
+    if (t.trim()) ER.akt.punkte.entwurf[key] = t; else delete ER.akt.punkte.entwurf[key];
+    ER.geaendert = true;
+  }
+  function evKarteHtml(k) {
+    var fragen = evFragen(k); if (!fragen.length) return '';
+    var da = fragen.filter(function (pt) { return ER.akt.punkte.entwurf[pt.key]; })[0], wahl = da || fragen[0], id = 'er-ev-' + k.key;
+    return '<div class="tb-knoepfe" style="margin-top:0;margin-bottom:10px"><button class="tb-edit" data-er-ev-auf="' + k.key + '" aria-expanded="' + !!da + '">Neue Version testen</button></div>' +
+      '<div id="' + id + '" data-er-ev="' + k.key + '"' + (da ? '' : ' hidden') + ' style="margin-bottom:10px">' +
+        '<p class="tb-d" style="margin-bottom:8px">Deine bisherige Antwort bleibt stehen, bis du die neue übernimmst.</p>' +
+        '<label class="pte-l" for="' + id + '-f" style="margin-top:0">Neue Version von</label><select id="' + id + '-f" style="margin-bottom:0">' +
+          fragen.map(function (pt) { return '<option value="' + pt.key + '"' + (pt === wahl ? ' selected' : '') + '>' + esc(pt.name) + '</option>'; }).join('') + '</select>' +
+        '<label class="pte-l" for="' + id + '-t">Neuer Text</label><textarea id="' + id + '-t" rows="5" maxlength="' + EV_MAX + '" placeholder="Hier die neue Version einfügen oder schreiben">' + esc(ER.akt.punkte.entwurf[wahl.key] || '') + '</textarea>' +
+        '<div class="tb-knoepfe"><button class="tb-edit" data-er-ev-vorlage>Bisherigen Text hineinkopieren</button></div>' +
+        '<div id="' + id + '-v" aria-live="polite"></div></div>';
+  }
+  function evListeHtml(titel, hw) {
+    var au = JURY_AUTO[hw.auto];
+    return '<div class="tb-mnotiz" style="margin:8px 0 0"><b>' + esc(titel) + '</b> – <span style="color:' + au[1] + ';font-weight:600">' + esc(au[0]) + '</span>' +
+      (hw.liste.length ? '<ul class="ber-meth" style="margin:4px 0 0">' + hw.liste.map(function (x) { return '<li>' + esc(x) + '</li>'; }).join('') + '</ul>' : '<br>Die App findet nichts mehr, was fehlt.') + '</div>';
+  }
+  // Vergleiche neu zeichnen (die Textfelder bleiben, damit das Tippen nicht springt)
+  function evZeigen() {
+    if (!$('er-ev-stand')) return;
+    var e = ER.akt, d = PUNKTE[e.wettbewerb], neu = evEinreichung(), offen = evOffen(), h = '';
+    d.jury.forEach(function (k) {
+      var id = 'er-ev-' + k.key, box = $(id); if (!box) return;
+      var meine = evFragen(k).filter(function (pt) { return e.punkte.entwurf[pt.key]; }), feld = $(id + '-t'), key = $(id + '-f').value;
+      if (feld !== document.activeElement && feld.value !== (e.punkte.entwurf[key] || '')) feld.value = e.punkte.entwurf[key] || '';
+      if (!meine.length) { $(id + '-v').innerHTML = ''; return; }
+      var a = juryHinweise(k, e), b = juryHinweise(k, neu), pt = PUNKT_DEF(key, e), t = (e.punkte.entwurf[key] || '').trim(), lang = t.length > evMax(pt);
+      h += '<li>' + esc(k.name) + ': bisher ' + (a.auto === 'leer' ? 'noch kein Text' : evAnzahl(a.liste.length)) + ' → neu ' + evAnzahl(b.liste.length) + '</li>';
+      $(id + '-v').innerHTML = '<div class="pte-l" style="margin-top:10px">So kommt es an</div>' +
+        (meine.length > 1 || meine[0] !== pt ? '<p class="tb-d">Mitgerechnet: neue Version von ' + esc(meine.map(function (x) { return x.name; }).join(', ')) + '.</p>' : '') +
+        evListeHtml('Bisher', a) + evListeHtml('Neue Version', b) +
+        (lang ? '<div class="tb-d" style="margin-top:8px;color:#C44030">Zu lang zum Übernehmen: ' + t.length + ' von ' + evMax(pt) + ' Zeichen. Bitte kürzen.</div>' : '') +
+        (t ? '<div class="tb-knoepfe">' + (lang ? '' : '<button class="tb-los" data-er-ev-nimm="' + key + '">Neue Version übernehmen</button>') + '<button class="tb-edit" data-er-ev-weg="' + key + '">Verwerfen</button></div>' : '');
+    });
+    $('er-ev-stand').innerHTML = !offen.length ? '' :
+      '<div class="pte-l" style="margin-top:12px">Neue Version von</div><p class="tb-d">' + esc(offen.map(function (pt) { return pt.name; }).join(', ')) + '</p>' +
+      (h ? '<div class="pte-l" style="margin-top:8px">Was die Jury noch vermissen würde</div><ul class="ber-meth" style="margin:0">' + h + '</ul>' : '') +
+      '<p class="tb-d" style="margin-top:6px">Gezählt nach festen Regeln, das ist kein Urteil einer echten Jury. Weniger Hinweise heißt nicht automatisch besser: Lies beide Versionen. Die Einzelheiten stehen unten bei jedem Kriterium.</p>' +
+      '<div class="tb-knoepfe"><button class="tb-edit" data-er-ev-nimm="">Alle neuen übernehmen</button><button class="tb-edit" data-er-ev-weg="">Alle neuen verwerfen</button></div>';
+    $('er-tab').querySelectorAll('[data-er-ev-nimm]').forEach(function (b) { b.onclick = function () { evAbschliessen(b.dataset.erEvNimm, true); }; });
+    $('er-tab').querySelectorAll('[data-er-ev-weg]').forEach(function (b) { b.onclick = function () { evAbschliessen(b.dataset.erEvWeg, false); }; });
+  }
+  // Übernehmen (ersetzt die bisherige Antwort) oder verwerfen; key '' = alle
+  function evAbschliessen(key, nehmen) {
+    var liste = evOffen().filter(function (pt) { return !key || pt.key === key; }), e = ER.akt, zuLang = [];
+    if (nehmen) liste = liste.filter(function (pt) {
+      if (e.punkte.entwurf[pt.key].trim().length <= evMax(pt)) return true;
+      zuLang.push(pt.name); return false;
+    });
+    var namen = liste.map(function (pt) { return '„' + pt.name + '“'; }).join(', '), lang = zuLang.length ? 'Zu lang, bitte zuerst kürzen: ' + zuLang.join(', ') + '.' : '';
+    if (!liste.length) { if (lang) alert(lang); return; }
+    if (!confirm((nehmen ? 'Neue Version übernehmen? Der bisherige Text wird ersetzt bei: ' : 'Neue Version verwerfen? Der bisherige Text bleibt bei: ') + namen + (lang ? '\n\n' + lang : ''))) return;
+    felderLesen();   // Notizen behalten
+    liste.forEach(function (pt) {
+      var t = e.punkte.entwurf[pt.key].trim();
+      if (nehmen) { if (pt.art === 'aus') e[pt.key] = t; else e.punkte.felder[pt.key] = t; }
+      delete e.punkte.entwurf[pt.key];
+    });
+    ER.geaendert = true;
+    var y = window.scrollY; juryZeigen(); window.scrollTo(0, y);
+    $('er-ev-info').textContent = $('er-fehler').textContent = '';
+    var f = key ? $('er-fehler') : $('er-ev-info');
+    f.style.color = '#5B8A4A'; f.textContent = (nehmen ? '✓ Übernommen: ' : '✓ Verworfen: ') + namen + '. Bitte noch speichern.';
+  }
+  // Ganze neue Version: über die Überschriften auf die Fragen verteilen
+  function evVerteilen() {
+    var info = $('er-ev-info'), roh = $('er-ev-ganz').value.replace(/\r\n?/g, '\n').trim(), e = ER.akt;
+    info.style.color = '';
+    if (!roh) { info.textContent = 'Bitte zuerst einen Text einfügen.'; return; }
+    var fragen = textFragen(e).filter(function (f) { return !!PUNKT_DEF(f.key, e); }), texte = gesamtVerteilen(roh, fragen).texte;
+    if (!Object.keys(texte).length) { var k = frageErkennen(roh, fragen); if (k && k.rest) texte[k.frage.key] = k.rest; }
+    var gleich = 0, zuLang = [], neu = [];
+    fragen.forEach(function (f) {
+      var t = String(texte[f.key] || '').trim(); if (!t) return;
+      if (t === punktText(PUNKT_DEF(f.key, e), e).replace(/\r\n?/g, '\n').trim()) { gleich++; return; }
+      if (t.length > EV_MAX) { zuLang.push(f.name); return; }
+      neu.push({key: f.key, t: t});
+    });
+    if (!neu.length) {
+      info.textContent = zuLang.length ? 'Zu lang: ' + zuLang.join(', ') + '. Bitte kürzen.' : gleich ? 'Der Text ist gleich wie deine bisherige Einreichung.'
+        : 'Keine bekannte Überschrift gefunden. Eine einzelne Antwort fügst du unten beim passenden Kriterium ein.';
+      return;
+    }
+    if (neu.some(function (x) { var a = e.punkte.entwurf[x.key]; return a && a.trim() !== x.t; }) && !confirm('Es gibt schon neue Versionen zum Testen. Mit diesem Text ersetzen?')) return;
+    felderLesen();
+    neu.forEach(function (x) { evSetzen(x.key, x.t); });
+    var y = window.scrollY; juryZeigen(); window.scrollTo(0, y);
+    $('er-ev-info').textContent = '✓ ' + neu.length + (neu.length === 1 ? ' neue Antwort' : ' neue Antworten') + ' zum Testen' + (gleich ? ', ' + gleich + ' unverändert' : '') + '.' + (zuLang.length ? ' Zu lang: ' + zuLang.join(', ') + '.' : '');
+  }
+  function evVerdrahten() {
+    var warten = null;
+    $('er-ev-teilen').onclick = evVerteilen;
+    $('er-tab').querySelectorAll('[data-er-ev-auf]').forEach(function (b) {
+      b.onclick = function () { var box = $('er-ev-' + b.dataset.erEvAuf), auf = box.hidden; box.hidden = !auf; b.setAttribute('aria-expanded', String(auf)); };
+    });
+    $('er-tab').querySelectorAll('[data-er-ev]').forEach(function (box) {
+      var wahl = box.querySelector('select'), feld = box.querySelector('textarea');
+      wahl.onchange = function () { feld.value = ER.akt.punkte.entwurf[wahl.value] || ''; evZeigen(); };
+      feld.addEventListener('input', function () { evSetzen(wahl.value, feld.value); clearTimeout(warten); warten = setTimeout(evZeigen, 250); });
+      box.querySelector('[data-er-ev-vorlage]').onclick = function () {
+        var t = punktText(PUNKT_DEF(wahl.value, ER.akt), ER.akt);
+        if (!t.trim() || (feld.value.trim() && feld.value !== t && !confirm('Der neue Text im Feld wird dabei ersetzt. Weiter?'))) return;
+        feld.value = t; evSetzen(wahl.value, t); evZeigen(); feld.focus();
+      };
+    });
+    evZeigen();
+  }
   // Tipps und Beispiele je Jury-Kriterium (Reiter „Jury-Bewertung“): wie man
   // es verbessert, dazu ein schwacher und ein starker Satz zum Vergleich.
   // Allgemein gehalten, keine Fakten über den eigenen Betrieb – die Zahlen
@@ -3428,7 +3559,12 @@
         mercur: 'dem, was der Mercur öffentlich nennt (Innovationsgrad, wirtschaftliche Verwertbarkeit, Marktreife, Beitrag für Wien)',
         bestpractice: 'dem Formular des Awards und der Lehrlings-Jury, die zuerst bewertet'}[e.wettbewerb] || 'der Selbsteinschätzung deiner Dokumentation') +
       '. Unter jedem Kriterium steht, was du dazu geschrieben hast und was die Jury noch vermissen würde – mit Hinweis, wie du es verbesserst. Unter „Tipps und Beispiele“ siehst du je Kriterium einen schwachen und einen starken Satz zum Vergleich. Die Wertung triffst du. Vergleiche die Kriterien auch mit der Ausschreibung (Kopfdaten → „Was verlangt dieser Wettbewerb“).</p>' +
-      '<div class="paz-karte"><div class="lab">Stand</div><div id="er-j-stand"></div></div>';
+      '<div class="paz-karte"><div class="lab">Stand</div><div id="er-j-stand"></div></div>' +
+      '<div class="paz-karte"><div class="lab">Neue Version testen</div>' +
+        '<p class="tb-d" style="margin-bottom:8px">Füge hier deine ganze neue Version mit den Überschriften ein. Du siehst, wie sie im Vergleich zur bisherigen ankommt. Gelöscht wird nichts, bis du die neue übernimmst. Eine einzelne Antwort testest du unten beim Kriterium.</p>' +
+        '<label class="pte-l" for="er-ev-ganz">Ganze neue Version</label><textarea id="er-ev-ganz" rows="4" maxlength="60000" placeholder="Hier den neuen Text einfügen"></textarea>' +
+        '<div class="tb-knoepfe"><button class="tb-edit" id="er-ev-teilen">Vergleichen</button></div>' +
+        '<div class="tb-d" id="er-ev-info" aria-live="polite" style="margin-top:6px"></div><div id="er-ev-stand"></div></div>';
     d.jury.forEach(function (k) {
       var j = e.punkte.jury[k.key] || {stufe: '', notiz: ''}, st = STUFE[j.stufe], hw = juryHinweise(k, e), au = JURY_AUTO[hw.auto];
       h += '<div class="tb-e" id="er-j-' + k.key + '" style="border-left-color:' + (st ? st[2] : '#E4DBC5') + ';padding:14px;margin-bottom:12px">' +
@@ -3440,6 +3576,7 @@
                        : '<div class="tb-d">Noch nichts.</div>') +
         (hw.liste.length ? '<div class="tb-mnotiz" style="margin:8px 0 10px"><b>Was die Jury noch vermissen würde</b><ul class="ber-meth" style="margin:4px 0 0">' + hw.liste.map(function (x) { return '<li>' + esc(x) + '</li>'; }).join('') + '</ul></div>'
                          : '<div class="tb-mnotiz" style="margin:8px 0 10px"><b>Was die Jury noch vermissen würde</b><br>Die App findet nichts mehr, was fehlt. Lies es trotzdem einmal mit den Augen der Jury: Beantwortet der Text die Fragen oben?</div>') +
+        evKarteHtml(k) +
         juryTippsHtml(k.key, (JURY_TIPPS_WB[e.wettbewerb] || {})[k.key]) +
         '<div class="pte-l" style="margin-top:0">Deine Wertung</div><div class="tb-filter" style="margin-bottom:6px">' +
           STUFEN.map(function (s) { return '<button data-er-j="' + k.key + '" data-wert="' + s[0] + '" aria-pressed="' + (j.stufe === s[0]) + '">' + esc(s[1]) + '</button>'; }).join('') + '</div>' +
@@ -3451,6 +3588,7 @@
     $('er-tab').innerHTML = h;
     $('er-tab').querySelectorAll('[data-er-jn]').forEach(function (el) { el.addEventListener('input', function () { ER.geaendert = true; }); });
     tippsKnoepfe();
+    evVerdrahten();
     $('er-tab').querySelectorAll('[data-er-j]').forEach(function (b) {
       b.onclick = function () {
         var key = b.dataset.erJ, p = ER.akt.punkte;
