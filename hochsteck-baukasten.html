@@ -1,0 +1,202 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="robots" content="noindex, nofollow">  <!-- nicht in Suchmaschinen: erreichbar nur über den Link -->
+<script src="https://mirjamwalenta-a11y.github.io/abwesenheiten-ghd/ghd-sitzung.js"></script>  <!-- automatisch abmelden nach 15 min ohne Bedienung; Antippen hier zählt für alle Lern-Seiten -->
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="theme-color" content="#1c1917">
+<title>Hochsteck-Baukasten · A Great Hair Day</title>
+<link rel="stylesheet" href="fonts/poppins.css?v=20261112">  <!-- Schrift selbst gehostet, kein Google -->
+
+<style>
+:root{
+  --bg:#F8F4EA; --surface:#FFFFFF; --surface-2:#F0E9D8; --ink:#211D17; --muted:#6B6455; --line:#E4DBC5;
+  --accent:#896C32; --accent-soft:#F3EBD9; --mono:ui-monospace,"SFMono-Regular",Menlo,Consolas,monospace;
+  color-scheme:light;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 Poppins,system-ui,-apple-system,"Segoe UI",sans-serif;-webkit-font-smoothing:antialiased}
+[hidden]{display:none!important}
+.wrap{max-width:1180px;margin:0 auto;padding-inline:16px}
+h1{font-size:clamp(1.6rem,4vw,2.2rem);font-weight:600;margin:0;text-wrap:balance}
+h3{font-size:13px;margin:0;color:var(--muted);text-transform:uppercase;letter-spacing:1px}
+p{margin:0;max-width:65ch}
+.tag{font-size:10px;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;color:var(--accent)}
+header.top{padding-block:20px 14px;display:grid;gap:6px}
+.back-link{justify-self:start;color:var(--muted);font-size:13px;text-decoration:none}
+.back-link:hover{color:var(--accent)}
+.layout{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(300px,1fr);gap:16px;align-items:start;padding-bottom:40px}
+@media (max-width:900px){.layout{grid-template-columns:minmax(0,1fr)}}
+.stage{position:sticky;top:8px;background:var(--surface);border:1px solid var(--line);border-radius:8px;overflow:hidden}
+@media (max-width:900px){.stage{top:0;position:sticky;z-index:5}}
+#board{display:block;width:100%;height:auto;cursor:crosshair;user-select:none;-webkit-user-select:none}
+.hint{font-size:12px;color:var(--muted);padding:8px 12px;border-top:1px solid var(--line);min-height:36px}
+.panel{background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:14px;display:grid;gap:14px}
+.group{display:grid;gap:8px}
+.tools{display:grid;grid-template-columns:repeat(auto-fill,minmax(88px,1fr));gap:6px}
+.tb{appearance:none;border:1.5px solid var(--line);background:#fff;border-radius:8px;padding:6px 4px 7px;display:grid;justify-items:center;gap:3px;cursor:pointer;font:600 11.5px Poppins,system-ui;color:var(--ink);text-align:center;line-height:1.2}
+.tb svg{width:40px;height:28px}
+.tb:hover{border-color:var(--accent)}
+.tb[aria-pressed="true"]{border-color:var(--accent);background:var(--accent-soft)}
+.seg{display:flex;flex-wrap:wrap;gap:6px}
+.chip{appearance:none;border:1px solid #D9CDAE;background:transparent;color:var(--muted);font:600 12.5px Poppins,system-ui;padding:7px 11px;border-radius:6px;cursor:pointer}
+.chip[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:#fff}
+.sw{appearance:none;display:inline-flex;align-items:center;gap:6px;border:1.5px solid var(--line);background:#fff;border-radius:999px;padding:5px 10px 5px 6px;font:600 12px Poppins,system-ui;cursor:pointer;color:var(--ink)}
+.sw i{width:16px;height:16px;border-radius:50%;display:inline-block}
+.sw[aria-pressed="true"]{border-color:var(--ink);box-shadow:inset 0 0 0 1px var(--ink)}
+.btn{appearance:none;border:1px solid var(--accent);background:var(--accent);color:#fff;font:600 13px Poppins,system-ui;padding:9px 13px;border-radius:6px;cursor:pointer}
+.btn.ghost{background:transparent;color:var(--accent)}
+.btn.warn{border-color:#C44030;color:#C44030;background:transparent}
+.row{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+input[type=text]{font:14px Poppins,system-ui;padding:8px 10px;border:1px solid var(--line);border-radius:6px;background:var(--bg);color:var(--ink);min-width:0;flex:1}
+.check{display:flex;gap:8px;align-items:center;font-size:13px;font-weight:600}
+.check input{accent-color:var(--accent);width:17px;height:17px}
+.saved{list-style:none;margin:0;padding:0;display:grid;gap:4px}
+.saved li{display:flex;gap:6px;align-items:center;border-top:1px solid var(--line);padding-top:6px;font-size:13px}
+.saved li span{flex:1;min-width:0;overflow-wrap:anywhere}
+.saved small{color:var(--muted)}
+.mini{appearance:none;border:1px solid var(--line);background:#fff;border-radius:6px;padding:5px 8px;font:600 12px Poppins,system-ui;cursor:pointer;color:var(--ink)}
+#exportBox{display:grid;gap:8px}
+#exportBox img{width:100%;border:1px solid var(--line);border-radius:6px}
+button:focus-visible,input:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+</style>
+<link rel="stylesheet" href="lern-stil.css?v=20261203b">  <!-- gemeinsames Aussehen der Lern-Seiten -->
+
+<script src="https://mirjamwalenta-a11y.github.io/abwesenheiten-ghd/ghd-offline.js" data-schluessel="en_meisterin,m_eingeloggt"></script>  <!-- offline nutzbar: Service Worker, gemerkte Daten, Nachsync -->
+<link rel="apple-touch-icon" href="https://mirjamwalenta-a11y.github.io/abwesenheiten-ghd/icon-512.png">
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <a class="back-link" href="lerntool.html?v=20261222h#modul=hoch">← Hochstecken</a>
+    <span class="tag">greathairday · Praxis</span>
+    <h1>Hochsteck-Baukasten</h1>
+    <p class="muted">Stelle deine Hochsteckfrisur aus Bausteinen zusammen. Du siehst sie sofort von vorne, von der Seite und von hinten und bekommst einen Arbeitsplan dazu.</p>
+  </header>
+
+  <div class="layout">
+    <div class="stage">
+      <div id="bilder" style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;padding:8px 10px"></div>
+      <p id="bildText" style="padding:0 10px 8px;font-size:12px;color:var(--muted)"></p>
+    </div>
+
+    <div class="panel">
+      <p style="font-size:13px">Schau zuerst Gesicht, Haar und Anlass der Kundin an. Dann wähle, wie das Haar vorne liegt und welche Form du hinten steckst. Nochmal antippen nimmt einen Baustein wieder weg.</p>
+      <div class="group" id="wahl"></div>
+      <div class="row"><button class="btn warn" id="leer">Auswahl leeren</button></div>
+      <div class="group" id="plan"></div>
+    </div>
+  </div>
+</div>
+
+<script>
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const KEY='hochsteck-baukasten-v1';
+let stand={bau:{},hak:{}};
+try{const x=JSON.parse(localStorage.getItem(KEY));if(x&&typeof x==='object')stand={bau:x.bau||{},hak:x.hak||{}};}catch(e){}
+const merken=()=>{try{localStorage.setItem(KEY,JSON.stringify(stand));}catch(e){}};
+
+const KUNDIN=[
+  ['gf','Kundin · Gesichtsform',[['rund','Rund'],['eckig','Eckig'],['oval','Oval'],['herz','Herzförmig']]],
+  ['hs','Kundin · Haarstärke',[['fein','Fein'],['normal','Normal'],['dick','Dick']]],
+  ['hl','Kundin · Haarlänge',[['schulter','Schulterlang'],['lang','Lang']]],
+  ['an','Anlass',[['alltag','Alltag'],['hochzeit','Hochzeit'],['ball','Ball oder Fest'],['lap','LAP-Übung']]]
+];
+const BAU=[
+  ['v','1 · Vorne',[['mitte','Glatt, Mittelscheitel'],['seite','Seitenscheitel, langer Pony'],['locker','Weich mit Strähnen'],['curtain','Curtain Bangs'],['volumen','Volumen am Oberkopf'],['kranz','Flechtkranz']]],
+  ['h','2 · Form hinten',[['chignon','Tiefer Chignon'],['gedreht','Gedrehter Knoten'],['messy','Lockerer Chignon'],['seitlich','Seitlicher Knoten'],['zwei','Zwei tiefe Knoten'],['dutt','Hoher Dutt'],['banane','Banane'],['flecht','Geflochtener Knoten'],['korb','Korbgeflecht'],['locken','Gesteckte Locken'],['schleife','Haarschleife'],['halb','Halb offen mit Knoten']]]
+];
+
+/* ---------- Bilder ---------- */
+const pfad=n=>'bilder/hochsteck-baukasten/'+n+'.webp';
+/* Formen, die man auch von vorne sieht: eigenes Vorderbild */
+const VORNE_SICHTBAR=['dutt','zwei','halb','seitlich'];
+/* Profil je Form; halb offen hat noch kein Profilbild. Tiefe Knoten richten sich danach, wie das Haar vorne liegt. */
+const PROFIL={seitlich:'gedreht',zwei:'gedreht',dutt:'dutt',banane:'banane',flecht:'flechtknoten',korb:'flecht',locken:'locker',schleife:'glatt'};
+function profil(b){
+  if(b.h==='halb')return null;
+  if(['chignon','gedreht','messy'].includes(b.h))return b.v==='kranz'?'flechtknoten':b.v==='locker'||b.h==='messy'?'locker':'knoten';
+  return PROFIL[b.h]||'knoten';
+}
+const ANSICHT=[['vorne','Vorne'],['seite','Profil'],['hinten','Hinten']];
+$('#bilder').innerHTML=ANSICHT.map(([k,n])=>'<figure style="margin:0" data-ans="'+k+'"><img alt="Deine Hochsteckfrisur: '+n+'" width="400" height="540" style="display:block;width:100%;height:auto;border-radius:6px"><figcaption style="font-size:12px;color:var(--muted);text-align:center;padding-top:3px">'+n+'</figcaption></figure>').join('');
+function bilder(){
+  const b=stand.bau,v=b.v||'mitte',h=b.h||'chignon',p=profil({v,h});
+  const q={vorne:'vorne-'+v+(VORNE_SICHTBAR.includes(h)?'-'+h:''),seite:p&&'seite-'+p,hinten:'hinten-'+h};
+  ANSICHT.forEach(([k])=>{const f=$('[data-ans='+k+']'),i=f.querySelector('img');f.hidden=!q[k];if(q[k]&&i.getAttribute('src')!==pfad(q[k]))i.src=pfad(q[k]);});
+  $('#bildText').textContent=!b.v&&!b.h?'Das ist nur ein Beispiel. Wähle unten deine Bausteine.':!b.h?'Hinten siehst du noch ein Beispiel. Wähle die Form.':!b.v?'Vorne siehst du noch ein Beispiel. Wähle, wie das Haar liegt.':'So ungefähr sieht deine Frisur aus.'+(p?' Das Profil kann im Detail abweichen.':' Von der Seite gibt es dazu noch kein Bild.');
+}
+
+/* ---------- Arbeitsplan: Name, Schritte ---------- */
+const VORNE={
+  mitte:['Vorne glatt mit Mittelscheitel',['Mittelscheitel mit dem Stielkamm gerade ziehen.','Beide Seiten glatt nach hinten kämmen und feststecken.','Kleine Härchen mit etwas Haarspray anlegen.']],
+  seite:['Vorne mit Seitenscheitel und langem Pony',['Tiefen Seitenscheitel ziehen.','Den langen Pony in einem weichen Schwung über die Stirn legen.','Das Ende hinter dem Ohr oder in der Form hinten feststecken.']],
+  locker:['Vorne weich mit gelösten Strähnen',['Haar mit den Fingern locker nach hinten nehmen, nicht glatt kämmen.','An Schläfen und Ohren einzelne Strähnen herauslösen.','Die Strähnen mit dem Lockenstab wellen.']],
+  curtain:['Vorne mit Curtain Bangs',['Den Pony in der Mitte teilen.','Beide Seiten mit der Rundbürste vom Gesicht weg föhnen.','Das restliche Haar nach hinten nehmen, der Pony bleibt frei.']],
+  volumen:['Vorne mit Volumen am Oberkopf',['Den Oberkopf am Ansatz antoupieren.','Die Oberfläche mit der Bürste vorsichtig glätten.','Hinter dem Oberkopf feststecken, die Höhe bleibt stehen.']],
+  kranz:['Vorne mit Flechtkranz',['Am Haaransatz entlang flechten und dabei laufend Haar dazunehmen.','Den Zopf nach hinten führen und das Ende feststecken.','Den Zopf leicht auseinanderziehen, dann wirkt er voller.']]
+};
+const FORM={
+  chignon:['Tiefer Chignon',['Das Haar tief im Nacken zu einem Zopf binden.','Die Längen glatt über die Hand oder ein Haarpolster nach unten einrollen.','Die Rolle rundherum mit U-Nadeln in der Zopfbasis feststecken.','Die Enden unter der Rolle verstecken.']],
+  gedreht:['Gedrehter Knoten',['Das Haar tief im Nacken zu einem Zopf binden.','Die Längen in zwei Partien teilen und jede Partie eindrehen.','Die Partien umeinander und um die Basis legen.','Mit U-Nadeln in der Basis feststecken, Enden verstecken.']],
+  messy:['Lockerer Chignon',['Die Längen mit dem Lockenstab wellen.','Das Haar locker im Nacken zusammennehmen, nicht glatt kämmen.','Partien einzeln eindrehen und locker übereinander feststecken.','Den Knoten etwas auseinanderzupfen, im Nacken feine Strähnen lösen.']],
+  seitlich:['Seitlicher Knoten',['Das Haar auf eine Seite kämmen und hinter dem Ohr zusammennehmen.','Dort einen Zopf als feste Basis binden.','Die Längen eindrehen und um die Basis legen.','Mit U-Nadeln feststecken, Enden verstecken.']],
+  zwei:['Zwei tiefe Knoten',['Hinten einen geraden Mittelscheitel bis in den Nacken ziehen.','Auf jeder Seite hinter dem Ohr einen tiefen Zopf binden.','Jeden Zopf eindrehen und zu einem Knoten legen.','Feststecken und prüfen: Beide Knoten sitzen gleich hoch und sind gleich groß.']],
+  dutt:['Hoher Dutt',['Das Haar glatt nach oben kämmen.','Hoch am Oberkopf mit einem Haargummi einen Pferdeschwanz binden.','Die Längen eindrehen und um die Basis legen, bei Bedarf über einen Haar-Donut.','Mit U-Nadeln in der Basis feststecken, Enden verstecken.']],
+  banane:['Banane',['Das ganze Haar hinten auf eine Seite kämmen.','Knapp neben der Mitte eine senkrechte Reihe Klemmnadeln überkreuzt stecken.','Das Haar zur Mitte zurücknehmen und zu einer senkrechten Rolle eindrehen.','Die Kante mit U-Nadeln in der Nadelreihe feststecken, Enden oben in der Rolle verstecken.']],
+  flecht:['Geflochtener Knoten',['Links und rechts je einen Zopf nach hinten flechten.','Das restliche Haar im Nacken zusammenbinden und flechten.','Die Zöpfe im Nacken übereinander zu einem Knoten legen.','Mit U-Nadeln in der Basis feststecken, Enden verstecken.']],
+  korb:['Korbgeflecht',['Links und rechts je einen Zopf nach hinten flechten und feststecken.','Das Haar im Nacken in gleich breite, glatte Strähnen teilen.','Die Strähnen abwechselnd über und unter einander führen, wie bei einem Korb.','Das Geflecht nach unten einschlagen und rundherum feststecken.']],
+  locken:['Gesteckte Locken',['Das ganze Haar mit dem Lockenstab in Locken legen und auskühlen lassen.','Am Hinterkopf eine feste Basis binden oder stecken.','Locke für Locke zu einer Schlaufe legen und in der Basis feststecken.','Im Nacken einige Locken frei fallen lassen.']],
+  schleife:['Haarschleife',['Das Haar am Hinterkopf glatt zusammenbinden.','Aus den Längen eine Schlaufe legen und in zwei gleich große Hälften teilen.','Beide Hälften zur Seite ziehen und feststecken.','Eine Strähne über die Mitte legen und unter der Schleife befestigen.']],
+  halb:['Halb offen mit Knoten',['Die Längen glätten oder wellen.','Das Haar über den Ohren abteilen und am Hinterkopf zusammennehmen.','Diese Partie zu einem Knoten legen und feststecken.','Die offenen Längen gleichmäßig verteilen und kämmen.']]
+};
+const TIEF=['chignon','gedreht','messy','flecht','korb'],STRAEHNEN=['locker','curtain'],LANGNOETIG=['dutt','flecht','korb','schleife','zwei'];
+/* Hinweise nach Gesichtsform wie in „Hochstecken nach Gesichtsform“, LAP-Vorgaben wie in der LAP-Praxis */
+const HINWEISE=[
+  [b=>b.gf==='rund'&&b.h&&b.v&&!['dutt','seitlich'].includes(b.h)&&b.v!=='volumen','Ein rundes Gesicht wirkt länger mit Höhe am Oberkopf. Gut passen ein hoher Dutt, Volumen am Oberkopf oder ein seitlicher Knoten.'],
+  [b=>b.gf==='eckig'&&(b.v==='mitte'||b.h==='dutt'&&!STRAEHNEN.includes(b.v)),'Bei einem eckigen Gesicht wirkt glatt und streng schnell hart. Löse weiche Strähnen an Schläfen und Kiefer oder stecke einen tiefen Chignon.'],
+  [b=>b.gf==='herz'&&['mitte','volumen','kranz'].includes(b.v),'Bei einem herzförmigen Gesicht betont eine ganz freie Stirn die Breite oben. Weiche Strähnen oder Curtain Bangs gleichen das aus.'],
+  [b=>b.gf==='herz'&&b.h==='dutt','Fülle auf Kieferhöhe gleicht ein schmales Kinn aus, zum Beispiel ein tiefer, weicher Chignon. Beim hohen Dutt: voluminös und mit gelösten Strähnen.'],
+  [b=>b.hs==='fein'&&b.h,'Feines Haar braucht Griff und Fülle: Texturspray, am Ansatz antoupieren und bei Bedarf ein Haarpolster oder einen Haar-Donut verwenden.'],
+  [b=>b.hs==='dick'&&b.h,'Dickes Haar ist schwer. Arbeite in kleineren Partien und stecke jede Partie einzeln fest.'],
+  [b=>b.hl==='schulter'&&LANGNOETIG.includes(b.h),'Für diese Form ist schulterlanges Haar oft zu kurz. Plane ein Haarteil ein oder wähle eine tiefe, lockere Form.'],
+  [b=>b.an==='lap'&&b.h==='halb','Bei der LAP müssen mindestens 80 % der Haare eingearbeitet sein. Halb offen ist dafür zu viel offenes Haar.'],
+  [b=>b.an==='lap','LAP: alle Haare thermisch behandeln, höchstens 20 % offen lassen, Haarersatz gut sichtbar einarbeiten (mindestens 3 × 3 cm, höchstens 1/3 des Kopfes) und Haarschmuck passend zum Thema wählen.'],
+  [b=>b.an==='hochzeit','Hochzeit: Mach vorher einen Probetermin und plane Schleier und Haarschmuck gleich mit. Die Frisur muss den ganzen Tag halten.']
+];
+const LOB=[
+  [b=>b.gf==='rund'&&(['dutt','seitlich'].includes(b.h)||b.v==='volumen'),'Das passt gut zum runden Gesicht: Höhe streckt, ein seitlicher Knoten lockert die runde Form auf.'],
+  [b=>b.gf==='eckig'&&TIEF.includes(b.h)&&STRAEHNEN.includes(b.v),'Das passt gut zum eckigen Gesicht: weiche Strähnen und Fülle auf Kinnhöhe machen den Kiefer weicher.'],
+  [b=>b.gf==='herz'&&TIEF.includes(b.h)&&STRAEHNEN.includes(b.v),'Das passt gut zum herzförmigen Gesicht: Strähnen mildern die Stirn, der tiefe Knoten gibt Fülle am Kiefer.'],
+  [b=>b.gf==='oval'&&b.h&&b.v,'Zu einem ovalen Gesicht passt fast jede Hochsteckfrisur. Entscheide nach Anlass und Typ.']
+];
+
+function zeigen(){
+  bilder();const b=stand.bau,box=$('#plan');$$('[data-bau]').forEach(x=>x.setAttribute('aria-pressed',b[x.dataset.bau]===x.dataset.wert));
+  const klein=x=>'<p style="font-size:13px;color:var(--muted)">'+x+'</p>',kasten=(n,x)=>'<p style="font-size:13px;background:var(--accent-soft);border-radius:6px;padding:8px 10px"><b>'+n+':</b> '+x+'</p>';let h='';
+  LOB.filter(x=>x[0](b)).forEach(x=>{h+=kasten('Gute Wahl',x[1]);});HINWEISE.filter(x=>x[0](b)).forEach(x=>{h+=kasten('Hinweis',x[1]);});
+  if(b.v||b.h){
+    const st=[['vor','Vorbereitung',['Haar trocken föhnen und griffig machen (Volumen- oder Texturspray).','Bereitlegen: Stielkamm, Toupierkamm, Haargummis, U-Nadeln, Klemmnadeln, Haarspray.'].concat(b.h==='halb'?[]:['Das Haar für vorne abteilen und wegstecken.'])]];
+    if(b.h)st.push(['h:'+b.h,FORM[b.h][0],FORM[b.h][1]]);
+    if(b.v)st.push(['v:'+b.v,VORNE[b.v][0],VORNE[b.v][1]]);
+    if(b.v&&b.h)st.push(['ende','Kontrolle und Finish',['Von allen Seiten im Spiegel kontrollieren.','Prüfen: Keine Nadel ist sichtbar, nichts drückt, alles hält.','Haarschmuck einsetzen und mit Haarspray fixieren.']]);
+    h+='<h3>Dein Arbeitsplan</h3><p style="font-size:13px;color:var(--muted)" id="hakStand"></p>'+st.map(([id,n,t],i)=>'<label style="font-size:13px;border-top:1px solid var(--line);padding-top:6px;display:flex;gap:8px;align-items:flex-start;cursor:pointer"><input type="checkbox" data-hak="'+id+'"'+(stand.hak[id]?' checked':'')+' style="accent-color:var(--accent);width:17px;height:17px;flex:none;margin:2px 0 0"><span><b>'+(i+1)+'. '+n+'</b><br>'+t.join('<br>')+'</span></label>').join('');
+    if(KUNDIN.some(([k])=>!b[k]))h+=klein('Wähle oben auch Gesichtsform, Haar und Anlass, dann bekommst du passende Hinweise dazu.');
+    h+=klein('Gesichtsform und Hinweise sind ein Ausgangspunkt. Auch Haar, Kleid, Brille und der Wunsch der Kundin zählen.');
+  }
+  box.hidden=!h;box.innerHTML=h;hakStand();
+}
+function hakStand(){const x=$$('[data-hak]'),e=$('#hakStand');if(e)e.textContent=x.filter(i=>i.checked).length+' von '+x.length+' erledigt';}
+[...KUNDIN,...BAU].forEach(([k,l,werte])=>{const g=document.createElement('div');g.className='group';g.innerHTML='<h3>'+l+'</h3>';const seg=document.createElement('div');seg.className='seg';seg.setAttribute('role','group');seg.setAttribute('aria-label',l);
+  werte.forEach(([w,n])=>{const b=document.createElement('button');b.className='chip';b.textContent=n;b.dataset.bau=k;b.dataset.wert=w;b.onclick=()=>{if(stand.bau[k]===w)delete stand.bau[k];else stand.bau[k]=w;merken();zeigen();};seg.appendChild(b);});
+  g.appendChild(seg);$('#wahl').appendChild(g);});
+Object.keys(stand.bau).forEach(k=>{const f=[...KUNDIN,...BAU].find(x=>x[0]===k);if(!f||!f[2].some(x=>x[0]===stand.bau[k]))delete stand.bau[k];});
+$('#plan').addEventListener('change',e=>{const id=e.target.dataset.hak;if(!id)return;if(e.target.checked)stand.hak[id]=1;else delete stand.hak[id];merken();hakStand();});
+$('#leer').onclick=()=>{stand={bau:{},hak:{}};merken();zeigen();};
+zeigen();
+</script>
+<script src="lern-leiste.js?v=20261208a" data-aktiv="praxis" defer></script>  <!-- Leiste unten: Heute, Üben, Praxis, Fortschritt -->
+<script src="rechtliches-fuss.js?v=20261203b" defer></script>  <!-- Links: Impressum, Datenschutz, Nutzungsbedingungen -->
+</body>
+</html>
