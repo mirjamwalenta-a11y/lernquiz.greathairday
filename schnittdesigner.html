@@ -72,7 +72,7 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--accent);outline
     <a class="back-link" href="lerntool.html?v=20261222h">← Lern-Tool</a>
     <span class="tag">greathairday · Praxis</span>
     <h1>Schnittzeichnungs-Designer ✎</h1>
-    <p class="muted">Gestalte eigene Schnittzeichnungen für moderne Haarschnitte: Linien, Bögen, Pointen, Slicen, Pfeile, Schere und Text. Speichere deine Entwürfe oder als Bild zum Verschicken.</p>
+    <p class="muted">Stelle deinen Haarschnitt im Baukasten zusammen oder zeichne frei: Linien, Bögen, Pointen, Slicen, Pfeile, Schere und Text. Speichere deine Entwürfe oder als Bild zum Verschicken.</p>
   </header>
 
   <div class="layout">
@@ -83,26 +83,39 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--accent);outline
 
     <div class="panel">
       <div class="group">
+        <h3>Arbeitsweise</h3>
+        <div class="seg" id="modus"></div>
+      </div>
+
+      <div class="group" id="bauBox">
+        <p style="font-size:13px">Setze deinen Haarschnitt aus Bausteinen zusammen. Die Schnittzeichnung baut sich von selbst auf.</p>
+        <div class="group" id="bauWahl"></div>
+        <div class="row"><button class="btn warn" id="bauLeer">Auswahl leeren</button></div>
+      </div>
+
+      <div class="group">
         <h3>Ansicht</h3>
         <div class="seg" id="views"></div>
         <label class="check"><input type="checkbox" id="guides" checked> Hilfslinien (Haaransatz, Mittellinie)</label>
       </div>
 
-      <div class="group">
+      <div class="group" id="bauPlan" aria-live="polite"></div>
+
+      <div class="group" data-frei>
         <h3>Linien</h3>
         <div class="tools" id="toolsLines"></div>
       </div>
-      <div class="group">
+      <div class="group" data-frei>
         <h3>Schnitttechnik</h3>
         <div class="tools" id="toolsCut"></div>
       </div>
-      <div class="group">
+      <div class="group" data-frei>
         <h3>Beschriften</h3>
         <div class="tools" id="toolsText"></div>
         <div class="row" id="textRow" hidden><input type="text" id="textIn" placeholder="Text eingeben, dann aufs Blatt tippen" maxlength="40"></div>
       </div>
 
-      <div class="group">
+      <div class="group" data-frei>
         <h3>Farbe</h3>
         <p style="font-size:12px;color:var(--muted);margin:0 0 6px">Wie bei der LAP: Einteilung rot, Abteilungslinien blau, Kämmrichtung und -winkel grün, Umriss der Längenanordnung violett.</p>
         <div class="seg" id="colors"></div>
@@ -112,7 +125,7 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--accent);outline
         <label class="check"><input type="checkbox" id="snap" checked> Winkel einrasten (15°-Schritte)</label>
       </div>
 
-      <div class="group">
+      <div class="group" data-frei>
         <h3>Bearbeiten</h3>
         <div class="row">
           <button class="tb" data-tool="erase" style="grid-auto-flow:column;padding:8px 10px"><svg viewBox="0 0 40 28"><path d="M8 20 L20 8 L30 18 L22 26 L12 26 Z" fill="#fff" stroke="#211D17" stroke-width="2"/><path d="M14 14 L24 24" stroke="#C44030" stroke-width="2"/></svg>Linie löschen</button>
@@ -171,7 +184,7 @@ const VIEWS=[
   ['top','Oben','-60 -10 510 450',g=>HEADS.top(g)],
   ['sheet','Blatt: 4 Ansichten','0 0 1020 900',g=>{
     const cell=(x,y,inner,label)=>'<g transform="translate('+x+','+y+') scale(0.92)">'+inner+'</g><text x="'+(x+220)+'" y="'+(y+436)+'" text-anchor="middle" font-family="Poppins,system-ui" font-size="13" fill="'+SOFT+'">'+label+'</text>';
-    return '<rect x="0" y="0" width="1020" height="900" fill="#fff"/>'+cell(60,10,HEADS.side(g),'Profil')+cell(560,10,HEADS.back(g),'Hinten')+cell(60,455,HEADS.front(g),'Vorne')+cell(560,455,HEADS.top(g),'Oben')+'<path d="M510 10 V890 M10 450 H1010" stroke="#E4DBC5" stroke-width="1.5"/>';}]
+    return '<rect x="0" y="0" width="1020" height="900" fill="#fff"/>'+cell(60,10,HEADS.side(g)+bauSVG('side'),'Profil')+cell(560,10,HEADS.back(g)+bauSVG('back'),'Hinten')+cell(60,455,HEADS.front(g)+bauSVG('front'),'Vorne')+cell(560,455,HEADS.top(g)+bauSVG('top'),'Oben')+'<path d="M510 10 V890 M10 450 H1010" stroke="#E4DBC5" stroke-width="1.5"/>';}]
 ];
 
 /* ---------- Werkzeuge ---------- */
@@ -224,6 +237,8 @@ function geom(s){
 function renderStroke(s,i){
   const st='stroke="'+s.c+'" stroke-width="'+s.w+'" fill="none" stroke-linecap="round" stroke-linejoin="round"'+(s.d?' stroke-dasharray="'+(s.w*3)+' '+(s.w*2.4)+'"':'');
   if(s.t==='free')return '<path d="M'+s.p.map(q=>f(q[0])+','+f(q[1])).join(' L')+'" '+st+'/>';
+  if(s.t==='punkt'){const x=f(s.p[0][0]),y=f(s.p[0][1]);return '<circle cx="'+x+'" cy="'+y+'" r="5.5" fill="#fff" stroke="'+s.c+'" stroke-width="1.8"/><circle cx="'+x+'" cy="'+y+'" r="1.8" fill="'+s.c+'"/>';}
+  if(s.t==='wort')return '<text x="'+f(s.p[0][0])+'" y="'+f(s.p[0][1])+'" text-anchor="'+s.an+'" font-family="Poppins,system-ui" font-weight="600" font-size="12" fill="'+s.c+'" stroke="#fff" stroke-width="3" paint-order="stroke">'+esc(s.txt)+'</text>';
   if(s.t==='text')return '<text x="'+f(s.p[0][0])+'" y="'+f(s.p[0][1])+'" font-family="Poppins,system-ui" font-weight="600" font-size="'+(12+s.w*2)+'" fill="'+s.c+'">'+esc(s.txt)+'</text>';
   if(s.t==='scissors'){const [a,b]=s.p;const ang=Math.atan2(b[1]-a[1],b[0]-a[0])*180/Math.PI;return '<g transform="translate('+f(a[0])+','+f(a[1])+') rotate('+f(ang)+') scale(1.4)" stroke="'+s.c+'" stroke-width="1.8" fill="none" stroke-linecap="round">'+SCIS+'</g>';}
   const G=geom(s),{a,b}=G;
@@ -232,13 +247,14 @@ function renderStroke(s,i){
   if(s.t==='slice'){let d='<path d="M'+f(a[0])+','+f(a[1])+' L'+f(b[0])+','+f(b[1])+'" '+st+'/>';const n=Math.max(1,Math.floor(G.L/14));for(let k=1;k<=n;k++){const t=k/(n+1),cx=a[0]+G.dx*t,cy=a[1]+G.dy*t,ex=G.ux*6+G.nx*8,ey=G.uy*6+G.ny*8;d+='<path d="M'+f(cx-ex)+','+f(cy-ey)+' L'+f(cx+ex)+','+f(cy+ey)+'" stroke="'+s.c+'" stroke-width="'+Math.max(1.2,s.w*0.6)+'" stroke-linecap="round"/>';}return d;}
   let out='<path d="M'+f(a[0])+','+f(a[1])+' L'+f(b[0])+','+f(b[1])+'" '+st+'/>';
   if(s.t==='arrow'){const h=8+s.w*1.5,an=Math.atan2(G.dy,G.dx);out+='<path d="M'+f(b[0])+','+f(b[1])+' L'+f(b[0]-h*Math.cos(an-0.45))+','+f(b[1]-h*Math.sin(an-0.45))+' L'+f(b[0]-h*Math.cos(an+0.45))+','+f(b[1]-h*Math.sin(an+0.45))+' Z" fill="'+s.c+'" stroke="none"/>';
+    if(s.stumm)return out;
     const deg=Math.round(Math.acos(Math.max(-1,Math.min(1,G.dy/G.L)))*180/Math.PI);
     out+='<text x="'+f(b[0]+G.ux*10+4)+'" y="'+f(b[1]+G.uy*10+4)+'" font-family="ui-monospace,Menlo,monospace" font-weight="700" font-size="13" fill="'+s.c+'" stroke="#fff" stroke-width="3" paint-order="stroke">'+deg+'°</text>';}
   return out;
 }
 function boardSVG(withUI){
   const V=VIEWS.find(v=>v[0]===view);
-  let h='<rect x="-1000" y="-1000" width="3000" height="3000" fill="#fff"/>'+V[3]($('#guides').checked);
+  let h='<rect x="-1000" y="-1000" width="3000" height="3000" fill="#fff"/>'+V[3]($('#guides').checked)+(view==='sheet'?'':bauSVG(view));
   strokes().forEach((s,i)=>{h+=renderStroke(s,i);});
   if(drag&&drag.s)h+=renderStroke(drag.s,-1);
   if(withUI&&editCurve>=0&&strokes()[editCurve]){const s=strokes()[editCurve],c=s.cp||[(s.p[0][0]+s.p[1][0])/2,(s.p[0][1]+s.p[1][1])/2];
@@ -271,6 +287,7 @@ function hit(p){
   return best;
 }
 svgEl.addEventListener('pointerdown',e=>{
+  if(modus==='bau')return;
   e.preventDefault();const p=pt(e);
   if(editCurve>=0&&strokes()[editCurve]){const s=strokes()[editCurve],c=s.cp||[(s.p[0][0]+s.p[1][0])/2,(s.p[0][1]+s.p[1][1])/2];if(Math.hypot(p[0]-c[0],p[1]-c[1])<18){drag={handle:true};svgEl.setPointerCapture(e.pointerId);return;}}
   if(tool==='erase'){const i=hit(p);if(i>=0){strokes().splice(i,1);editCurve=-1;persist();redraw();}return;}
@@ -313,22 +330,159 @@ $('#undo').onclick=()=>{strokes().pop();editCurve=-1;persist();redraw();};
 let clearArm=null;
 $('#clear').onclick=e=>{const b=e.currentTarget;if(clearArm){clearTimeout(clearArm);clearArm=null;store.cur.views[view]=[];editCurve=-1;persist();redraw();b.textContent='Ansicht leeren';return;}b.textContent='Wirklich leeren?';clearArm=setTimeout(()=>{clearArm=null;b.textContent='Ansicht leeren';},3000);};
 
+/* ---------- Baukasten ----------
+   Auswahl in store.cur.bau: l = Länge, k = Kontur, h = Hinterkopf, o = Oberkopf. Daraus entstehen Zeichnung (bauLinien) und Schnittplan. */
+const BAU=[
+  ['l','Länge',[['kinn','Kinnlang'],['schulter','Schulterlang'],['lang','Lang']]],
+  ['k','1 · Kontur',[['gerade','Gerade'],['v','V-Form'],['vorne','Nach vorne länger']]],
+  ['h','2 · Nacken und Hinterkopf',[['0','0°'],['45','45°'],['90','90°'],['ueber','über 90°']]],
+  ['o','3 · Oberkopf',[['0','Keine Stufen'],['90','Gleich lang'],['punkt','Zu einem Punkt']]]
+];
+const LAENGE={kinn:300,schulter:350,lang:386};
+const PLAN={
+  k:{
+    gerade:['Gerade Kontur','0°, natürlicher Fall, nicht anheben','Mitte im Nacken','waagrecht','waagrecht. Alle Enden liegen auf einer geraden Linie.'],
+    v:['Kontur in V-Form','0°, natürlicher Fall, nicht anheben','Mitte im Nacken','diagonal, parallel zur Schnittlinie','diagonal, parallel zur Schnittlinie. Die Mitte hinten ist am längsten, die Seiten werden nach vorne leicht länger.'],
+    vorne:['Kontur nach vorne länger','0°, natürlicher Fall, nicht anheben','Mitte im Nacken','leicht diagonal, parallel zur Schnittlinie','leicht schräg. Die Mitte hinten ist am kürzesten, bis nach vorne wird es leicht länger.']},
+  h:{
+    '0':['Hinterkopf ohne Stufen','0°, das Haar bleibt still im natürlichen Fall','die Kontur im Nacken','parallel zur Kontur','parallel zur Abteilung. Alles auf die Linie der Kontur schneiden.'],
+    '45':['Hinterkopf graduiert','45° vom Nacken weg anheben','im Nacken, sie bleibt dort (stationär)','waagrecht','parallel zur Abteilung. Alles auf eine gerade Linie schneiden, innen wird es länger.'],
+    '90':['Hinterkopf gleich lang gestuft','90° zur Kopfrundung','wandert von Abteilung zu Abteilung mit','senkrecht','parallel zur Kopfrundung. Jede Strähne wird gleich lang.'],
+    ueber:['Hinterkopf ansteigend gestuft','über 90°, zum Boden gemessen','oben am Hinterkopf, dem kürzesten Punkt','senkrecht','schräg. Oben kurz, zum Nacken hin länger.']},
+  o:{
+    '0':['Oberkopf ohne Stufen','0°, das Haar fällt über den Hinterkopf','die Kontur','parallel zur Kontur','parallel zur Kontur. Das Haar liegt als glatte Decke darüber.'],
+    '90':['Oberkopf gleich lang','90° zur Kopfrundung','wandert vom Hinterkopf nach vorne mit','senkrecht','parallel zur Kopfrundung. Jede Strähne wird gleich lang.'],
+    punkt:['Oberkopf zu einem Punkt','über 90°, alles senkrecht nach oben','am höchsten Punkt des Kopfes, sie bleibt dort (stationär)','senkrecht','waagrecht. Oben entsteht die kürzeste Lage.']}
+};
+/* Fachliche Hinweise: nur Rat, nichts wird gesperrt */
+const HINWEISE=[
+  [b=>b.k==='v'&&b.l==='kinn','Eine V-Form braucht Länge. Bei kinnlangem Haar sieht man sie kaum.'],
+  [b=>(b.h==='90'||b.h==='ueber')&&b.o==='0','Der Oberkopf ohne Stufen deckt die Stufen am Hinterkopf zu. Überlege, ob du auch oben stufst.'],
+  [b=>b.h==='45'&&b.o==='punkt','Die 45° bauen am Hinterkopf Gewicht auf, ein kurzer Oberkopf nimmt es wieder weg. Entscheide, was dir wichtiger ist.'],
+  [b=>b.h==='45'&&b.k==='v','45° im Nacken macht hinten kurz, die V-Form ist hinten am längsten. Das arbeitet gegeneinander.'],
+  [b=>b.h==='0'&&b.o==='punkt','Oberkopf und Längen werden hier nicht verbunden: oben kurz, unten bleibt die volle Länge.']
+];
+/* genau = Ergebnisbild passt; sonst kommt es dem fertigen Schnitt am nächsten */
+const FERTIG=[
+  ['kompakt','Kompakte Form',b=>b.l==='kinn'&&b.k==='vorne'&&b.h==='0'&&b.o==='0',''],
+  ['longbob','Long Bob',b=>b.l==='schulter'&&b.k==='vorne'&&b.h==='0'&&b.o==='0',''],
+  ['graduiert','Graduierte Form',b=>b.l==='kinn'&&b.k==='vorne'&&b.h==='45'&&b.o==='0','Dort wird auch das Haar darüber mit 45° geschnitten.'],
+  ['gleich','Gleichmäßig stufige Form',b=>b.l==='kinn'&&b.k!=='v'&&b.h==='90'&&b.o==='90','Dort ist auch das Haar am Gesicht gestuft.'],
+  ['butterfly','Butterfly Cut',b=>b.l==='lang'&&b.k==='v'&&b.h==='0'&&b.o==='punkt','Dort ist auch das Haar am Gesicht gestuft.'],
+  ['zunehmend','Zunehmend stufige Form',b=>b.l==='lang'&&b.k!=='v'&&b.h==='0'&&b.o==='punkt','Dort steigt der Oberkopf von der Stirn nach hinten an, und das Haar am Gesicht ist im Bogen gestuft.']
+];
+const bildPfad=n=>'bilder/trend/'+n+'.webp';
+const bau=()=>store.cur.bau||{};
+const ROT=COLORS[0][0],BLAU=COLORS[1][0],GRUEN=COLORS[2][0],LILA=COLORS[3][0],GOLD='#896C32';
+function bauLinien(v){
+  const b=bau(),out=[],rad=a=>a*Math.PI/180,Y=LAENGE[b.l]||350,h=b.h,o=b.o;
+  const li=(a,z,c,w,d)=>out.push({t:'line',p:[a,z],c,w,d}),pf=(a,z,w)=>out.push({t:'arrow',p:[a,z],c:GRUEN,w:w||1.8,stumm:1}),
+    weg=(p,c,w,d)=>out.push({t:'free',p,c,w,d}),dot=(x,y)=>out.push({t:'punkt',p:[[x,y]],c:GRUEN}),wort=(txt,x,y,c,an)=>out.push({t:'wort',p:[[x,y]],c:c||GRUEN,an:an||'start',txt});
+  const schnitt=p=>weg(p,LILA,2.2,true),leit=(a,z)=>li(a,z,GOLD,3.6),reihe=(a,z,n,fn)=>[...Array(n)].map((_,i)=>fn(a+(z-a)*i/(n-1)));
+  const steil=h==='90'||h==='ueber',unten=b.k||h==='0'||o==='0',decke=o==='0'?1:0;
+  const name={gerade:['Kontur gerade'],v:['V-Form: Mitte hinten am längsten,','Seiten nach vorne leicht länger'],vorne:['Kontur nach vorne leicht länger']}[b.k]||[];
+  if(v==='side'){
+    const P=(a,r)=>[190+(r||100)*Math.cos(rad(a)),175+(r||100)*Math.sin(rad(a))],bg=y=>Math.sqrt(Math.max(0,1e4-(y-175)*(y-175))),bh=x=>Math.sqrt(Math.max(0,1e4-(x-190)*(x-190)));
+    const K=x=>b.k==='v'?Y-(x-86)*.13+(x-86)*(x-86)*.00102:b.k==='vorne'?Y+(x-86)*.075:Y;
+    const auge=y=>y<172?236:y<200?196:186;
+    if(h){
+      if(steil)for(let x=106;x<=226;x+=15){const u=Math.min(175+bh(x),x<151?999:x<184?256:172);li([x,Math.max(128,175-bh(x))],[x,u],BLAU,1.4);}
+      else for(let y=146;y<=254;y+=18){const x0=190-bg(y);if(b.k==='v'&&h==='0'){const x1=Math.min(auge(y-26),x0+(y-128)/.32);li([x0+3,y],[x1,y-(x1-x0)*.32],BLAU,1.4);}else li([x0+2,y],[auge(y),y],BLAU,1.4);}
+    }
+    if(o){if(o==='0')[92,109].forEach(y=>li([190-bg(y)+2,y],[190+bg(y)-3,y],BLAU,1.4));else for(let x=118;x<=262;x+=16)li([x,175-bh(x)+2],[x,124],BLAU,1.4);}
+    if(h||o)li([104,125],[276,125],ROT,2.2);
+    if(unten){const von=h==='0'||!h&&b.k||decke?104:158;for(let x=von;x<=246;x+=14)pf([x,decke?112:196],[x,K(x)-3],1.1);leit([151,267],[151,K(151)-3]);
+      wort('0° · Kontur',-54,Y-16);wort('Leitsträhne Nacken',-54,Y+2,GOLD);}
+    if(b.k){schnitt(reihe(86,266,19,x=>[x,K(x)]));name.forEach((t,i)=>wort(t,86,Y+(b.k==='gerade'?18:28)+i*15,GOLD));}
+    if(h==='45'){const ziel=([x,y])=>{const u=x+y;return [(u-180)/2,(u+180)/2];};reihe(116,196,7,a=>{const p=P(a);pf(p,ziel(p));});leit(P(114),ziel(P(114)));schnitt([ziel(P(112)),ziel(P(200))].map((p,i)=>i?[p[0]-6,p[1]-6]:[p[0]+6,p[1]+6]));wort('45° · Hinterkopf',-54,186);}
+    if(h==='90'){reihe(118,206,7,a=>pf(P(a),P(a,142)));leit(P(114),P(114,142));schnitt(reihe(110,210,21,a=>P(a,148)));wort('90° zur',-54,122);wort('Kopfrundung',-54,137);}
+    if(h==='ueber'){const ziel=([x,y])=>{const d=x-y;return [(150+d)/2,(150-d)/2];};reihe(146,200,5,a=>{const p=P(a);pf(p,ziel(p));});leit(P(206),ziel(P(206)));schnitt([ziel(P(142)),ziel(P(210))]);wort('über 90°',-54,150);wort('Hinterkopf',-54,165);}
+    if(o==='90'){reihe(218,320,8,a=>pf(P(a),P(a,142)));leit(P(269),P(269,142));schnitt(reihe(212,326,25,a=>P(a,148)));wort('90° · Oberkopf',-54,20);wort('zur Kopfrundung',-54,35);}
+    if(o==='punkt'){[212,226,240,255,285,300,314].forEach(a=>pf(P(a),[190,22],1.4));leit(P(270),[190,18]);schnitt([[150,14],[230,14]]);wort('über 90° · Oberkopf',-54,20);wort('zu einem Punkt',-54,35);wort('Leitsträhne:',238,18,GOLD);wort('höchster Punkt',238,33,GOLD);}
+    if(o==='0'&&!h)wort('0° · Oberkopf',-54,100);
+  }
+  if(v==='back'||v==='front'){
+    const E=(a,m)=>[195+(90+(m||0))*Math.cos(rad(a)),170+(100+(m||0))*Math.sin(rad(a))],br=y=>90*Math.sqrt(Math.max(0,1-(y-170)*(y-170)/1e4)),bx=x=>100*Math.sqrt(Math.max(0,1-(x-195)*(x-195)/8100));
+    const hinten=v==='back',D=x=>Math.abs(x-195),K=x=>b.k==='v'?(hinten?Y-D(x)*.5:Y-30-(D(x)-37)*.13):b.k==='vorne'?(hinten?Y+D(x)*.1:Y+14-(D(x)-37)*.05):Y;
+    if(hinten&&h){
+      if(steil)for(let x=117;x<=273;x+=13)li([x,128],[x,Math.min(272,D(x)>70?218:D(x)>52?246:270)],BLAU,1.4);
+      else for(let y=146;y<=(b.k==='v'&&h==='0'?262:254);y+=18){const w=y>206?br(y)-(y-206)*.12:88;if(b.k==='v'&&h==='0'){const q=Math.min(w,(y-128)/.45,84);weg([[195-q,y-q*.45],[195,y],[195+q,y-q*.45]],BLAU,1.4);}else li([197-w,y],[193+w,y],BLAU,1.4);}
+    }
+    if(o){if(o==='0')[92,109].forEach(y=>{const w=br(y)-3;li([195-w,y],[195+w,y],BLAU,1.4);});else for(let x=131;x<=259;x+=16)li([x,170-bx(x)+2],[x,hinten?124:Math.min(124,D(x)>50?124:110)],BLAU,1.4);}
+    if(hinten?h||o:o)li([115,125],[275,125],ROT,2.2);
+    if(unten){
+      if(hinten){for(let x=97;x<=293;x+=14)pf([x,decke?112:220],[x,K(x)-3],1.1);leit([195,268],[195,K(195)-3]);wort('0° · Kontur',-54,Y-16);wort('Leitsträhne',312,Y-16,GOLD);wort('Mitte Nacken',312,Y-1,GOLD);}
+      else{[-1,1].forEach(s=>[86,99,112].forEach(d=>pf([195+s*d,232],[195+s*d,K(195+s*d)-3],1.1)));wort('0° · Kontur',-54,Y-16);}
+    }
+    if(b.k){if(hinten){schnitt([[88,K(88)],[195,K(195)],[302,K(302)]]);wort({gerade:'Kontur gerade, eine Länge',v:'V-Form: Mitte am längsten',vorne:'Mitte am kürzesten, zu den Seiten leicht länger'}[b.k],195,Y+(b.k==='vorne'?30:20),GOLD,'middle');}
+      else{[-1,1].forEach(s=>schnitt([[195+s*126,K(195+s*126)],[195+s*60,K(195+s*60)]]));wort(b.k==='gerade'?'Seiten gerade':'Seiten: nach vorne leicht länger',195,Y+(b.k==='v'?0:34),GOLD,'middle');}}
+    if(hinten&&h&&h!=='0'){
+      if(h==='90'){[[4,-26],[176,206]].forEach(([a,z])=>{reihe(a,z,3,q=>pf(E(q),E(q,40)));schnitt(reihe(a+(a<90?6:-6),z+(a<90?-4:4),9,q=>E(q,46)));});}
+      [[195,150],[160,168],[230,168],[195,190],[160,210],[230,210],[195,234]].forEach(q=>dot(q[0],q[1]));
+      wort({45:'45° · Hinterkopf',90:'90° · Hinterkopf',ueber:'über 90° · Hinterkopf'}[h],312,h==='90'?262:170);wort('(Punkt: zu dir gezogen)',312,h==='90'?277:185);}
+    if(o==='90'){reihe(216,324,8,a=>pf(E(a),E(a,40)));leit(E(270),E(270,40));schnitt(reihe(211,329,25,a=>E(a,46)));wort('90° · Oberkopf',-54,20);wort('zur Kopfrundung',-54,35);}
+    if(o==='punkt'){[212,228,244,296,312,328].forEach(a=>pf(E(a),[195,22],1.4));leit([195,70],[195,18]);schnitt([[155,14],[235,14]]);wort('über 90° · Oberkopf',-54,20);wort('zu einem Punkt',-54,35);wort('Leitsträhne:',243,18,GOLD);wort('höchster Punkt',243,33,GOLD);}
+  }
+  if(v==='top'){
+    const E=(a,m)=>[195+(82+(m||0))*Math.cos(rad(a)),200+(102+(m||0))*Math.sin(rad(a))],U=reihe(200,-20,25,a=>[195+58*Math.cos(rad(a)),196+72*Math.sin(rad(a))]);
+    if(h){if(steil)reihe(10,170,11,a=>li([195+60*Math.cos(rad(a)),196+74*Math.sin(rad(a))],E(a,-2),BLAU,1.4));else [66,74].forEach(q=>weg(reihe(172,8,21,a=>[195+q*Math.cos(rad(a)),198+(q+18)*Math.sin(rad(a))]),BLAU,1.4));}
+    if(o){for(let x=147;x<=243;x+=16){const q=Math.sqrt(1-Math.pow((x-195)/58,2));if(o==='0')continue;li([x,136],[x,196+72*q-2],BLAU,1.4);}if(o==='0')[.45,.75].forEach(q=>weg(reihe(200,-20,21,a=>[195+58*q*Math.cos(rad(a)),190+72*q*Math.sin(rad(a))]),BLAU,1.4));}
+    if(h||o)weg(U,ROT,2.2);
+    if(h==='0'||!h&&b.k||o==='0'){reihe(20,160,6,a=>{const p=E(a,-6);dot(p[0],p[1]);});}
+    if(unten)wort('0° · Kontur: von oben als Punkt sichtbar',195,h&&h!=='0'?378:336,GRUEN,'middle');
+    if(h&&h!=='0'){reihe(20,160,7,a=>pf(E(a),E(a,38)));leit(E(90),E(90,38));schnitt(reihe(12,168,25,a=>E(a,44)));wort({45:'45° · Hinterkopf',90:'90° · Hinterkopf',ueber:'über 90° · Hinterkopf'}[h],312,296);}
+    if(o==='90'){[[195,150],[165,170],[225,170],[165,210],[225,210],[195,232]].forEach(q=>dot(q[0],q[1]));out.push({t:'punkt',p:[[195,190]],c:GOLD});wort('90° · Oberkopf',312,180);wort('(Punkt: zu dir gezogen)',312,195);}
+    if(o==='punkt'){[[195,262],[158,246],[232,246],[146,200],[244,200],[163,158],[227,158]].forEach(([x,y])=>{const dx=195-x,dy=200-y,l=Math.hypot(dx,dy);pf([x,y],[195-dx/l*11,200-dy/l*11]);});out.push({t:'punkt',p:[[195,200]],c:GOLD});wort('über 90° · Oberkopf',312,180);wort('zur Mitte und nach oben',312,195);wort('Leitsträhne:',-54,196,GOLD);wort('höchster Punkt',-54,211,GOLD);}
+  }
+  return out;
+}
+function bauSVG(v){
+  const links=v==='sideL',l=bauLinien(links?'side':v);
+  if(links)l.forEach(s=>{s.p=s.p.map(q=>[390-q[0],q[1]]);if(s.t==='wort'&&s.an!=='middle')s.an=s.an==='start'?'end':'start';});
+  return l.map(s=>renderStroke(s,-1)).join('');
+}
+let modus='bau';
+const startModus=()=>Object.values(store.cur.views||{}).some(x=>x&&x.length)&&!Object.keys(bau()).length?'frei':'bau';
+function bauZeigen(){
+  const b=bau();$$('[data-bau]').forEach(x=>x.setAttribute('aria-pressed',b[x.dataset.bau]===x.dataset.wert));
+  const box=$('#bauPlan'),teile=['k','h','o'].filter(k=>b[k]);box.hidden=!teile.length;
+  let h='<h3>Dein Schnittplan</h3>';
+  teile.forEach(k=>{const [n,w,l,a,fi]=PLAN[k][b[k]];h+='<div style="font-size:13px;border-top:1px solid var(--line);padding-top:6px"><b>'+n+'</b><br><b>Winkel:</b> '+w+'<br><b>Leitsträhne:</b> '+l+'<br><b>Abteilungen:</b> '+a+'<br><b>Finger:</b> '+fi+'</div>';});
+  HINWEISE.filter(x=>x[0](b)).forEach(x=>{h+='<p style="font-size:13px;background:var(--accent-soft);border-radius:6px;padding:8px 10px"><b>Hinweis:</b> '+x[1]+'</p>';});
+  const offen=BAU.filter(([k])=>!b[k]).map(x=>x[1].replace(/^\d · /,''));
+  if(offen.length)h+='<p style="font-size:13px;color:var(--muted)">Noch offen: '+offen.join(', ')+'.</p>';
+  else{const t=FERTIG.find(x=>x[2](b));
+    if(t){h+='<h3>'+(t[3]?'Kommt am nächsten':'Das ist')+': '+t[1]+'</h3><div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px">'+[['side','Profil'],['back','Hinten'],['front','Vorne']].map(([v,n])=>'<img src="'+bildPfad(t[0]+'/nachher-'+v)+'" alt="'+t[1]+', '+n+'" width="402" height="520" style="width:100%;height:auto;border:1px solid var(--line);border-radius:6px">').join('')+'</div>'+(t[3]?'<p style="font-size:13px;color:var(--muted)">'+t[3]+'</p>':'');}
+    else h+='<p style="font-size:13px;color:var(--muted)">Das ist dein eigener Schnitt. Ein fertiges Bild gibt es dazu nicht, die Zeichnung zeigt dir den Aufbau.</p>';}
+  box.innerHTML=h;
+}
+function setModus(m){
+  modus=m;editCurve=-1;const an=m==='bau';$$('[data-modus]').forEach(x=>x.setAttribute('aria-pressed',x.dataset.modus===m));
+  $('#bauBox').hidden=!an;$$('[data-frei]').forEach(x=>{x.hidden=an;});$('.stage').style.touchAction=an?'auto':'';svgEl.style.cursor=an?'default':'';
+  bauZeigen();if(an){$('#hint').textContent='Baustein antippen. Nochmal antippen nimmt ihn wieder weg. Mit „Frei zeichnen“ kannst du danach selbst ergänzen.';redraw();}else setTool(tool);
+}
+[['bau','Baukasten'],['frei','Frei zeichnen']].forEach(([k,l])=>{const b=document.createElement('button');b.className='chip';b.textContent=l;b.dataset.modus=k;b.onclick=()=>setModus(k);$('#modus').appendChild(b);});
+BAU.forEach(([k,l,werte])=>{const g=document.createElement('div');g.className='group';g.innerHTML='<h3>'+l+'</h3>';const seg=document.createElement('div');seg.className='seg';seg.setAttribute('role','group');seg.setAttribute('aria-label',l);
+  werte.forEach(([w,n])=>{const b=document.createElement('button');b.className='chip';b.textContent=n;b.dataset.bau=k;b.dataset.wert=w;b.onclick=()=>{const q=store.cur.bau=Object.assign({},bau());if(q[k]===w)delete q[k];else q[k]=w;persist();bauZeigen();redraw();};seg.appendChild(b);});
+  g.appendChild(seg);$('#bauWahl').appendChild(g);});
+$('#bauLeer').onclick=()=>{store.cur.bau={};persist();bauZeigen();redraw();};
+
 /* ---------- Entwürfe ---------- */
 function renderSaved(){
   const ul=$('#savedList');ul.innerHTML='';
   store.saved.forEach((d,i)=>{const li=document.createElement('li');li.innerHTML='<span>'+esc(d.name)+' <small>'+esc(d.date)+'</small></span>';
-    const lo=document.createElement('button');lo.className='mini';lo.textContent='Laden';lo.onclick=()=>{store.cur={name:d.name,views:JSON.parse(JSON.stringify(d.views))};$('#name').value=d.name;editCurve=-1;persist();redraw();$('#saveMsg').textContent='„'+d.name+'“ geladen.';};
+    const lo=document.createElement('button');lo.className='mini';lo.textContent='Laden';lo.onclick=()=>{store.cur={name:d.name,views:JSON.parse(JSON.stringify(d.views)),bau:Object.assign({},d.bau)};$('#name').value=d.name;editCurve=-1;persist();setModus(startModus());$('#saveMsg').textContent='„'+d.name+'“ geladen.';};
     const del=document.createElement('button');del.className='mini';del.textContent='Löschen';let arm=false;del.onclick=()=>{if(!arm){arm=true;del.textContent='Sicher?';setTimeout(()=>{arm=false;del.textContent='Löschen';},3000);return;}store.saved.splice(i,1);persist();renderSaved();};
     li.append(lo,del);ul.appendChild(li);});
 }
 $('#save').onclick=()=>{
   const n=$('#name').value.trim()||'Entwurf '+(store.saved.length+1);store.cur.name=n;
   const d=new Date(),date=d.toLocaleDateString('de-AT')+' '+d.toLocaleTimeString('de-AT',{hour:'2-digit',minute:'2-digit'});
-  const ex=store.saved.findIndex(x=>x.name===n),entry={name:n,date,views:JSON.parse(JSON.stringify(store.cur.views))};
+  const ex=store.saved.findIndex(x=>x.name===n),entry={name:n,date,views:JSON.parse(JSON.stringify(store.cur.views)),bau:Object.assign({},store.cur.bau)};
   if(ex>=0)store.saved[ex]=entry;else store.saved.unshift(entry);
   persist();renderSaved();$('#name').value=n;$('#saveMsg').textContent='Gespeichert: „'+n+'“ (auf diesem Gerät).';
 };
-$('#newDesign').onclick=()=>{store.cur={name:'',views:{}};$('#name').value='';editCurve=-1;persist();redraw();$('#saveMsg').textContent='Neuer, leerer Entwurf.';};
+$('#newDesign').onclick=()=>{store.cur={name:'',views:{}};$('#name').value='';editCurve=-1;persist();bauZeigen();redraw();$('#saveMsg').textContent='Neuer, leerer Entwurf.';};
 $('#name').value=store.cur.name||'';
 
 /* ---------- Als Bild ---------- */
@@ -344,7 +498,7 @@ $('#export').onclick=()=>{
   img.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(svgStr);
 };
 
-setTool('line');renderSaved();redraw();
+setTool('line');renderSaved();setModus(startModus());
 })();
 </script>
 <script src="lern-leiste.js?v=20261208a" data-aktiv="praxis" defer></script>  <!-- Leiste unten: Heute, Üben, Praxis, Fortschritt -->
