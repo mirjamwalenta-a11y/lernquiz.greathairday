@@ -1168,16 +1168,8 @@ function ablSchere(g,p,w,auf){
 }
 function ablZeichne(){
   const svg=$('#trendSvg'),zs=ABL[trend.k],g=abl.dyn;if(!g||!g.isConnected)return;g.innerHTML='';
-  const nr=Math.min(zs.length,Math.floor(abl.t/ABL_T[6]+1e-6)),fertig=nr===zs.length,u=abl.t-nr*ABL_T[6],id=svg.id;
-  abl.fest.setAttribute('opacity',fertig?.25:.6);
-  zs.slice(0,nr).forEach(z=>z.str.forEach(o=>S('polyline',{points:ablPts(ablWeg(o,o.len,o.fall)),fill:'none',stroke:o.leit&&fertig?'var(--accent)':'var(--hair)','stroke-width':fertig?2.4:1.8,'stroke-linecap':'round',opacity:fertig?.95:.4},g)));
-  let text;
-  if(fertig){
-    zs.forEach(z=>{const e=z.str.map(o=>o.ende);if(z.swing)return line(g,{x:72,y:408},{x:252,y:408},'cut-line');
-      const h=z.danach===270?e.slice(0,5):e.slice(2);S('polyline',{points:ablPts(h),class:'cut-line'},g);});
-    [['Oberkopf:',-54,236],['kürzer, gestuft',-54,252],['Basis:',-54,392],['lang und gerade',-54,408],['Gesicht: vorne',306,300],['kurz, hinten länger',306,316]].forEach(([t,x,y])=>T(t,{x,y,class:'lbl-g'},g));
-    text='<b>Ergebnis:</b> Die kürzere Lage vom Oberkopf liegt über der langen Basis, vorne rahmt der Bogen das Gesicht ein.';
-  }else{
+  const nr=Math.min(zs.length-1,Math.floor(abl.t/ABL_T[6]+1e-6)),fertig=abl.t>=ablDauer(),u=abl.t-nr*ABL_T[6],id=svg.id;
+  zs.slice(0,nr).forEach(z=>z.str.forEach(o=>S('polyline',{points:ablPts(ablWeg(o,o.len,o.fall)),fill:'none',stroke:'var(--hair)','stroke-width':1.8,'stroke-linecap':'round',opacity:.4},g)));
     const z=zs[nr],[t0,t1,t2,t3,t4,t5]=ABL_T,[a,b]=z.linie;
     const heb=u<t1?klemm((u-t0)/(t1-t0)):1-klemm((u-t4)/(t5-t4)),sch=klemm((u-t2-.15)/(t3-t2-.3));
     const ph=u<t0?0:u<t1?1:u<t2?2:u<t4?3:4;
@@ -1194,8 +1186,7 @@ function ablZeichne(){
     if(u>=t1&&u<t4){const k=weich(klemm((u-t1)/.5));line(g,a,{x:a.x+(b.x-a.x)*k,y:a.y+(b.y-a.y)*k},'cut-line',{'stroke-width':2.6});}
     if(u>=t2-.4&&u<t4){const w=Math.atan2(b.y-a.y,b.x-a.x),k=sch*1.04;ablSchere(g,{x:a.x+(b.x-a.x)*k,y:a.y+(b.y-a.y)*k},deg(w),sch<1?4+9*Math.abs(Math.sin(u*7)):3);}
     if(heb>.6||(z.swing&&u>t0))T(z.winkel,Object.assign({class:'lbl-a',style:'font-size:24px'},z.lblAt),g);
-    text='<b>'+(nr+1)+' · '+z.n+':</b> '+z.txt[ph];
-  }
+    const text='<b>'+(nr+1)+' · '+z.n+':</b> '+z.txt[ph];
   if(abl.text!==text){abl.text=text;$('#ablText').innerHTML=text;}
   $$('#ablSchritte button').forEach((x,i)=>x.setAttribute('aria-pressed',i===nr));
   $('#ablPlay').textContent=abl.an?'Pause':fertig?'Nochmal ansehen':abl.t?'Weiter':'Ablauf starten';
@@ -1209,10 +1200,10 @@ function ablLauf(jetzt){
 function ablStart(an){cancelAnimationFrame(abl.raf);abl.an=an;abl.last=performance.now();if(an)abl.raf=requestAnimationFrame(ablLauf);ablZeichne();}
 function ablAufbau(){
   const svg=$('#trendSvg');drawSketch(svg,trend.k,'side',[0]);svg.setAttribute('viewBox',ABL_VB);
-  abl.fest=S('g',{},svg);REFD.side[trend.k].sections(abl.fest,S('g',{'clip-path':'url(#'+svg.id+'Clip)'},abl.fest));
+  abl.fest=S('g',{opacity:.6},svg);REFD.side[trend.k].sections(abl.fest,S('g',{'clip-path':'url(#'+svg.id+'Clip)'},abl.fest));
   abl.dyn=S('g',{},svg);abl.text=null;
   $('#ablSchritte').innerHTML='';
-  [...ABL[trend.k].map((z,i)=>(i+1)+' · '+z.n),'Ergebnis'].forEach((n,i)=>{const b=document.createElement('button');b.textContent=n;b.onclick=()=>{abl.t=i*ABL_T[6];ablStart(i<ABL[trend.k].length&&!reduced);};$('#ablSchritte').appendChild(b);});
+  ABL[trend.k].map((z,i)=>(i+1)+' · '+z.n).forEach((n,i)=>{const b=document.createElement('button');b.textContent=n;b.onclick=()=>{abl.t=i*ABL_T[6];ablStart(!reduced);};$('#ablSchritte').appendChild(b);});
   ablZeichne();
 }
 $('#ablPlay').onclick=()=>{if(!abl.an&&abl.t>=ablDauer())abl.t=0;ablStart(!abl.an);};
