@@ -29,7 +29,7 @@ header.top{padding-block:20px 14px;display:grid;gap:6px}
 .layout{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(300px,1fr);gap:16px;align-items:start;padding-bottom:40px}
 @media (max-width:900px){.layout{grid-template-columns:minmax(0,1fr)}}
 .stage{position:sticky;top:8px;background:var(--surface);border:1px solid var(--line);border-radius:8px;overflow:hidden;touch-action:none}
-@media (max-width:900px){.stage{position:relative;top:0}}
+@media (max-width:900px){.stage{position:relative;top:0}.stage.mit{position:sticky;z-index:5}.stage.mit #board{max-height:40vh}.stage.mit .hint{display:none}}
 #board{display:block;width:100%;height:auto;cursor:crosshair;user-select:none;-webkit-user-select:none}
 .hint{font-size:12px;color:var(--muted);padding:8px 12px;border-top:1px solid var(--line);min-height:36px}
 .panel{background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:14px;display:grid;gap:14px}
@@ -77,6 +77,8 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--accent);outline
 
   <div class="layout">
     <div class="stage">
+      <div class="seg" id="blick" role="group" aria-label="Anzeige" style="padding:8px 10px;border-bottom:1px solid var(--line)"></div>
+      <div id="frisur" hidden></div>
       <svg id="board" viewBox="-60 -10 510 450" role="img" aria-label="Zeichenblatt"></svg>
       <div class="hint" id="hint"></div>
     </div>
@@ -88,7 +90,7 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--accent);outline
       </div>
 
       <div class="group" id="bauBox">
-        <p style="font-size:13px">Schau zuerst das Haar der Kundin an, dann setze den Haarschnitt aus Bausteinen zusammen. Die Schnittzeichnung baut sich von selbst auf.</p>
+        <p style="font-size:13px">Schau zuerst das Haar der Kundin an, dann setze den Haarschnitt aus Bausteinen zusammen. Frisur und Schnittzeichnung bauen sich von selbst auf.</p>
         <div class="group" id="bauWahl"></div>
         <div class="row"><button class="btn warn" id="bauLeer">Auswahl leeren</button></div>
       </div>
@@ -317,7 +319,7 @@ function toolButtons(box,list){list.forEach(([k,l,ic])=>{const b=document.create
 toolButtons($('#toolsLines'),TOOLS_LINES);toolButtons($('#toolsCut'),TOOLS_CUT);toolButtons($('#toolsText'),TOOLS_TEXT);
 function setTool(k){tool=k;editCurve=k==='curve'?editCurve:-1;$$('[data-tool]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.tool===k));$('#textRow').hidden=k!=='text';$('#hint').textContent=HINTS[k]||'';redraw();}
 $$('[data-tool]').forEach(b=>b.onclick=()=>setTool(b.dataset.tool));
-VIEWS.forEach(([k,l])=>{const b=document.createElement('button');b.className='chip';b.textContent=l;b.dataset.view=k;b.onclick=()=>{view=k;editCurve=-1;$$('[data-view]').forEach(x=>x.setAttribute('aria-pressed',x.dataset.view===k));redraw();};$('#views').appendChild(b);});
+VIEWS.forEach(([k,l])=>{const b=document.createElement('button');b.className='chip';b.textContent=l;b.dataset.view=k;b.onclick=()=>{view=k;editCurve=-1;if(modus==='bau'){blick='zeichnung';frisurZeigen();}$$('[data-view]').forEach(x=>x.setAttribute('aria-pressed',x.dataset.view===k));redraw();};$('#views').appendChild(b);});
 COLORS.forEach(([c,l])=>{const b=document.createElement('button');b.className='sw';b.innerHTML='<i style="background:'+c+'"></i>'+l;b.dataset.color=c;b.onclick=()=>{color=c;$$('[data-color]').forEach(x=>x.setAttribute('aria-pressed',x.dataset.color===c));};$('#colors').appendChild(b);});
 [[false,'durchgezogen'],[true,'gestrichelt']].forEach(([v,l])=>{const b=document.createElement('button');b.className='chip';b.textContent=l;b.dataset.dash=v;b.onclick=()=>{dashed=v;$$('[data-dash]').forEach(x=>x.setAttribute('aria-pressed',x.dataset.dash===String(v)));};$('#dash').appendChild(b);});
 WIDTHS.forEach(([w,l])=>{const b=document.createElement('button');b.className='chip';b.textContent=l;b.dataset.w=w;b.onclick=()=>{width=w;$$('[data-w]').forEach(x=>x.setAttribute('aria-pressed',+x.dataset.w===w));};$('#width').appendChild(b);});
@@ -495,6 +497,7 @@ function bauSVG(v){
 let modus='bau';
 const startModus=()=>Object.values(store.cur.views||{}).some(x=>x&&x.length)&&!Object.keys(bau()).length?'frei':'bau';
 function bauZeigen(){
+  frisurZeigen();
   const b=bau();$$('[data-bau]').forEach(x=>x.setAttribute('aria-pressed',b[x.dataset.bau]===x.dataset.wert));
   const box=$('#bauPlan'),teile=['k','h','o','p','g','f'].filter(k=>b[k]&&PLAN[k][b[k]]);box.hidden=!teile.length&&!KUNDIN.some(([k])=>b[k]);
   const klein=x=>'<p style="font-size:13px;color:var(--muted)">'+x+'</p>',hak=store.cur.hak||{};let h='';
@@ -516,8 +519,7 @@ function bauZeigen(){
     const pony=b.p!=='kein',stuf=b.g!=='0';
     if(t){const anders=[t[4],t[3]&&!stuf?'Dort ist auch das Haar am Gesicht gestuft.':!t[3]&&stuf?'Dort ist das Haar am Gesicht nicht gestuft.':'',pony?'Dort ist kein Pony dabei.':''].filter(Boolean);
       h+='<h3>'+(anders.length?'Kommt am nächsten':'Das ist')+': '+t[1]+'</h3>'+reihe(ALLE.filter(([v])=>!t[5]||t[5].includes(v)).map(([v,n])=>bild(t[0]+'/nachher-'+v,t[1]+', '+n)).join(''))+(anders.length?klein(anders.join(' ')):'');}
-    else h+=klein('Das ist dein eigener Schnitt. Ein fertiges Bild gibt es dazu nicht, die Zeichnung zeigt dir den Aufbau.');
-    if(pony)h+='<h3>So fällt der Pony</h3>'+reihe(bild('pony-'+b.p+'/nachher-front',PLAN.p[b.p][0]+', Vorne'))+klein('Beispiel auf langem Haar.');}
+    else h+=klein('Das ist dein eigener Schnitt. Das Bild oben zeigt ihn ungefähr, die Zeichnung zeigt dir den genauen Aufbau.');}
   box.innerHTML=h;hakStand();
 }
 function hakStand(){const x=$$('[data-hak]'),e=$('#hakStand');if(e)e.textContent=x.filter(i=>i.checked).length+' von '+x.length+' erledigt';}
@@ -532,6 +534,29 @@ function setModus(m){
   werte.forEach(([w,n])=>{const b=document.createElement('button');b.className='chip';b.textContent=n;b.dataset.bau=k;b.dataset.wert=w;b.onclick=()=>{const q=store.cur.bau=Object.assign({},bau());if(q[k]===w)delete q[k];else q[k]=w;persist();bauZeigen();redraw();};seg.appendChild(b);});
   g.appendChild(seg);$('#bauWahl').appendChild(g);});
 $('#bauLeer').onclick=()=>{store.cur.bau={};store.cur.hak={};persist();bauZeigen();redraw();};
+
+/* ---------- Frisur ----------
+   Gemalte Bilder in bilder/baukasten, je Ansicht ein Haarbild und darüber der Pony als durchsichtige Auflage. */
+const frisurPfad=n=>'bilder/baukasten/'+n+'.webp';
+const FRISUR_ANS=[['seite','Profil'],['hinten','Hinten'],['vorne','Vorne']];
+function frisurBilder(){
+  const b=bau(),l=b.l||'lang',k=b.k||'gerade',g=b.g||'0',h=b.h||'0',o=b.o||'0',hoch=g==='nase'||g==='auge';
+  const art=o==='punkt'?'C':o==='90'?(h==='90'||h==='ueber'?'E':'B'):h==='45'?'D':'A';
+  const seite=art==='D'||art==='E'&&hoch?art+'-'+l+'-'+k:(art==='E'?'B':art)+'-'+l+'-'+k+'-'+(hoch?'oben':g);
+  const vorne=art==='D'&&l==='kinn'&&g==='0'?'D':art==='C'&&hoch?'C':g;
+  return {seite:'seite-'+seite,hinten:'hinten-'+art+'-'+l+'-'+k,vorne:'vorne-'+l+'-'+vorne,pony:b.p&&b.p!=='kein'?b.p:null};
+}
+let blick='frisur';
+$('#frisur').innerHTML='<div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;padding:8px 10px">'+FRISUR_ANS.map(([v,n])=>'<figure style="margin:0"><div style="position:relative"><img data-fris="'+v+'" alt="Deine Frisur: '+n+'" width="402" height="520" style="display:block;width:100%;height:auto;border-radius:6px"><img data-fpony="'+v+'" alt="" width="402" height="520" hidden style="position:absolute;inset:0;width:100%;height:auto;border-radius:6px"></div><figcaption style="font-size:12px;color:var(--muted);text-align:center;padding-top:3px">'+n+'</figcaption></figure>').join('')+'</div>';
+function frisurZeigen(){
+  const an=modus==='bau',f=an&&blick==='frisur';$('#blick').hidden=!an;$('#frisur').hidden=!f;svgEl.style.display=f?'none':'';
+  $$('[data-blick]').forEach(x=>x.setAttribute('aria-pressed',x.dataset.blick===blick));
+  $('.stage').classList.toggle('mit',an);
+  if(!f)return;
+  const x=frisurBilder(),setz=(i,n)=>{const q=frisurPfad(n);if(i.getAttribute('src')!==q)i.src=q;};
+  FRISUR_ANS.forEach(([v])=>{setz($('[data-fris='+v+']'),x[v]);const p=$('[data-fpony='+v+']');p.hidden=!x.pony||v==='hinten';if(!p.hidden)setz(p,'pony-'+v+'-'+x.pony);});
+}
+[['frisur','Frisur'],['zeichnung','Schnittzeichnung']].forEach(([k,l])=>{const b=document.createElement('button');b.className='chip';b.textContent=l;b.dataset.blick=k;b.onclick=()=>{blick=k;frisurZeigen();};$('#blick').appendChild(b);});
 
 /* ---------- Entwürfe ---------- */
 function renderSaved(){
