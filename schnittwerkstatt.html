@@ -349,7 +349,7 @@ footer{padding-block:40px 36px;color:#6B6455;font-size:12px;text-align:center}
     </div>
     <div class="grid2">
       <div>
-        <div class="svgbox"><svg id="trendSvg" viewBox="-60 -190 510 640" role="img" aria-label="Schnittzeichnung des gewählten Trendschnitts"></svg></div>
+        <div class="svgbox"><svg id="trendSvg" viewBox="-60 -200 580 720" role="img" aria-label="Schnittzeichnung des gewählten Trendschnitts"></svg></div>
         <div id="trendErg" hidden>
           <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px"><figure class="svgbox" style="margin:0"><img id="erg-vorher" alt="" width="402" height="520" style="display:block;width:100%;height:auto"><figcaption style="padding:8px 12px;text-align:center;font-weight:600">Vorher: gleich lang</figcaption></figure><figure class="svgbox" style="margin:0"><img id="erg-nachher" alt="" width="402" height="520" style="display:block;width:100%;height:auto"><figcaption style="padding:8px 12px;text-align:center;font-weight:600">Nachher: geschnitten</figcaption></figure></div>
           <div class="seg" role="group" aria-label="Ansicht Ergebnis" id="ergAns" style="margin-top:12px"></div>
@@ -1134,37 +1134,32 @@ REFD.top.butterfly={
   }
 };
 const trend={k:'butterfly',view:'ablauf'};
-/* Ablauf: kämmen, anheben, schneiden, zurückfallen. Jede Strähne ist eine Linie mit fester Länge;
-   die neue Länge ergibt sich aus Ansatz und Schnittlinie, nicht aus einer Vorgabe. */
-const ABL_VB='-60 -190 510 640',ABL_T=[1.2,2.8,3.5,5.6,6.1,7.8,8.8];
-const ablBogen=(a,off)=>s=>{const w=a-s/(R+off)*180/Math.PI;return w>180?w-90:90;};
-const ablSeite=s=>90+45*Math.max(0,1-s/45);
+/* Ablauf auf den Haarbildern: erst gleich lang, dann entsteht der Schnitt Schritt für Schritt.
+   Jeder Schritt blendet von Bild `von` zu Bild `zu`. Bei 0° bewegt sich das Haar nie, nur Schere und Spitzen.
+   Eine angehobene Passee besteht aus Strähnen mit fester Länge; die neue Länge ergibt sich aus Ansatz und Schnittlinie. */
+const ABL_VB='-60 -200 580 720',ABL_T=[1.6,3.2,3.9,6,6.4,8.2,9.4];
+const HAAR={f:'#5B4033',k:'#2B1A13',h:'#7C5D4C'}; /* Haarfarben aus den Bildern */
+const bildPfad=n=>'bilder/trend/'+trend.k+'/'+n+'.webp';
 const ABL={butterfly:[
-  {n:'Basis',winkel:'0°',lblAt:{x:-54,y:330},linie:[{x:76,y:405},{x:151,y:405},{x:250,y:348}],
-    str:[...[200,178,160,145,130].map(a=>({p:P(a),fall:ablBogen(a,4)})),...[[147,265],[166,235],[186,205],[206,185],[226,182]].map(([x,y])=>({p:{x,y},fall:()=>90}))].map((o,i)=>Object.assign(o,{leit:i===5,mehr:[30,18,34,22,36,20,32,16,28,20][i]})),
-    still:true,
-    txt:['Die Basis ist abgeteilt. Oberkopf und Gesicht sind weggeklammert.','Das Haar bleibt still im natürlichen Fall: 0°, nicht anheben.','Die Leitsträhne liegt in der Mitte vom Nacken, hier ist der längste Punkt. Finger diagonal, parallel zur Schnittlinie.','Von der Mitte hinten zu den Seiten schneiden, die andere Seite genauso.','Die Basis bleibt lang: hinten in der Mitte am längsten, zu den Seiten kürzer. Das ist die V-Form.']},
-  {n:'Oberkopf',winkel:'über 90°',lblAt:{x:-54,y:-60},linie:[{x:228,y:-130},{x:144,y:-130}],
-    str:[212,226,240,255,270,285,298].map((a,i)=>({p:P(a),fall:a<=270?ablBogen(a,5+i*3):ablSeite,z:{x:190+(i-4)*6,y:-130},leit:a===270,mehr:[34,24,38,28,36,22,32][i]})),
-    ziel:o=>o.z,danach:270,
-    txt:['Den Oberkopf abteilen. Die Basis bleibt weggeklammert.','Senkrecht nach oben kämmen, alles zu einem Punkt: über 90°.','Finger waagrecht. Die Leitsträhne liegt am höchsten Punkt.','An der Linie schneiden.','Zurückfallen lassen: in der Mitte kürzer, zu den Rändern länger. So entstehen die Stufen.']},
-  {n:'Gesicht',winkel:'90°',lblAt:{x:318,y:66},linie:[{x:395,y:78},{x:395,y:196}],
-    str:[P(309),P(322),{x:280,y:135},{x:271,y:151},{x:259,y:168},{x:246,y:178}].map((p,i)=>({p,fall:()=>90,leit:i===2,mehr:[38,26,34,22,36,28][i]})),
-    ziel:o=>({x:395,y:o.p.y}),danach:0,lot:true,
-    txt:['Die Gesichtspartie parallel zum Haaransatz abteilen.','Waagrecht nach vorne ziehen: 90° zum Boden.','Finger senkrecht. Die Leitsträhne liegt vorne an der Stirn.','An der Linie schneiden.','Zurückfallen lassen: vorne kurz, nach hinten länger.']}
+  {n:'Basis',winkel:'0°',lblAt:{x:-40,y:330},von:'vorher-back',zu:'stufe1-back',still:true,mitte:201,spitzen:'spitzen-back',
+    linie:[{x:201,y:492},{x:340,y:418}],
+    txt:['Vorher ist das Haar überall gleich lang. Wir beginnen hinten mit der Basis, Oberkopf und Gesicht sind weggeklammert.','Das Haar bleibt still im natürlichen Fall: 0°, nicht anheben. Die Leitsträhne liegt in der Mitte vom Nacken.','Schnittlinie in V-Form. Finger diagonal, parallel zur Schnittlinie.','Von der Mitte zur Seite schneiden, dann die andere Seite genauso.','Die V-Form ist fertig: in der Mitte am längsten, zu den Seiten kürzer.']},
+  {n:'Oberkopf',winkel:'über 90°',lblAt:{x:-40,y:-70},von:'stufe1-side',zu:'stufe2-side',danach:270,
+    linie:[{x:262,y:-150},{x:152,y:-150}],
+    str:[[128,79],[142,68],[157,59],[172,53],[187,50],[202,48],[217,49],[232,52],[246,56]].map(([x,y],i)=>({p:{x,y},leit:i===5,z:{x:176+i*6.5,y:-150},fall:s=>s<150?(130-i*2)-s*(.22-i*.012):97-i*.5,mehr:[30,22,34,24,32,28,20,33,25][i]})),
+    txt:['Jetzt im Profil: den Oberkopf abteilen. Die Basis bleibt weggeklammert.','Senkrecht nach oben kämmen, alles zu einem Punkt: über 90°.','Finger waagrecht. Die Leitsträhne liegt am höchsten Punkt.','An der Linie schneiden.','Zurückfallen lassen: Oben entsteht die kürzere Lage über der langen Basis.']},
+  {n:'Gesicht',winkel:'90°',lblAt:{x:404,y:236},von:'stufe2-side',zu:'nachher-side',danach:0,lot:{x:372,y:190},
+    linie:[{x:455,y:78},{x:455,y:200}],
+    str:[[305,97],[297,110],[290,124],[283,139],[277,155],[271,171]].map(([x,y],i)=>({p:{x,y},leit:i===0,z:{x:455,y},fall:s=>s<150?116-i*4:93,mehr:[34,24,32,26,35,28][i]})),
+    txt:['Die Gesichtspartie parallel zum Haaransatz abteilen.','Waagrecht nach vorne ziehen: 90° zum Boden.','Finger senkrecht. Die Leitsträhne liegt vorne an der Stirn.','An der Linie schneiden.','Zurückfallen lassen: Vorne kurz, nach hinten länger. Fertig ist der Butterfly Cut.']}
 ]};
 /* Schnittlinie als Linienzug: Stelle bei Anteil k (mit Richtung) und Anteil, der einem Punkt am nächsten liegt */
 const ablStuecke=l=>l.slice(1).map((b,i)=>({a:l[i],b,n:Math.hypot(b.x-l[i].x,b.y-l[i].y)}));
 function ablAuf(l,k){const st=ablStuecke(l);let r=k*st.reduce((t,x)=>t+x.n,0),i=0;while(i<st.length-1&&r>st[i].n)r-=st[i++].n;const {a,b,n}=st[i],q=r/n;return {x:a.x+(b.x-a.x)*q,y:a.y+(b.y-a.y)*q,w:deg(Math.atan2(b.y-a.y,b.x-a.x)),i};}
 function ablNah(l,p){let best=0,d0=1e9;for(let i=0;i<=200;i++){const q=ablAuf(l,i/200),d=Math.hypot(q.x-p.x,q.y-p.y);if(d<d0){d0=d;best=i/200;}}return best;}
-const ablHoehe=(l,x)=>{const t=l.slice(1).findIndex(b=>x<=b.x),i=t<0?l.length-2:t,a=l[i],b=l[i+1];return a.y+(b.y-a.y)*(x-a.x)/(b.x-a.x);};
 const ablWeg=(o,L,wi,n=36)=>{let q={x:o.p.x,y:o.p.y};const w=[q],d=L/n;for(let i=0;i<n;i++){const a=rad(wi((i+.5)*d));q={x:q.x+Math.cos(a)*d,y:q.y+Math.sin(a)*d};w.push(q);}return w;};
-Object.values(ABL).forEach(zs=>zs.forEach(z=>z.str.forEach(o=>{
-  if(z.still){ /* 0° kompakt: das Haar hängt still und wird nie bewegt, die Schnittlinie wird im Fall erreicht */
-    let lo=0,hi=500;for(let i=0;i<30;i++){const m=(lo+hi)/2,w=ablWeg(o,m,o.fall);w[36].y<ablHoehe(z.linie,w[36].x)?lo=m:hi=m;}
-    o.len=lo;o.heb=o.fall;
-  }else{const c=z.ziel(o),dx=c.x-o.p.x,dy=c.y-o.p.y,w=(deg(Math.atan2(dy,dx))+360)%360;o.len=Math.hypot(dx,dy);o.heb=s=>s<o.len?w:z.danach;}
-  o.ende=ablWeg(o,o.len,o.fall)[36];o.beim=ablNah(z.linie,ablWeg(o,o.len,o.heb)[36]);
+Object.values(ABL).forEach(zs=>zs.forEach(z=>(z.str||[]).forEach(o=>{
+  const dx=o.z.x-o.p.x,dy=o.z.y-o.p.y,w=(deg(Math.atan2(dy,dx))+360)%360;o.len=Math.hypot(dx,dy);o.heb=s=>s<o.len?w:z.danach;o.beim=ablNah(z.linie,o.z);
 })));
 const klemm=(v,a=0,b=1)=>Math.min(b,Math.max(a,v)),weich=v=>v*v*(3-2*v);
 const ablPts=w=>w.map(q=>f(q.x)+','+f(q.y)).join(' ');
@@ -1175,41 +1170,56 @@ function ergZeigen(an){
   $('#trendErg').hidden=!an;$('#trendSvg').parentNode.hidden=an;
   if(!an)return;
   const n=TRENDS[trend.k].name,a=ERG_ANS.find(x=>x[0]===erg.v)[1];
-  ['vorher','nachher'].forEach(k=>{const b=$('#erg-'+k),q='bilder/trend/'+trend.k+'/'+k+'-'+erg.v+'.webp';if(b.getAttribute('src')!==q)b.src=q;b.alt=n+' '+k+', '+a;});
+  ['vorher','nachher'].forEach(k=>{const b=$('#erg-'+k),q=bildPfad(k+'-'+erg.v);if(b.getAttribute('src')!==q)b.src=q;b.alt=n+' '+k+', '+a;});
   $$('#ergAns button').forEach(x=>x.setAttribute('aria-pressed',x.dataset.erg===erg.v));
 }
 ERG_ANS.forEach(([v,n])=>{const b=document.createElement('button');b.dataset.erg=v;b.textContent=n;b.onclick=()=>{erg.v=v;ergZeigen(true);};$('#ergAns').appendChild(b);});
 const ablDauer=()=>ABL[trend.k].length*ABL_T[6];
+const ablHell=(g,e,w)=>{const c=e.cloneNode();c.removeAttribute('class');c.removeAttribute('marker-end');c.setAttribute('fill','none');c.setAttribute('stroke','var(--surface)');c.setAttribute('stroke-width',w);c.setAttribute('stroke-linecap','round');g.insertBefore(c,e);};
 function ablSchere(g,p,w,auf){
-  const s=S('g',{transform:'translate('+f(p.x)+','+f(p.y)+') rotate('+f(w)+')'},g);
-  [1,-1].forEach(k=>{const b=S('g',{transform:'rotate('+f(k*auf)+' -40 0)'},s);
-    S('path',{d:'M6,0 L-40,'+(-3.4*k)+' L-47,0 L-40,'+(1.6*k)+' Z',fill:'var(--head-line)'},b);
-    S('path',{d:'M-42,0 L-62,'+(7*k),stroke:'var(--head-line)','stroke-width':3,'stroke-linecap':'round'},b);
-    S('ellipse',{cx:-72,cy:11*k,rx:10.5,ry:7.5,fill:'none',stroke:'var(--head-line)','stroke-width':2.8,transform:'rotate('+(-14*k)+' -72 '+(11*k)+')'},b);});
+  const s=S('g',{transform:'translate('+f(p.x)+','+f(p.y)+') rotate('+f(w)+') scale(1.15)'},g);
+  [1,0].forEach(hell=>{const c=hell?'var(--surface)':'var(--head-line)',d=hell?5:0;
+    [1,-1].forEach(k=>{const b=S('g',{transform:'rotate('+f(k*auf)+' -40 0)'},s);
+      S('path',{d:'M6,0 L-40,'+(-3.4*k)+' L-47,0 L-40,'+(1.6*k)+' Z',fill:c,stroke:c,'stroke-width':d,'stroke-linejoin':'round'},b);
+      S('path',{d:'M-42,0 L-62,'+(7*k),stroke:c,'stroke-width':3+d,'stroke-linecap':'round'},b);
+      S('ellipse',{cx:-72,cy:11*k,rx:10.5,ry:7.5,fill:'none',stroke:c,'stroke-width':2.8+d,transform:'rotate('+(-14*k)+' -72 '+(11*k)+')'},b);});});
   S('circle',{cx:-40,cy:0,r:2,fill:'var(--surface)'},s);
 }
+const ablStrich=(g,p,w,farbe)=>S('polyline',{points:p,fill:'none',stroke:farbe,'stroke-width':w,'stroke-linejoin':'round'},g);
 function ablZeichne(){
-  const svg=$('#trendSvg'),zs=ABL[trend.k],g=abl.dyn;if(!g||!g.isConnected)return;g.innerHTML='';
-  const nr=Math.min(zs.length-1,Math.floor(abl.t/ABL_T[6]+1e-6)),fertig=abl.t>=ablDauer(),bild=fertig&&!!TRENDS[trend.k].ergebnis,u=abl.t-nr*ABL_T[6],id=svg.id;
-  zs.slice(0,nr).forEach(z=>z.str.forEach(o=>S('polyline',{points:ablPts(ablWeg(o,o.len,o.fall)),fill:'none',stroke:'var(--hair)','stroke-width':1.8,'stroke-linecap':'round',opacity:.4},g)));
-    const z=zs[nr],[t0,t1,t2,t3,t4,t5]=ABL_T;
-    const heb=u<t1?klemm((u-t0)/(t1-t0)):1-klemm((u-t4)/(t5-t4)),sch=klemm((u-t2-.15)/(t3-t2-.3));
-    const ph=u<t0?0:u<t1?1:u<t2?2:u<t4?3:4;
-    if(z.lot&&heb>.6)line(g,{x:300,y:135},{x:300,y:215},'ref-line');
-    z.str.forEach(o=>{
-      const ab=t2+.15+o.beim*(t3-t2-.3),ist=u>=ab,L=ist?o.len:o.len+o.mehr;
-      const wi=s=>{const e=weich(klemm(heb*1.5-.5*s/(o.len+o.mehr)));
-        if(z.still)return o.fall(s);
-        return o.fall(s)+(o.heb(s)-o.fall(s))*e;};
-      S('polyline',{points:ablPts(ablWeg(o,L,wi)),fill:'none',stroke:o.leit?'var(--accent)':'var(--angle)','stroke-width':o.leit?4:2.4,'stroke-linecap':'round','stroke-linejoin':'round'},g);
-      if(ist&&u<ab+.9){const v=u-ab,c=ablWeg(o,o.len,o.heb)[36],w=rad(o.heb(o.len+1)),fy=v*v*120,dr=v*(z.danach===270?.9:.5);
-        line(g,{x:c.x,y:c.y+fy},{x:c.x+Math.cos(w+dr)*o.mehr,y:c.y+fy+Math.sin(w+dr)*o.mehr},'',{stroke:'var(--hair)','stroke-width':2,'stroke-linecap':'round',opacity:f(1-v/.9)});}
-    });
-    if(u>=t1&&u<t4){const k=weich(klemm((u-t1)/.5));const q=ablAuf(z.linie,k);S('polyline',{points:ablPts([...z.linie.slice(0,q.i+1),q]),class:'cut-line','stroke-width':2.6},g);}
-    if(u>=t2-.4&&u<t4){const q=ablAuf(z.linie,sch*1.04);ablSchere(g,q,q.w,sch<1?4+9*Math.abs(Math.sin(u*7)):3);}
-    if(heb>.6||z.still)T(z.winkel,Object.assign({class:'lbl-a',style:'font-size:24px'},z.lblAt),g);
-    const text=bild?'<b>Ergebnis:</b> '+TRENDS[trend.k].ergebnis:'<b>'+(nr+1)+' · '+z.n+':</b> '+z.txt[ph];
-    ergZeigen(bild);
+  const zs=ABL[trend.k],g=abl.dyn;if(!g||!g.isConnected)return;g.innerHTML='';
+  const nr=Math.min(zs.length-1,Math.floor(abl.t/ABL_T[6]+1e-6)),fertig=abl.t>=ablDauer(),bild=fertig&&!!TRENDS[trend.k].ergebnis,u=abl.t-nr*ABL_T[6],id=$('#trendSvg').id;
+  const z=zs[nr],[t0,t1,t2,t3,t4,t5]=ABL_T,sch=klemm((u-t2-.15)/(t3-t2-.3)),ph=u<t0?0:u<t1?1:u<t2?2:u<t4?3:4;
+  /* Bilder: vorheriger Schritt blendet aus, `von` liegt unten, `zu` kommt durch das Schneiden dazu */
+  const auf={};auf[z.von]=1;auf[z.zu]=z.still?(sch>0?1:0):weich(klemm((u-t5+1.1)/1));
+  if(nr&&zs[nr-1].zu!==z.von)auf[zs[nr-1].zu]=1-weich(klemm(u/.6));
+  Object.keys(abl.img).forEach(n=>abl.img[n].setAttribute('opacity',f(auf[n]||0)));
+  const [a,b]=z.linie,halb=[klemm(sch*2),klemm(sch*2-1)];
+  if(z.still){
+    const br=b.x-a.x;abl.auf[0].setAttribute('x',a.x);abl.auf[0].setAttribute('width',f(br*halb[0]+(halb[0]===1?80:0)));
+    const l=br*halb[1]+(halb[1]===1?80:0);abl.auf[1].setAttribute('x',f(a.x-l));abl.auf[1].setAttribute('width',f(l));
+  }
+  abl.ab.forEach(s=>{const v=z.still?u-(t2+.15+(s.seite+s.k)/2*(t3-t2-.3)):-1;s.g.setAttribute('opacity',v>0&&v<1?f(1-v):0);if(v>0&&v<1)s.g.setAttribute('transform','translate(0,'+f(v*v*70)+')');});
+  if(z.still){
+    const sp=x=>2*z.mitte-x,zeig=klemm((u-t0+.2)/.5)*(1-klemm((u-t2)/.4)),h=S('g',{opacity:f(zeig)},g);
+    [38,82,122].forEach(d=>[1,-1].forEach(k=>ablHell(h,thin(h,{x:z.mitte+k*d,y:300},{x:z.mitte+k*d,y:a.y+(b.y-a.y)*d/(b.x-a.x)-6},id,{'stroke-width':2.8}),6)));
+    ablHell(h,line(h,{x:z.mitte,y:300},{x:z.mitte,y:a.y-4},'guide-line'),7.5);
+    if(u>=t1&&u<t4){const k=weich(klemm((u-t1)/.5)),e={x:a.x+(b.x-a.x)*k,y:a.y+(b.y-a.y)*k};ablHell(g,S('polyline',{points:ablPts([{x:sp(e.x),y:e.y},a,e]),class:'cut-line',style:'stroke-width:3.2px'},g),6);}
+    if(u>=t2-.4&&u<t4){const li=halb[1]>0,k=li?halb[1]:halb[0],w=deg(Math.atan2(b.y-a.y,b.x-a.x)),x=a.x+(b.x-a.x)*k;ablSchere(g,{x:li?sp(x):x,y:a.y+(b.y-a.y)*k},li?180-w:w,sch<1?4+9*Math.abs(Math.sin(u*7)):3);}
+  }else{
+    const heb=u<t1?klemm((u-t0)/(t1-t0)):1-klemm((u-t4)/(t5-t4)),da=klemm((u-1.1)/.5)*(1-klemm((u-t5+.7)/.6));
+    const h=S('g',{opacity:f(da)},g),teile=z.str.map(o=>{const ab=t2+.15+o.beim*(t3-t2-.3),ist=u>=ab,L=ist?o.len:o.len+o.mehr;
+      return {o,ab,ist,p:ablPts(ablWeg(o,L,s=>o.fall(s)+(o.heb(s)-o.fall(s))*weich(klemm(heb*1.5-.5*s/(o.len+o.mehr)))))};});
+    teile.forEach(t=>{ablStrich(h,t.p,19,HAAR.k);});teile.forEach(t=>ablStrich(h,t.p,15.5,HAAR.f));
+    teile.forEach((t,i)=>{if(!t.o.leit)ablStrich(h,t.p,i%2?1.4:2.2,i%2?HAAR.k:HAAR.h);});teile.forEach(t=>{if(t.o.leit)ablHell(h,S('polyline',{points:t.p,class:'guide-line'},h),7);});
+    teile.forEach(({o,ab,ist})=>{if(!ist||u>ab+1)return;const v=u-ab,w=rad(o.heb(o.len+1)),y=v*v*130,d=v*(z.danach===270?.8:.5),p=f(o.z.x)+','+f(o.z.y+y)+' '+f(o.z.x+Math.cos(w+d)*o.mehr)+','+f(o.z.y+y+Math.sin(w+d)*o.mehr),s=S('g',{opacity:f(1-v)},g);ablStrich(s,p,17,HAAR.k);ablStrich(s,p,14,HAAR.f);});
+    if(u>=t1&&u<t4){const k=weich(klemm((u-t1)/.5));ablHell(g,line(g,a,ablAuf(z.linie,k),'cut-line',{style:'stroke-width:3.2px'}),6);}
+    if(u>=t2-.4&&u<t4){const q=ablAuf(z.linie,sch);ablSchere(g,q,q.w,sch<1?4+9*Math.abs(Math.sin(u*7)):3);}
+    if(z.lot&&heb>.9){const {x,y}=z.lot;line(g,{x,y},{x,y:y+58},'ref-line');S('path',{d:'M'+x+','+(y+34)+' A34,34 0 0,0 '+(x+34)+','+y,class:'ang-line'},g);}
+  }
+  if(!z.still?u>t1-.5&&u<t4+.3:u>t0&&u<t4+.3)T(z.winkel,Object.assign({class:'lbl-a',style:'font-size:28px'},z.lblAt),g);
+  const text=bild?'<b>Ergebnis:</b> '+TRENDS[trend.k].ergebnis:'<b>'+(nr+1)+' · '+z.n+':</b> '+z.txt[ph];
+  ergZeigen(bild);
   if(abl.text!==text){abl.text=text;$('#ablText').innerHTML=text;}
   $$('#ablSchritte button').forEach((x,i)=>x.setAttribute('aria-pressed',i===(bild?nr+1:nr)));
   $('#ablPlay').textContent=abl.an?'Pause':fertig?'Nochmal ansehen':abl.t?'Weiter':'Ablauf starten';
@@ -1222,8 +1232,18 @@ function ablLauf(jetzt){
 }
 function ablStart(an){cancelAnimationFrame(abl.raf);abl.an=an;abl.last=performance.now();if(an)abl.raf=requestAnimationFrame(ablLauf);ablZeichne();}
 function ablAufbau(){
-  const svg=$('#trendSvg');drawSketch(svg,trend.k,'side',[0]);svg.setAttribute('viewBox',ABL_VB);
-  abl.fest=S('g',{opacity:.6},svg);REFD.side[trend.k].sections(abl.fest,S('g',{'clip-path':'url(#'+svg.id+'Clip)'},abl.fest));
+  const svg=$('#trendSvg'),id=svg.id,zs=ABL[trend.k];svg.innerHTML='';defs(svg,id,SIDE_PATH+' Z');svg.setAttribute('viewBox',ABL_VB);
+  const df=svg.querySelector('defs'),bild=(n,p)=>{const i=S('image',{x:0,y:0,width:402,height:520},p);i.setAttribute('href',bildPfad(n));return i;};
+  S('rect',{x:-60,y:-200,width:580,height:720,fill:'#EEEEEB'},svg);
+  const cp=S('clipPath',{id:id+'Auf'},df);abl.auf=[0,1].map(()=>S('rect',{x:0,y:0,width:0,height:520},cp));
+  abl.img={};abl.ab=[];
+  const reihe=[...new Set(zs.flatMap(z=>[z.von,z.zu]))];
+  reihe.forEach(n=>{const st=zs.some(z=>z.still&&z.zu===n),w=S('g',{opacity:0},svg);bild(n,w);
+    if(st){w.firstChild.setAttribute('clip-path','url(#'+id+'Auf)');}abl.img[n]=w;});
+  zs.filter(z=>z.still).forEach(z=>{const [a,b]=z.linie,N=7,y=k=>a.y+(b.y-a.y)*k;
+    [0,1].forEach(seite=>{for(let i=0;i<N;i++){const x=k=>{const v=a.x+(b.x-a.x)*k;return seite?2*z.mitte-v:v;},k=i/N,l=(i+1)/N,c=S('clipPath',{id:id+'Ab'+seite+i},df);
+      S('path',{d:'M'+f(x(k))+','+f(y(k))+' L'+f(x(l))+','+f(y(l))+' V520 H'+f(x(k))+' Z'},c);
+      const w=S('g',{opacity:0},svg);bild(z.spitzen,w).setAttribute('clip-path','url(#'+id+'Ab'+seite+i+')');abl.ab.push({g:w,seite,k:l});}});});
   abl.dyn=S('g',{},svg);abl.text=null;
   $('#ablSchritte').innerHTML='';
   [...ABL[trend.k].map((z,i)=>(i+1)+' · '+z.n),...(TRENDS[trend.k].ergebnis?['Ergebnis']:[])].forEach((n,i)=>{const b=document.createElement('button');b.textContent=n;b.onclick=()=>{abl.t=i*ABL_T[6];ablStart(!reduced&&i<ABL[trend.k].length);};$('#ablSchritte').appendChild(b);});
