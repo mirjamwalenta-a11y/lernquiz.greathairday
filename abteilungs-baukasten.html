@@ -50,6 +50,7 @@ header.top{padding-block:20px 14px;display:grid;gap:6px}
 .row{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
 .mini{appearance:none;border:1px solid var(--line);background:#fff;border-radius:6px;padding:5px 8px;font:600 12px Poppins,system-ui;cursor:pointer;color:var(--ink)}
 @media (max-width:700px){html{scroll-padding:calc(40vh + 110px) 0 80px}.stage{top:0;z-index:5}#board{max-height:40vh}.hint{min-height:0;padding:5px 10px;line-height:1.35}}
+@media (min-width:701px){.ueben #board{max-height:max(280px,calc(100vh - 430px))}}
 #board [data-n],#board [data-griff]{touch-action:none}
 button:disabled{opacity:.45;cursor:default}
 .mini{min-height:40px}
@@ -75,7 +76,7 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--accent);outline
     <a class="back-link" href="schnittwerkstatt.html?v=20261203c#ueben">← Schnittwerkstatt</a>
     <span class="tag">greathairday · Praxis</span>
     <h1>Abteilungs-Baukasten</h1>
-    <p class="muted">Lege Abteilungen, Formen und Schnittlinien direkt über eine Frisur. Du kannst jeden Baustein verschieben, drehen, in der Größe ändern, seine Kanten biegen oder einzelne Kanten löschen.</p>
+    <p class="muted">Lege Abteilungen, Formen und Schnittlinien direkt über eine Frisur. Du kannst jeden Baustein verschieben, drehen, in der Größe ändern, seine Kanten biegen oder einzelne Kanten löschen. Bei „Übungen“ löst du 8 Aufgaben und lässt sie prüfen.</p>
   </header>
 
   <div class="layout">
@@ -83,10 +84,24 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--accent);outline
       <div class="seg" id="modus" role="group" aria-label="Was möchtest du tun?" style="padding:8px 10px;border-bottom:1px solid var(--line)"></div>
       <svg id="board" viewBox="0 0 402 520" role="img" aria-label="Frisur mit deinen Bausteinen"></svg>
       <div class="hint" id="hint" aria-live="polite"></div>
+      <div id="pruefBox" class="group" style="padding:8px 12px;border-top:1px solid var(--line)" hidden>
+        <p id="pruefText" aria-live="polite" style="font-size:13px;line-height:1.4"></p>
+        <div class="row"><button class="btn" id="pruefen">Prüfen</button><button class="btn ghost" id="loesung" hidden>Lösung zeigen</button><button class="btn" id="weiter" hidden>Nächste Übung</button></div>
+      </div>
     </div>
 
     <div class="panel">
-      <div class="group">
+      <div class="seg" id="art" role="group" aria-label="Frei gestalten oder üben"></div>
+      <div class="group" id="uebBox" hidden>
+        <h3 id="uebStufe"></h3>
+        <p id="uebTitel" style="font-weight:600"></p>
+        <p id="uebAufgabe" style="font-size:13px"></p>
+        <div class="seg" id="uebListe" role="group" aria-label="Übung wählen"></div>
+        <p id="uebStand" style="font-size:13px;color:var(--muted)"></p>
+        <p id="uebSpeicher" aria-live="polite" style="font-size:12px"></p>
+        <div class="row" id="uebNeu" hidden><button class="btn ghost" id="neueRunde">Neue Runde</button></div>
+      </div>
+      <div class="group" id="frisurBox">
         <h3>1 · Frisur wählen</h3>
         <div class="seg" id="gruppen" role="group" aria-label="Art der Vorlage"></div>
         <div id="vorlagen" class="leiste-bilder"></div>
@@ -99,13 +114,13 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--accent);outline
       </div>
 
       <div class="group">
-        <h3>2 · Baustein auflegen</h3>
+        <h3><span class="nr">2 · </span>Baustein auflegen</h3>
         <div class="tools" id="neuFlaeche"></div>
         <div class="tools" id="neuLinie" style="grid-template-columns:repeat(auto-fill,minmax(124px,1fr))"></div>
       </div>
 
       <div class="group" id="teilBox">
-        <h3>3 · Dein Baustein</h3>
+        <h3><span class="nr">3 · </span>Dein Baustein</h3>
         <p id="teilLeer" style="font-size:13px">Tippe einen Baustein auf der Frisur an, um ihn zu ändern.</p>
         <div class="group" id="teil" hidden>
           <div class="seg" id="teilArt" role="group" aria-label="Bedeutung und Farbe"></div>
@@ -177,9 +192,9 @@ const NEU=[['kompakt','rechteck','Rechteck',150,64],['graduiert','dreieck','Drei
 
 /* ---------- Zustand ---------- */
 const KEY='abteilungs-baukasten-v1';
-let st={gruppe:'schnitt',vorlage:'kompakt',ansicht:'side',teile:{}},wahl=-1,kanten=[],modus='waehlen',foto=null,verlauf=[],zug=null;
+let st={gruppe:'schnitt',vorlage:'kompakt',ansicht:'side',teile:{}},wahl=-1,kanten=[],modus='waehlen',foto=null,verlauf=[],zug=null,ueb=-1;   // ueb: laufende Übung, -1 = frei gestalten
 const vorlage=()=>VORLAGEN[st.gruppe][1].find(v=>v[0]===st.vorlage);
-const blatt=()=>st.gruppe==='foto'?'foto':st.vorlage+'/'+st.ansicht;
+const blatt=()=>ueb>=0?'ueb/'+ueb:st.gruppe==='foto'?'foto':st.vorlage+'/'+st.ansicht;
 const teile=()=>st.teile[blatt()]||(st.teile[blatt()]=[]);
 const gueltig=t=>t&&FORM[t.form]&&(t.form==='linie'?LINIE:FLAECHE)[t.art]&&['x','y','w','h','dreh','deck'].every(k=>Number.isFinite(t[k]))&&Array.isArray(t.b)&&t.b.length===anzahl(t)&&t.b.every(Number.isFinite)&&Array.isArray(t.weg);
 try{
@@ -190,7 +205,7 @@ try{
     for(const k in g.teile)if(Array.isArray(g.teile[k]))st.teile[k]=g.teile[k].filter(gueltig);
   }
 }catch(e){}
-function merken(){const t={};for(const k in st.teile)if(k!=='foto'&&st.teile[k].length)t[k]=st.teile[k];try{localStorage.setItem(KEY,JSON.stringify({...st,teile:t}));}catch(e){}}
+function merken(){const t={};for(const k in st.teile)if(k!=='foto'&&!k.startsWith('ueb/')&&st.teile[k].length)t[k]=st.teile[k];try{localStorage.setItem(KEY,JSON.stringify({...st,teile:t}));}catch(e){}if(ueb>=0)rundeMerken();}
 function schritt(){verlauf.push([blatt(),JSON.stringify(teile())]);if(verlauf.length>60)verlauf.shift();}
 
 /* ---------- Geometrie ---------- */
@@ -218,7 +233,7 @@ const einheit=()=>{const m=board.getScreenCTM();return m&&m.a?1/m.a:1;};
 const farbe=t=>(istLinie(t)?LINIE:FLAECHE)[t.art][1];
 function zeichne(){
   const u=einheit(),T=teile();let h='';
-  const src=st.gruppe==='foto'?foto:bildPfad(vorlage()[2][st.ansicht]);
+  const src=ueb>=0?bildPfad('trend/'+UEBUNG[ueb].bild):st.gruppe==='foto'?foto:bildPfad(vorlage()[2][st.ansicht]);
   board.setAttribute('viewBox','0 0 '+mass[0]+' '+mass[1]);
   h+=src?'<image href="'+src+'" x="0" y="0" width="'+mass[0]+'" height="'+mass[1]+'"/>':'<text x="201" y="260" text-anchor="middle" font-family="Poppins,system-ui" font-size="15" fill="#6B6455">Wähle unten ein Foto aus.</text>';
   T.forEach((t,n)=>{
@@ -268,9 +283,9 @@ function vorlagenZeigen(){
   $('#vorlagen').innerHTML=VORLAGEN[st.gruppe][1].map(([k,n,b])=>'<button class="tb" data-vorlage="'+k+'" aria-pressed="'+(k===st.vorlage)+'"><img src="'+bildPfad(b[st.ansicht]||b.front)+'" alt="" width="402" height="520">'+n+'</button>').join('');
   if(!f){const a=Object.keys(vorlage()[2]);$('#ansichten').innerHTML=a.map(k=>'<button class="chip" data-ansicht="'+k+'" aria-pressed="'+(k===st.ansicht)+'">'+ANSICHT[k]+'</button>').join('');$('#ansichten').hidden=a.length<2;}
 }
-function alles(){zeichne();feld();}
+function alles(){zeichne();feld();uebFeld();}
 function wechsel(){                               // andere Frisur: jede Ansicht hat ihre eigenen Bausteine
-  wahl=-1;kanten=[];if(st.gruppe!=='foto'){mass=[402,520];}else if(foto)mass=fotoMass;merken();vorlagenZeigen();alles();
+  wahl=-1;kanten=[];if(ueb>=0||st.gruppe!=='foto'){mass=[402,520];}else if(foto)mass=fotoMass;merken();vorlagenZeigen();alles();
 }
 function setModus(m){modus=m;kanten=[];const t=teile()[wahl];if(m==='biegen'&&t&&istLinie(t)&&!t.weg[0])kanten=[0];alles();}
 function neu(art,form,w,h){
@@ -278,6 +293,97 @@ function neu(art,form,w,h){
   T.push({art,form,x:mass[0]/2-20+v,y:mass[1]*.36+v,w,h,dreh:0,deck:form==='linie'?100:35,b:Array(anzahl({form})).fill(form==='oval'?KREIS:0),weg:Array(anzahl({form})).fill(false)});
   wahl=T.length-1;modus='waehlen';kanten=[];merken();alles();
 }
+/* ---------- Übungen ----------
+   Aufgaben, Lösungen und Texte sind von der Inhaberin freigegeben (2026-12-27). Geprüft wird großzügig:
+   richtige Linie oder Farbe, ungefähr die richtige Stelle und Größe. Maße in Bildpunkten der Vorlage (402 × 520).
+   pruefe() gibt den ersten Fehler als Satz zurück, sonst nichts. */
+const strich=(art,x1,y1,x2,y2)=>{const l=Math.hypot(x2-x1,y2-y1);return {art,form:'linie',x:(x1+x2)/2,y:(y1+y2)/2,w:l,h:l,dreh:Math.atan2(y2-y1,x2-x1)/TAU,deck:100,b:[0],weg:[false]};};
+const flach=(form,art,x,y,w,h,dreh)=>({art,form,x,y,w,h,dreh:dreh||0,deck:45,b:Array(anzahl({form})).fill(form==='oval'?KREIS:0),weg:Array(anzahl({form})).fill(false)});
+function lage(t){                                 // Umriss eines Bausteins: Schwerpunkt, Breite, Höhe, Fläche
+  const q=[];for(let i=0;i<anzahl(t);i++){const k=kante(t,i);for(let n=0;n<8;n++){const u=n/8,v=1-u;q.push([0,1].map(c=>v*v*v*k.a[c]+3*v*v*u*k.g1[c]+3*v*u*u*k.g2[c]+u*u*u*k.e[c]));}}
+  let A=0,x=0,y=0;q.forEach((p,i)=>{const n=q[(i+1)%q.length],c=p[0]*n[1]-n[0]*p[1];A+=c;x+=(p[0]+n[0])*c;y+=(p[1]+n[1])*c;});
+  const X=q.map(p=>p[0]),Y=q.map(p=>p[1]),re=Math.max(...X),li=Math.min(...X);
+  return {q,x:x/(3*A),y:y/(3*A),fl:Math.abs(A/2),re,b:re-li,h:Math.max(...Y)-Math.min(...Y)};
+}
+const drin=(q,x,y)=>{let d=false;q.forEach((a,i)=>{const b=q[(i+1)%q.length];if((a[1]>y)!==(b[1]>y)&&x<(b[0]-a[0])*(y-a[1])/(b[1]-a[1])+a[0])d=!d;});return d;};
+function deckt(q,cx,cy,rx,ry){let n=0,m=0;for(let i=-9;i<=9;i++)for(let j=-9;j<=9;j++)if(i*i+j*j<=81){n++;if(drin(q,cx+i/9*rx,cy+j/9*ry))m++;}return m/n;}
+const enden=t=>{const k=kante(t,0);return [k.a,k.e].sort((a,b)=>a[1]-b[1]);};   // oberes Ende zuerst
+const steil=t=>{const [o,u]=enden(t);return Math.atan2(u[1]-o[1],Math.abs(u[0]-o[0]))/TAU;};   // 0 = waagrecht, 90 = senkrecht
+const FALSCH_LINIE='Das ist nicht die richtige Linie.',FALSCH_FARBE='Die Farbe passt noch nicht.';
+const zwei=(T,a,b)=>[T.find(t=>t.art===a),T.find(t=>t.art===b)];
+const UEBUNG=[
+ {stufe:'Leicht',titel:'Der Mittelscheitel',bild:'kompakt/nachher-back',text:'Teile den Hinterkopf in zwei gleiche Hälften. Lege die Hauptabteilung vom Oberkopf bis in den Nacken.',
+  loesung:[strich('haupt',201,46,201,318)],erklaerung:'Hauptabteilung (rot gestrichelt), senkrecht in der Mitte.',tipp:'Schau auf den Wirbel und auf die Mitte vom Nacken. Verbinde beide Punkte gerade.',gut:'Beide Hälften sind gleich groß. So arbeitest du links und rechts gleich.',
+  pruefe([t]){if(t.art!=='haupt')return FALSCH_LINIE;const [o,u]=enden(t);if(steil(t)<78)return 'Die Linie ist noch nicht senkrecht.';if(Math.abs(o[0]-201)>28||Math.abs(u[0]-201)>28)return 'Die Linie liegt noch nicht in der Mitte.';if(o[1]>110)return 'Die Linie beginnt noch nicht oben am Kopf.';if(u[1]<245)return 'Die Linie reicht noch nicht bis in den Nacken.';}},
+ {stufe:'Leicht',titel:'Von Ohr zu Ohr',bild:'pixie/nachher-side',text:'Trenne den Vorderkopf vom Hinterkopf. Lege die Hauptabteilung vom höchsten Punkt des Kopfes bis zum Ohr.',
+  loesung:[strich('haupt',205,48,186,196)],erklaerung:'Hauptabteilung (rot gestrichelt), vom Oberkopf hinunter zum Ohr.',tipp:'Such zuerst das Ohr. Dann geh fast gerade nach oben bis zum höchsten Punkt.',gut:'Vorne und hinten sind getrennt. Jetzt kannst du hinten beginnen.',
+  pruefe([t]){if(t.art!=='haupt')return FALSCH_LINIE;const [o,u]=enden(t);if(Math.hypot(u[0]-187,u[1]-212)>48)return 'Die Linie endet noch nicht beim Ohr.';if(o[1]>95||o[0]<155||o[0]>255)return 'Die Linie beginnt noch nicht am höchsten Punkt des Kopfes.';}},
+ {stufe:'Leicht',titel:'Die erste Passé im Nacken',bild:'kompakt/nachher-back',text:'Du beginnst mit der kompakten Form. Lege die erste Unterabteilung im Nacken.',
+  loesung:[strich('unter',138,286,264,286)],erklaerung:'Unterabteilung (blau gepunktet), waagrecht im Nacken.',tipp:'Bei der kompakten Form liegt die Abteilung so wie die Schnittlinie. Beginne unten.',gut:'Waagrecht abgeteilt, parallel zur Schnittlinie. Aus dieser Passé wird deine Leitsträhne.',
+  pruefe([t]){if(t.art!=='unter')return FALSCH_LINIE;if(steil(t)>10)return 'Die Linie ist noch nicht waagrecht.';if(t.y<235)return 'Die Linie liegt noch zu weit oben.';if(t.y>345)return 'Die Linie liegt noch zu weit unten.';if(Math.abs(t.x-201)>45)return 'Die Linie liegt noch nicht in der Mitte vom Nacken.';if(t.w<70)return 'Die Linie ist noch zu kurz.';}},
+ {stufe:'Mittel',titel:'Die kompakte Form',bild:'kompakt/nachher-side',text:'Wo sitzt bei diesem Bob das Gewicht? Lege den passenden Baustein auf.',
+  loesung:[flach('rechteck','kompakt',178,326,216,84,5)],erklaerung:'Rechteck Kompakt (blau), unten bei den Spitzen, über die ganze Breite.',tipp:'Alle Haare fallen bei 0° auf eine Linie. Wo treffen sich die Enden?',gut:'Das ganze Gewicht liegt unten an der Kontur. Darum wirkt der Bob voll.',
+  pruefe([t]){if(t.art!=='kompakt')return FALSCH_FARBE;const l=lage(t);if(l.y<278||l.y>390)return 'Der Baustein liegt noch nicht unten bei den Spitzen.';if(l.h>190)return 'Der Baustein ist noch zu hoch.';if(l.b<130)return 'Der Baustein ist noch zu schmal.';if(l.x<125||l.x>235)return 'Der Baustein liegt noch zu weit auf einer Seite.';}},
+ {stufe:'Mittel',titel:'Die graduierte Form',bild:'graduiert/nachher-side',text:'Wo entsteht hier das Volumen? Lege das passende Dreieck auf.',
+  loesung:[flach('dreieck','graduiert',138,232,134,146,172)],erklaerung:'Dreieck Graduiert (gelb), am Hinterkopf und im Nacken.',tipp:'Such die rundeste Stelle hinten. Darunter wird das Haar zum Nacken hin kürzer.',gut:'45° bauen Volumen auf. Die Gewichtslinie sitzt am Hinterkopf.',
+  pruefe([t]){if(t.art!=='graduiert')return FALSCH_FARBE;const l=lage(t);if(l.x>168||l.x<75||l.re>262)return 'Der Baustein liegt noch nicht am Hinterkopf.';if(l.y<150)return 'Der Baustein liegt noch zu weit oben.';if(l.y>295)return 'Der Baustein liegt noch zu weit unten.';if(l.fl<3500)return 'Der Baustein ist noch zu klein.';}},
+ {stufe:'Mittel',titel:'Die gleichmäßig stufige Form',bild:'gleich/nachher-side',text:'Alle Haare sind hier gleich lang. Lege die Form auf, die zur Kopfrundung passt.',
+  loesung:[flach('oval','gleich',192,142,244,192)],erklaerung:'Kreis oder Oval Gleichmäßig stufig (grün), über der Kopfrundung.',tipp:'Du hältst jede Strähne 90° zur Kopfrundung. Welche Form hat der Kopf?',gut:'Die Form folgt dem Kopf. Es gibt keine Gewichtslinie.',
+  pruefe([t]){if(t.art!=='gleich')return FALSCH_FARBE;if(t.form!=='oval')return 'Die Form passt noch nicht zur Kopfrundung.';const l=lage(t);if(l.fl>78000)return 'Der Baustein ist noch zu groß.';if(deckt(l.q,192,142,105,85)<.6)return l.fl<19000?'Der Baustein ist noch zu klein.':'Der Baustein liegt noch nicht über der Kopfrundung.';}},
+ {stufe:'Schwer',titel:'Zunehmend stufig: zwei Bausteine',bild:'zunehmend/nachher-side',text:'Dieser Schnitt besteht aus zwei Teilen: Oben wird über 90° geschnitten, hinten bleibt eine Länge. Lege beide Bausteine auf.',
+  loesung:[flach('dreieck','zunehmend',198,97,210,104),flach('rechteck','kompakt',152,432,186,82)],erklaerung:'Dreieck Zunehmend stufig (rot) am Oberkopf und Rechteck Kompakt (blau) unten bei den Längen.',tipp:'Wo sind die Haare am kürzesten? Dort liegt Rot. Wo ist hinten alles eine Länge? Dort liegt Blau.',gut:'Oben kurz und leicht, unten bleibt die Länge erhalten.',
+  pruefe(T){const [a,b]=zwei(T,'zunehmend','kompakt');if(!a||!b)return 'Die Farben passen noch nicht.';const l=lage(a),k=lage(b);if(l.y>k.y)return 'Die beiden Bausteine sind vertauscht.';if(l.y>170||l.x<115||l.x>285)return 'Rot liegt noch nicht am Oberkopf.';if(l.fl<2500)return 'Rot ist noch zu klein.';if(l.fl>45000)return 'Rot ist noch zu groß.';if(k.y<340||k.x<85||k.x>245)return 'Blau liegt noch nicht unten bei den Längen.';if(k.b<90)return 'Blau ist noch zu schmal.';if(k.h>210)return 'Blau ist noch zu hoch.';}},
+ {stufe:'Schwer',titel:'Pixie: zwei Bausteine',bild:'pixie/nachher-side',text:'Der Nacken wird mit 45° geschnitten, der restliche Kopf mit 90° zur Kopfrundung. Lege beide Bausteine auf.',
+  loesung:[flach('oval','gleich',203,118,232,142),flach('dreieck','graduiert',134,240,82,102,168)],erklaerung:'Kreis oder Oval Gleichmäßig stufig (grün) über Hinterkopf und Oberkopf, Dreieck Graduiert (gelb) im Nacken.',tipp:'Beginne im Nacken: 45° ist Gelb. 90° zur Kopfrundung ist Grün.',gut:'Der Nacken liegt eng an, oben bleibt genug Länge zum Stylen.',
+  pruefe(T){const [a,b]=zwei(T,'gleich','graduiert');if(!a||!b)return 'Die Farben passen noch nicht.';const l=lage(a),k=lage(b);if(l.y>k.y)return 'Die beiden Bausteine sind vertauscht.';if(a.form!=='oval')return 'Grün passt noch nicht zur Kopfrundung.';if(l.y>172||l.x<135||l.x>270)return 'Grün liegt noch nicht oben am Kopf.';if(l.fl<10000)return 'Grün ist noch zu klein.';if(l.fl>62000)return 'Grün ist noch zu groß.';if(k.y<195||k.y>305||k.x<85||k.x>178)return 'Gelb liegt noch nicht im Nacken.';if(k.fl<1200)return 'Gelb ist noch zu klein.';if(k.fl>20000)return 'Gelb ist noch zu groß.';}}
+];
+/* Stand der Runde: nur bis die Seite geschlossen wird (sessionStorage), damit am gemeinsamen Gerät
+   niemand die Runde einer anderen Person weiterspielt. Fertige Runden gehen über quiz-verlauf.js in den
+   Verlauf des angemeldeten Lehrlings. Richtig = selbst gelöst, auch nach einem Tipp; „Lösung zeigen“ = nicht richtig. */
+const RKEY='abteilungs-uebungen-v1',leereRunde=()=>({akt:0,stand:UEBUNG.map(()=>({v:0,ok:false,gezeigt:false})),gespeichert:false});
+let runde=leereRunde(),meldung=null;
+try{const g=JSON.parse(sessionStorage.getItem(RKEY));if(g&&Array.isArray(g.stand)&&g.stand.length===UEBUNG.length&&UEBUNG[g.akt]){runde={akt:g.akt,stand:g.stand,gespeichert:!!g.gespeichert};for(const i in g.teile||{})if(UEBUNG[i])st.teile['ueb/'+i]=g.teile[i].filter(gueltig);}}catch(e){}
+function rundeMerken(){const t={};UEBUNG.forEach((_,i)=>{const x=st.teile['ueb/'+i];if(x&&x.length)t[i]=x;});try{sessionStorage.setItem(RKEY,JSON.stringify({...runde,teile:t}));}catch(e){}}
+const fertig=x=>x.ok||x.gezeigt;
+function uebFeld(){
+  const an=ueb>=0;$$('[data-frei]').forEach(b=>b.setAttribute('aria-pressed',(b.dataset.frei==='1')!==an));
+  $('#uebBox').hidden=$('#pruefBox').hidden=!an;$('#frisurBox').hidden=an;$('#hint').hidden=an&&modus==='waehlen';$$('.nr').forEach(e=>{e.hidden=an;});
+  $('.stage').classList.toggle('ueben',an);
+  if(!an)return;
+  const u=UEBUNG[ueb],x=runde.stand[ueb],n=runde.stand.filter(fertig).length,ok=runde.stand.filter(y=>y.ok).length,alle=n===UEBUNG.length;
+  $('#uebStufe').textContent='Übung '+(ueb+1)+' von '+UEBUNG.length+' · '+u.stufe;$('#uebTitel').textContent=u.titel;$('#uebAufgabe').textContent=u.text;
+  $('#uebListe').innerHTML=UEBUNG.map((_,i)=>{const y=runde.stand[i];return '<button class="chip" data-ueb="'+i+'" aria-pressed="'+(i===ueb)+'" aria-label="Übung '+(i+1)+(y.ok?', gelöst':y.gezeigt?', Lösung angesehen':'')+'">'+(i+1)+(y.ok?' ✓':y.gezeigt?' –':'')+'</button>';}).join('');
+  $('#uebStand').textContent=alle?'Alle Übungen gemacht: '+ok+' von '+UEBUNG.length+' selbst gelöst.':n?n+' von '+UEBUNG.length+' gemacht.':'Lege die Bausteine auf und tippe auf „Prüfen“.';
+  $('#uebNeu').hidden=!alle;
+  if(meldung&&'zahl' in meldung&&meldung.zahl!==teile().length)meldung=null;   // „Noch leer“ usw. verschwindet, sobald sich etwas ändert
+  const m=meldung,p=$('#pruefText');p.innerHTML='';const b=document.createElement('b');
+  if(m){b.textContent=m.kopf+' ';b.style.color=m.gut===true?'#2E8540':m.gut===false?'#C44030':'';p.append(b,m.text);}else{b.textContent='Aufgabe: ';p.append(b,u.text);}
+  $('#loesung').hidden=fertig(x)||x.v<2;$('#pruefen').hidden=fertig(x);$('#weiter').hidden=!fertig(x)||alle;
+}
+function uebStart(i){ueb=runde.akt=i;verlauf=[];meldung=null;modus='waehlen';const x=runde.stand[i];
+  if(x.ok)meldung={kopf:'✓ Richtig!',text:UEBUNG[i].gut,gut:true};else if(x.gezeigt)meldung={kopf:'Lösung:',text:UEBUNG[i].erklaerung};wechsel();}
+function uebFertig(){
+  if(runde.gespeichert||!runde.stand.every(fertig))return;runde.gespeichert=true;rundeMerken();
+  if(window.ghdQuizSpeichernAntworten)ghdQuizSpeichernAntworten(runde.stand.map(x=>({thema:'Haarschnitt Techniken',korrekt:x.ok})),'uebSpeicher');
+}
+$('#pruefen').onclick=()=>{
+  const u=UEBUNG[ueb],x=runde.stand[ueb],T=teile(),n=u.loesung.length,linie=u.loesung[0].form==='linie';if(fertig(x))return;
+  if(!T.length)meldung={kopf:'Noch leer.',text:'Lege zuerst '+(n>1?'zwei Bausteine':linie?'eine Linie':'einen Baustein')+' auf die Frisur.',zahl:0};
+  else if(T.length<n)meldung={kopf:'Es fehlt noch etwas.',text:'Hier brauchst du zwei Bausteine.',zahl:T.length};
+  else if(T.length>n)meldung={kopf:'Das ist zu viel.',text:'Hier brauchst du nur '+(n>1?'zwei Bausteine':linie?'eine Linie':'einen Baustein')+'. Lösche den Rest mit dem roten ✕.',zahl:T.length};
+  else{
+    const f=T.some(t=>istLinie(t)!==linie)?(linie?'Hier brauchst du eine Linie, keine Farbfläche.':'Hier brauchst du eine Farbfläche, keine Linie.'):u.pruefe(T);
+    if(f){x.v++;meldung={kopf:'Noch nicht ganz.',text:f+' Tipp: '+u.tipp,gut:false};}
+    else{x.ok=true;wahl=-1;kanten=[];meldung={kopf:'✓ Richtig!',text:u.gut,gut:true};}
+  }
+  merken();alles();uebFertig();
+};
+$('#loesung').onclick=()=>{const u=UEBUNG[ueb],x=runde.stand[ueb];if(fertig(x))return;schritt();st.teile[blatt()]=JSON.parse(JSON.stringify(u.loesung));wahl=-1;kanten=[];modus='waehlen';x.gezeigt=true;meldung={kopf:'Lösung:',text:u.erklaerung};merken();alles();uebFertig();};
+$('#weiter').onclick=()=>{for(let k=1;k<=UEBUNG.length;k++){const i=(ueb+k)%UEBUNG.length;if(!fertig(runde.stand[i])){uebStart(i);return;}}};
+$('#uebListe').addEventListener('click',e=>{const b=e.target.closest('[data-ueb]');if(b)uebStart(+b.dataset.ueb);});
+$('#neueRunde').onclick=()=>{runde=leereRunde();UEBUNG.forEach((_,i)=>{delete st.teile['ueb/'+i];});$('#uebSpeicher').textContent='';uebStart(0);};
+[['1','Frei gestalten'],['0','Übungen']].forEach(([k,n])=>{const b=document.createElement('button');b.className='chip';b.textContent=n;b.dataset.frei=k;b.onclick=()=>{if(k==='0'){if(ueb<0)uebStart(runde.akt);}else if(ueb>=0){ueb=-1;verlauf=[];meldung=null;wechsel();}};$('#art').appendChild(b);});
+
 const symbol=(t)=>{let d='';for(let i=0;i<anzahl(t);i++){const k=kante(t,i);if(!i)d='M'+P(k.a);d+=bogen(k);}const c=farbe(t),l=istLinie(t);return '<svg viewBox="0 0 40 28" aria-hidden="true"><path d="'+d+(l?'':'Z')+'" fill="'+(l?'none':c)+'" fill-opacity=".35" stroke="'+c+'" stroke-width="2.4" stroke-linecap="round"'+(l?' stroke-dasharray="'+(t.art==='haupt'?'6 5':'0.1 5')+'"':'')+'/></svg>';};
 const muster=(art,form,w,h)=>({art,form,x:20,y:14,w,h,dreh:0,b:Array(anzahl({form})).fill(form==='oval'?KREIS:0),weg:[]});
 
@@ -358,12 +464,13 @@ function ende(e){
 }
 board.addEventListener('pointerup',ende);board.addEventListener('pointercancel',ende);
 addEventListener('resize',zeichne);
-wechsel();
+if(location.hash==='#uebungen')uebStart(runde.akt);else wechsel();
 })();
 </script>
 <script src="lern-leiste.js?v=20261208a" data-aktiv="praxis" defer></script>  <!-- Leiste unten: Heute, Üben, Praxis, Fortschritt -->
 <script src="rechtliches-fuss.js?v=20261203b" defer></script>  <!-- Links: Impressum, Datenschutz, Nutzungsbedingungen -->
 <script src="lib/supabase-2.120.0.js" defer></script>
+<script src="quiz-verlauf.js?v=20261203b" defer></script>  <!-- Fertige Übungsrunde im Verlauf/Kompetenz des Lehrlings speichern -->
 <script src="lernzeit.js?v=20261130a" data-bereich="schnittwerkstatt" defer></script>  <!-- Lernzeit: aktive Minuten für die Teilnahmebestätigung (supabase/20261130_lernzeit.sql) -->
 </body>
 </html>
