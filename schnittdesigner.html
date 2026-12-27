@@ -88,7 +88,7 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--accent);outline
       </div>
 
       <div class="group" id="bauBox">
-        <p style="font-size:13px">Setze deinen Haarschnitt aus Bausteinen zusammen. Die Schnittzeichnung baut sich von selbst auf.</p>
+        <p style="font-size:13px">Schau zuerst das Haar der Kundin an, dann setze den Haarschnitt aus Bausteinen zusammen. Die Schnittzeichnung baut sich von selbst auf.</p>
         <div class="group" id="bauWahl"></div>
         <div class="row"><button class="btn warn" id="bauLeer">Auswahl leeren</button></div>
       </div>
@@ -99,7 +99,7 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--accent);outline
         <label class="check"><input type="checkbox" id="guides" checked> Hilfslinien (Haaransatz, Mittellinie)</label>
       </div>
 
-      <div class="group" id="bauPlan" aria-live="polite"></div>
+      <div class="group" id="bauPlan"></div>
 
       <div class="group" data-frei>
         <h3>Linien</h3>
@@ -331,17 +331,24 @@ let clearArm=null;
 $('#clear').onclick=e=>{const b=e.currentTarget;if(clearArm){clearTimeout(clearArm);clearArm=null;store.cur.views[view]=[];editCurve=-1;persist();redraw();b.textContent='Ansicht leeren';return;}b.textContent='Wirklich leeren?';clearArm=setTimeout(()=>{clearArm=null;b.textContent='Ansicht leeren';},3000);};
 
 /* ---------- Baukasten ----------
-   Auswahl in store.cur.bau: l = Länge, k = Kontur, h = Hinterkopf, o = Oberkopf, g = Gesicht, p = Pony. Daraus entstehen Zeichnung (bauLinien) und Schnittplan. */
+   Auswahl in store.cur.bau: l = Länge, k = Kontur, h = Hinterkopf, o = Oberkopf, p = Pony, g = Gesicht, f = Finish, hs/ht/hw = Haar der Kundin. Daraus entstehen Zeichnung (bauLinien) und Schnittplan. */
 const BAU=[
   ['l','Länge',[['kinn','Kinnlang'],['schulter','Schulterlang'],['lang','Lang']]],
   ['k','1 · Kontur',[['gerade','Gerade'],['v','V-Form'],['vorne','Nach vorne länger']]],
   ['h','2 · Nacken und Hinterkopf',[['0','0°'],['45','45°'],['90','90°'],['ueber','über 90°']]],
   ['o','3 · Oberkopf',[['0','Keine Stufen'],['90','Gleich lang'],['punkt','Zu einem Punkt']]],
-  ['g','4 · Gesicht',[['0','Keine Stufung'],['unter','Bogen ab unter dem Kinn'],['kinn','Bogen ab Kinnhöhe'],['nase','Bogen ab Nasenhöhe'],['auge','Bogen ab Augenhöhe']]],
-  ['p','5 · Pony',[['kein','Kein Pony'],['stumpf','Stumpf'],['kurz','Kurz'],['seitlich','Seitlich'],['curtain','Curtain Bangs'],['fransig','Fransig']]]
+  ['p','4 · Pony',[['kein','Kein Pony'],['stumpf','Stumpf'],['kurz','Kurz'],['seitlich','Seitlich'],['curtain','Curtain Bangs'],['fransig','Fransig']]],
+  ['g','5 · Gesicht',[['0','Keine Stufung'],['unter','Bogen ab unter dem Kinn'],['kinn','Bogen ab Kinnhöhe'],['nase','Bogen ab Nasenhöhe'],['auge','Bogen ab Augenhöhe']]],
+  ['f','6 · Finish',[['gerade','Gerade schneiden'],['point','Pointen'],['slice','Slicen'],['effi','Effilieren']]]
 ];
 const BOGEN={unter:[330,'unter dem Kinn, zwischen Kinn und Schlüsselbein',76],kinn:[300,'auf Kinnhöhe',66],nase:[238,'auf Nasenhöhe',52],auge:[190,'auf Augenhöhe',40]};
 const bogenPlan=k=>['Bogen am Gesicht','45°, nach vorne gezogen','vorne am Gesicht, '+BOGEN[k][1]+'. Das ist der kürzeste Punkt.','entlang des Haaransatzes','im Bogen. Oben am Gesicht kurz, nach innen immer länger, bis zur seitlichen Kontur. Beide Seiten gleich.'];
+/* Haar der Kundin: freiwillig, steuert nur die Hinweise */
+const KUNDIN=[
+  ['hs','Haar der Kundin · Stärke',[['fein','Fein'],['normal','Normal'],['dick','Dick']]],
+  ['ht','Haar der Kundin · Struktur',[['glatt','Glatt'],['wellig','Wellig'],['lockig','Lockig']]],
+  ['hw','Haar der Kundin · Stirnwirbel',[['nein','Nein'],['ja','Ja']]]
+];
 const LAENGE={kinn:300,schulter:350,lang:386};
 const PLAN={
   k:{
@@ -364,17 +371,28 @@ const PLAN={
     kurz:['Kurzer Pony','0°, natürlicher Fall','in der Mitte, Länge etwa Stirnmitte','schmales Dreieck vom vorderen Oberkopf','waagrecht. Gerade schneiden, vorher den Wirbel am Haaransatz prüfen.'],
     seitlich:['Seitlicher Pony','0°, das ganze Dreieck zur kürzeren Seite gezogen','am Scheitel, der kürzesten Stelle','Dreieck vom Seitenscheitel aus','auf der kürzeren Seite, alle Strähnen zusammen. Zurückgefallen verläuft der Pony schräg.'],
     curtain:['Curtain Bangs','45° nach vorne angehoben, jede Hälfte zur Mitte gezogen','in der Mitte','Dreieck mit Mittelscheitel, in zwei Hälften','diagonal, leicht im Bogen. In der Mitte kurz, nach außen länger.'],
-    fransig:['Fransiger Pony','0°, natürlicher Fall','in der Mitte, Länge etwa Augenbraue','schmales, flaches Dreieck mit weniger Haar','waagrecht, die Schere steht senkrecht. Pointen, nie gerade durchschneiden.']}
+    fransig:['Fransiger Pony','0°, natürlicher Fall','in der Mitte, Länge etwa Augenbraue','schmales, flaches Dreieck mit weniger Haar','waagrecht, die Schere steht senkrecht. Pointen, nie gerade durchschneiden.']},
+  f:{
+    gerade:['Finish: gerade schneiden','Schere, gerader Schnitt','volle, dichte Kante','gut für feines Haar und klare Linien'],
+    point:['Finish: pointen','Scherenspitze, schräg in die Spitzen schneiden','weiche, aufgelöste Kante, die Länge bleibt','passt zu fast allen gestuften Schnitten'],
+    slice:['Finish: slicen','Schere, gleitend von der Mitte zur Spitze','nimmt Masse heraus und bringt Schwung','nur bei kräftigem Haar, trocken oder leicht feucht'],
+    effi:['Finish: effilieren','Modellierschere, nur in Mitte und Spitzen','nimmt starkes Volumen weg','nie direkt am Ansatz, sonst stehen kurze Haare ab']}
 };
+const FELD={f:['Werkzeug','Wirkung','Regel']},FELD_SCHNITT=['Winkel','Leitsträhne','Abteilungen','Finger'];
 /* Fachliche Hinweise: nur Rat, nichts wird gesperrt */
 const HINWEISE=[
   [b=>b.k==='v'&&b.l==='kinn','Eine V-Form braucht Länge. Bei kinnlangem Haar sieht man sie kaum.'],
   [b=>(b.h==='90'||b.h==='ueber')&&b.o==='0','Der Oberkopf ohne Stufen deckt die Stufen am Hinterkopf zu. Überlege, ob du auch oben stufst.'],
   [b=>b.h==='45'&&b.o==='punkt','Die 45° bauen am Hinterkopf Gewicht auf, ein kurzer Oberkopf nimmt es wieder weg. Entscheide, was dir wichtiger ist.'],
   [b=>b.h==='45'&&b.k==='v','45° im Nacken macht hinten kurz, die V-Form ist hinten am längsten. Das arbeitet gegeneinander.'],
-  [b=>b.h==='0'&&b.o==='punkt','Oberkopf und Längen werden hier nicht verbunden: oben kurz, unten bleibt die volle Länge.'],
+  [b=>b.h==='0'&&b.o==='punkt','Oberkopf und Längen werden hier nicht verbunden: oben kurz, unten bleibt die volle Länge. Entscheide bewusst, ob du die Stufe stehen lässt oder verbindest.'],
   [b=>b.l==='kinn'&&(b.g==='unter'||b.g==='kinn'),'Bei kinnlangem Haar bleibt dafür kaum Länge. Lass den Bogen weiter oben beginnen oder wähle mehr Länge.'],
-  [b=>b.p==='curtain'&&b.g==='0','Curtain Bangs gehen weich in die Längen über. Ohne Stufung am Gesicht fehlt dieser Übergang.']
+  [b=>b.p==='curtain'&&b.g==='0','Curtain Bangs gehen weich in die Längen über. Ohne Stufung am Gesicht fehlt dieser Übergang.'],
+  [b=>b.hs==='fein'&&(b.o==='punkt'||b.h==='ueber'),'Feines Haar verliert durch starke Stufung viel Fülle in den Spitzen. Besser sind 0° oder eine Stufung mit 90°, dazu gerade schneiden oder pointen.'],
+  [b=>b.hs==='fein'&&(b.f==='slice'||b.f==='effi'),'Slicen und Effilieren nehmen feinem Haar zu viel Masse. Besser gerade schneiden oder pointen.'],
+  [b=>b.hs==='dick'&&b.h==='0'&&b.o==='0','Dickes Haar ohne Stufen baut an den Seiten viel Volumen auf, die Form wird unten breit. Überlege eine Graduierung am Hinterkopf oder löse die Spitzen mit Pointen auf.'],
+  [b=>b.ht==='lockig'&&b.p&&b.p!=='kein','Lockiges Haar springt beim Trocknen hoch. Schneide den Pony trocken oder lass ihn 2 bis 3 cm länger.'],
+  [b=>b.hw==='ja'&&(b.p==='stumpf'||b.p==='kurz'),'Bei einem Stirnwirbel springt ein gerader Pony leicht auf. Besser sind Curtain Bangs oder ein längerer Pony mit wenig Spannung.']
 ];
 /* [Bilder, Name, passt, Gesicht dort gestuft, was dort immer anders ist, nur diese Ansichten] */
 const ALLE=[['side','Profil'],['back','Hinten'],['front','Vorne']];
@@ -478,44 +496,55 @@ let modus='bau';
 const startModus=()=>Object.values(store.cur.views||{}).some(x=>x&&x.length)&&!Object.keys(bau()).length?'frei':'bau';
 function bauZeigen(){
   const b=bau();$$('[data-bau]').forEach(x=>x.setAttribute('aria-pressed',b[x.dataset.bau]===x.dataset.wert));
-  const box=$('#bauPlan'),teile=['k','h','o','g','p'].filter(k=>b[k]&&PLAN[k][b[k]]);box.hidden=!teile.length;
-  let h='<h3>Dein Schnittplan</h3>';
-  teile.forEach(k=>{const [n,w,l,a,fi]=PLAN[k][b[k]];h+='<div style="font-size:13px;border-top:1px solid var(--line);padding-top:6px"><b>'+n+'</b><br><b>Winkel:</b> '+w+'<br><b>Leitsträhne:</b> '+l+'<br><b>Abteilungen:</b> '+a+'<br><b>Finger:</b> '+fi+'</div>';});
+  const box=$('#bauPlan'),teile=['k','h','o','p','g','f'].filter(k=>b[k]&&PLAN[k][b[k]]);box.hidden=!teile.length&&!KUNDIN.some(([k])=>b[k]);
+  const klein=x=>'<p style="font-size:13px;color:var(--muted)">'+x+'</p>',hak=store.cur.hak||{};let h='';
   HINWEISE.filter(x=>x[0](b)).forEach(x=>{h+='<p style="font-size:13px;background:var(--accent-soft);border-radius:6px;padding:8px 10px"><b>Hinweis:</b> '+x[1]+'</p>';});
-  const offen=BAU.filter(([k])=>!b[k]).map(x=>x[1].replace(/^\d · /,''));
-  if(offen.length)h+='<p style="font-size:13px;color:var(--muted)">Noch offen: '+offen.join(', ')+'.</p>';
-  else{const t=FERTIG.find(x=>x[2](b));
-    const bild=(q,n)=>'<img src="'+bildPfad(q)+'" alt="'+n+'" width="402" height="520" style="width:100%;height:auto;border:1px solid var(--line);border-radius:6px">',reihe=x=>'<div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px">'+x+'</div>',klein=x=>'<p style="font-size:13px;color:var(--muted)">'+x+'</p>';
+  if(teile.length){
+    const st=[['vor','Vorbereitung','Haar waschen, handtuchtrocken machen und gut durchkämmen. Vier Grundabteilungen machen (Kreuzabteilung).']];
+    const schritt=k=>{const w=PLAN[k][b[k]];st.push([k+':'+b[k],w[0],(FELD[k]||FELD_SCHNITT).map((n,i)=>'<b>'+n+':</b> '+w[i+1]).join('<br>')]);};
+    const stufig=b.h&&b.h!=='0'||b.o&&b.o!=='0';
+    ['k','h','o'].filter(k=>teile.includes(k)).forEach(schritt);
+    if(b.k&&b.h&&b.o)st.push(['kontrolle:'+(stufig?1:0),'Kontrollschnitt',stufig?'Quer zur ersten Abteilung noch einmal abteilen und prüfen, ob die Längen stimmen. Beide Seiten vergleichen.':'Beide Seiten vergleichen: Die Kontur muss links und rechts gleich lang sein.']);
+    ['p','g'].filter(k=>teile.includes(k)).forEach(schritt);
+    if(b.f){st.push(['foehn','Trocken föhnen','Haare ganz trocken föhnen und den Fall prüfen.']);schritt('f');}
+    h+='<h3>Dein Arbeitsplan</h3><p style="font-size:13px;color:var(--muted)" id="hakStand"></p>'+st.map(([id,n,t],i)=>'<label style="font-size:13px;border-top:1px solid var(--line);padding-top:6px;display:flex;gap:8px;align-items:flex-start;cursor:pointer"><input type="checkbox" data-hak="'+id+'"'+(hak[id]?' checked':'')+' style="accent-color:var(--accent);width:17px;height:17px;flex:none;margin:2px 0 0"><span><b>'+(i+1)+'. '+n+'</b><br>'+t+'</span></label>').join('');}
+  if(teile.length&&KUNDIN.some(([k])=>!b[k]))h+=klein('Wähle oben auch das Haar der Kundin, dann bekommst du passende Hinweise dazu.');
+  const fehlt=BAU.filter(([k])=>!b[k]),offen=fehlt.map(x=>x[1].replace(/^\d · /,''));
+  if(offen.length)h+=klein('Noch offen: '+offen.join(', ')+'.');
+  if(!fehlt.some(x=>x[0]!=='f')){const t=FERTIG.find(x=>x[2](b));
+    const bild=(q,n)=>'<img src="'+bildPfad(q)+'" alt="'+n+'" width="402" height="520" style="width:100%;height:auto;border:1px solid var(--line);border-radius:6px">',reihe=x=>'<div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px">'+x+'</div>';
     const pony=b.p!=='kein',stuf=b.g!=='0';
     if(t){const anders=[t[4],t[3]&&!stuf?'Dort ist auch das Haar am Gesicht gestuft.':!t[3]&&stuf?'Dort ist das Haar am Gesicht nicht gestuft.':'',pony?'Dort ist kein Pony dabei.':''].filter(Boolean);
       h+='<h3>'+(anders.length?'Kommt am nächsten':'Das ist')+': '+t[1]+'</h3>'+reihe(ALLE.filter(([v])=>!t[5]||t[5].includes(v)).map(([v,n])=>bild(t[0]+'/nachher-'+v,t[1]+', '+n)).join(''))+(anders.length?klein(anders.join(' ')):'');}
     else h+=klein('Das ist dein eigener Schnitt. Ein fertiges Bild gibt es dazu nicht, die Zeichnung zeigt dir den Aufbau.');
     if(pony)h+='<h3>So fällt der Pony</h3>'+reihe(bild('pony-'+b.p+'/nachher-front',PLAN.p[b.p][0]+', Vorne'))+klein('Beispiel auf langem Haar.');}
-  box.innerHTML=h;
+  box.innerHTML=h;hakStand();
 }
+function hakStand(){const x=$$('[data-hak]'),e=$('#hakStand');if(e)e.textContent=x.filter(i=>i.checked).length+' von '+x.length+' erledigt';}
+$('#bauPlan').addEventListener('change',e=>{const id=e.target.dataset.hak;if(!id)return;const q=store.cur.hak=Object.assign({},store.cur.hak);if(e.target.checked)q[id]=1;else delete q[id];persist();hakStand();});
 function setModus(m){
   modus=m;editCurve=-1;const an=m==='bau';$$('[data-modus]').forEach(x=>x.setAttribute('aria-pressed',x.dataset.modus===m));
   $('#bauBox').hidden=!an;$$('[data-frei]').forEach(x=>{x.hidden=an;});$('.stage').style.touchAction=an?'auto':'';svgEl.style.cursor=an?'default':'';
   bauZeigen();if(an){$('#hint').textContent='Baustein antippen. Nochmal antippen nimmt ihn wieder weg. Mit „Frei zeichnen“ kannst du danach selbst ergänzen.';redraw();}else setTool(tool);
 }
 [['bau','Baukasten'],['frei','Frei zeichnen']].forEach(([k,l])=>{const b=document.createElement('button');b.className='chip';b.textContent=l;b.dataset.modus=k;b.onclick=()=>setModus(k);$('#modus').appendChild(b);});
-BAU.forEach(([k,l,werte])=>{const g=document.createElement('div');g.className='group';g.innerHTML='<h3>'+l+'</h3>';const seg=document.createElement('div');seg.className='seg';seg.setAttribute('role','group');seg.setAttribute('aria-label',l);
+[...KUNDIN,...BAU].forEach(([k,l,werte])=>{const g=document.createElement('div');g.className='group';g.innerHTML='<h3>'+l+'</h3>';const seg=document.createElement('div');seg.className='seg';seg.setAttribute('role','group');seg.setAttribute('aria-label',l);
   werte.forEach(([w,n])=>{const b=document.createElement('button');b.className='chip';b.textContent=n;b.dataset.bau=k;b.dataset.wert=w;b.onclick=()=>{const q=store.cur.bau=Object.assign({},bau());if(q[k]===w)delete q[k];else q[k]=w;persist();bauZeigen();redraw();};seg.appendChild(b);});
   g.appendChild(seg);$('#bauWahl').appendChild(g);});
-$('#bauLeer').onclick=()=>{store.cur.bau={};persist();bauZeigen();redraw();};
+$('#bauLeer').onclick=()=>{store.cur.bau={};store.cur.hak={};persist();bauZeigen();redraw();};
 
 /* ---------- Entwürfe ---------- */
 function renderSaved(){
   const ul=$('#savedList');ul.innerHTML='';
   store.saved.forEach((d,i)=>{const li=document.createElement('li');li.innerHTML='<span>'+esc(d.name)+' <small>'+esc(d.date)+'</small></span>';
-    const lo=document.createElement('button');lo.className='mini';lo.textContent='Laden';lo.onclick=()=>{store.cur={name:d.name,views:JSON.parse(JSON.stringify(d.views)),bau:Object.assign({},d.bau)};$('#name').value=d.name;editCurve=-1;persist();setModus(startModus());$('#saveMsg').textContent='„'+d.name+'“ geladen.';};
+    const lo=document.createElement('button');lo.className='mini';lo.textContent='Laden';lo.onclick=()=>{store.cur={name:d.name,views:JSON.parse(JSON.stringify(d.views)),bau:Object.assign({},d.bau),hak:Object.assign({},d.hak)};$('#name').value=d.name;editCurve=-1;persist();setModus(startModus());$('#saveMsg').textContent='„'+d.name+'“ geladen.';};
     const del=document.createElement('button');del.className='mini';del.textContent='Löschen';let arm=false;del.onclick=()=>{if(!arm){arm=true;del.textContent='Sicher?';setTimeout(()=>{arm=false;del.textContent='Löschen';},3000);return;}store.saved.splice(i,1);persist();renderSaved();};
     li.append(lo,del);ul.appendChild(li);});
 }
 $('#save').onclick=()=>{
   const n=$('#name').value.trim()||'Entwurf '+(store.saved.length+1);store.cur.name=n;
   const d=new Date(),date=d.toLocaleDateString('de-AT')+' '+d.toLocaleTimeString('de-AT',{hour:'2-digit',minute:'2-digit'});
-  const ex=store.saved.findIndex(x=>x.name===n),entry={name:n,date,views:JSON.parse(JSON.stringify(store.cur.views)),bau:Object.assign({},store.cur.bau)};
+  const ex=store.saved.findIndex(x=>x.name===n),entry={name:n,date,views:JSON.parse(JSON.stringify(store.cur.views)),bau:Object.assign({},store.cur.bau),hak:Object.assign({},store.cur.hak)};
   if(ex>=0)store.saved[ex]=entry;else store.saved.unshift(entry);
   persist();renderSaved();$('#name').value=n;$('#saveMsg').textContent='Gespeichert: „'+n+'“ (auf diesem Gerät).';
 };
