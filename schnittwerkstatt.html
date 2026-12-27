@@ -1134,8 +1134,8 @@ const ablSeite=s=>90+45*Math.max(0,1-s/45);
 const ABL={butterfly:[
   {n:'Basis',winkel:'0°',lblAt:{x:-54,y:330},linie:[{x:252,y:405},{x:72,y:405}],
     str:[...[200,178,160,145,130].map(a=>({p:P(a),fall:ablBogen(a,4)})),...[[147,265],[166,235],[186,205],[206,185],[226,182]].map(([x,y])=>({p:{x,y},fall:()=>90}))].map((o,i)=>Object.assign(o,{leit:i===5,mehr:[30,18,34,22,36,20,32,16,28,20][i]})),
-    ziel:(o,q)=>({x:q.x,y:405}),swing:28,
-    txt:['Die Basis ist abgeteilt. Oberkopf und Gesicht sind weggeklammert.','Senkrecht nach unten kämmen: 0°, natürlicher Fall.','Finger waagrecht. Die Leitsträhne liegt im Nacken.','Gerade an der Linie schneiden.','Die Basis bleibt lang und voll.']},
+    ziel:(o,q)=>({x:q.x,y:405}),still:true,
+    txt:['Die Basis ist abgeteilt. Oberkopf und Gesicht sind weggeklammert.','Das Haar bleibt still im natürlichen Fall: 0°, nicht anheben.','Finger waagrecht. Die Leitsträhne liegt im Nacken.','Gerade an der Linie schneiden.','Die Basis bleibt lang und voll.']},
   {n:'Oberkopf',winkel:'über 90°',lblAt:{x:-54,y:-60},linie:[{x:228,y:-130},{x:144,y:-130}],
     str:[212,226,240,255,270,285,298].map((a,i)=>({p:P(a),fall:a<=270?ablBogen(a,5+i*3):ablSeite,z:{x:190+(i-4)*6,y:-130},leit:a===270,mehr:[34,24,38,28,36,22,32][i]})),
     ziel:o=>o.z,danach:270,
@@ -1147,7 +1147,7 @@ const ABL={butterfly:[
 ]};
 const ablWeg=(o,L,wi,n=36)=>{let q={x:o.p.x,y:o.p.y};const w=[q],d=L/n;for(let i=0;i<n;i++){const a=rad(wi((i+.5)*d));q={x:q.x+Math.cos(a)*d,y:q.y+Math.sin(a)*d};w.push(q);}return w;};
 Object.values(ABL).forEach(zs=>zs.forEach(z=>z.str.forEach(o=>{
-  if(z.swing){ /* 0°: hängt, die Schnittlinie wird im Fall erreicht */
+  if(z.still){ /* 0° kompakt: das Haar hängt still und wird nie bewegt, die Schnittlinie wird im Fall erreicht */
     let lo=0,hi=500;for(let i=0;i<30;i++){const m=(lo+hi)/2,w=ablWeg(o,m,o.fall);w[36].y<405?lo=m:hi=m;}
     o.len=lo;o.heb=o.fall;
   }else{const c=z.ziel(o),dx=c.x-o.p.x,dy=c.y-o.p.y,w=(deg(Math.atan2(dy,dx))+360)%360;o.len=Math.hypot(dx,dy);o.heb=s=>s<o.len?w:z.danach;}
@@ -1177,7 +1177,7 @@ function ablZeichne(){
     z.str.forEach(o=>{
       const ab=t2+.15+o.beim*(t3-t2-.3),ist=u>=ab,L=ist?o.len:o.len+o.mehr;
       const wi=s=>{const e=weich(klemm(heb*1.5-.5*s/(o.len+o.mehr)));
-        if(z.swing)return o.fall(s)+(u<t1?(1-e)*z.swing*Math.min(1,s/90)*Math.cos((u-t0)*1.2):0);
+        if(z.still)return o.fall(s);
         return o.fall(s)+(o.heb(s)-o.fall(s))*e;};
       S('polyline',{points:ablPts(ablWeg(o,L,wi)),fill:'none',stroke:o.leit?'var(--accent)':'var(--angle)','stroke-width':o.leit?4:2.4,'stroke-linecap':'round','stroke-linejoin':'round'},g);
       if(ist&&u<ab+.9){const v=u-ab,c=ablWeg(o,o.len,o.heb)[36],w=rad(o.heb(o.len+1)),fy=v*v*120,dr=v*(z.danach===270?.9:.5);
@@ -1185,7 +1185,7 @@ function ablZeichne(){
     });
     if(u>=t1&&u<t4){const k=weich(klemm((u-t1)/.5));line(g,a,{x:a.x+(b.x-a.x)*k,y:a.y+(b.y-a.y)*k},'cut-line',{'stroke-width':2.6});}
     if(u>=t2-.4&&u<t4){const w=Math.atan2(b.y-a.y,b.x-a.x),k=sch*1.04;ablSchere(g,{x:a.x+(b.x-a.x)*k,y:a.y+(b.y-a.y)*k},deg(w),sch<1?4+9*Math.abs(Math.sin(u*7)):3);}
-    if(heb>.6||(z.swing&&u>t0))T(z.winkel,Object.assign({class:'lbl-a',style:'font-size:24px'},z.lblAt),g);
+    if(heb>.6||z.still)T(z.winkel,Object.assign({class:'lbl-a',style:'font-size:24px'},z.lblAt),g);
     const text='<b>'+(nr+1)+' · '+z.n+':</b> '+z.txt[ph];
   if(abl.text!==text){abl.text=text;$('#ablText').innerHTML=text;}
   $$('#ablSchritte button').forEach((x,i)=>x.setAttribute('aria-pressed',i===nr));
