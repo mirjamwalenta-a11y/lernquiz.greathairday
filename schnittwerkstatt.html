@@ -654,18 +654,15 @@ const REFD={
     sections(g,cl){for(let y=150;y<=262;y+=16)line(cl,{x:40,y},{x:205,y},'sec-line');for(let x=112;x<=272;x+=16)line(cl,{x,y:50},{x,y:146},'sec-line');},
     angles(g,id){
       const d45=dirFloor(45),G=add(P(116),d45,40);
-      [116,128,140].forEach(a=>{const p=P(a);thin(g,p,add(p,d45,dot({x:G.x-p.x,y:G.y-p.y},d45)),id);});
+      [116,128,140,152,164,176,188,200,212].forEach(a=>{const p=P(a);thin(g,p,add(p,d45,dot({x:G.x-p.x,y:G.y-p.y},d45)),id);});
       T('45°',{x:52,y:318,class:'lbl-a'},g);
-      [152,164,176,188,200,212].forEach(a=>{const p=P(a);thin(g,p,add(p,d45,46),id);});
-      T('45°',{x:-2,y:150,class:'lbl-a'},g);
       const cy=x=>300+(x-150)*0.24;
       for(let x=152;x<=284;x+=12){const q=R*R-(x-C.x)*(x-C.x),y0=q>0?C.y-Math.sqrt(q)+4:150;thin(g,{x,y:Math.min(y0,150)},{x,y:cy(x)-3},id,{'stroke-width':1.1,opacity:.75});}
       T('0° · Oberkopf',{x:300,y:250,class:'lbl-a'},g);T('und Seiten',{x:300,y:266,class:'lbl-a'},g);
     },
     guide(g){
       const d45=dirFloor(45),n=P(116),G=add(n,d45,40),pp={x:-d45.y,y:d45.x};
-      line(g,n,G,'guide-line');line(g,add(G,pp,-26),add(G,pp,50),'cut-line');
-      S('polyline',{points:[146,152,164,176,188,200,212,218].map(a=>{const p=add(P(a),d45,49);return f(p.x)+','+f(p.y);}).join(' '),class:'cut-line'},g);
+      line(g,n,G,'guide-line');{const o=P(212);line(g,add(G,pp,-26),add(G,pp,dot({x:o.x-G.x,y:o.y-G.y},pp)+14),'cut-line');}
       line(g,{x:150,y:300},{x:292,y:334},'cut-line');
       T('Leitsträhne Nacken',{x:96,y:340,'text-anchor':'end',class:'lbl-g'},g);T('Kontur vorne länger',{x:296,y:352,'text-anchor':'middle',class:'lbl-g'},g);
     }
@@ -815,6 +812,9 @@ const faecher=(w0,w1,n,L,leit)=>[...Array(n)].map((_,i)=>{const w=w0+(w1-w0)*i/(
 const HAARANSATZ=[[305,97],[297,110],[290,124],[283,139],[277,155],[271,171]];
 const vorne=ziel=>HAARANSATZ.map(([x,y],i)=>({p:{x,y},leit:i===0,z:{x:ziel(x,y,i),y},fall:s=>s<150?116-i*4:93,mehr:[34,24,32,26,35,28][i]}));
 const linieAus=str=>{const a=str.map(o=>({x:o.z.x,y:o.z.y})),v=(p,q,k)=>({x:p.x+(p.x-q.x)*k,y:p.y+(p.y-q.y)*k});return [v(a[0],a[1],1),...a,v(a[a.length-1],a[a.length-2],1)];};
+/* Graduierung: alle Strähnen 45° auf eine einzige gerade Schnittlinie (senkrecht zur Strähne), c = Lage der Linie */
+const NACKEN=[[102,236],[108,247],[115,257],[122,267],[130,276],[139,284]],HINTERKOPF=[[88,140],[84,153],[82,166],[81,179],[81,192],[83,205],[87,218],[94,228]];
+const auf45=(ps,c)=>ps.map(([x,y],i)=>{const l=(c-(y-x))/2;return {p:{x,y},leit:i===ps.length-1,z:{x:x-l,y:y+l},fall:()=>92,mehr:[26,20,30,22,28,24][i%6]};});
 const mitLinie=o=>Object.assign(o,{linie:o.linie||linieAus(o.str)});
 const SCH='Schnittlinie',ABL={
  kompakt:[
@@ -824,11 +824,11 @@ const SCH='Schnittlinie',ABL={
    txt:['Jetzt im Profil: Hinten ist fertig, die Seite ist noch lang.','Auch die Seite bleibt still bei 0°. Die Länge von hinten ist die Leitsträhne.','Die Schnittlinie von hinten nach vorne weiterführen.','An der Linie schneiden, die andere Seite genauso.','Fertig ist die kompakte Form: eine volle, glatte Linie.']}],
  graduiert:[
   mitLinie({n:'Nacken',winkel:'45°',lblAt:{x:-44,y:336},von:'vorher-side',zu:'kompakt/stufe1-side',danach:135,
-   str:[[102,236],[108,247],[115,257],[122,267],[130,276],[139,284]].map(([x,y],i)=>({p:{x,y},leit:i===5,z:{x:x-42,y:y+42},fall:()=>92,mehr:[26,20,30,22,28,24][i]})),
-   txt:['Vorher ist das Haar überall gleich lang. Wir beginnen im Nacken, der Rest ist weggeklammert.','Die Passee 45° vom Nacken weg anheben.','Finger parallel zur Abteilung. Die Leitsträhne liegt im Nacken.','An der Linie schneiden.','Die Enden stufen sich übereinander: außen kürzer, innen länger.']}),
-  mitLinie({n:'Hinterkopf',winkel:'45°',lblAt:{x:-44,y:330},von:'kompakt/stufe1-side',zu:'graduiert/stufe2-side',danach:135,
-   str:[[88,140],[84,153],[82,166],[81,179],[81,192],[83,205],[87,218]].map(([x,y],i)=>({p:{x,y},leit:i===6,z:{x:x-58,y:y+58},fall:()=>92,mehr:[26,20,30,22,28,24,20][i]})),
-   txt:['Weiter nach oben: den Hinterkopf waagrecht abteilen.','Auch hier die Passee 45° anheben, nicht höher.','Die Länge vom Nacken ist die Leitsträhne.','An der Linie schneiden.','Die Enden stufen sich übereinander, darüber entsteht die Gewichtslinie.']}),
+   str:auf45(NACKEN,204),
+   txt:['Vorher ist das Haar überall gleich lang. Wir beginnen im Nacken, der Rest ist weggeklammert.','Die Passee 45° vom Nacken weg anheben.','Die Schnittlinie ist gerade. Die Leitsträhne liegt im Nacken.','An der Linie schneiden.','Die Enden stufen sich übereinander: außen kürzer, innen länger.']}),
+  mitLinie({n:'Hinterkopf',winkel:'45°',lblAt:{x:-44,y:372},von:'kompakt/stufe1-side',zu:'graduiert/stufe2-side',danach:135,
+   str:auf45([...HINTERKOPF,...NACKEN],204),
+   txt:['Weiter nach oben: den Hinterkopf waagrecht abteilen.','Alles auf dieselben 45° zur Leitsträhne im Nacken kämmen.','Die Schnittlinie ist gerade, kein Bogen. Die Finger liegen im rechten Winkel zur Passee.','An der geraden Linie schneiden.','Die Enden stufen sich übereinander, darüber entsteht die Gewichtslinie.']}),
   {n:'Oberkopf und Seiten',winkel:'0°',lblAt:{x:-40,y:330},von:'graduiert/stufe2-side',zu:'graduiert/nachher-side',still:true,linie:[{x:140,y:318},{x:318,y:376}],pf:[25,60,95],
    txt:['Oberkopf und Seiten herunterlassen.','Hier bleibt das Haar still im natürlichen Fall: 0°, nicht anheben.','Die Kontur verläuft nach vorne länger.','An der Linie schneiden, die andere Seite genauso.','Fertig ist die graduierte Form: hinten kurz und rund, vorne länger.']}],
  gleich:[
@@ -873,7 +873,7 @@ const SCH='Schnittlinie',ABL={
     txt:['Pony und Gesichtspartie parallel zum Haaransatz abteilen.','Waagrecht nach vorne ziehen: 90° zum Boden.','Finger senkrecht. Die Leitsträhne liegt vorne an der Stirn.','An der Linie schneiden.','Zurückfallen lassen: Der Pony ist kurz und geht in die Längen über. Fertig ist der Wolf Cut.']}],
  pixie:[
   mitLinie({n:'Nacken',winkel:'45°',lblAt:{x:-44,y:336},von:'vorher-side',zu:'kompakt/stufe1-side',danach:135,
-   str:[[102,236],[108,247],[115,257],[122,267],[130,276],[139,284]].map(([x,y],i)=>({p:{x,y},leit:i===5,z:{x:x-28,y:y+28},fall:()=>92,mehr:[36,30,40,32,38,34][i]})),
+   str:auf45(NACKEN,188),
    txt:['Vorher ist das Haar überall gleich lang. Wir beginnen im Nacken, der Rest ist weggeklammert.','Die Passee 45° vom Nacken weg anheben.','Sehr kurz: Die Finger liegen nah am Kopf. Die Leitsträhne liegt im Nacken.','An der Linie schneiden.','Der Nacken ist kurz, das obere Haar liegt noch darüber.']}),
   mitLinie({n:'Hinterkopf',winkel:'90°',lblAt:{x:-44,y:20},von:'kompakt/stufe1-side',zu:'pixie/stufe2-side',danach:180,str:faecher(204,146,13,52,12),
    txt:['Jetzt den Hinterkopf abteilen. Eine Strähne vom Nacken kommt als Leitsträhne mit.','Senkrecht von der Kopfrundung weg halten: 90° zur Kopfrundung.','Finger parallel zur Kopfrundung.','Der Rundung nach schneiden.','Der Hinterkopf liegt eng an und wird nach oben etwas voller.']}),
@@ -1456,8 +1456,8 @@ const SPEC={
     result:['Kontur = Gewichtslinie','Alle Enden treffen sich auf einer Linie. Das Gewicht sitzt voll an der Kontur, die Oberfläche ist glatt und unaktiviert.']},
   graduiert:{
     sections:['Horizontal, Pivot im Nacken','Am Hinterkopf horizontale Abteilungen, im Nacken strahlen die Abteilungen von einem Punkt am Hinterhauptbein aus (Pivot). Oben wird vertikal abgeteilt.'],
-    angles:['45° im Nacken und am Hinterkopf','Die Passee wird im Nacken und am Hinterkopf 45° angehoben, nicht höher. Oberkopf und Seiten bleiben im natürlichen Fall (0°). Von hinten werden die oberen Partien zur Mitte verschoben.'],
-    guide:['Stationäre Leitsträhne im Nacken','Die Nackenlänge wird in der Mitte festgelegt. Die Kontur wird zu den Seiten und nach vorne länger (A-Linie).'],
+    angles:['45° im Nacken und am Hinterkopf','Alle Passees vom Nacken bis zum Hinterkopf werden auf dieselbe gerade 45°-Linie gekämmt. Oberkopf und Seiten bleiben im natürlichen Fall (0°). Von hinten werden die oberen Partien zur Mitte verschoben.'],
+    guide:['Stationäre Leitsträhne im Nacken','Die Nackenlänge wird in der Mitte festgelegt. Alles darüber wird zu ihr gekämmt und gerade geschnitten, nicht im Bogen. Die Kontur wird zu den Seiten und nach vorne länger (A-Linie).'],
     result:['Gewichtslinie über der Kontur','Die Enden stufen sich im Nacken übereinander, darüber liegt die Gewichtslinie. Unten aktiviert, oben glatt.']},
   gleich:{
     sections:['Radial (Pivot) vom Wirbel','Die Abteilungen strahlen wie Tortenstücke vom Wirbel aus. Von oben siehst du das am deutlichsten.'],
