@@ -546,9 +546,9 @@ const LOCKE={lockig:{seite:{A:[['h00','h01','h02'],['h03','h04','h05'],['h06','h
   wellig:{seite:{A:[['s10','s11','s12'],['s13','s13','s14'],['s15','s15','s16']],B:[['s20','s21','s22'],['s23','s23','s24'],['s25','s25','s26']],C:[['s30','s31','s32'],['s33','s33','s34'],['s35','s35','s36']],D:[['s40','s40','s42'],['s43','s43','s44'],['s45','s45','s46']],E:[['s20','s21','s22'],['s23','s23','s24'],['s25','s25','s26']]},hinten:{A:[['h10','h10v','h12'],['h13','h13v','h15'],['h16','h16v','h18']],B:[['h20','h21','h22'],['h23','h24','h25'],['h26','h27','h28']],C:[['h30','h31','h32'],['h33','h34','h35'],['h36','h37','h38']],D:[['h40','h41','h42'],['h43','h44','h45'],['h46','h47','h48']],E:[['h20','h21','h22'],['h23','h24','h25'],['h26','h27','h28']]},vorne:{'0':['v11','v12','v15'],unter:['v11','v13','v14'],kinn:['v21','v23','v15'],nase:['v51','v53','v54'],auge:['v50','v52','v55']}}};
 function lockeBilder(ht,art,l,k,g){
   const t=LOCKE[ht],i=['kinn','schulter','lang'].indexOf(l),j=['gerade','v','vorne'].indexOf(k),s=t.seite[art]||t.seite.A,h=t.hinten[art]||t.hinten.A,v=art==='D'&&g==='0'&&t.vorne.D||t.vorne[g];
-  const kurz=l==='kinn'&&['kinn','nase','auge'].includes(g);          // die Bilder dazu reichen bis zur Schulter
-  const x={seite:'locke-'+s[i][j],hinten:'locke-'+h[i][j],vorne:'locke-'+v[i]};
-  return t.seite[art]?x:{...x,seite:'locke-t'+i+'s',hinten:'locke-t'+i+'h',vorne:kurz?'locke-v62':x.vorne,stufen:true,kurz};
+  const kurz=ht==='lockig'&&l==='kinn'&&['kinn','nase','auge'].includes(g);          // die Bilder dazu reichen bis zur Schulter
+  const x={seite:'locke-'+s[i][j],hinten:'locke-'+h[i][j],vorne:kurz?'locke-v62':'locke-'+v[i],kurz};
+  return t.seite[art]?x:{...x,seite:'locke-t'+i+'s',hinten:'locke-t'+i+'h',stufen:true};
 }
 function frisurBilder(){
   const b=bau(),l=b.l||'lang',k=b.k||'gerade',g=b.g||'0',h=b.h||'0',o=b.o||'0',hoch=g==='nase'||g==='auge';
@@ -568,7 +568,7 @@ function frisurZeigen(){
   if(!f)return;
   const x=frisurBilder(),setz=(i,n)=>{const q=frisurPfad(n);if(i.getAttribute('src')!==q)i.src=q;};
   FRISUR_ANS.forEach(([v])=>{setz($('[data-fris='+v+']'),x[v]);const p=$('[data-fpony='+v+']');p.hidden=!x.pony||v==='hinten'||x.stufen&&v==='seite';if(!p.hidden)setz(p,'pony-'+v+'-'+x.pony);});
-  $('#frisurHinweis').hidden=!x.stufen;$('#frisurHinweis').textContent='Die genaue Kontur'+(x.kurz?' und den Bogen am Gesicht':'')+' siehst du in der Schnittzeichnung.'+(x.pony?' Den Pony siehst du von vorne.':'');
+  $('#frisurHinweis').hidden=!x.stufen&&!x.kurz;$('#frisurHinweis').textContent=(x.stufen?'Die genaue Kontur'+(x.kurz?' und den Bogen am Gesicht':''):'Den Bogen am Gesicht')+' siehst du in der Schnittzeichnung.'+(x.stufen&&x.pony?' Den Pony siehst du von vorne.':'');
   const e=bau().f,w=BAU.find(t=>t[0]==='f')[2].find(t=>t[0]===e);$('#finishBild').hidden=!w;
   if(w){setz($('#finishNah'),'finish-'+e);$('#finishNah').alt='Haarspitzen nah: '+w[1];$('#finishZeug').hidden=e==='gerade';$('#finishZeug').style.display=e==='gerade'?'none':'block';if(e!=='gerade'){setz($('#finishZeug'),'werkzeug-'+e);$('#finishZeug').alt='Werkzeug: '+w[1];}$('#finishBild p').innerHTML='<b>'+w[1]+'</b><br>'+PLAN.f[e][2];}
 }
