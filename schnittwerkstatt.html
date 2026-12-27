@@ -177,7 +177,7 @@ footer{padding-block:40px 36px;color:#6B6455;font-size:12px;text-align:center}
     <a class="back-link" href="lerntool.html?v=20261222h">← Lern-Tool</a>
     <span class="tag">greathairday · Praxis</span>
     <h1>Schnittwerkstatt ✂</h1>
-    <p>Die vier Grundformen im Profil, von hinten und von oben, der Erhebungswinkel mit Kopfhaltung zum Ausprobieren, sechs Pony-Varianten die Schnittzeichnung Schritt für Schritt und Trendschnitte nach Kopfzonen. Am Übungsblatt baust du sie dann selbst.</p>
+    <p>Die vier Grundformen im Profil, von hinten und von oben, der Erhebungswinkel mit Kopfhaltung zum Ausprobieren, sechs Pony-Varianten die Schnittzeichnung Schritt für Schritt und Trendschnitte als Schnittzeichnung. Am Übungsblatt baust du sie dann selbst.</p>
     <div class="angle-strip" aria-label="Winkel-Überblick">
       <span><b>0°</b> kompakt</span><span><b>1–89°</b> graduiert</span><span><b>90°</b> gleichmäßig stufig</span><span><b>über 90°</b> zunehmend stufig</span>
     </div>
@@ -337,28 +337,17 @@ footer{padding-block:40px 36px;color:#6B6455;font-size:12px;text-align:center}
     <header>
       <span class="tag">Teil 5</span>
       <h2>Trendschnitte</h2>
-      <p class="muted">Ein Trendschnitt verbindet mehrere Techniken in einem Haarschnitt. Tipp eine Zone an und schau, wie du die Passee dort abteilst, hältst und schneidest. Bei „Ergebnis“ siehst du, wie alles zusammen fällt.</p>
+      <p class="muted">Ein Trendschnitt verbindet mehrere Techniken in einem Haarschnitt. Die Schnittzeichnung ist aufgebaut wie bei den Grundformen: Einteilung (rot), Abteilungen (blau), Kämmrichtung und Erhebungswinkel (grün), Leitsträhne (gold) und Umriss der Längenanordnung (violett).</p>
     </header>
     <div class="chips" role="group" aria-label="Trendschnitt wählen" id="trendChips"></div>
-    <div class="chips" role="group" aria-label="Zone wählen" id="trendZones"></div>
     <div class="seg" role="group" aria-label="Ansicht Trendschnitt">
       <button data-tview="side" aria-pressed="true">Profil</button>
       <button data-tview="back" aria-pressed="false">Von hinten</button>
       <button data-tview="front" aria-pressed="false">Von vorne</button>
       <button data-tview="top" aria-pressed="false">Von oben</button>
     </div>
-    <div class="stepnav"><button class="btn" id="trendNext">Nächste Zone</button></div>
     <div class="grid2">
-      <div class="svgbox">
-        <svg id="trendSvg" viewBox="0 0 800 1000" role="img" aria-label="Schnittzeichnung des gewählten Trendschnitts"></svg>
-        <div class="legend">
-          <span><i style="border-color:var(--angle)"></i>Kämmrichtung/-winkel</span>
-          <span><i style="border-color:var(--accent)"></i>Leitsträhne</span>
-          <span><i style="border-color:var(--outline);border-top-style:dashed"></i>Schnittlinie</span>
-          <span><i style="border-color:var(--muted);border-top-style:dashed"></i>natürlicher Fall</span>
-          <span id="trendHell"></span>
-        </div>
-      </div>
+      <div class="svgbox"><svg id="trendSvg" viewBox="-60 -50 510 490" role="img" aria-label="Schnittzeichnung des gewählten Trendschnitts"></svg></div>
       <article class="panel" id="trendInfo" aria-live="polite"></article>
     </div>
   </section>
@@ -767,7 +756,7 @@ REFD.front={
       T('gesichtsumrahmender Bogen',{x:195,y:410,'text-anchor':'middle',class:'lbl-g'},g);T('beide Seiten gleich (gespiegelt)',{x:195,y:428,'text-anchor':'middle',class:'lbl-g'},g);}
   }
 };
-const vbFor=(view,k)=>k==='zunehmend'&&(view==='side'||view==='front')?'-60 -75 510 520':'-60 -10 510 450';
+const vbFor=(view,k)=>k==='butterfly'?(view==='top'?'-60 -10 510 450':'-60 -50 510 490'):k==='zunehmend'&&(view==='side'||view==='front')?'-60 -75 510 520':'-60 -10 510 450';
 
 /* layers: 0 Kopf · 1 Referenzpunkte · 2 Zonen · 3 Abteilungen · 4 Winkel · 5 Leitsträhne/Schnittlinie · 6 Haar */
 function drawSketch(svg,k,view,layers,opts){
@@ -1018,82 +1007,125 @@ renderPony();
 
 
 /* ================= Trendschnitte ================= */
-/* Ein Schnitt = Zonen mit eigener Technik. Texte in `zonen`, Beschriftung der Bilder in `bild` (Punkte im Raster 800 × 1000):
-   a Kämmrichtung, l Leitsträhne, r natürlicher Fall, c Schnittlinie, w Winkelbogen, t Text. */
-const TZONEN=['basis','oberkopf','gesicht','ergebnis'];
+/* Gleicher Aufbau wie die Grundformen: eine Schnittzeichnung je Ansicht über drawSketch.
+   Neuer Schnitt = Eintrag in TRENDS + Zeichnung in REFD.side/back/front/top. */
 const TRENDS={
-  butterfly:{name:'Butterfly Cut',en:'Butterfly cut',
-    zonen:{
-      basis:{name:'Basis / hinten',angle:'0°',text:'Nacken, Hinterkopf und Seiten bilden die lange, volle Basis. Hier legst du zuerst die Gesamtlänge fest.',
-        facts:[['Abteilung','waagrecht, vom Nacken nach oben'],['Winkel','0°, natürlicher Fall, nichts anheben'],['Passee ziehen','gerade nach unten kämmen, nicht zur Seite ziehen'],['Leitsträhne','stationär im Nacken'],['Fingerstellung','waagrecht, parallel zur Abteilung'],['Kopfhaltung','gerade'],['Verbindung','Basis danach wegklammern. Sie wird beim Oberkopf nicht mitgeschnitten.']],
-        warum:'Bei 0° liegen alle Enden auf einer Linie. Die Spitzen bleiben voll und die Länge bleibt erhalten.',
-        fehler:'Die Passee wird beim Schneiden leicht angehoben. Dann entsteht ungewollt eine Graduierung und die Kontur verliert Gewicht.'},
-      oberkopf:{name:'Oberkopf',angle:'über 90°',text:'Der Oberkopf wird kürzer geschnitten und fällt über die lange Basis. Das ergibt die obere Lage des Schnitts. Das Bild zeigt die ganze Partie auf einmal, geschnitten wird Passee für Passee.',
-        facts:[['Abteilung','Oberkopf-Partie oberhalb der Scheitelbeinlinie, der Rest ist geklammert'],['Winkel','über 90° (zum Boden gemessen), senkrecht nach oben'],['Passee ziehen','alle Strähnen zu einem Punkt über dem höchsten Punkt des Kopfes'],['Leitsträhne','stationär am höchsten Punkt'],['Fingerstellung','waagrecht'],['Kopfhaltung','gerade'],['Verbindung','nicht verbunden: kürzere Lage über langer Basis']],
-        warum:'Je weiter eine Strähne vom höchsten Punkt entfernt ist, desto länger ist ihr Weg zu den Fingern und desto länger bleibt sie. So entstehen Bewegung und Volumen am Oberkopf.',
-        fehler:'Die Hand wandert mit jeder Passee mit. Dann ist die Leitsträhne nicht mehr stationär und die Längen stimmen nicht.'},
-      gesicht:{name:'Gesicht',angle:'90°',text:'Die vordere Partie rahmt das Gesicht ein: vorne kurz, nach hinten immer länger.',
-        facts:[['Abteilung','schmale Partie entlang des Haaransatzes, links und rechts gleich'],['Winkel','90° (zum Boden gemessen)'],['Passee ziehen','nach vorne, vor das Gesicht (überziehen)'],['Leitsträhne','stationär vorne, z. B. Kinn- oder Lippenlänge'],['Fingerstellung','senkrecht'],['Kopfhaltung','gerade'],['Verbindung','weich in die Längen auslaufen lassen']],
-        warum:'Haar, das du nach vorne ziehst, wird nach hinten länger. Der hintere Ansatz hat den weiteren Weg bis zu deinen Fingern.',
-        fehler:'Eine Seite wird weiter nach vorne gezogen als die andere. Dann sind die beiden Seiten ungleich lang. Immer von vorne vergleichen.'},
-      ergebnis:{name:'Ergebnis',text:'Unten volle Länge, darüber eine kürzere, bewegte Lage, vorne ein weicher Rahmen. Das helle Haar ist die kürzere Lage, das dunkle die lange Basis. Das Bild zeigt den Aufbau, ungeföhnt.',
-        facts:[['Basis','0° gibt volle Spitzen'],['Oberkopf','über 90° gibt Bewegung und Volumen'],['Gesicht','nach vorne gezogen gibt den weichen Rahmen']],
-        warum:'Jede Zone hat eine eigene Aufgabe. Wenn du nur eine davon änderst, ändert sich der ganze Schnitt.'}
-    },
-    bild:{
-      basis:{
-        side:{a:[[[112,391],[112,857]]],l:[],r:[],c:[[103,897],[529,897]],w:[],t:[[128,375,"0°","a","end"],[122,937,"Schnittlinie","c","start"]]},
-        back:{a:[[[181,392],[181,852]]],l:[[[400,514],[400,906]]],r:[],c:[[199,907],[601,907]],w:[],t:[[175,380,"0°","a","middle"],[189,947,"Schnittlinie","c","start"],[386,617,"Leitsträhne","g","end"]]},
-        front:{a:[[[176,393],[176,850]],[[624,393],[624,850]]],l:[],r:[],c:[[206,889],[594,889]],w:[],t:[[176,381,"0°","a","middle"],[624,381,"0°","a","middle"],[400,929,"Beide Seiten gleich lang","c","middle"]]}},
-      oberkopf:{
-        side:{a:[[[218,514],[218,283]]],l:[[[442,455],[442,126]]],r:[[[218,514],[218,675]]],c:[[372,124],[519,124]],w:[[218,573],[209,572],[200,570],[192,566],[184,561],[177,555],[171,548],[166,541],[163,532],[160,523],[160,514],[160,505],[162,496],[166,487],[171,479],[177,472],[184,466],[192,462],[200,458],[209,456],[218,455]],t:[[160,520,"über 90°","a","end"],[210,699,"natürlicher Fall","m","middle"],[531,126,"Schnittlinie","c","start"],[528,297,"Leitsträhne","g","start"]]},
-        back:{a:[[[258,479],[340,208]],[[542,479],[460,208]]],l:[[[400,454],[400,120]]],r:[],c:[],w:[],t:[[552,351,"nach oben","a","start"],[552,389,"zur Mitte","a","start"]]},
-        front:{a:[[[541,479],[459,210]],[[259,479],[341,210]]],l:[[[400,455],[400,122]]],r:[],c:[],w:[],t:[[551,352,"nach oben","a","start"],[551,390,"zur Mitte","a","start"]]}},
-      gesicht:{
-        side:{a:[[[497,388],[634,388]]],l:[[[456,321],[690,332]]],r:[[[497,388],[497,562]]],c:[[696,406],[696,274]],w:[[497,453],[502,453],[507,452],[512,451],[517,450],[522,448],[526,446],[531,444],[535,441],[539,438],[543,434],[547,430],[550,426],[553,422],[555,417],[557,413],[559,408],[560,403],[561,398],[562,393],[562,388]],t:[[547,442,"90°","a","start"],[497,586,"natürlicher Fall","m","middle"],[720,254,"Schnittlinie","c","end"],[442,254,"Leitsträhne","g","middle"]]},
-        front:{a:[],l:[],r:[],c:[],w:[],t:[[400,181,"Beide Seiten gleich abteilen","m","middle"]]},
-        top:{a:[[[586,441],[522,166]],[[214,441],[278,166]]],l:[[[424,410],[447,119]],[[376,410],[353,119]]],r:[],c:[[498,108],[302,108]],w:[],t:[[190,304,"nach vorne","a","end"],[292,112,"Schnittlinie","c","end"]]}},
-      ergebnis:{
-        side:{a:[],l:[],r:[],c:[],w:[],t:[]},
-        back:{a:[],l:[],r:[],c:[],w:[],t:[]},
-        front:{a:[],l:[],r:[],c:[],w:[],t:[]}}
-    }}
+  butterfly:{name:'Butterfly Cut',en:'Butterfly cut',angle:'0° · über 90° · 90°',
+    text:'Der Butterfly Cut verbindet drei Techniken: Die Basis bleibt lang und voll, der Oberkopf wird kürzer gestuft und die Gesichtspartie nach vorne gezogen. So liegt eine kürzere, bewegte Lage über der langen Basis.',
+    facts:[
+      ['Reihenfolge','1. Basis · 2. Oberkopf · 3. Gesicht'],
+      ['Winkel','Basis 0° · Oberkopf über 90° · Gesicht 90° (zum Boden gemessen)'],
+      ['Abteilungen','Basis horizontal · Oberkopf vertikal · Gesicht parallel zum Haaransatz'],
+      ['Passee halten','Basis: im natürlichen Fall nach unten. Oberkopf: senkrecht nach oben, alles zu einem Punkt über dem höchsten Punkt. Gesicht: waagrecht nach vorne ziehen'],
+      ['Leitsträhne','stationär: Basis im Nacken · Oberkopf am höchsten Punkt · Gesicht vorne an der Stirn'],
+      ['Fingerstellung','Basis waagrecht · Oberkopf waagrecht · Gesicht senkrecht'],
+      ['Längen','Oberkopf: in der Mitte am kürzesten, zu den Rändern länger. Gesicht: vorne kurz, nach hinten länger'],
+      ['Verbindung','Oberkopf und Basis werden nicht verbunden: Basis wegklammern']]}
 };
-const trend={k:'butterfly',zone:'basis',view:'side'};
-const TFARBE={a:'var(--angle)',g:'var(--accent)',c:'var(--outline)',m:'var(--muted)'};
-const TALT={side:'im Profil',back:'von hinten',front:'von vorne',top:'von oben'};
-/* Bild (berechneter 3D-Kopf, siehe docs/schnittbilder) + Beschriftung in den LAP-Farben */
-function drawTrend(){
-  const svg=$('#trendSvg'),K=TRENDS[trend.k],b=K.bild[trend.zone][trend.view];svg.innerHTML='';
-  const df=S('defs',null,svg),m=S('marker',{id:'trendA',viewBox:'0 0 10 10',refX:7,refY:5,markerWidth:5,markerHeight:5,orient:'auto'},df);S('path',{d:'M0,0 L10,5 L0,10 z',fill:'var(--angle)'},m);
-  S('image',{href:'bilder/trend/'+trend.k+'/'+trend.zone+'-'+trend.view+'.webp',width:800,height:1000},svg);
-  const linie=(q,x)=>{if(!q.length)return;const pts=q.join(' ');S('polyline',{points:pts,fill:'none',stroke:'var(--surface)','stroke-width':9,opacity:.7},svg);S('polyline',Object.assign({points:pts,fill:'none'},x),svg);};
-  b.r.forEach(q=>linie(q,{stroke:TFARBE.m,'stroke-width':3,'stroke-dasharray':'8 7'}));
-  linie(b.w,{stroke:TFARBE.a,'stroke-width':3});
-  b.l.forEach(q=>linie(q,{stroke:TFARBE.g,'stroke-width':6,'stroke-linecap':'round'}));
-  linie(b.c,{stroke:TFARBE.c,'stroke-width':5,'stroke-dasharray':'14 9'});
-  b.a.forEach(q=>linie(q,{stroke:TFARBE.a,'stroke-width':5,'marker-end':'url(#trendA)'}));
-  b.t.forEach(([x,y,t,f,an])=>T(t,{x,y,'text-anchor':an,style:'font-size:'+(f==='a'?34:28)+'px;font-weight:600;fill:'+TFARBE[f]+';stroke:var(--surface);stroke-width:6px;paint-order:stroke'},svg));
-  $('#trendHell').textContent=trend.zone==='ergebnis'?'Helles Haar: kürzere Lage':'Helles Haar: diese Partie wird geschnitten';
-  svg.setAttribute('aria-label',K.name+', '+K.zonen[trend.zone].name+', '+TALT[trend.view]);
-}
+const punktKreis=(g,x,y)=>{S('circle',{cx:x,cy:y,r:6,fill:'var(--surface)',stroke:'var(--angle)','stroke-width':1.8},g);S('circle',{cx:x,cy:y,r:1.8,fill:'var(--angle)'},g);};
+REFD.side.butterfly={
+  sections(g,cl){
+    for(let y=141;y<=262;y+=16)line(cl,{x:60,y},{x:y<172?236:205,y},'sec-line');
+    for(let x=118;x<=230;x+=16)line(cl,{x,y:50},{x,y:125},'sec-line');
+    [252,266].forEach(x=>line(cl,{x,y:60},{x:x-6,y:180},'sec-line'));
+    line(cl,{x:60,y:125},{x:239,y:125},'part-line',{'stroke-width':2.4});line(cl,{x:241,y:60},{x:236,y:180},'part-line',{'stroke-width':2.4});
+  },
+  angles(g,id){
+    for(let x=104;x<=230;x+=14)thin(g,{x,y:196},{x,y:374},id,{'stroke-width':1.2,opacity:.65});
+    T('0° · Basis',{x:-54,y:306,class:'lbl-a'},g);T('natürlicher Fall',{x:-54,y:322,class:'lbl-a'},g);
+    const A={x:190,y:-22};[212,226,240,255,285,298].forEach(a=>line(g,P(a),A,'ang-line',{'stroke-width':1.5}));
+    T('über 90° · Oberkopf',{x:-54,y:20,class:'lbl-a'},g);T('zu einem Punkt',{x:-54,y:36,class:'lbl-a'},g);T('nach oben gezogen',{x:-54,y:52,class:'lbl-a'},g);
+    [310,320,329].forEach(a=>{const p=P(a);thin(g,p,{x:373,y:p.y},id);});
+    thin(g,{x:287,y:152},{x:373,y:152},id);
+    T('90° · Gesicht',{x:300,y:58,class:'lbl-a'},g);T('nach vorne gezogen',{x:300,y:74,class:'lbl-a'},g);
+  },
+  guide(g){
+    line(g,P(270),{x:190,y:-18},'guide-line');S('circle',{cx:190,cy:-22,r:5,fill:'var(--accent)'},g);line(g,{x:150,y:-28},{x:230,y:-28},'cut-line');
+    T('Leitsträhne:',{x:216,y:-8,class:'lbl-g'},g);T('höchster Punkt',{x:216,y:8,class:'lbl-g'},g);
+    const v=P(336);line(g,v,{x:372,y:v.y},'guide-line');line(g,{x:378,y:86},{x:378,y:166},'cut-line');
+    T('Leitsträhne vorne',{x:322,y:188,class:'lbl-g'},g);
+    const n=P(NAPE);line(g,n,{x:n.x,y:374},'guide-line');line(g,{x:90,y:378},{x:244,y:378},'cut-line');
+    T('Leitsträhne Nacken',{x:-54,y:350,class:'lbl-g'},g);T('Kontur gerade',{x:167,y:398,'text-anchor':'middle',class:'lbl-g'},g);
+  }
+};
+REFD.back.butterfly={
+  sections(g,cl){
+    for(let y=172;y<=270;y+=16)line(cl,{x:90,y},{x:300,y},'sec-line');
+    const df=g.ownerSVGElement.querySelector('defs'),cid=g.ownerSVGElement.id+'BSec',cp=S('clipPath',{id:cid},df);S('path',{d:'M104,156 Q195,128 286,156 L286,60 L104,60 Z'},cp);
+    const h=S('g',{'clip-path':'url(#'+cid+')'},cl);for(let x=115;x<=275;x+=16)line(h,{x,y:50},{x,y:170},'sec-line');
+    S('path',{d:'M104,156 Q195,128 286,156',class:'part-line','stroke-width':2.4},cl);
+  },
+  angles(g,id){
+    const A={x:195,y:-22};[[106,150],[119,115],[143,88],[168,75],[222,75],[247,88],[271,115],[284,150]].forEach(([x,y])=>line(g,{x,y},A,'ang-line',{'stroke-width':1.5}));
+    T('über 90° · Oberkopf',{x:-54,y:20,class:'lbl-a'},g);T('zu einem Punkt',{x:-54,y:36,class:'lbl-a'},g);T('nach oben gezogen',{x:-54,y:52,class:'lbl-a'},g);
+    for(let x=103;x<=290;x+=14)if(Math.abs(x-195)>5)thin(g,{x,y:196},{x,y:374},id,{'stroke-width':1.2,opacity:.65});
+    T('0° · Basis',{x:-54,y:306,class:'lbl-a'},g);T('natürlicher Fall',{x:-54,y:322,class:'lbl-a'},g);
+  },
+  guide(g){
+    line(g,{x:195,y:70},{x:195,y:-18},'guide-line');S('circle',{cx:195,cy:-22,r:5,fill:'var(--accent)'},g);line(g,{x:155,y:-28},{x:235,y:-28},'cut-line');
+    T('Leitsträhne:',{x:228,y:-8,class:'lbl-g'},g);T('höchster Punkt',{x:228,y:8,class:'lbl-g'},g);
+    line(g,{x:195,y:272},{x:195,y:374},'guide-line');line(g,{x:90,y:378},{x:300,y:378},'cut-line');
+    T('Leitsträhne',{x:310,y:330,class:'lbl-g'},g);T('Mitte Nacken',{x:310,y:346,class:'lbl-g'},g);T('Kontur gerade',{x:195,y:398,'text-anchor':'middle',class:'lbl-g'},g);
+  }
+};
+REFD.front.butterfly={
+  sections(g,cl){
+    [163,179,195,211,227].forEach(x=>line(cl,{x,y:60},{x,y:88-Math.abs(x-195)*-.05},'sec-line'));
+    fSide(g,(q,sd)=>{[[178,87,172,112],[160,89,148,116],[143,95,130,130],[128,105,116,156]].forEach(([a,b,c,d])=>line(cl,{x:mx(a,sd),y:b},{x:mx(c,sd),y:d},'sec-line'));});
+    line(cl,{x:195,y:86},{x:195,y:114},'sec-line');
+    S('path',{d:'M118,118 Q135,86 195,86 Q255,86 272,118',class:'part-line','stroke-width':2.4},cl);
+  },
+  angles(g,id){
+    const A={x:195,y:-22};[[143,88],[168,75],[222,75],[247,88]].forEach(([x,y])=>line(g,{x,y},A,'ang-line',{'stroke-width':1.5}));
+    T('über 90° · Oberkopf',{x:-54,y:20,class:'lbl-a'},g);T('zu einem Punkt',{x:-54,y:36,class:'lbl-a'},g);T('nach oben gezogen',{x:-54,y:52,class:'lbl-a'},g);
+    fSide(g,(q,sd)=>{[[172,112],[147,118],[128,136],[115,162]].forEach(([x,y])=>punktKreis(g,mx(x,sd),y));for(let x=82;x<=108;x+=13)thin(g,{x:mx(x,sd),y:232},{x:mx(x,sd),y:374},id,{'stroke-width':1.2,opacity:.65});});
+    T('90° · Gesicht',{x:304,y:106,class:'lbl-a'},g);T('nach vorne gezogen',{x:304,y:122,class:'lbl-a'},g);T('(von vorne: Punkt)',{x:304,y:138,class:'lbl-a'},g);
+    T('0° · Basis',{x:-54,y:306,class:'lbl-a'},g);T('natürlicher Fall',{x:-54,y:322,class:'lbl-a'},g);
+  },
+  guide(g){
+    line(g,{x:195,y:70},{x:195,y:-18},'guide-line');S('circle',{cx:195,cy:-22,r:5,fill:'var(--accent)'},g);line(g,{x:155,y:-28},{x:235,y:-28},'cut-line');
+    T('Leitsträhne:',{x:228,y:-8,class:'lbl-g'},g);T('höchster Punkt',{x:228,y:8,class:'lbl-g'},g);
+    ['M180,140 Q132,190 124,330','M210,140 Q258,190 266,330'].forEach(d=>S('path',{d,class:'cut-line'},g));
+    line(g,{x:72,y:378},{x:118,y:378},'cut-line');line(g,{x:272,y:378},{x:318,y:378},'cut-line');
+    T('gesichtsumrahmender Bogen: vorne kurz, nach hinten länger',{x:195,y:404,'text-anchor':'middle',class:'lbl-g'},g);T('beide Seiten gleich (gespiegelt)',{x:195,y:422,'text-anchor':'middle',class:'lbl-g'},g);
+  }
+};
+REFD.top=REFD.top||{};
+REFD.top.butterfly={
+  sections(g,cl){
+    g.ownerSVGElement.querySelectorAll('text').forEach(t=>{if(/^vorne/.test(t.textContent))t.setAttribute('y',14);});
+    const df=g.ownerSVGElement.querySelector('defs'),id=g.ownerSVGElement.id,OK='M142,156 C124,205 140,280 195,280 C250,280 266,205 248,156 Q195,143 142,156 Z';
+    const clip=(n,d)=>{const c=S('clipPath',{id:id+n},df);S('path',{d},c);return S('g',{'clip-path':'url(#'+id+n+')'},cl);};
+    const ring=clip('TBas','M100,176 Q142,150 195,149 Q248,150 290,176 L290,310 L100,310 Z');[.95,.84].forEach(q=>S('path',{d:ringPath(q),class:'sec-line'},ring));
+    S('path',{d:OK,style:'fill:var(--surface);stroke:none'},cl);
+    const h=clip('TOk',OK);for(let x=147;x<=243;x+=16)line(h,{x,y:130},{x,y:290},'sec-line');
+    [[180,175],[163,155],[146,135]].forEach(([a,b])=>{line(cl,{x:a,y:100},{x:b,y:153},'sec-line');line(cl,{x:390-a,y:100},{x:390-b,y:153},'sec-line');});
+    S('path',{d:'M142,156 C124,205 140,280 195,280 C250,280 266,205 248,156',class:'part-line','stroke-width':2.4},cl);
+    S('path',{d:'M108,172 Q142,149 195,149 Q248,149 282,172',class:'part-line','stroke-width':2.4},cl);
+  },
+  angles(g,id){
+    [158,172,186,204,218,232].forEach(x=>thin(g,{x,y:112},{x,y:42},id));
+    T('90° · Gesicht',{x:268,y:50,class:'lbl-a'},g);T('nach vorne gezogen',{x:268,y:66,class:'lbl-a'},g);
+    [[195,262],[160,248],[230,248],[150,205],[240,205],[163,170],[227,170]].forEach(([x,y])=>{const d=norm({x:195-x,y:206-y});thin(g,{x,y},{x:195-d.x*11,y:206-d.y*11},id);});
+    [[195,292],[143,276],[247,276],[118,236],[272,236],[118,186],[272,186]].forEach(([x,y])=>punktKreis(g,x,y));
+    T('über 90° · Oberkopf',{x:304,y:200,class:'lbl-a'},g);T('zur Mitte und',{x:304,y:216,class:'lbl-a'},g);T('nach oben',{x:304,y:232,class:'lbl-a'},g);
+    T('0° · Basis: natürlicher Fall',{x:195,y:346,'text-anchor':'middle',class:'lbl-a'},g);T('(von oben als Punkt sichtbar)',{x:195,y:362,'text-anchor':'middle',class:'lbl-a'},g);
+  },
+  guide(g){
+    S('circle',{cx:195,cy:206,r:6,fill:'var(--accent)'},g);T('Leitsträhne:',{x:-54,y:200,class:'lbl-g'},g);T('höchster Punkt',{x:-54,y:216,class:'lbl-g'},g);line(g,{x:36,y:206},{x:187,y:206},'ref-line');
+    line(g,{x:195,y:112},{x:195,y:44},'guide-line');line(g,{x:146,y:38},{x:244,y:38},'cut-line');T('Leitsträhne vorne',{x:136,y:42,'text-anchor':'end',class:'lbl-g'},g);
+    line(g,{x:195,y:302},{x:195,y:316},'guide-line');T('Leitsträhne Nacken',{x:205,y:324,class:'lbl-g'},g);
+  }
+};
+const trend={k:'butterfly',view:'side'};
 function renderTrend(){
-  const K=TRENDS[trend.k],Z=K.zonen[trend.zone],i=TZONEN.indexOf(trend.zone);
-  if(!K.bild[trend.zone][trend.view])trend.view='side';
-  // nur Ansichten anbieten, in denen man bei dieser Zone etwas erkennt
-  $$('[data-tview]').forEach(x=>{x.hidden=!K.bild[trend.zone][x.dataset.tview];x.setAttribute('aria-pressed',x.dataset.tview===trend.view);});
-  $('#trendInfo').innerHTML='<div class="formhead"><div><span class="tag">'+K.en+'</span><h3 style="font-size:1.35rem;margin-top:4px">'+Z.name+'</h3></div>'+(Z.angle?'<span class="bigangle">'+Z.angle+'</span>':'')+'</div><p>'+Z.text+'</p><dl class="facts">'+Z.facts.map(x=>'<dt>'+x[0]+'</dt><dd>'+x[1]+'</dd>').join('')+'</dl><div class="verdict"><strong>Warum macht man das?</strong><p style="font-size:14px">'+Z.warum+'</p></div>'+(Z.fehler?'<p class="note"><b>Typischer Fehler:</b> '+Z.fehler+'</p>':'');
+  const F=TRENDS[trend.k],svg=$('#trendSvg');
+  drawSketch(svg,trend.k,trend.view,[0,3,4,5]);
+  $('#trendInfo').innerHTML='<div class="formhead"><div><span class="tag">'+F.en+'</span><h3 style="font-size:1.35rem;margin-top:4px">'+F.name+'</h3></div></div><p>'+F.text+'</p><dl class="facts">'+F.facts.map(x=>'<dt>'+x[0]+'</dt><dd>'+x[1]+'</dd>').join('')+'</dl>';
   $$('#trendChips .chip').forEach(x=>x.setAttribute('aria-pressed',x.dataset.trend===trend.k));
-  $$('#trendZones .chip').forEach(x=>x.setAttribute('aria-pressed',x.dataset.zone===trend.zone));
-  $('#trendNext').textContent=i===TZONEN.length-1?'Von vorne beginnen':i===TZONEN.length-2?'Ergebnis ansehen':'Nächste Zone';
-  drawTrend();
 }
-(function(){
-  Object.keys(TRENDS).forEach(k=>{const b=document.createElement('button');b.className='chip';b.dataset.trend=k;b.textContent=TRENDS[k].name;b.onclick=()=>{trend.k=k;trend.zone=TZONEN[0];renderTrend();};$('#trendChips').appendChild(b);});
-  TZONEN.forEach((z,i)=>{const b=document.createElement('button');b.className='chip';b.dataset.zone=z;b.textContent=(i<3?(i+1)+' · ':'')+TRENDS.butterfly.zonen[z].name;b.onclick=()=>{trend.zone=z;renderTrend();};$('#trendZones').appendChild(b);});
-  $$('[data-tview]').forEach(b=>b.onclick=()=>{trend.view=b.dataset.tview;renderTrend();});
-  $('#trendNext').onclick=()=>{trend.zone=TZONEN[(TZONEN.indexOf(trend.zone)+1)%TZONEN.length];renderTrend();};
-})();
+Object.keys(TRENDS).forEach(k=>{const b=document.createElement('button');b.className='chip';b.dataset.trend=k;b.innerHTML=TRENDS[k].name+'<small>'+TRENDS[k].angle+'</small>';b.onclick=()=>{trend.k=k;renderTrend();};$('#trendChips').appendChild(b);});
+$$('[data-tview]').forEach(b=>b.onclick=()=>{trend.view=b.dataset.tview;$$('[data-tview]').forEach(x=>x.setAttribute('aria-pressed',x===b));renderTrend();});
 renderTrend();
 
 /* ================= 3 · Schnittzeichnung ================= */
