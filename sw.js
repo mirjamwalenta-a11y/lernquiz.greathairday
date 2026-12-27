@@ -6,7 +6,7 @@
 // Neue Seiten/Dateien dieser App hier bei `vorab` ergänzen.
 self.GHD_OFFLINE = {
   app: 'lernquiz',
-  version: '2026-12-28e',
+  version: '2026-12-28f',
   start: './lerntool.html',
   vorab: [
     './',
@@ -63,7 +63,6 @@ self.GHD_OFFLINE = {
     './bilder/trend/pony-fransig/nachher-front.webp',
     './bilder/trend/pony-fransig/stufe1-front.webp',
     './bilder/trend/pony-gestuft/nachher-front.webp',
-    './bilder/trend/pony-gestuft/stufe1-side.webp',
     './bilder/trend/pony-kurz/nachher-front.webp',
     './bilder/trend/pony-kurz/stufe1-front.webp',
     './bilder/trend/pony-seitlich/nachher-front.webp',

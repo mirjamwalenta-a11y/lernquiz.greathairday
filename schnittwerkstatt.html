@@ -883,40 +883,37 @@ const SCH='Schnittlinie',ABL={
   mitLinie({n:'Seiten und Pony',winkel:'90°',lblAt:{x:380,y:240},von:'pixie/stufe3-side',zu:'pixie/nachher-side',danach:0,lot:{x:340,y:190},str:vorne(x=>x+66),
    txt:['Zum Schluss Seiten und Pony parallel zum Haaransatz abteilen.','Waagrecht nach vorne ziehen: 90° zum Boden.','Die Leitsträhne liegt vorne an der Stirn.','An der Linie schneiden, die andere Seite genauso.','Ohren und Kontur sauber freischneiden. Fertig ist der Pixie Cut.']})],
  longbob:[
-  {n:'Hinterkopf',winkel:'0°',lblAt:{x:-40,y:300},von:'vorher-back',zu:'longbob/nachher-back',still:true,mitte:201,linie:[{x:201,y:412},{x:345,y:425}],
+  {n:'Hinterkopf',winkel:'0°',lblAt:{x:-40,y:300},von:'vorher-back',zu:'longbob/nachher-back',still:true,mitte:201,linie:[{x:201,y:396},{x:345,y:416}],
    txt:['Vorher ist das Haar überall gleich lang. Wir beginnen hinten im Nacken.','Das Haar bleibt still im natürlichen Fall: 0°, nicht anheben. Die Leitsträhne liegt in der Mitte vom Nacken.','Schnittlinie auf Schulterhöhe: Die Mitte ist am kürzesten, zu den Seiten wird es leicht länger.','Von der Mitte zur Seite schneiden, dann die andere Seite genauso.','Hinten ist die Kontur voll und zu den Seiten leicht länger.']},
-  {n:'Seiten',winkel:'0°',lblAt:{x:-40,y:300},von:'longbob/stufe1-side',zu:'longbob/nachher-side',still:true,linie:[{x:136,y:420},{x:310,y:440}],pf:[30,65,100],
+  {n:'Seiten',winkel:'0°',lblAt:{x:-40,y:300},von:'longbob/stufe1-side',zu:'longbob/nachher-side',still:true,linie:[{x:136,y:408},{x:310,y:450}],pf:[30,65,100],
    txt:['Jetzt im Profil: Hinten ist fertig, die Seite ist noch lang.','Auch die Seite bleibt still bei 0°. Die Länge von hinten ist die Leitsträhne.','Die Schnittlinie weiterführen: bis nach vorne leicht länger.','An der Linie schneiden, die andere Seite genauso.','Fertig ist der Long Bob: volle Kontur, nach vorne leicht länger.']}]
 };
 /* Pony und Vorderbereich, von vorne. Pony: Strähnen aus dem Dreieck nach vorne ins Gesicht gekämmt.
-   Stufung: Passee seitlich gehalten, Winkel zum Boden (0° = hängt), je höher, desto stärker die Stufung. */
+   Stufung: Haare am Gesicht 45° nach vorne gezogen, Kontur im Bogen vom kürzesten Punkt am Gesicht zu den Spitzen. */
 const ponyStr=(ziele,ox,q)=>ziele.map(([x,y],i)=>({p:{x:ox+(x-ox)*q,y:64},z:{x,y},leit:false,mehr:104+(i*37)%23,fall:x<=ox?s=>s<60?158:102:s=>s<60?22:78}));
 const reihe=(a,b,n,y)=>[...Array(n)].map((_,i)=>{const x=a+(b-a)*i/(n-1);return [x,y(x)];});
 const leitAt=(str,i)=>{str[i].leit=true;return str;};
-const SEITE=[[98,104],[92,116],[88,128],[85,140],[83,152],[81,164],[80,176],[79,188]];
-const stufung=(grad,L)=>{const w=rad(90+grad),c=Math.cos(w),s=Math.sin(w),q=SEITE.map(([x,y])=>x*c+y*s),M=Math.max(...q)+L;
-  return SEITE.map(([x,y],i)=>({p:{x,y},leit:q[i]===Math.max(...q),z:{x:x+c*(M-q[i]),y:y+s*(M-q[i])},fall:()=>94,mehr:[22,28,20,30,24,27,21,25][i]}));};
-const stufe=(k,n,winkel,grad,L,lbl,wie,ende)=>{const str=stufung(grad,L),linie=linieAus(str);if(grad<90)linie.reverse();return {n,winkel,lblAt:lbl,von:k+'/stufe1-front',zu:k+'/nachher-front',danach:180,str,linie,
-  txt:['Der Pony ist fertig. Jetzt die Seiten abteilen.',wie,'Die Schnittlinie ist gerade, im rechten Winkel zur Passee.','An der Linie schneiden, die andere Seite genauso.',ende]};};
+/* hoch = Höhe des kürzesten Punktes am Gesicht, tief = Höhe der Spitzen, wo = Name des kürzesten Punktes */
+const konturStr=(hoch,tief)=>[...Array(9)].map((_,i)=>{const t=i/8;return {p:{x:135-t*35,y:112+t*24},leit:i===0,z:{x:160-t*64,y:hoch+(tief-hoch)*Math.pow(t,.55)},fall:()=>92+t*2,mehr:Math.max(14,(tief+8-hoch)*(1-t)*.55)};});
+const stufe=(k,n,hoch,tief,wo,ende,von)=>mitLinie({n,winkel:'45°',lblAt:{x:-44,y:90},von:von||k+'/stufe1-front',zu:k+'/nachher-front',danach:90,str:konturStr(hoch,tief),
+  txt:[von?'Vorher ist das Haar überall gleich lang. Die Partie am Gesicht entlang vom Haaransatz abteilen.':'Der Pony ist fertig. Jetzt die Partie am Gesicht entlang abteilen.','Die Haare nach vorne ziehen und 45° halten.','Der kürzeste Punkt liegt am Gesicht, '+wo+'. Von dort läuft die Kontur im Bogen zu den Spitzen.','Im Bogen schneiden: am Gesicht kurz, zu den Spitzen immer länger. Die andere Seite genauso.',ende]});
 const ponyZ=(k,n,winkel,str,txt)=>mitLinie({n,winkel,lblAt:{x:-44,y:90},von:'vorher-front',zu:k+'/stufe1-front',danach:90,bleibt:true,str,txt:['Vorher ist das Haar überall gleich lang. Wir beginnen vorne mit dem Pony.',...txt]});
 ABL['pony-stumpf']=[
   ponyZ('pony-stumpf','Gerader Pony','0°',leitAt(ponyStr(reihe(134,268,11,()=>173),201,.4),5),['Das Dreieck vom vorderen Oberkopf nach vorne kämmen: 0°, natürlicher Fall.','Schnittlinie gerade. Die Leitsträhne liegt in der Mitte, Länge bis zur Augenbraue.','Mit wenig Spannung an der Linie schneiden.','Der gerade Pony liegt voll und auf einer Linie.']),
-  stufe('pony-stumpf','Leichte Stufung','30°',30,150,{x:-44,y:90},'Die Passee nur wenig anheben: 30°.','Fertig: leichte Stufung und gerader Pony. Die Längen bleiben voll.')];
+  stufe('pony-stumpf','Leichte Stufung',385,462,'etwa am Schlüsselbein','Fertig: leichte Stufung und gerader Pony. Die Längen bleiben voll.')];
 ABL['pony-kurz']=[
   ponyZ('pony-kurz','Kurzer Pony','0°',leitAt(ponyStr(reihe(140,262,11,()=>147),201,.4),5),['Das schmale Dreieck vom vorderen Oberkopf nach vorne kämmen: 0°, natürlicher Fall.','Schnittlinie gerade. Die Leitsträhne liegt in der Mitte, Länge etwa Stirnmitte.','Mit wenig Spannung an der Linie schneiden.','Der kurze Pony endet in der Stirnmitte.']),
-  stufe('pony-kurz','Leichte Stufung','30°',30,150,{x:-44,y:90},'Die Passee nur wenig anheben: 30°.','Fertig: leichte Stufung und kurzer Pony.')];
+  stufe('pony-kurz','Leichte Stufung',385,462,'etwa am Schlüsselbein','Fertig: leichte Stufung und kurzer Pony.')];
 ABL['pony-seitlich']=[
   ponyZ('pony-seitlich','Seitlicher Pony','0°',leitAt(ponyStr(reihe(126,232,10,x=>196-(x-126)*.6),237,.25),9),['Das Dreieck vom Seitenscheitel aus nach vorne kämmen, in die Richtung, in die der Pony später fällt.','Schnittlinie diagonal. Die Leitsträhne liegt am Scheitel, dort ist der Pony am kürzesten.','An der Linie schneiden: zur Seite wird der Pony länger.','Der seitliche Pony fällt schräg über die Stirn.']),
-  stufe('pony-seitlich','Mittlere Stufung','45°',45,115,{x:-44,y:80},'Die Passee 45° anheben.','Fertig: mittlere Stufung und seitlicher Pony. Die Seiten fallen weich.')];
+  stufe('pony-seitlich','Mittlere Stufung',345,462,'knapp unter dem Kinn','Fertig: mittlere Stufung und seitlicher Pony. Die Seiten fallen weich.')];
 ABL['pony-curtain']=[
   ponyZ('pony-curtain','Curtain Bangs','45°',leitAt(ponyStr(reihe(113,289,13,x=>146+Math.pow(Math.abs(x-201)/88,1.5)*78),201,.42),6),['Das Dreieck mit Mittelscheitel nach vorne kämmen und 45° anheben. Jede Hälfte zur Mitte ziehen.','Schnittlinie im Bogen: in der Mitte kurz, nach außen länger. Die Leitsträhne liegt in der Mitte.','An der Linie schneiden, beide Hälften gleich.','Der Pony öffnet sich in der Mitte wie ein Vorhang.']),
-  stufe('pony-curtain','Starke Stufung','90°',90,84,{x:-44,y:236},'Die Passee waagrecht zur Seite halten: 90°.','Fertig: starke Stufung und Curtain Bangs. Der Pony geht weich in die Längen über.')];
+  stufe('pony-curtain','Starke Stufung',285,462,'etwa auf Lippenhöhe','Fertig: starke Stufung und Curtain Bangs. Der Pony geht weich in die Längen über.')];
 ABL['pony-fransig']=[
   ponyZ('pony-fransig','Fransenpony','0°',leitAt(ponyStr(reihe(140,262,9,()=>174),201,.35),4),['Ein schmales, flaches Dreieck mit weniger Haar nach vorne kämmen: 0°, natürlicher Fall.','Die Leitsträhne liegt in der Mitte, Länge etwa Augenbraue.','Mit der Scherenspitze senkrecht in die Kante schneiden, nicht gerade durch.','Der Pony ist locker, die Kante ist fransig aufgelöst.']),
-  stufe('pony-fransig','Sehr starke Stufung','über 90°',125,76,{x:-58,y:252},'Die Passee nach oben ziehen: über 90°.','Fertig: sehr starke Stufung und Fransenpony, viel Bewegung und fransige Längen.')];
-/* Vorne gestuft: im Profil, weil die Passee nach vorne gezogen wird */
-ABL['pony-gestuft']=[Object.assign({},ABL.butterfly[2],{n:'Gesichtspartie',von:'vorher-side',zu:'pony-gestuft/stufe1-side',
-  txt:['Vorher ist das Haar überall gleich lang. Im Profil: die Partie am Gesicht entlang vom Haaransatz abteilen.','Waagrecht nach vorne ziehen: 90° zum Boden.','Finger senkrecht. Die Leitsträhne liegt vorne.','An der Linie schneiden, die andere Seite genauso.','Zurückfallen lassen: Vorne kurz, nach hinten immer länger.']})];
+  stufe('pony-fransig','Sehr starke Stufung',235,474,'etwa am Wangenknochen','Fertig: sehr starke Stufung und Fransenpony, viel Bewegung und fransige Längen.')];
+ABL['pony-gestuft']=[stufe('pony-gestuft','Gesichtspartie',265,484,'etwa auf Lippenhöhe','Zurückfallen lassen: Am Gesicht kurz, zu den Spitzen immer länger.','vorher-front')];
 Object.values(ABL).forEach(zs=>zs.forEach(z=>{(z.str||[]).forEach(o=>{
   const dx=o.z.x-o.p.x,dy=o.z.y-o.p.y,w=(deg(Math.atan2(dy,dx))+360)%360;o.len=Math.hypot(dx,dy);const weg=z.danach===270&&Math.abs(w-270)<20?270:w;o.heb=s=>s<o.len?w:weg;o.beim=ablNah(z.linie,o.z);
 });}));
@@ -1177,9 +1174,9 @@ const PONYS={
   curtain:{name:'Curtain Bangs',en:'Curtain bangs',angle:45,
     text:'Der Pony teilt sich in der Mitte wie ein Vorhang. In der Mitte ist er kurz, zu den Wangenknochen hin wird er länger und geht weich in die Längen über.',
     facts:[['Abteilung','Dreieck mit Mittelscheitel, in zwei Hälften'],['Winkel','etwa 45° nach vorne angehoben, jede Hälfte zur Mitte verschoben'],['Leitsträhne','stationär in der Mitte, etwa Nasenrücken'],['Fingerstellung','diagonal'],['Schnittlinie','leicht gebogen: Mitte kurz, außen länger'],['Praxis-Tipp','Mit Slice-Cut arbeiten, dann wird der Übergang zu den Längen weich.']]},
-  gestuft:{name:'Vorne gestuft',en:'Face-framing layers',angle:90,
+  gestuft:{name:'Vorne gestuft',en:'Face-framing layers',angle:45,
     text:'Die Längen rund ums Gesicht werden gestuft. Vorne am kürzesten, nach hinten immer länger. Das Gesicht wird eingerahmt.',
-    facts:[['Abteilung','vertikale oder diagonal-rückwärts Abteilungen entlang des Haaransatzes'],['Winkel','90°, nach vorne gezogen (überdirigiert)'],['Leitsträhne','stationär vorne, z. B. Kinn- oder Lippenlänge'],['Fingerstellung','senkrecht'],['Schnittlinie','diagonal, nach hinten länger'],['Praxis-Tipp','Alle Abteilungen zur vorderen Leitsträhne ziehen. So entsteht die Stufung zum Gesicht hin.']]},
+    facts:[['Abteilung','vertikale oder diagonal-rückwärts Abteilungen entlang des Haaransatzes'],['Winkel','45°, nach vorne gezogen'],['Leitsträhne','stationär vorne, z. B. Kinn- oder Lippenlänge'],['Fingerstellung','im Bogen, der Kontur nach'],['Schnittlinie','im Bogen: am Gesicht kurz, zu den Spitzen länger'],['Praxis-Tipp','Alle Abteilungen zur vorderen Leitsträhne ziehen. So entsteht die Stufung zum Gesicht hin.']]},
   fransig:{name:'Fransiger Pony',en:'Wispy bangs',angle:0,
     text:'Ein lockerer, luftiger Pony mit weniger Haar. Die Kante ist nicht gerade, sondern aufgelöst.',
     facts:[['Abteilung','schmales, flaches Dreieck (weniger Haar)'],['Winkel','0°, natürlicher Fall'],['Leitsträhne','stationär in der Mitte'],['Fingerstellung','waagrecht'],['Schnittlinie','Point-Cut, gezackt'],['Praxis-Tipp','Mit der Scherenspitze senkrecht in die Kante schneiden, dann wird sie luftig.']]}
@@ -1222,7 +1219,7 @@ function drawPonyFront(svg,k){
     [[140,124,126,104],[124,142,106,128],[113,166,94,158]].forEach(([a,b,c,e])=>{line(sec,{x:a,y:b},{x:c,y:e},'sec-line');line(sec,{x:390-a,y:b},{x:390-c,y:e},'sec-line');});
     line(sec,{x:195,y:80},{x:195,y:112},'ref-line');
     for(let i=0;i<9;i++){const x0=150-i*4.6,y0=hlY(Math.max(140,x0))+i*8,x1=146-i*4,y1=200+i*12;strand(x0,y0,x1,y1,-8);strand(390-x0,y0,390-x1,y1,8);}
-    line(ann,{x:150,y:196},{x:108,y:306},'cut-line');line(ann,{x:240,y:196},{x:282,y:306},'cut-line');
+    S('path',{d:'M150,196 Q143,262 108,306',class:'cut-line'},ann);S('path',{d:'M240,196 Q247,262 282,306',class:'cut-line'},ann);
     guide(147,180,200);guide(243,180,200);lbl('vorne kurz',92,196,'end');lbl('nach hinten länger',292,316,'start');
   }
 }
@@ -1417,8 +1414,8 @@ skizze('wolf',lageSkizze(14,345,'Pony'));
 /* Long Bob: kompakt auf Schulterhöhe */
 skizze('longbob',{
   side:{sections:(g,cl)=>VIEWS.side.sections(g,'kompakt',cl),
-    angles(g,id){for(let x=100;x<=260;x+=20){const y=C.y-Math.sqrt(R*R-(x-C.x)*(x-C.x));thin(g,{x,y},{x,y:348+(x-84)*.08},id,{'stroke-width':1.4,opacity:.75});}T('0° · natürlicher Fall',{x:-54,y:320,class:'lbl-a'},g);},
-    guide(g){const n=P(NAPE);line(g,n,{x:n.x,y:354},'guide-line');line(g,{x:84,y:352},{x:290,y:369},'cut-line');T('Leitsträhne Nacken',{x:-54,y:342,class:'lbl-g'},g);T('nach vorne leicht länger',{x:200,y:388,'text-anchor':'middle',class:'lbl-g'},g);}},
+    angles(g,id){for(let x=100;x<=260;x+=20){const y=C.y-Math.sqrt(R*R-(x-C.x)*(x-C.x));thin(g,{x,y},{x,y:341+(x-84)*.18},id,{'stroke-width':1.4,opacity:.75});}T('0° · natürlicher Fall',{x:-54,y:320,class:'lbl-a'},g);},
+    guide(g){const n=P(NAPE);line(g,n,{x:n.x,y:354},'guide-line');line(g,{x:84,y:345},{x:290,y:382},'cut-line');T('Leitsträhne Nacken',{x:-54,y:342,class:'lbl-g'},g);T('nach vorne leicht länger',{x:190,y:398,'text-anchor':'middle',class:'lbl-g'},g);}},
   back:{sections:(g,cl)=>VIEWS.back.sections(g,'kompakt',cl),
     angles(g,id){for(let x=103;x<=290;x+=14)if(Math.abs(x-195)>5)thin(g,{x,y:196},{x,y:347+Math.abs(x-195)*.1},id,{'stroke-width':1.3,opacity:.75});T('0° · natürlicher Fall',{x:195,y:400,'text-anchor':'middle',class:'lbl-a'},g);},
     guide(g){line(g,{x:195,y:272},{x:195,y:351},'guide-line');S('polyline',{points:'88,362 195,351 302,362',class:'cut-line'},g);T('zu den Seiten leicht länger',{x:195,y:382,'text-anchor':'middle',class:'lbl-g'},g);T('Leitsträhne',{x:312,y:318,class:'lbl-g'},g);T('Mitte Nacken',{x:312,y:334,class:'lbl-g'},g);}},
