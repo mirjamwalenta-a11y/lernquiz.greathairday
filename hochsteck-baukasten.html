@@ -72,12 +72,12 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--accent);outline
     <a class="back-link" href="lerntool.html?v=20261222h#modul=hoch">← Hochstecken</a>
     <span class="tag">greathairday · Praxis</span>
     <h1>Hochsteck-Baukasten</h1>
-    <p class="muted">Stelle deine Hochsteckfrisur aus Bausteinen zusammen. Du siehst sie sofort von vorne, von der Seite und von hinten und bekommst einen Arbeitsplan dazu.</p>
+    <p class="muted">Stelle deine Hochsteckfrisur aus Bausteinen zusammen. Du siehst sie sofort von vorne und hinten, bei manchen Formen auch von der Seite, und bekommst einen Arbeitsplan dazu.</p>
   </header>
 
   <div class="layout">
     <div class="stage">
-      <div id="bilder" style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;padding:8px 10px"></div>
+      <div id="bilder" style="display:flex;justify-content:center;gap:6px;padding:8px 10px"></div>
       <p id="bildText" style="padding:0 10px 8px;font-size:12px;color:var(--muted)"></p>
     </div>
 
@@ -105,7 +105,7 @@ const KUNDIN=[
 ];
 const BAU=[
   ['h','1 · Form hinten',[['chignon','Tiefer Chignon'],['gedreht','Gedrehter Knoten'],['messy','Lockerer Chignon'],['seitlich','Seitlicher Knoten'],['zwei','Zwei tiefe Knoten'],['dutt','Hoher Dutt'],['banane','Banane'],['flecht','Geflochtener Knoten'],['korb','Korbgeflecht'],['locken','Gesteckte Locken'],['schleife','Haarschleife'],['halb','Halb offen mit Knoten']]],
-  ['v','2 · Vorne',[['mitte','Glatt, Mittelscheitel'],['seite','Seitenscheitel, langer Pony'],['locker','Weich mit Strähnen'],['curtain','Curtain Bangs'],['volumen','Volumen am Oberkopf'],['kranz','Flechtkranz']]]
+  ['v','2 · Vorne',[['mitte','Glatt, Mittelscheitel'],['seite','Seitenscheitel, langer Pony'],['locker','Weich mit Strähnen'],['curtain','Curtain Bangs'],['volumen','Volumen am Oberkopf'],['zurueck','Zurückgekämmt, feine Strähnen'],['kranz','Flechtkranz']]]
 ];
 
 /* ---------- Bilder ---------- */
@@ -113,25 +113,25 @@ const pfad=n=>'bilder/hochstecken-baukasten/'+n+'.webp';
 /* Je Form hinten: was vorne dazu passt, mit den drei zusammengehörigen Bildern [Vorne, Profil, Hinten].
    Nur diese Paare sind wählbar. null: davon gibt es noch kein Bild. */
 const PASST={
-  chignon:{mitte:['v-mitte','s-glatt-chignon','h-chignon'],seite:['v-seite','s-glatt-chignon','h-chignon'],volumen:['v-volumen','s-vol-chignon','h-chignon'],locker:['v-weich-chignon','s-weich-chignon','h-weich-chignon']},
-  gedreht:{mitte:['v-mitte','s-glatt-gedreht','h-gedreht'],seite:['v-seite','s-glatt-gedreht','h-gedreht'],volumen:['v-volumen','s-vol-gedreht','h-gedreht'],locker:['v-weich-gedreht','s-weich-gedreht','h-weich-gedreht']},
+  chignon:{locker:['v-weich-chignon','s-weich-chignon','h-weich-chignon'],mitte:['v-mitte',null,'h-chignon'],seite:['v-seite',null,'h-chignon'],volumen:['v-volumen',null,'h-chignon']},
+  gedreht:{locker:['v-weich-gedreht','s-weich-gedreht','h-weich-gedreht'],mitte:['v-mitte',null,'h-gedreht'],seite:['v-seite',null,'h-gedreht'],volumen:['v-volumen',null,'h-gedreht']},
   messy:{locker:['v-locker','s-messy','h-messy'],curtain:['v-curtain','s-messy','h-messy']},
-  seitlich:{seite:['v-seite-seitlich','s-glatt-seitlich','h-seitlich'],locker:['v-locker-seitlich','s-lock-seitlich','h-seitlich'],curtain:['v-curtain-seitlich','s-weich-seitlich','h-seitlich']},
-  zwei:{mitte:['v-mitte-zwei','s-glatt-seitlich','h-zwei'],curtain:['v-curtain-zwei','s-weich-seitlich','h-zwei']},
-  dutt:{mitte:['v-mitte-dutt','s-glatt-dutt','h-dutt'],volumen:['v-volumen-dutt','s-vol-dutt','h-dutt'],locker:['v-weich-dutt','s-weich-dutt','h-weich-dutt']},
+  seitlich:{seite:['v-seite-seitlich',null,'h-seitlich'],locker:['v-locker-seitlich',null,'h-seitlich'],curtain:['v-curtain-seitlich',null,'h-seitlich']},
+  zwei:{mitte:['v-mitte-zwei',null,'h-zwei'],curtain:['v-curtain-zwei',null,'h-zwei']},
+  dutt:{locker:['v-weich-dutt','s-weich-dutt','h-weich-dutt'],zurueck:['v-zurueck-dutt',null,'h-dutt']},
   banane:{volumen:['v-volumen','s-banane','h-banane']},
   flecht:{kranz:['v-kranz','s-kranz','h-flecht']},
   korb:{kranz:['v-kranz','s-kranz','h-korb']},
   locken:{locker:['v-locker',null,'h-locken']},
-  schleife:{mitte:['v-mitte','s-glatt-schleife','h-schleife'],volumen:['v-volumen','s-vol-schleife','h-schleife']},
-  halb:{mitte:['v-mitte-halb','s-glatt-halb','h-halb'],volumen:['v-volumen-halb','s-vol-halb','h-halb']}
+  schleife:{mitte:['v-mitte',null,'h-schleife'],volumen:['v-volumen',null,'h-schleife']},
+  halb:{mitte:['v-mitte-halb',null,'h-halb'],volumen:['v-volumen-halb',null,'h-halb']}
 };
 const ANSICHT=[['vorne','Vorne'],['seite','Profil'],['hinten','Hinten']];
-$('#bilder').innerHTML=ANSICHT.map(([k,n])=>'<figure style="margin:0" data-ans="'+k+'"><img alt="Deine Hochsteckfrisur: '+n+'" width="400" height="540" style="display:block;width:100%;height:auto;border-radius:6px"><figcaption style="font-size:12px;color:var(--muted);text-align:center;padding-top:3px">'+n+'</figcaption></figure>').join('');
+$('#bilder').innerHTML=ANSICHT.map(([k,n])=>'<figure style="margin:0;width:calc((100% - 12px)/3)" data-ans="'+k+'"><img alt="Deine Hochsteckfrisur: '+n+'" width="400" height="540" style="display:block;width:100%;height:auto;border-radius:6px"><figcaption style="font-size:12px;color:var(--muted);text-align:center;padding-top:3px">'+n+'</figcaption></figure>').join('');
 function bilder(){
   const b=stand.bau,p=PASST[b.h||'chignon'],t=p[b.v]||Object.values(p)[0],q={vorne:t[0],seite:t[1],hinten:t[2]};
   ANSICHT.forEach(([k])=>{const f=$('[data-ans='+k+']'),i=f.querySelector('img');f.hidden=!q[k];if(q[k]&&i.getAttribute('src')!==pfad(q[k]))i.src=pfad(q[k]);});
-  $('#bildText').textContent=!b.h?'Das ist nur ein Beispiel. Wähle unten zuerst die Form hinten.':!b.v?'Wähle noch, wie das Haar vorne liegt.':'So ungefähr sieht deine Frisur aus.'+(t[1]?'':' Von der Seite gibt es dazu noch kein Bild.');
+  $('#bildText').textContent=!b.h?'Das ist nur ein Beispiel. Wähle unten zuerst die Form hinten.':!b.v?'Wähle noch, wie das Haar vorne liegt.':'So ungefähr sieht deine Frisur aus.';
 }
 
 /* ---------- Arbeitsplan: Name, Schritte ---------- */
@@ -141,6 +141,7 @@ const VORNE={
   locker:['Vorne weich mit gelösten Strähnen',['Haar mit den Fingern locker nach hinten nehmen, nicht glatt kämmen.','An Schläfen und Ohren einzelne Strähnen herauslösen.','Die Strähnen mit dem Lockenstab wellen.']],
   curtain:['Vorne mit Curtain Bangs',['Den Pony in der Mitte teilen.','Beide Seiten mit der Rundbürste vom Gesicht weg föhnen.','Das restliche Haar nach hinten nehmen, der Pony bleibt frei.']],
   volumen:['Vorne mit Volumen am Oberkopf',['Den Oberkopf am Ansatz antoupieren.','Die Oberfläche mit der Bürste vorsichtig glätten.','Hinter dem Oberkopf feststecken, die Höhe bleibt stehen.']],
+  zurueck:['Vorne zurückgekämmt mit feinen Strähnen',['Das Haar ohne Scheitel nach oben zum Dutt kämmen.','Vor den Ohren je eine feine Strähne herauslösen.','Die Strähnen mit dem Lockenstab leicht wellen.']],
   kranz:['Vorne mit Flechtkranz',['Am Haaransatz entlang flechten und dabei laufend Haar dazunehmen.','Den Zopf nach hinten führen und das Ende feststecken.','Den Zopf leicht auseinanderziehen, dann wirkt er voller.']]
 };
 const FORM={
@@ -157,7 +158,7 @@ const FORM={
   schleife:['Haarschleife',['Das Haar am Hinterkopf glatt zusammenbinden.','Aus den Längen eine Schlaufe legen und in zwei gleich große Hälften teilen.','Beide Hälften zur Seite ziehen und feststecken.','Eine Strähne über die Mitte legen und unter der Schleife befestigen.']],
   halb:['Halb offen mit Knoten',['Die Längen glätten oder wellen.','Das Haar über den Ohren abteilen und am Hinterkopf zusammennehmen.','Diese Partie zu einem Knoten legen und feststecken.','Die offenen Längen gleichmäßig verteilen und kämmen.']]
 };
-const TIEF=['chignon','gedreht','messy','flecht','korb'],STRAEHNEN=['locker','curtain'],LANGNOETIG=['dutt','flecht','korb','schleife','zwei'];
+const TIEF=['chignon','gedreht','messy','flecht','korb'],STRAEHNEN=['locker','curtain','zurueck'],LANGNOETIG=['dutt','flecht','korb','schleife','zwei'];
 /* Hinweise nach Gesichtsform wie in „Hochstecken nach Gesichtsform“, LAP-Vorgaben wie in der LAP-Praxis */
 const HINWEISE=[
   [b=>b.gf==='rund'&&b.h&&b.v&&!['dutt','seitlich'].includes(b.h)&&b.v!=='volumen','Ein rundes Gesicht wirkt länger mit Höhe am Oberkopf. Gut passen ein hoher Dutt, Volumen am Oberkopf oder ein seitlicher Knoten.'],
