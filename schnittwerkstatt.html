@@ -463,7 +463,7 @@ const FORMS={
     text:'Jede Strähne wird senkrecht von der Kopfrundung weg gehalten und auf die gleiche Länge geschnitten. Die Form folgt der Kopfform und wirkt rund und locker.'},
   zunehmend:{name:'Zunehmend stufige Form',en:'Increase layers',angle:'über 90°',theta:180,ref:'floor',
     facts:[['Winkel','Oberkopf über 90°: alle Strähnen senkrecht nach oben gezogen; Gesicht 45° nach vorne gezogen; Nacken im natürlichen Fall'],['Leitsträhne','an der Stirnmitte, dem kürzesten Punkt'],['Abteilungen','Oberkopf-Partie als Dreieck von der Stirn bis zum Hinterkopf, Rest wird geklammert'],['Fingerstellung','diagonal: vorne an der Stirn kurz, nach hinten ansteigend'],['Längen','von der Stirnmitte (kürzester Punkt) zum höchsten Punkt des Kopfes (längster Punkt) ansteigend'],['Struktur','aktiviert'],['Gewicht','wenig Gewicht, Länge bleibt an der Kontur']],
-    text:'Die Längen steigen von der Stirnmitte, dem kürzesten Punkt, bis zum höchsten Punkt des Kopfes, dem längsten Punkt, an. Vorne wird das Haar 45° nach vorne gezogen und im Bogen geschnitten, zu den Spitzen länger. Hinten wird eine Länge geschnitten.'}
+    text:'Die Längen steigen von der Stirnmitte, dem kürzesten Punkt, bis zum höchsten Punkt des Kopfes, dem längsten Punkt, an. Vorne wird das Haar 45° nach vorne gezogen und im Bogen geschnitten, zu den Spitzen länger. Hinten wird eine Länge geschnitten, die Seiten werden nach vorne leicht länger.'}
 };
 const ORDER=['kompakt','graduiert','gleich','zunehmend'];
 
@@ -686,12 +686,12 @@ const REFD={
       S('path',{d:'M300,'+f(zCut(300))+' L185,'+f(zCut(185))+' C95,-45 55,150 95,262',class:'cut-line'},g);
       line(g,P(336),{x:P(336).x,y:zCut(P(336).x)},'guide-line');
       S('polyline',{points:vornePass().map(([p,q])=>f(q.x+2)+','+f(q.y+2)).join(' '),class:'cut-line'},g);
-      line(g,{x:131,y:377},{x:328,y:377},'cut-line');
+      line(g,{x:131,y:374},{x:328,y:383},'cut-line');
       T('kürzester Punkt:',{x:318,y:110,class:'lbl-g'},g);T('Stirn',{x:318,y:126,class:'lbl-g'},g);
       T('längster Punkt:',{x:-54,y:-40,class:'lbl-g'},g);T('oben am Hinterkopf',{x:-54,y:-24,class:'lbl-g'},g);
       T('Bogen hinter dem',{x:-54,y:200,class:'lbl-g'},g);T('Kopf zum Nacken',{x:-54,y:216,class:'lbl-g'},g);
       T('vorne: Bogen, zu den',{x:300,y:330,class:'lbl-g'},g);T('Spitzen länger',{x:300,y:346,class:'lbl-g'},g);
-      T('Kontur hinten gerade',{x:131,y:396,class:'lbl-g'},g);
+      T('hinten gerade, nach vorne leicht länger',{x:131,y:400,class:'lbl-g'},g);
     }
   }
  },
@@ -757,8 +757,8 @@ REFD.front={
   zunehmend:{
     sections(g,cl){line(g,{x:195,y:70},{x:195,y:112},'sec-line');},
     angles(g,id){thin(g,{x:195,y:92},{x:195,y:-12},id,{'stroke-width':1.8});T('Oberkopf senkrecht',{x:204,y:-40,class:'lbl-a'},g);T('nach oben gezogen',{x:204,y:-24,class:'lbl-a'},g);},
-    guide(g){['M226,-10 Q300,40 305,167','M164,-10 Q90,40 85,167','M185,139 Q118,200 122,377','M205,139 Q272,200 268,377'].forEach(d=>S('path',{d,class:'cut-line'},g));
-      T('gesichtsumrahmender Bogen',{x:195,y:410,'text-anchor':'middle',class:'lbl-g'},g);T('beide Seiten gleich (gespiegelt)',{x:195,y:428,'text-anchor':'middle',class:'lbl-g'},g);}
+    guide(g){['M226,-10 Q300,40 305,167','M164,-10 Q90,40 85,167','M185,139 C122,190 100,310 158,380','M205,139 C268,190 290,310 232,380'].forEach(d=>S('path',{d,class:'cut-line'},g));
+      T('gesichtsumrahmender Bogen: oben kurz, nach innen länger',{x:195,y:410,'text-anchor':'middle',class:'lbl-g'},g);T('beide Seiten gleich (gespiegelt)',{x:195,y:428,'text-anchor':'middle',class:'lbl-g'},g);}
   }
 };
 const vbFor=(view,k)=>k==='butterfly'||k==='wolf'?(view==='top'?'-60 -10 510 450':'-60 -50 510 490'):k==='zunehmend'&&(view==='side'||view==='front')?'-60 -75 510 520':'-60 -10 510 450';
@@ -850,11 +850,11 @@ const SCH='Schnittlinie',ABL={
    txt:['Jetzt im Profil: die Oberkopf-Partie als Dreieck abteilen, den Rest wegklammern.','Alle Strähnen senkrecht nach oben ziehen: über 90°.','Finger diagonal. Die Leitsträhne liegt an der Stirnmitte, dem kürzesten Punkt.','Von der Stirn nach hinten ansteigend schneiden.','Zurückfallen lassen: Innen kürzer, nach außen immer länger.']},
   mitLinie({n:'Gesicht',winkel:'45°',lblAt:{x:440,y:190},von:'zunehmend/stufe1-side',zu:'zunehmend/nachher-side',danach:45,
    str:[[305,97,62],[297,110,68],[290,124,78],[283,139,92],[277,155,111],[271,171,135],[266,187,164]].map(([x,y,l],i)=>({p:{x,y},leit:i===0,z:{x:x+l*Math.SQRT1_2,y:y+l*Math.SQRT1_2},fall:s=>s<150?116-i*4:93,mehr:[34,24,32,26,35,28,30][i]})),
-   txt:['Die Haare vorne am Gesicht sind noch gerade.','Die Passee nach vorne ziehen und 45° halten.','Die Leitsträhne liegt oben an der Stirn, dem kürzesten Punkt.','Im Bogen schneiden: oben kurz, zu den Spitzen immer länger. Die andere Seite genauso.','Fertig ist die ansteigend gestufte Form: innen kurz, außen lang, hinten eine Länge.']})],
+   txt:['Die Haare vorne am Gesicht sind noch gerade.','Die Passee nach vorne ziehen und 45° halten.','Die Leitsträhne liegt oben an der Stirn, dem kürzesten Punkt.','Im Bogen schneiden: oben kurz, zu den Spitzen immer länger. Die andere Seite genauso.','Fertig ist die ansteigend gestufte Form: innen kurz, außen lang. Hinten ist es eine Länge, die Seiten werden nach vorne leicht länger.']})],
  butterfly:[
   {n:'Basis',winkel:'0°',lblAt:{x:-40,y:330},von:'vorher-back',zu:'butterfly/stufe1-back',still:true,mitte:201,
     linie:[{x:201,y:492},{x:340,y:418}],
-    txt:['Vorher ist das Haar überall gleich lang. Wir beginnen hinten mit der Basis, Oberkopf und Gesicht sind weggeklammert.','Das Haar bleibt still im natürlichen Fall: 0°, nicht anheben. Die Leitsträhne liegt in der Mitte vom Nacken.','Schnittlinie in V-Form. Finger diagonal, parallel zur Schnittlinie.','Von der Mitte zur Seite schneiden, dann die andere Seite genauso.','Die V-Form ist fertig: in der Mitte am längsten, zu den Seiten kürzer.']},
+    txt:['Vorher ist das Haar überall gleich lang. Wir beginnen hinten mit der Basis, Oberkopf und Gesicht sind weggeklammert.','Das Haar bleibt still im natürlichen Fall: 0°, nicht anheben. Die Leitsträhne liegt in der Mitte vom Nacken.','Schnittlinie in V-Form. Finger diagonal, parallel zur Schnittlinie.','Von der Mitte zur Seite schneiden, dann die andere Seite genauso.','Hinten ist die V-Form fertig, die Mitte ist am längsten. Die Seiten 2D schneiden: Die Kontur wird nach vorne leicht länger.']},
   {n:'Oberkopf',winkel:'über 90°',lblAt:{x:-40,y:-70},von:'butterfly/stufe1-side',zu:'butterfly/stufe2-side',danach:270,
     linie:[{x:262,y:-150},{x:152,y:-150}],
     str:[[128,79],[142,68],[157,59],[172,53],[187,50],[202,48],[217,49],[232,52],[246,56]].map(([x,y],i)=>({p:{x,y},leit:i===5,z:{x:176+i*6.5,y:-150},fall:s=>s<150?(130-i*2)-s*(.22-i*.012):97-i*.5,mehr:[30,22,34,24,32,28,20,33,25][i]})),
@@ -862,11 +862,11 @@ const SCH='Schnittlinie',ABL={
   {n:'Gesicht',winkel:'90°',lblAt:{x:404,y:236},von:'butterfly/stufe2-side',zu:'butterfly/nachher-side',danach:0,lot:{x:372,y:190},
     linie:[{x:455,y:78},{x:455,y:200}],
     str:[[305,97],[297,110],[290,124],[283,139],[277,155],[271,171]].map(([x,y],i)=>({p:{x,y},leit:i===0,z:{x:455,y},fall:s=>s<150?116-i*4:93,mehr:[34,24,32,26,35,28][i]})),
-    txt:['Die Gesichtspartie parallel zum Haaransatz abteilen.','Waagrecht nach vorne ziehen: 90° zum Boden.','Finger senkrecht. Die Leitsträhne liegt vorne an der Stirn.','An der Linie schneiden.','Zurückfallen lassen: Vorne kurz, nach hinten länger. Fertig ist der Butterfly Cut.']}],
+    txt:['Die Gesichtspartie parallel zum Haaransatz abteilen.','Waagrecht nach vorne ziehen: 90° zum Boden.','Finger senkrecht. Die Leitsträhne liegt vorne an der Stirn.','An der Linie schneiden.','Zurückfallen lassen: Am Gesicht kurz, im Bogen zu den Spitzen länger. Fertig ist der Butterfly Cut.']}],
  wolf:[
   {n:'Basis',winkel:'0°',lblAt:{x:-40,y:330},von:'vorher-back',zu:'wolf/stufe1-back',still:true,mitte:201,
     linie:[{x:201,y:474},{x:340,y:388}],
-    txt:['Vorher ist das Haar überall gleich lang. Zuerst kommen die Längen, Oberkopf und Gesicht sind weggeklammert.','Das Haar bleibt still im natürlichen Fall: 0°, nicht anheben. Die Leitsträhne liegt in der Mitte vom Nacken.','Schnittlinie in V-Form. Finger diagonal, parallel zur Schnittlinie.','Von der Mitte zur Seite schneiden, dann die andere Seite genauso.','Die Längen laufen zur Mitte schmal zu. Fransig werden sie zum Schluss mit der Scherenspitze.']},
+    txt:['Vorher ist das Haar überall gleich lang. Zuerst kommen die Längen, Oberkopf und Gesicht sind weggeklammert.','Das Haar bleibt still im natürlichen Fall: 0°, nicht anheben. Die Leitsträhne liegt in der Mitte vom Nacken.','Schnittlinie in V-Form. Finger diagonal, parallel zur Schnittlinie.','Von der Mitte zur Seite schneiden, dann die andere Seite genauso.','Die Längen laufen hinten zur Mitte schmal zu. Die Seiten 2D schneiden: nach vorne leicht länger. Fransig werden sie zum Schluss mit der Scherenspitze.']},
   {n:'Oberkopf',winkel:'über 90°',lblAt:{x:-44,y:-20},von:'wolf/stufe1-side',zu:'wolf/stufe2-side',danach:270,
     linie:[{x:262,y:-92},{x:152,y:-92}],
     str:[[128,79],[142,68],[157,59],[172,53],[187,50],[202,48],[217,49],[232,52],[246,56]].map(([x,y],i)=>({p:{x,y},leit:i===5,z:{x:176+i*6.5,y:-92},fall:s=>s<150?(130-i*2)-s*(.22-i*.012):97-i*.5,mehr:[30,22,34,24,32,28,20,33,25][i]})),
@@ -1277,7 +1277,7 @@ const TRENDS={
       ['Passee halten','Basis: im natürlichen Fall nach unten. Oberkopf: senkrecht nach oben, alles zu einem Punkt über dem höchsten Punkt. Gesicht: waagrecht nach vorne ziehen'],
       ['Leitsträhne','stationär: Basis im Nacken · Oberkopf am höchsten Punkt · Gesicht vorne an der Stirn'],
       ['Fingerstellung','Basis diagonal, parallel zur Schnittlinie · Oberkopf waagrecht · Gesicht senkrecht'],
-      ['Längen','Basis: V-Form, Mitte hinten am längsten, zu den Seiten kürzer. Oberkopf: in der Mitte am kürzesten, zu den Rändern länger. Gesicht: vorne kurz, nach hinten länger'],
+      ['Längen','Basis: hinten V-Form mit der Mitte am längsten, die Seiten nach vorne leicht länger. Oberkopf: in der Mitte am kürzesten, zu den Rändern länger. Gesicht: oben kurz, im Bogen zu den Spitzen länger'],
       ['Verbindung','Oberkopf und Basis werden nicht verbunden: Basis wegklammern']]},
   wolf:{name:'Wolf Cut',en:'Wolf cut',angle:'0° · über 90° · 90°',
     ergebnis:'Links ist das Haar gleich lang, rechts ist es geschnitten. Oben sitzt viel Volumen, der Pony ist kurz und die Längen laufen fransig aus.',
@@ -1289,7 +1289,7 @@ const TRENDS={
       ['Passee halten','Basis: im natürlichen Fall. Oberkopf: senkrecht nach oben zu einem Punkt, kürzer als beim Butterfly Cut. Pony: waagrecht nach vorne ziehen'],
       ['Leitsträhne','stationär: Basis im Nacken · Oberkopf am höchsten Punkt · Pony vorne an der Stirn'],
       ['Fingerstellung','Basis diagonal · Oberkopf waagrecht · Pony senkrecht'],
-      ['Längen','Oberkopf kurz, Längen in V-Form, Mitte hinten am längsten'],
+      ['Längen','Oberkopf kurz, Längen hinten in V-Form mit der Mitte am längsten, die Seiten nach vorne leicht länger'],
       ['Verbindung','Oberkopf und Längen werden nicht verbunden. Spitzen zum Schluss mit der Scherenspitze fransig schneiden']]},
   pixie:{name:'Pixie Cut',en:'Pixie cut',angle:'45° · 90°',
     ergebnis:'Links ist das Haar gleich lang, rechts ist es geschnitten. Nacken und Seiten sind kurz, die Ohren frei, oben bleibt etwas mehr Länge.',
@@ -1318,7 +1318,7 @@ const TRENDS={
 };
 const punktKreis=(g,x,y)=>{S('circle',{cx:x,cy:y,r:6,fill:'var(--surface)',stroke:'var(--angle)','stroke-width':1.8},g);S('circle',{cx:x,cy:y,r:1.8,fill:'var(--angle)'},g);};
 /* Basis in V-Form: Mitte hinten am längsten, zu den Seiten kürzer. Abteilungen parallel zur Schnittlinie. */
-const vfSeite=x=>x<=151?390:390-(x-151)*.56,vfHinten=x=>390-Math.abs(x-195)*.5;
+const vfSeite=x=>390-(x-86)*.13+(x-86)*(x-86)*.00102,vfHinten=x=>390-Math.abs(x-195)*.5;
 const vfClip=(g,cl,n,d)=>{const v=g.ownerSVGElement,c=S('clipPath',{id:v.id+n},v.querySelector('defs'));S('path',{d},c);return S('g',{'clip-path':'url(#'+v.id+n+')'},cl);};
 /* Lange Basis in V-Form, kürzere Lage am Oberkopf, Partie nach vorne: H = Höhe des Punkts, X = Schnittlinie vorne */
 const lageSkizze=(H,X,ges)=>({
@@ -1343,8 +1343,8 @@ const lageSkizze=(H,X,ges)=>({
     T('Leitsträhne:',{x:216,y:H+14,class:'lbl-g'},g);T('höchster Punkt',{x:216,y:H+30,class:'lbl-g'},g);
     const v=P(336);line(g,v,{x:X-1,y:v.y},'guide-line');line(g,{x:X+5,y:86},{x:X+5,y:166},'cut-line');
     T('Leitsträhne vorne',{x:322,y:188,class:'lbl-g'},g);
-    const n=P(NAPE);line(g,n,{x:n.x,y:386},'guide-line');S('polyline',{points:'86,390 151,390 244,'+f(vfSeite(244)),class:'cut-line'},g);
-    T('Leitsträhne Nacken',{x:-54,y:350,class:'lbl-g'},g);T('V-Form: Mitte hinten am längsten,',{x:86,y:412,class:'lbl-g'},g);T('zu den Seiten kürzer',{x:86,y:428,class:'lbl-g'},g);
+    const n=P(NAPE);line(g,n,{x:n.x,y:386},'guide-line');S('polyline',{points:[86,106,126,146,166,186,206,226,244].map(x=>x+','+f(vfSeite(x))).join(' '),class:'cut-line'},g);
+    T('Leitsträhne Nacken',{x:-54,y:350,class:'lbl-g'},g);T('V-Form: Mitte hinten am längsten,',{x:86,y:412,class:'lbl-g'},g);T('Seiten nach vorne leicht länger',{x:86,y:428,class:'lbl-g'},g);
   }
  },
  back:{
@@ -1377,16 +1377,16 @@ const lageSkizze=(H,X,ges)=>({
   angles(g,id){
     const A={x:195,y:H};[[143,88],[168,75],[222,75],[247,88]].forEach(([x,y])=>line(g,{x,y},A,'ang-line',{'stroke-width':1.5}));
     T('über 90° · Oberkopf',{x:-54,y:20,class:'lbl-a'},g);T('zu einem Punkt',{x:-54,y:36,class:'lbl-a'},g);T('nach oben gezogen',{x:-54,y:52,class:'lbl-a'},g);
-    fSide(g,(q,sd)=>{[[172,112],[147,118],[128,136],[115,162]].forEach(([x,y])=>punktKreis(g,mx(x,sd),y));for(let x=82;x<=108;x+=13)thin(g,{x:mx(x,sd),y:232},{x:mx(x,sd),y:349-(x-72)*.45},id,{'stroke-width':1.2,opacity:.65});});
+    fSide(g,(q,sd)=>{[[172,112],[147,118],[128,136],[115,162]].forEach(([x,y])=>punktKreis(g,mx(x,sd),y));for(let x=82;x<=108;x+=13)thin(g,{x:mx(x,sd),y:232},{x:mx(x,sd),y:340+(x-72)*.13},id,{'stroke-width':1.2,opacity:.65});});
     T('90° · '+ges,{x:304,y:106,class:'lbl-a'},g);T('nach vorne gezogen',{x:304,y:122,class:'lbl-a'},g);T('(von vorne: Punkt)',{x:304,y:138,class:'lbl-a'},g);
     T('0° · Basis',{x:-54,y:306,class:'lbl-a'},g);T('natürlicher Fall',{x:-54,y:322,class:'lbl-a'},g);
   },
   guide(g){
     line(g,{x:195,y:70},{x:195,y:H+4},'guide-line');S('circle',{cx:195,cy:H,r:5,fill:'var(--accent)'},g);line(g,{x:155,y:H-6},{x:235,y:H-6},'cut-line');
     T('Leitsträhne:',{x:228,y:H+14,class:'lbl-g'},g);T('höchster Punkt',{x:228,y:H+30,class:'lbl-g'},g);
-    ['M180,140 Q132,190 124,330','M210,140 Q258,190 266,330'].forEach(d=>S('path',{d,class:'cut-line'},g));
-    line(g,{x:70,y:354},{x:120,y:331.5},'cut-line');line(g,{x:320,y:354},{x:270,y:331.5},'cut-line');T('Basis: vorne kürzer,',{x:328,y:346,class:'lbl-g'},g);T('nach hinten länger',{x:328,y:362,class:'lbl-g'},g);
-    T('gesichtsumrahmender Bogen: vorne kurz, nach hinten länger',{x:195,y:404,'text-anchor':'middle',class:'lbl-g'},g);T('beide Seiten gleich (gespiegelt)',{x:195,y:422,'text-anchor':'middle',class:'lbl-g'},g);
+    ['M180,140 C126,186 104,290 158,356','M210,140 C264,186 286,290 232,356'].forEach(d=>S('path',{d,class:'cut-line'},g));
+    line(g,{x:70,y:344},{x:158,y:356},'cut-line');line(g,{x:320,y:344},{x:232,y:356},'cut-line');T('Seiten: nach vorne',{x:328,y:346,class:'lbl-g'},g);T('leicht länger',{x:328,y:362,class:'lbl-g'},g);
+    T('gesichtsumrahmender Bogen: oben kurz, nach innen länger',{x:195,y:404,'text-anchor':'middle',class:'lbl-g'},g);T('beide Seiten gleich (gespiegelt)',{x:195,y:422,'text-anchor':'middle',class:'lbl-g'},g);
   }
  },
  top:{
