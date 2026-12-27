@@ -539,15 +539,25 @@ $('#bauLeer').onclick=()=>{store.cur.bau={};store.cur.hak={};persist();bauZeigen
    Gemalte Bilder in bilder/baukasten, je Ansicht ein Haarbild und darüber der Pony als durchsichtige Auflage. */
 const frisurPfad=n=>'bilder/baukasten/'+n+'.webp';
 const FRISUR_ANS=[['seite','Profil'],['hinten','Hinten'],['vorne','Vorne']];
+/* Welliges und lockiges Haar: Bilder locke-*, je Ansicht nach Schnittart bzw. Bogen am Gesicht, dann Länge (und Kontur).
+   Fehlt eine Schnittart, gibt es davon noch kein Bild; dann wird die Form ohne Stufen gezeigt und das dazugesagt. */
+const LOCKE={lockig:{seite:{A:[['h00','h01','h02'],['h03','h04','h05'],['h06','h07','h08']],D:[['s40','s40','s42'],['s43','s43','s44'],['s45','s45','s46']]},hinten:{A:[['h10','h10v','h12'],['h13','h13v','h15'],['h16','h16v','h18']],D:[['h40','h41','h42'],['h43','h44','h45'],['h46','h47','h48']]},vorne:{'0':['v01','v04','v35'],unter:['v62','v05','v34'],kinn:['v31','v32','v25'],nase:['v41','v42','v45'],auge:['v40','v43','v44'],D:['v61','v04','v35']}},
+  wellig:{seite:{A:[['s10','s11','s12'],['s13','s13','s14'],['s15','s15','s16']],B:[['s20','s21','s22'],['s23','s23','s24'],['s25','s25','s26']],C:[['s30','s31','s32'],['s33','s33','s34'],['s35','s35','s36']],D:[['s40','s40','s42'],['s43','s43','s44'],['s45','s45','s46']],E:[['s20','s21','s22'],['s23','s23','s24'],['s25','s25','s26']]},hinten:{A:[['h10','h10v','h12'],['h13','h13v','h15'],['h16','h16v','h18']],B:[['h20','h21','h22'],['h23','h24','h25'],['h26','h27','h28']],C:[['h30','h31','h32'],['h33','h34','h35'],['h36','h37','h38']],D:[['h40','h41','h42'],['h43','h44','h45'],['h46','h47','h48']],E:[['h20','h21','h22'],['h23','h24','h25'],['h26','h27','h28']]},vorne:{'0':['v11','v12','v15'],unter:['v11','v13','v14'],kinn:['v21','v23','v15'],nase:['v51','v53','v54'],auge:['v50','v52','v55']}}};
+function lockeBilder(ht,art,l,k,g){
+  const t=LOCKE[ht],i=['kinn','schulter','lang'].indexOf(l),j=['gerade','v','vorne'].indexOf(k),s=t.seite[art]||t.seite.A,h=t.hinten[art]||t.hinten.A,v=art==='D'&&g==='0'&&t.vorne.D||t.vorne[g];
+  return {seite:'locke-'+s[i][j],hinten:'locke-'+h[i][j],vorne:'locke-'+v[i],ohne:!t.seite[art]};
+}
 function frisurBilder(){
   const b=bau(),l=b.l||'lang',k=b.k||'gerade',g=b.g||'0',h=b.h||'0',o=b.o||'0',hoch=g==='nase'||g==='auge';
   const art=o==='punkt'?'C':o==='90'?(h==='90'||h==='ueber'?'E':'B'):h==='45'?'D':'A';
   const seite=art==='D'||art==='E'&&hoch?art+'-'+l+'-'+k:(art==='E'?'B':art)+'-'+l+'-'+k+'-'+(hoch?'oben':g);
   const vorne=art==='D'&&l==='kinn'&&g==='0'?'D':art==='C'&&hoch?'C':g;
-  return {seite:'seite-'+seite,hinten:'hinten-'+art+'-'+l+'-'+k,vorne:'vorne-'+l+'-'+vorne,pony:b.p&&b.p!=='kein'?b.p:null};
+  const pony=b.p&&b.p!=='kein'?b.p:null;
+  if(LOCKE[b.ht])return {...lockeBilder(b.ht,art,l,k,g),pony:pony&&pony+'-'+b.ht};
+  return {seite:'seite-'+seite,hinten:'hinten-'+art+'-'+l+'-'+k,vorne:'vorne-'+l+'-'+vorne,pony};
 }
 let blick='frisur';
-$('#frisur').innerHTML='<div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;padding:8px 10px">'+FRISUR_ANS.map(([v,n])=>'<figure style="margin:0"><div style="position:relative"><img data-fris="'+v+'" alt="Deine Frisur: '+n+'" width="402" height="520" style="display:block;width:100%;height:auto;border-radius:6px"><img data-fpony="'+v+'" alt="" width="402" height="520" hidden style="position:absolute;inset:0;width:100%;height:auto;border-radius:6px"></div><figcaption style="font-size:12px;color:var(--muted);text-align:center;padding-top:3px">'+n+'</figcaption></figure>').join('')+'</div>';
+$('#frisur').innerHTML='<div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;padding:8px 10px">'+FRISUR_ANS.map(([v,n])=>'<figure style="margin:0"><div style="position:relative"><img data-fris="'+v+'" alt="Deine Frisur: '+n+'" width="402" height="520" style="display:block;width:100%;height:auto;border-radius:6px"><img data-fpony="'+v+'" alt="" width="402" height="520" hidden style="position:absolute;inset:0;width:100%;height:auto;border-radius:6px"></div><figcaption style="font-size:12px;color:var(--muted);text-align:center;padding-top:3px">'+n+'</figcaption></figure>').join('')+'</div><p id="frisurHinweis" hidden style="margin:0;padding:0 10px 8px;font-size:12px;color:var(--muted)">Die Stufen siehst du bei Locken nur in der Schnittzeichnung.</p>';
 function frisurZeigen(){
   const an=modus==='bau',f=an&&blick==='frisur';$('#blick').hidden=!an;$('#frisur').hidden=!f;svgEl.style.display=f?'none':'';
   $$('[data-blick]').forEach(x=>x.setAttribute('aria-pressed',x.dataset.blick===blick));
@@ -555,6 +565,7 @@ function frisurZeigen(){
   if(!f)return;
   const x=frisurBilder(),setz=(i,n)=>{const q=frisurPfad(n);if(i.getAttribute('src')!==q)i.src=q;};
   FRISUR_ANS.forEach(([v])=>{setz($('[data-fris='+v+']'),x[v]);const p=$('[data-fpony='+v+']');p.hidden=!x.pony||v==='hinten';if(!p.hidden)setz(p,'pony-'+v+'-'+x.pony);});
+  $('#frisurHinweis').hidden=!x.ohne;
 }
 [['frisur','Frisur'],['zeichnung','Schnittzeichnung']].forEach(([k,l])=>{const b=document.createElement('button');b.className='chip';b.textContent=l;b.dataset.blick=k;b.onclick=()=>{blick=k;frisurZeigen();};$('#blick').appendChild(b);});
 
