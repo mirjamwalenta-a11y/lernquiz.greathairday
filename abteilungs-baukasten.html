@@ -238,18 +238,19 @@ function zeichne(){
   board.innerHTML=h;
 }
 function griffe(t,u){
-  const g=(q,was,titel,zeichen)=>'<g data-griff="'+was+'" style="cursor:grab"><title>'+titel+'</title><circle cx="'+r1(q[0])+'" cy="'+r1(q[1])+'" r="'+r1(22*u)+'" fill="transparent"/><circle cx="'+r1(q[0])+'" cy="'+r1(q[1])+'" r="'+r1(11*u)+'" fill="#fff" stroke="#896C32" stroke-width="'+r1(2.5*u)+'"/>'+(zeichen?'<path d="'+zeichen+'" transform="translate('+P(q)+') scale('+u.toFixed(3)+')" fill="none" stroke="#896C32" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>':'')+'</g>';
+  const g=(q,was,titel,zeichen,c='#896C32')=>'<g data-griff="'+was+'" style="cursor:grab"><title>'+titel+'</title><circle cx="'+r1(q[0])+'" cy="'+r1(q[1])+'" r="'+r1(22*u)+'" fill="transparent"/><circle cx="'+r1(q[0])+'" cy="'+r1(q[1])+'" r="'+r1(11*u)+'" fill="#fff" stroke="'+c+'" stroke-width="'+r1(2.5*u)+'"/>'+(zeichen?'<path d="'+zeichen+'" transform="translate('+P(q)+') scale('+u.toFixed(3)+')" fill="none" stroke="'+c+'" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>':'')+'</g>';
   if(modus==='biegen')return Array.from({length:anzahl(t)},(_,i)=>i).filter(i=>!t.weg[i]&&(kanten.includes(i)||istLinie(t))).map(i=>g(kante(t,i).mitte,'b'+i,'Kante biegen','')).join('');
   if(modus!=='waehlen')return '';
-  if(istLinie(t)){const k=kante(t,0);return g(k.a,'anfang','Anfang der Linie ziehen','')+g(k.e,'ende','Ende der Linie ziehen','');}
+  const weg=q=>g(q,'weg','Baustein löschen','M-4,-4L4,4M4,-4L-4,4','#C44030');
+  if(istLinie(t)){const k=kante(t,0),m=k.mitte,w=t.dreh*TAU;return weg([m[0]+Math.sin(w)*34*u,m[1]-Math.cos(w)*34*u])+g(k.a,'anfang','Anfang der Linie ziehen','')+g(k.e,'ende','Ende der Linie ziehen','');}
   const m=12*u/t.w,v=12*u/t.h,c=[[-.5-m,-.5-v],[.5+m,-.5-v],[.5+m,.5+v],[-.5-m,.5+v]].map(q=>welt(t,q)),oben=welt(t,[0,-.5-34*u/t.h]);
   return '<path d="M'+c.map(P).join('L')+'Z" fill="none" stroke="#896C32" stroke-width="'+r1(1.5*u)+'" stroke-dasharray="'+r1(4*u)+' '+r1(4*u)+'" pointer-events="none"/>'
-    +g(c[2],'gross','Größe ändern','M-4,-4L4,4M4,0V4H0M-4,0V-4H0')+g(welt(t,[.5+m,0]),'breit','Breite ändern','M-5,0H5M2,-3L5,0L2,3M-2,-3L-5,0L-2,3')+g(welt(t,[0,.5+v]),'hoch','Höhe ändern','M0,-5V5M-3,2L0,5L3,2M-3,-2L0,-5L3,-2')
+    +weg(c[0])+g(c[2],'gross','Größe ändern','M-4,-4L4,4M4,0V4H0M-4,0V-4H0')+g(welt(t,[.5+m,0]),'breit','Breite ändern','M-5,0H5M2,-3L5,0L2,3M-2,-3L-5,0L-2,3')+g(welt(t,[0,.5+v]),'hoch','Höhe ändern','M0,-5V5M-3,2L0,5L3,2M-3,-2L0,-5L3,-2')
     +g(oben,'dreh','Drehen','M4.5,-1A4.6,4.6 0 1 0 3,3.6M5.5,-5V-1H1.5');
 }
 
 /* ---------- Bedienfeld ---------- */
-const HINWEIS={waehlen:'Baustein antippen und ziehen. An den runden Griffen änderst du Größe, Breite, Höhe und Drehung.',biegen:'Kante antippen und am Punkt in der Mitte ziehen. Mehrere Kanten antippen, dann biegen sie sich gemeinsam.',loeschen:'Kante antippen, dann ist sie weg. Die Farbfläche bleibt. Nochmal auf die Stelle tippen holt sie zurück.'};
+const HINWEIS={waehlen:'Baustein antippen und ziehen. An den runden Griffen änderst du Größe, Breite, Höhe und Drehung. Das rote ✕ löscht nur diesen Baustein.',biegen:'Kante antippen und am Punkt in der Mitte ziehen. Mehrere Kanten antippen, dann biegen sie sich gemeinsam.',loeschen:'Kante antippen, dann ist sie weg. Die Farbfläche bleibt. Nochmal auf die Stelle tippen holt sie zurück.'};
 function feld(){
   $$('[data-modus]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.modus===modus));
   $$('[data-gruppe]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.gruppe===st.gruppe));
@@ -333,7 +334,7 @@ board.addEventListener('pointerdown',e=>{
 });
 board.addEventListener('touchstart',e=>{if(e.target.closest('[data-n],[data-griff]'))e.preventDefault();},{passive:false});
 board.addEventListener('pointermove',e=>{
-  if(!zug||e.pointerId!==zug.id)return;const p=punkt(e),t=teile()[wahl],o=zug.t,w=zug.was;if(!t||w==='leer')return;
+  if(!zug||e.pointerId!==zug.id)return;const p=punkt(e),t=teile()[wahl],o=zug.t,w=zug.was;if(!t||w==='leer'||w==='weg')return;
   if(!zug.los){if(Math.hypot(e.clientX-zug.x,e.clientY-zug.y)<5)return;if(w==='kante'&&(modus!=='biegen'||t.weg[zug.i])){return;}zug.los=true;schritt();}
   const klemm=(v,a,b)=>Math.max(a,Math.min(b,v)),W=v=>klemm(v,18,900);
   if(w==='schieben'){t.x=klemm(o.x+p[0]-zug.p[0],0,mass[0]);t.y=klemm(o.y+p[1]-zug.p[1],0,mass[1]);}
@@ -348,6 +349,7 @@ board.addEventListener('pointermove',e=>{
 function ende(e){
   if(!zug||e.pointerId!==zug.id)return;const z=zug,t=teile()[wahl];zug=null;cancelAnimationFrame(z.bild);
   if(z.was==='leer'){if(e.type==='pointerup'&&Math.hypot(e.clientX-z.x,e.clientY-z.y)<8){wahl=-1;kanten=[];alles();}return;}
+  if(z.was==='weg'&&t&&e.type==='pointerup'&&Math.hypot(e.clientX-z.x,e.clientY-z.y)<12){schritt();teile().splice(wahl,1);wahl=-1;kanten=[];}
   if(z.was==='kante'&&!z.los&&t&&e.type==='pointerup'){
     if(modus==='loeschen'){schritt();t.weg[z.i]=!t.weg[z.i];}
     else kanten=kanten.includes(z.i)?kanten.filter(i=>i!==z.i):kanten.concat(z.i);
