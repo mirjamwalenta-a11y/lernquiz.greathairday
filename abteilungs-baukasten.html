@@ -1,0 +1,362 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="robots" content="noindex, nofollow">  <!-- nicht in Suchmaschinen: erreichbar nur über den Link -->
+<script src="https://mirjamwalenta-a11y.github.io/abwesenheiten-ghd/ghd-sitzung.js"></script>  <!-- automatisch abmelden nach 15 min ohne Bedienung; Antippen hier zählt für alle Lern-Seiten -->
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="theme-color" content="#1c1917">
+<title>Abteilungs-Baukasten · A Great Hair Day</title>
+<link rel="stylesheet" href="fonts/poppins.css?v=20261112">  <!-- Schrift selbst gehostet, kein Google -->
+
+<style>
+:root{
+  --bg:#F8F4EA; --surface:#FFFFFF; --surface-2:#F0E9D8; --ink:#211D17; --muted:#6B6455; --line:#E4DBC5;
+  --accent:#896C32; --accent-soft:#F3EBD9; --mono:ui-monospace,"SFMono-Regular",Menlo,Consolas,monospace;
+  color-scheme:light;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 Poppins,system-ui,-apple-system,"Segoe UI",sans-serif;-webkit-font-smoothing:antialiased}
+[hidden]{display:none!important}
+.wrap{max-width:1180px;margin:0 auto;padding-inline:16px}
+h1{font-size:clamp(1.6rem,4vw,2.2rem);font-weight:600;margin:0;text-wrap:balance}
+h3{font-size:13px;margin:0;color:var(--muted);text-transform:uppercase;letter-spacing:1px}
+p{margin:0;max-width:65ch}
+.tag{font-size:10px;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;color:var(--accent)}
+header.top{padding-block:20px 14px;display:grid;gap:6px}
+.back-link{justify-self:start;color:var(--muted);font-size:13px;text-decoration:none}
+.back-link:hover{color:var(--accent)}
+.layout{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(300px,1fr);gap:16px;align-items:start;padding-bottom:40px}
+@media (max-width:700px){.layout{grid-template-columns:minmax(0,1fr)}}
+.stage{position:sticky;top:8px;background:var(--surface);border:1px solid var(--line);border-radius:8px;overflow:hidden}
+#board{display:block;width:100%;height:auto;max-height:calc(100vh - 190px);touch-action:none;user-select:none;-webkit-user-select:none}
+.hint{font-size:12px;color:var(--muted);padding:8px 12px;border-top:1px solid var(--line);min-height:36px}
+.panel{background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:14px;display:grid;gap:14px}
+.group{display:grid;gap:8px}
+.tools{display:grid;grid-template-columns:repeat(auto-fill,minmax(88px,1fr));gap:6px}
+.tb{appearance:none;border:1.5px solid var(--line);background:#fff;border-radius:8px;padding:6px 4px 7px;display:grid;justify-items:center;gap:3px;cursor:pointer;font:600 11.5px Poppins,system-ui;color:var(--ink);text-align:center;line-height:1.2}
+.tb svg{width:40px;height:28px}
+.tb:hover{border-color:var(--accent)}
+.tb[aria-pressed="true"]{border-color:var(--accent);background:var(--accent-soft)}
+.seg{display:flex;flex-wrap:wrap;gap:6px}
+.chip{appearance:none;border:1px solid #D9CDAE;background:transparent;color:var(--muted);font:600 12.5px Poppins,system-ui;padding:7px 11px;border-radius:6px;cursor:pointer}
+.chip[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:#fff}
+.sw{appearance:none;display:inline-flex;align-items:center;gap:6px;border:1.5px solid var(--line);background:#fff;border-radius:999px;padding:5px 10px 5px 6px;font:600 12px Poppins,system-ui;cursor:pointer;color:var(--ink)}
+.sw i{width:16px;height:16px;border-radius:50%;display:inline-block}
+.sw[aria-pressed="true"]{border-color:var(--ink);box-shadow:inset 0 0 0 1px var(--ink)}
+.btn{appearance:none;border:1px solid var(--accent);background:var(--accent);color:#fff;font:600 13px Poppins,system-ui;padding:9px 13px;border-radius:6px;cursor:pointer}
+.btn.ghost{background:transparent;color:var(--accent)}
+.btn.warn{border-color:#C44030;color:#C44030;background:transparent}
+.row{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.mini{appearance:none;border:1px solid var(--line);background:#fff;border-radius:6px;padding:5px 8px;font:600 12px Poppins,system-ui;cursor:pointer;color:var(--ink)}
+@media (max-width:700px){html{scroll-padding:calc(40vh + 110px) 0 80px}.stage{top:0;z-index:5}#board{max-height:40vh}.hint{min-height:0;padding:5px 10px;line-height:1.35}}
+button:disabled{opacity:.45;cursor:default}
+.mini{min-height:40px}
+.leiste-bilder{display:flex;gap:6px;overflow-x:auto;padding-bottom:4px}
+.leiste-bilder .tb{flex:none;width:84px;align-content:start}
+.leiste-bilder img{display:block;width:100%;height:auto;border-radius:6px}
+.legende{list-style:none;margin:0;padding:0;display:grid;gap:8px;font-size:13px;line-height:1.4}
+.legende li{display:flex;gap:10px;align-items:center}
+.legende .kopf{font-weight:600}
+.legende svg{flex:none;width:44px;height:31px}
+.unsichtbar{position:absolute;width:1px;height:1px;opacity:0;overflow:hidden}
+.unsichtbar:focus-visible{outline:none}
+button:focus-visible,input:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+</style>
+<link rel="stylesheet" href="lern-stil.css?v=20261203b">  <!-- gemeinsames Aussehen der Lern-Seiten -->
+
+<script src="https://mirjamwalenta-a11y.github.io/abwesenheiten-ghd/ghd-offline.js" data-schluessel="en_meisterin,m_eingeloggt"></script>  <!-- offline nutzbar: Service Worker, gemerkte Daten, Nachsync -->
+<link rel="apple-touch-icon" href="https://mirjamwalenta-a11y.github.io/abwesenheiten-ghd/icon-512.png">
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <a class="back-link" href="schnittwerkstatt.html?v=20261203c#ueben">← Schnittwerkstatt</a>
+    <span class="tag">greathairday · Praxis</span>
+    <h1>Abteilungs-Baukasten</h1>
+    <p class="muted">Lege Abteilungen, Formen und Schnittlinien direkt über eine Frisur. Du kannst jeden Baustein verschieben, drehen, in der Größe ändern, seine Kanten biegen oder einzelne Kanten löschen.</p>
+  </header>
+
+  <div class="layout">
+    <div class="stage">
+      <div class="seg" id="modus" role="group" aria-label="Was möchtest du tun?" style="padding:8px 10px;border-bottom:1px solid var(--line)"></div>
+      <svg id="board" viewBox="0 0 402 520" role="img" aria-label="Frisur mit deinen Bausteinen"></svg>
+      <div class="hint" id="hint" aria-live="polite"></div>
+    </div>
+
+    <div class="panel">
+      <div class="group">
+        <h3>1 · Frisur wählen</h3>
+        <div class="seg" id="gruppen" role="group" aria-label="Art der Vorlage"></div>
+        <div id="vorlagen" class="leiste-bilder"></div>
+        <div class="seg" id="ansichten" role="group" aria-label="Ansicht"></div>
+        <div id="fotoBox" hidden>
+          <label class="btn" for="foto" style="display:inline-block">Foto auswählen</label>
+          <input type="file" id="foto" accept="image/*" class="unsichtbar">
+          <p id="fotoText" style="font-size:12px;color:var(--muted);margin-top:8px">Das Foto bleibt auf diesem Gerät. Es wird nirgends hochgeladen und nicht gespeichert: Wenn du die Seite schließt, ist es weg.</p>
+        </div>
+      </div>
+
+      <div class="group">
+        <h3>2 · Baustein auflegen</h3>
+        <div class="tools" id="neuFlaeche"></div>
+        <div class="tools" id="neuLinie" style="grid-template-columns:repeat(auto-fill,minmax(124px,1fr))"></div>
+      </div>
+
+      <div class="group" id="teilBox">
+        <h3>3 · Dein Baustein</h3>
+        <p id="teilLeer" style="font-size:13px">Tippe einen Baustein auf der Frisur an, um ihn zu ändern.</p>
+        <div class="group" id="teil" hidden>
+          <div class="seg" id="teilArt" role="group" aria-label="Bedeutung und Farbe"></div>
+          <label for="deck" style="font-size:13px;font-weight:600">Deckkraft: <span id="deckWert"></span></label>
+          <input type="range" id="deck" min="5" max="90" step="1" style="width:100%;height:32px;accent-color:var(--accent)">
+          <div class="row" id="formKnoepfe">
+            <button class="mini" data-tu="kleiner">Kleiner</button><button class="mini" data-tu="groesser">Größer</button>
+            <button class="mini" data-tu="links">Nach links drehen</button><button class="mini" data-tu="rechts">Nach rechts drehen</button>
+          </div>
+          <div class="group" id="biegen" hidden>
+            <p id="biegText" style="font-size:13px"></p>
+            <div class="row"><button class="mini" data-tu="aussen">Nach außen biegen (konvex)</button><button class="mini" data-tu="innen">Nach innen biegen (konkav)</button>
+            <button class="mini" data-tu="gerade">Gerade machen</button><button class="mini" data-tu="alle">Alle Kanten auswählen</button></div>
+          </div>
+          <div class="row"><button class="btn ghost" data-tu="nochmal">Noch einmal auflegen</button><button class="btn warn" data-tu="weg">Baustein löschen</button></div>
+        </div>
+      </div>
+
+      <div class="row"><button class="btn ghost" id="undo">Rückgängig</button><button class="btn warn" id="leeren">Alles zurücksetzen</button></div>
+
+      <div class="group">
+        <h3>Was bedeuten die Farben?</h3>
+        <ul class="legende" id="legende"></ul>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+(function(){
+'use strict';
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const r1=n=>Math.round(n*10)/10,TAU=Math.PI/180;
+
+/* ---------- Vorlagen: die gemalten Frisuren aus der Schnittwerkstatt ---------- */
+const bildPfad=n=>'bilder/'+n+'.webp';
+const ANSICHT={side:'Seite',back:'Hinten',front:'Vorne'};
+const schnitt=(k,n)=>[k,n,{side:'trend/'+k+'/nachher-side',back:'trend/'+k+'/nachher-back',front:'trend/'+k+'/nachher-front'}];
+const pony=(k,n)=>['pony-'+k,n,{front:'trend/pony-'+k+'/nachher-front'}];
+const VORLAGEN={
+  schnitt:['Haarschnitte',[schnitt('kompakt','Klassischer Bob'),schnitt('longbob','Long Bob'),schnitt('graduiert','Graduierter Bob'),schnitt('gleich','Gleichmäßig stufig'),schnitt('zunehmend','Zunehmend stufig'),schnitt('butterfly','Butterfly Cut'),schnitt('wolf','Wolf Cut'),schnitt('pixie','Pixie')]],
+  pony:['Pony',[pony('stumpf','Stumpf'),pony('kurz','Kurz'),pony('seitlich','Seitlich'),pony('curtain','Curtain Bangs'),pony('fransig','Fransig'),pony('gestuft','Gesicht gestuft')]],
+  foto:['Eigenes Foto',[]]
+};
+
+/* ---------- Bausteine ----------
+   Name, Farbe der Linie, Erklärung, Farbe der Fläche (heller, damit sie auf dunklem Haar zu erkennen ist).
+   Farben der Flächen: die vier Grundformen. Farben der Linien: wie bei der LAP und im Schnitt-Designer. */
+const FLAECHE={
+  kompakt:['Kompakt','#3D64A8','0°. Volle Längen, alle Enden auf einer Linie.','#7FA6F2'],
+  graduiert:['Graduiert','#E3B505','45°. Aufbauendes Volumen, zum Beispiel im Nacken und am Hinterkopf.','#FFDC4A'],
+  zunehmend:['Zunehmend stufig','#C44030','Über 90°. Oben kürzer, zu den Spitzen länger.','#F0806E'],
+  gleich:['Gleichmäßig stufig','#2E8540','90° zur Kopfrundung. Überall gleich lang.','#6FD086']
+};
+const LINIE={
+  haupt:['Hauptabteilung','#C44030','Rot gestrichelt. Zum Beispiel Mittelscheitel oder von Ohr zu Ohr.','11 7'],
+  unter:['Unterabteilung (Passé)','#3D64A8','Blau gepunktet. Einzelne Strähnen und Passés.','0.1 7']
+};
+/* Eckpunkte im Feld -0.5 bis 0.5, im Uhrzeigersinn; b = Biegung (Höhe des Bogens geteilt durch Kantenlänge, + ist außen) */
+const KREIS=.2071;
+const FORM={
+  rechteck:[[-.5,-.5],[.5,-.5],[.5,.5],[-.5,.5]],
+  dreieck:[[0,-.5],[.5,.5],[-.5,.5]],
+  trapez:[[-.28,-.5],[.28,-.5],[.5,.5],[-.5,.5]],
+  oval:[[0,-.5],[.5,0],[0,.5],[-.5,0]],
+  linie:[[-.5,0],[.5,0]]
+};
+const NEU=[['kompakt','rechteck','Rechteck',150,64],['graduiert','dreieck','Dreieck',120,110],['zunehmend','dreieck','Dreieck',120,110],['zunehmend','trapez','Trapez',140,90],['gleich','oval','Kreis',120,120],['gleich','oval','Oval',170,105]];
+
+/* ---------- Zustand ---------- */
+const KEY='abteilungs-baukasten-v1';
+let st={gruppe:'schnitt',vorlage:'kompakt',ansicht:'side',teile:{}},wahl=-1,kanten=[],modus='waehlen',foto=null,verlauf=[],zug=null;
+const vorlage=()=>VORLAGEN[st.gruppe][1].find(v=>v[0]===st.vorlage);
+const blatt=()=>st.gruppe==='foto'?'foto':st.vorlage+'/'+st.ansicht;
+const teile=()=>st.teile[blatt()]||(st.teile[blatt()]=[]);
+const gueltig=t=>t&&FORM[t.form]&&(t.form==='linie'?LINIE:FLAECHE)[t.art]&&['x','y','w','h','dreh','deck'].every(k=>Number.isFinite(t[k]))&&Array.isArray(t.b)&&t.b.length===anzahl(t)&&t.b.every(Number.isFinite)&&Array.isArray(t.weg);
+try{
+  const g=JSON.parse(localStorage.getItem(KEY));
+  if(g&&g.teile&&VORLAGEN[g.gruppe]&&g.gruppe!=='foto'){
+    const v=VORLAGEN[g.gruppe][1].find(x=>x[0]===g.vorlage);
+    if(v&&v[2][g.ansicht])Object.assign(st,{gruppe:g.gruppe,vorlage:g.vorlage,ansicht:g.ansicht});
+    for(const k in g.teile)if(Array.isArray(g.teile[k]))st.teile[k]=g.teile[k].filter(gueltig);
+  }
+}catch(e){}
+function merken(){const t={};for(const k in st.teile)if(k!=='foto'&&st.teile[k].length)t[k]=st.teile[k];try{localStorage.setItem(KEY,JSON.stringify({...st,teile:t}));}catch(e){}}
+function schritt(){verlauf.push([blatt(),JSON.stringify(teile())]);if(verlauf.length>60)verlauf.shift();}
+
+/* ---------- Geometrie ---------- */
+function anzahl(t){return t.form==='linie'?1:FORM[t.form].length;}
+const istLinie=t=>t.form==='linie';
+function welt(t,[x,y]){const c=Math.cos(t.dreh*TAU),s=Math.sin(t.dreh*TAU),a=x*t.w,b=y*t.h;return [t.x+c*a-s*b,t.y+s*a+c*b];}
+function lokal(t,[x,y]){const c=Math.cos(t.dreh*TAU),s=Math.sin(t.dreh*TAU),a=x-t.x,b=y-t.y;return [(c*a+s*b)/t.w,(-s*a+c*b)/t.h];}
+function kante(t,i){                              // Kante i mit Bogen: Anfang, zwei Griffe, Ende, Mitte (alles am Bild)
+  const p=FORM[t.form],a=p[i],e=p[(i+1)%p.length],dx=e[0]-a[0],dy=e[1]-a[1],k=t.b[i]/.75,A=.276;
+  const g=(q,v)=>[q[0]+v*A*dx+k*dy,q[1]+v*A*dy-k*dx];
+  return {a:welt(t,a),g1:welt(t,g(a,1)),g2:welt(t,g(e,-1)),e:welt(t,e),mitte:welt(t,[(a[0]+e[0])/2+t.b[i]*dy,(a[1]+e[1])/2-t.b[i]*dx])};
+}
+function biegungAn(t,i,pt){                       // Biegung, damit die Kantenmitte unter dem Finger liegt
+  const p=FORM[t.form],a=p[i],e=p[(i+1)%p.length],dx=e[0]-a[0],dy=e[1]-a[1],q=lokal(t,pt);
+  const b=((q[0]-(a[0]+e[0])/2)*dy-(q[1]-(a[1]+e[1])/2)*dx)/(dx*dx+dy*dy);
+  return Math.abs(b)<.025?0:Math.max(-.7,Math.min(.7,b));
+}
+const P=q=>r1(q[0])+','+r1(q[1]);
+const bogen=k=>'C'+P(k.g1)+' '+P(k.g2)+' '+P(k.e);
+function flaeche(t){let d='';for(let i=0;i<anzahl(t);i++){const k=kante(t,i);if(!i)d='M'+P(k.a);d+=t.weg[i]?'L'+P(k.e):bogen(k);}return d+'Z';}
+
+/* ---------- Zeichnen ---------- */
+const board=$('#board');let mass=[402,520];
+const einheit=()=>{const m=board.getScreenCTM();return m&&m.a?1/m.a:1;};
+const farbe=t=>(istLinie(t)?LINIE:FLAECHE)[t.art][1];
+function zeichne(){
+  const u=einheit(),T=teile();let h='';
+  const src=st.gruppe==='foto'?foto:bildPfad(vorlage()[2][st.ansicht]);
+  board.setAttribute('viewBox','0 0 '+mass[0]+' '+mass[1]);
+  h+=src?'<image href="'+src+'" x="0" y="0" width="'+mass[0]+'" height="'+mass[1]+'"/>':'<text x="201" y="260" text-anchor="middle" font-family="Poppins,system-ui" font-size="15" fill="#6B6455">Wähle unten ein Foto aus.</text>';
+  T.forEach((t,n)=>{
+    const c=farbe(t),l=istLinie(t),an=n===wahl;h+='<g data-n="'+n+'">';
+    if(!l)h+='<path data-flaeche="'+n+'" d="'+flaeche(t)+'" fill="'+FLAECHE[t.art][3]+'" fill-opacity="'+t.deck/100+'" style="cursor:move"/>';
+    let hof='',linien='',griffe='';
+    for(let i=0;i<anzahl(t);i++){
+      const k=kante(t,i),d='M'+P(k.a)+bogen(k),dash=l?' stroke-dasharray="'+LINIE[t.art][3]+'"':'',o=l?t.deck/100:1;
+      if(t.weg[i]){if(modus!=='loeschen')continue;linien+='<path d="M'+P(k.a)+'L'+P(k.e)+'" fill="none" stroke="#fff" stroke-width="2" stroke-dasharray="3 5" opacity=".9"/>';griffe+='<path data-n="'+n+'" data-kante="'+i+'" d="M'+P(k.a)+'L'+P(k.e)+'" fill="none" stroke="transparent" stroke-width="'+r1(26*u)+'" style="cursor:pointer"/>';continue;}
+      if(modus==='biegen'&&an&&kanten.includes(i))hof+='<path d="'+d+'" fill="none" stroke="#896C32" stroke-width="11" stroke-linecap="round" opacity=".75"/>';
+      hof+='<path d="'+d+'" fill="none" stroke="#fff" stroke-width="6" stroke-linecap="round" opacity="'+.8*o+'"/>';linien+='<path d="'+d+'" fill="none" stroke="'+c+'" stroke-width="'+(l&&t.art==='unter'?4.5:3.6)+'" stroke-linecap="round" stroke-linejoin="round" opacity="'+o+'"'+dash+'/>';
+      if(l||modus!=='waehlen')griffe+='<path data-n="'+n+'" data-kante="'+i+'" d="'+d+'" fill="none" stroke="transparent" stroke-width="'+r1(28*u)+'" style="cursor:'+(modus==='waehlen'?'move':'pointer')+'"/>';
+    }
+    h+=hof+linien+griffe+'</g>';
+  });
+  const t=T[wahl];if(t)h+=griffe(t,u);
+  board.innerHTML=h;
+}
+function griffe(t,u){
+  const g=(q,was,titel,zeichen)=>'<g data-griff="'+was+'" style="cursor:grab"><title>'+titel+'</title><circle cx="'+r1(q[0])+'" cy="'+r1(q[1])+'" r="'+r1(22*u)+'" fill="transparent"/><circle cx="'+r1(q[0])+'" cy="'+r1(q[1])+'" r="'+r1(11*u)+'" fill="#fff" stroke="#896C32" stroke-width="'+r1(2.5*u)+'"/>'+(zeichen?'<path d="'+zeichen+'" transform="translate('+P(q)+') scale('+u.toFixed(3)+')" fill="none" stroke="#896C32" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>':'')+'</g>';
+  if(modus==='biegen')return Array.from({length:anzahl(t)},(_,i)=>i).filter(i=>!t.weg[i]&&(kanten.includes(i)||istLinie(t))).map(i=>g(kante(t,i).mitte,'b'+i,'Kante biegen','')).join('');
+  if(modus!=='waehlen')return '';
+  if(istLinie(t)){const k=kante(t,0);return g(k.a,'anfang','Anfang der Linie ziehen','')+g(k.e,'ende','Ende der Linie ziehen','');}
+  const m=12*u/t.w,v=12*u/t.h,c=[[-.5-m,-.5-v],[.5+m,-.5-v],[.5+m,.5+v],[-.5-m,.5+v]].map(q=>welt(t,q)),oben=welt(t,[0,-.5-34*u/t.h]);
+  return '<path d="M'+c.map(P).join('L')+'Z" fill="none" stroke="#896C32" stroke-width="'+r1(1.5*u)+'" stroke-dasharray="'+r1(4*u)+' '+r1(4*u)+'" pointer-events="none"/>'
+    +g(c[2],'gross','Größe ändern','M-4,-4L4,4M4,0V4H0M-4,0V-4H0')+g(welt(t,[.5+m,0]),'breit','Breite ändern','M-5,0H5M2,-3L5,0L2,3M-2,-3L-5,0L-2,3')+g(welt(t,[0,.5+v]),'hoch','Höhe ändern','M0,-5V5M-3,2L0,5L3,2M-3,-2L0,-5L3,-2')
+    +g(oben,'dreh','Drehen','M4.5,-1A4.6,4.6 0 1 0 3,3.6M5.5,-5V-1H1.5');
+}
+
+/* ---------- Bedienfeld ---------- */
+const HINWEIS={waehlen:'Baustein antippen und ziehen. An den runden Griffen änderst du Größe, Breite, Höhe und Drehung.',biegen:'Kante antippen und am Punkt in der Mitte ziehen. Mehrere Kanten antippen, dann biegen sie sich gemeinsam.',loeschen:'Kante antippen, dann ist sie weg. Die Farbfläche bleibt. Nochmal auf die Stelle tippen holt sie zurück.'};
+function feld(){
+  $$('[data-modus]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.modus===modus));
+  $$('[data-gruppe]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.gruppe===st.gruppe));
+  $('#hint').textContent=HINWEIS[modus];
+  const t=teile()[wahl];$('#teil').hidden=!t;$('#teilLeer').hidden=!!t;$('#undo').disabled=!verlauf.length;
+  if(!t)return;
+  const M=istLinie(t)?LINIE:FLAECHE;
+  $('#teilArt').innerHTML=Object.entries(M).map(([k,v])=>'<button class="sw" data-art="'+k+'" aria-pressed="'+(k===t.art)+'"><i style="background:'+v[1]+'"></i>'+v[0]+'</button>').join('');
+  $('#deck').value=t.deck;$('#deckWert').textContent=t.deck+' %';
+  $('#biegen').hidden=modus!=='biegen';$('#biegText').textContent=kanten.length?(kanten.length===1?'1 Kante ausgewählt.':kanten.length+' Kanten ausgewählt.'):'Tippe zuerst eine Kante auf der Frisur an.';
+  $$('[data-tu=aussen],[data-tu=innen],[data-tu=gerade]').forEach(b=>{b.disabled=!kanten.length;});
+}
+function vorlagenZeigen(){
+  const f=st.gruppe==='foto';$('#fotoBox').hidden=!f;$('#vorlagen').hidden=f;$('#ansichten').hidden=f;
+  $('#vorlagen').innerHTML=VORLAGEN[st.gruppe][1].map(([k,n,b])=>'<button class="tb" data-vorlage="'+k+'" aria-pressed="'+(k===st.vorlage)+'"><img src="'+bildPfad(b[st.ansicht]||b.front)+'" alt="" width="402" height="520">'+n+'</button>').join('');
+  if(!f){const a=Object.keys(vorlage()[2]);$('#ansichten').innerHTML=a.map(k=>'<button class="chip" data-ansicht="'+k+'" aria-pressed="'+(k===st.ansicht)+'">'+ANSICHT[k]+'</button>').join('');$('#ansichten').hidden=a.length<2;}
+}
+function alles(){zeichne();feld();}
+function wechsel(){                               // andere Frisur: jede Ansicht hat ihre eigenen Bausteine
+  wahl=-1;kanten=[];if(st.gruppe!=='foto'){mass=[402,520];}else if(foto)mass=fotoMass;merken();vorlagenZeigen();alles();
+}
+function setModus(m){modus=m;kanten=[];const t=teile()[wahl];if(m==='biegen'&&t&&istLinie(t)&&!t.weg[0])kanten=[0];alles();}
+function neu(art,form,w,h){
+  schritt();const T=teile(),v=(T.length%6)*14;
+  T.push({art,form,x:mass[0]/2-20+v,y:mass[1]*.36+v,w,h,dreh:0,deck:form==='linie'?100:35,b:Array(anzahl({form})).fill(form==='oval'?KREIS:0),weg:Array(anzahl({form})).fill(false)});
+  wahl=T.length-1;modus='waehlen';kanten=[];merken();alles();
+}
+const symbol=(t)=>{let d='';for(let i=0;i<anzahl(t);i++){const k=kante(t,i);if(!i)d='M'+P(k.a);d+=bogen(k);}const c=farbe(t),l=istLinie(t);return '<svg viewBox="0 0 40 28" aria-hidden="true"><path d="'+d+(l?'':'Z')+'" fill="'+(l?'none':c)+'" fill-opacity=".35" stroke="'+c+'" stroke-width="2.4" stroke-linecap="round"'+(l?' stroke-dasharray="'+(t.art==='haupt'?'6 5':'0.1 5')+'"':'')+'/></svg>';};
+const muster=(art,form,w,h)=>({art,form,x:20,y:14,w,h,dreh:0,b:Array(anzahl({form})).fill(form==='oval'?KREIS:0),weg:[]});
+
+[['waehlen','Bewegen'],['biegen','Kante biegen'],['loeschen','Kante löschen']].forEach(([k,n])=>{const b=document.createElement('button');b.className='chip';b.textContent=n;b.dataset.modus=k;b.onclick=()=>setModus(k);$('#modus').appendChild(b);});
+Object.entries(VORLAGEN).forEach(([k,[n,l]])=>{const b=document.createElement('button');b.className='chip';b.textContent=n;b.dataset.gruppe=k;b.onclick=()=>{if(st.gruppe===k)return;st.gruppe=k;if(l.length){st.vorlage=l[0][0];if(!l[0][2][st.ansicht])st.ansicht=Object.keys(l[0][2])[0];}wechsel();};$('#gruppen').appendChild(b);});
+$('#vorlagen').addEventListener('click',e=>{const b=e.target.closest('[data-vorlage]');if(!b)return;const x=$('#vorlagen').scrollLeft;st.vorlage=b.dataset.vorlage;if(!vorlage()[2][st.ansicht])st.ansicht=Object.keys(vorlage()[2])[0];wechsel();$('#vorlagen').scrollLeft=x;});
+$('#ansichten').addEventListener('click',e=>{const b=e.target.closest('[data-ansicht]');if(!b)return;const x=$('#vorlagen').scrollLeft;st.ansicht=b.dataset.ansicht;wechsel();$('#vorlagen').scrollLeft=x;});
+NEU.forEach(([a,f,n,w,h])=>{const b=document.createElement('button');b.className='tb';b.dataset.neu=a+'-'+n;const s=Math.min(34/w,23/h);b.innerHTML=symbol(muster(a,f,w*s,h*s))+n+'<br>'+FLAECHE[a][0];b.onclick=()=>neu(a,f,w,h);$('#neuFlaeche').appendChild(b);});
+Object.entries(LINIE).forEach(([k,v])=>{const b=document.createElement('button');b.className='tb';b.dataset.neu=k;b.innerHTML=symbol(muster(k,'linie',34,34))+v[0];b.onclick=()=>neu(k,'linie',150,150);$('#neuLinie').appendChild(b);});
+$('#legende').innerHTML='<li class="kopf">Farbfläche: So wird geschnitten</li>'+[['kompakt','rechteck',34,20],['graduiert','dreieck',28,22],['zunehmend','dreieck',28,22],['gleich','oval',23,23]].map(([a,f,w,h])=>'<li>'+symbol(muster(a,f,w,h))+'<span><b>'+FLAECHE[a][0]+'</b><br>'+FLAECHE[a][2]+'</span></li>').join('')+'<li class="kopf">Linie: So wird abgeteilt</li>'+Object.entries(LINIE).map(([k,v])=>'<li>'+symbol(muster(k,'linie',34,34))+'<span><b>'+v[0]+'</b><br>'+v[2]+'</span></li>').join('');
+
+$('#teilArt').addEventListener('click',e=>{const b=e.target.closest('[data-art]');if(!b)return;schritt();teile()[wahl].art=b.dataset.art;merken();alles();});
+let deckNeu=true;
+$('#deck').addEventListener('input',e=>{if(deckNeu){schritt();deckNeu=false;}teile()[wahl].deck=+e.target.value;$('#deckWert').textContent=e.target.value+' %';$('#undo').disabled=false;zeichne();});
+$('#deck').addEventListener('change',()=>{deckNeu=true;merken();});
+$('#teil').addEventListener('click',e=>{
+  const b=e.target.closest('[data-tu]');if(!b)return;const T=teile(),t=T[wahl],w=b.dataset.tu;
+  if(w==='alle'){kanten=t.b.map((_,i)=>i).filter(i=>!t.weg[i]);alles();return;}
+  schritt();
+  const mal=f=>{const g=Math.max(f,18/Math.min(t.w,t.h));if(Math.max(t.w,t.h)*g<900){t.w*=g;t.h*=g;}},bieg=d=>kanten.forEach(i=>{t.b[i]=Math.max(-.7,Math.min(.7,r1((t.b[i]+d)*100)/100));});
+  ({kleiner:()=>mal(1/1.12),groesser:()=>mal(1.12),links:()=>{t.dreh-=5;},rechts:()=>{t.dreh+=5;},aussen:()=>bieg(.06),innen:()=>bieg(-.06),gerade:()=>kanten.forEach(i=>{t.b[i]=0;}),
+    nochmal:()=>{T.push({...JSON.parse(JSON.stringify(t)),x:Math.min(mass[0]-8,t.x+16),y:Math.min(mass[1]-8,t.y+16)});wahl=T.length-1;},
+    weg:()=>{T.splice(wahl,1);wahl=-1;kanten=[];}})[w]();
+  merken();alles();
+});
+$('#undo').onclick=()=>{const v=verlauf.pop();if(!v)return;st.teile[v[0]]=JSON.parse(v[1]);wahl=-1;kanten=[];
+  if(v[0]!==blatt()&&v[0]!=='foto'){const [k,a]=v[0].split('/');for(const g in VORLAGEN)if(VORLAGEN[g][1].some(x=>x[0]===k)){st.gruppe=g;st.vorlage=k;st.ansicht=a;}wechsel();return;}
+  if(v[0]==='foto'&&st.gruppe!=='foto'){st.gruppe='foto';wechsel();return;}
+  merken();alles();};
+$('#leeren').onclick=()=>{if(!teile().length)return;schritt();st.teile[blatt()]=[];wahl=-1;kanten=[];merken();alles();};
+
+/* ---------- Eigenes Foto: bleibt im Speicher dieser Seite ---------- */
+let fotoMass=[402,520];
+$('#foto').addEventListener('change',e=>{
+  const d=e.target.files[0];e.target.value='';if(!d)return;const u=URL.createObjectURL(d),i=new Image();
+  i.onload=()=>{const f=Math.min(1,1400/Math.max(i.naturalWidth,i.naturalHeight)),c=document.createElement('canvas');c.width=Math.round(i.naturalWidth*f);c.height=Math.round(i.naturalHeight*f);c.getContext('2d').drawImage(i,0,0,c.width,c.height);URL.revokeObjectURL(u);
+    foto=c.toDataURL('image/jpeg',.88);fotoMass=[402,Math.round(402*c.height/c.width)];st.teile.foto=[];verlauf=verlauf.filter(v=>v[0]!=='foto');wechsel();};
+  i.onerror=()=>{URL.revokeObjectURL(u);$('#hint').textContent='Dieses Bild lässt sich nicht öffnen. Nimm bitte ein Foto als JPG oder PNG.';};
+  i.src=u;
+});
+
+/* ---------- Finger und Maus ---------- */
+const punkt=e=>{const p=board.createSVGPoint();p.x=e.clientX;p.y=e.clientY;const q=p.matrixTransform(board.getScreenCTM().inverse());return [q.x,q.y];};
+board.addEventListener('pointerdown',e=>{
+  if(zug||e.button>0)return;const p=punkt(e),gr=e.target.closest('[data-griff]'),ka=e.target.closest('[data-kante]'),g=e.target.closest('[data-n]');
+  if(gr)zug={was:gr.dataset.griff};
+  else if(g){
+    const n=+g.dataset.n;if(n!==wahl){wahl=n;kanten=[];}
+    zug=ka&&modus!=='waehlen'?{was:'kante',i:+ka.dataset.kante}:{was:'schieben'};
+  }else{wahl=-1;kanten=[];alles();return;}
+  const t=teile()[wahl];Object.assign(zug,{id:e.pointerId,p,t:JSON.parse(JSON.stringify(t)),x:e.clientX,y:e.clientY,los:false});
+  try{board.setPointerCapture(e.pointerId);}catch(x){}
+  e.preventDefault();alles();
+});
+board.addEventListener('pointermove',e=>{
+  if(!zug||e.pointerId!==zug.id)return;const p=punkt(e),t=teile()[wahl],o=zug.t,w=zug.was;if(!t)return;
+  if(!zug.los){if(Math.hypot(e.clientX-zug.x,e.clientY-zug.y)<5)return;if(w==='kante'&&(modus!=='biegen'||t.weg[zug.i])){return;}zug.los=true;schritt();}
+  const klemm=(v,a,b)=>Math.max(a,Math.min(b,v)),W=v=>klemm(v,18,900);
+  if(w==='schieben'){t.x=klemm(o.x+p[0]-zug.p[0],0,mass[0]);t.y=klemm(o.y+p[1]-zug.p[1],0,mass[1]);}
+  else if(w==='dreh'){t.dreh=Math.round(Math.atan2(p[1]-t.y,p[0]-t.x)/TAU+90);const r=Math.round(t.dreh/45)*45;if(Math.abs(t.dreh-r)<3)t.dreh=r;}
+  else if(w==='gross'){const f=Math.hypot(p[0]-o.x,p[1]-o.y)/Math.hypot(zug.p[0]-o.x,zug.p[1]-o.y),g=Math.max(f,18/Math.min(o.w,o.h));if(Math.max(o.w,o.h)*g<=900){t.w=o.w*g;t.h=o.h*g;}}
+  else if(w==='breit')t.w=W(o.w+2*(lokal(o,p)[0]-lokal(o,zug.p)[0])*o.w);
+  else if(w==='hoch')t.h=W(o.h+2*(lokal(o,p)[1]-lokal(o,zug.p)[1])*o.h);
+  else if(w==='anfang'||w==='ende'){const k=kante(o,0),a=w==='anfang'?p:k.a,b=w==='ende'?p:k.e,l=Math.hypot(b[0]-a[0],b[1]-a[1]);if(l>=18){t.w=t.h=l;t.x=(a[0]+b[0])/2;t.y=(a[1]+b[1])/2;t.dreh=Math.atan2(b[1]-a[1],b[0]-a[0])/TAU;}}
+  else{const i=w==='kante'?zug.i:+w.slice(1);if(!kanten.includes(i))kanten=kanten.concat(i);const b=biegungAn(t,i,p);kanten.forEach(j=>{t.b[j]=b;});}
+  zeichne();
+});
+function ende(e){
+  if(!zug||e.pointerId!==zug.id)return;const z=zug,t=teile()[wahl];zug=null;
+  if(z.was==='kante'&&!z.los&&t&&e.type==='pointerup'){
+    if(modus==='loeschen'){schritt();t.weg[z.i]=!t.weg[z.i];}
+    else kanten=kanten.includes(z.i)?kanten.filter(i=>i!==z.i):kanten.concat(z.i);
+  }
+  merken();alles();
+}
+board.addEventListener('pointerup',ende);board.addEventListener('pointercancel',ende);
+addEventListener('resize',zeichne);
+wechsel();
+})();
+</script>
+<script src="lern-leiste.js?v=20261208a" data-aktiv="praxis" defer></script>  <!-- Leiste unten: Heute, Üben, Praxis, Fortschritt -->
+<script src="rechtliches-fuss.js?v=20261203b" defer></script>  <!-- Links: Impressum, Datenschutz, Nutzungsbedingungen -->
+</body>
+</html>
