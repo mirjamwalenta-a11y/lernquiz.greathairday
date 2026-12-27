@@ -1,0 +1,23 @@
+const {chromium}=require('playwright'),fs=require('fs');(async()=>{const s=await require('./srv.js')();const b=await chromium.launch({args:['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader','--ignore-gpu-blocklist']});const p=await b.newPage();p.on('pageerror',e=>console.log(e.message));p.on('console',e=>{if(!/GL Driver/.test(e.text()))console.log(e.text().slice(0,600))});await p.goto('http://localhost:'+s.port+'/r.html');await p.waitForFunction('window.done',{timeout:120000});
+const hw=[-.1,10.62,.5];
+const HA={oberkopf:{F:[0,0,1],Q:[-1,0,0],N:[0,1,0],p:[0,10.6,.5]},gesicht:{F:[0,1,0],Q:[1,0,0],N:[0,0,-1],p:[-.32,7.92,2.68]},basis:{F:[1,0,0],Q:[0,-1,0],N:[0,0,-1],p:[.1,5.0,-.78]}};
+const S=(y,z,f)=>({von:[-30,y+.4,z],auf:[0,y,z],fov:f}),B=(y,f)=>({von:[0,y+.8,-30],auf:[0,y,.4],fov:f}),F=(y,f,x=0)=>({von:[0,y+.4,31],auf:[x,y,.4],fov:f});
+// a: Pfeil, l: Leitsträhne, c: Schnittlinie, r: natürlicher Fall, w: Winkelbogen [Mitte, von, bis], t: Text [Punkt, dx, dy, Text, Klasse, Anker]
+const J={
+ 'basis:side':{...S(6.75,.5,9.6),a:[[[0,7.3,-.95],[0,4.95,-.95]]],c:[[0,4.75,-1.0],[0,4.75,1.15]],t:[[[0,7.3,-.95],16,-16,'0°','a','end'],[[0,4.75,-.9],0,40,'Schnittlinie','c','start']]},
+ 'basis:back':{...B(6.75,9.6),hand:HA.basis,a:[[[1.12,7.3,.4],[1.12,4.95,.4]]],l:[[[0,6.7,-.4],[0,4.78,-.75]]],c:[[1.0,4.75,-.5],[-1.0,4.75,-.5]],t:[[[1.12,7.3,.4],-6,-12,'0°','a','middle'],[[1.05,4.75,-.5],0,40,'Schnittlinie','c','start'],[[0,6.2,-.6],-14,0,'Leitsträhne','g','end']]},
+ 'basis:front':{...F(6.75,9.6),a:[[[-1.15,7.3,.4],[-1.15,4.95,.4]],[[1.15,7.3,.4],[1.15,4.95,.4]]],c:[[-1.0,4.75,.4],[1.0,4.75,.4]],t:[[[-1.15,7.3,.4],0,-12,'0°','a','middle'],[[1.15,7.3,.4],0,-12,'0°','a','middle'],[[0,4.75,.4],0,40,'Beide Seiten gleich lang','c','middle']]},
+ 'oberkopf:side':{...S(8.15,.15,13.6),hand:HA.oberkopf,r:[[[0,8.05,-1.15],[0,6.9,-1.15]]],a:[[[0,8.05,-1.15],[0,9.7,-1.15]]],w:[[0,8.05,-1.15],[0,-1,0],[0,1,0],.42,[0,0,-1]],l:[[[0,8.47,.45],[0,10.82,.45]]],c:[[0,10.84,-.05],[0,10.84,1.0]],t:[[[0,8.05,-1.15],-58,6,'über 90°','a','end'],[[0,6.9,-1.15],-8,24,'natürlicher Fall','m','middle'],[[0,10.84,1.0],12,2,'Schnittlinie','c','start'],[[0,9.6,.95],16,0,'Leitsträhne','g','start']]},
+ 'oberkopf:front':{...F(8.15,13.2),hand:HA.oberkopf,l:[[[0,8.47,.45],[0,10.82,.45]]],a:[[[1.0,8.3,.4],[.42,10.2,.4]],[[-1.0,8.3,.4],[-.42,10.2,.4]]],t:[[[1.0,9.2,.4],10,0,'nach oben','a','start'],[[1.0,9.2,.4],10,38,'zur Mitte','a','start']]},
+ 'oberkopf:back':{...B(8.15,13.2),hand:HA.oberkopf,l:[[[0,8.47,.45],[0,10.82,.45]]],a:[[[1.0,8.3,.4],[.42,10.2,.4]],[[-1.0,8.3,.4],[-.42,10.2,.4]]],t:[[[-1.0,9.2,.4],10,0,'nach oben','a','start'],[[-1.0,9.2,.4],10,38,'zur Mitte','a','start']]},
+ 'gesicht:side':{...S(6.9,1.0,12.2),hand:HA.gesicht,r:[[[0,7.62,1.62],[0,6.5,1.62]]],a:[[[0,7.62,1.62],[0,7.62,2.5]]],w:[[0,7.62,1.62],[0,-1,0],[0,0,1],.42],c:[[0,7.5,2.9],[0,8.35,2.9]],l:[[[0,8.05,1.36],[0,7.98,2.86]]],t:[[[0,7.62,1.62],50,54,'90°','a','start'],[[0,6.5,1.62],0,24,'natürlicher Fall','m','middle'],[[0,8.35,2.9],24,-20,'Schnittlinie','c','end'],[[0,8.35,1.75],-30,-20,'Leitsträhne','g','middle']]},
+ 'gesicht:top':{von:[0,36,.9],auf:[0,7,.9],up:[0,0,1],fov:10.4,hand:HA.gesicht,a:[[[-.95,8,1.2],[-.62,8,2.6]],[[.95,8,1.2],[.62,8,2.6]]],l:[[[-.12,8,1.36],[-.24,8,2.84]],[[.12,8,1.36],[.24,8,2.84]]],c:[[-.5,8,2.9],[.5,8,2.9]],t:[[[.95,8,1.9],-24,0,'nach vorne','a','end'],[[.5,8,2.9],-10,4,'Schnittlinie','c','end']]},
+ 'gesicht:front':{...F(6.9,11.4),t:[[[0,8.75,.4],0,-16,'Beide Seiten gleich abteilen','m','middle']]},
+ 'ergebnis:side':{...S(6.75,.45,9.6)},'ergebnis:back':{...B(6.75,9.6)},'ergebnis:front':{...F(6.75,9.6)}};
+const OUT={},Z=+process.env.Z||1;for(const j of process.argv.slice(2)){const o=J[j],n=j.split(':')[0],pts=[],W=800,H=1000;const P=p=>pts.push(p)-1;
+ const m={a:(o.a||[]).map(q=>q.map(P)),l:(o.l||[]).map(q=>q.map(P)),r:(o.r||[]).map(q=>q.map(P)),c:(o.c||[]).map(P),t:(o.t||[]).map(q=>[P(q[0]),...q.slice(1)])};
+ if(o.w){const [C,u,v,r,mid]=o.w;m.w=[];for(let i=0;i<=20;i++){const t=i/20*(mid?Math.PI:Math.PI/2);m.w.push(P(C.map((q,k)=>q+r*(Math.cos(t)*u[k]+Math.sin(t)*(mid||v)[k]))));}}
+ const r=await p.evaluate(([n,o])=>window.bild(n,o),[n,{von:o.von,auf:o.auf,up:o.up,fov:o.fov,hand:o.hand,w:W*Z,h:H*Z,punkte:pts,typ:'image/webp',q:.86}]);
+ fs.writeFileSync('fin_'+j.replace(':','-')+'.webp',Buffer.from(r.url.split(',')[1],'base64'));const X=i=>r.pr[i].map(v=>Math.round(v/Z));
+ fs.writeFileSync('fin_'+j.replace(':','-')+'.json',JSON.stringify({a:m.a.map(q=>q.map(X)),l:m.l.map(q=>q.map(X)),r:m.r.map(q=>q.map(X)),c:m.c.map(X),w:(m.w||[]).map(X),t:m.t.map(q=>{const x=X(q[0]);return [x[0]+q[1],x[1]+q[2],q[3],q[4],q[5]];})}));}
+await b.close();s.close();})()

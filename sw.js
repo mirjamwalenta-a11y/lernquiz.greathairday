@@ -6,7 +6,7 @@
 // Neue Seiten/Dateien dieser App hier bei `vorab` ergänzen.
 self.GHD_OFFLINE = {
   app: 'lernquiz',
-  version: '2026-12-27a',
+  version: '2026-12-27b',
   start: './lerntool.html',
   vorab: [
     './',
@@ -42,6 +42,18 @@ self.GHD_OFFLINE = {
     './bilder/fehler/volumen.jpg',
     './bilder/fehler/hitze.jpg',
     './bilder/fehler/diffusor.jpg',
+    './bilder/trend/butterfly/basis-back.webp',
+    './bilder/trend/butterfly/basis-front.webp',
+    './bilder/trend/butterfly/basis-side.webp',
+    './bilder/trend/butterfly/ergebnis-back.webp',
+    './bilder/trend/butterfly/ergebnis-front.webp',
+    './bilder/trend/butterfly/ergebnis-side.webp',
+    './bilder/trend/butterfly/gesicht-front.webp',
+    './bilder/trend/butterfly/gesicht-side.webp',
+    './bilder/trend/butterfly/gesicht-top.webp',
+    './bilder/trend/butterfly/oberkopf-back.webp',
+    './bilder/trend/butterfly/oberkopf-front.webp',
+    './bilder/trend/butterfly/oberkopf-side.webp',
     './haarverlaengerung.html',
     './social-media.html',
     './umformung.html',

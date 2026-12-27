@@ -1,0 +1,57 @@
+<!DOCTYPE html><script type="importmap">{"imports":{"three":"/node_modules/three/build/three.module.js"}}</script><body style="margin:0"><script type="module">
+import * as T from 'three';
+const K=await (await fetch('/kopf.json')).json();
+const R=new T.WebGLRenderer({antialias:false,preserveDrawingBuffer:true});document.body.append(R.domElement);R.outputColorSpace=T.LinearSRGBColorSpace;R.toneMapping=T.NoToneMapping;
+const L=new T.TextureLoader(),tx=async n=>{const t=await L.loadAsync('/tex/'+n);t.anisotropy=8;return t;};
+const g=m=>{const q=new T.BufferGeometry();q.setAttribute('position',new T.Float32BufferAttribute(m.pos,3));q.setAttribute('uv',new T.Float32BufferAttribute(m.uv,2));q.setIndex(m.idx);
+ // Normalen über UV-Nähte hinweg glätten
+ q.computeVertexNormals();const n=q.attributes.normal,p=m.pos,H={};for(let i=0;i<n.count;i++){const k=p[i*3].toFixed(4)+p[i*3+1].toFixed(4)+p[i*3+2].toFixed(4);const h=H[k]=H[k]||[0,0,0,[]];h[0]+=n.getX(i);h[1]+=n.getY(i);h[2]+=n.getZ(i);h[3].push(i);}for(const k in H){const h=H[k];if(h[3].length<2)continue;const l=Math.hypot(h[0],h[1],h[2]);h[3].forEach(i=>n.setXYZ(i,h[0]/l,h[1]/l,h[2]/l));}return q;};
+const SM=2048,sh=new T.WebGLRenderTarget(SM,SM,{type:T.FloatType,minFilter:T.NearestFilter,magFilter:T.NearestFilter});
+const lc=new T.OrthographicCamera(-3.4,3.4,3.8,-3.8,1,20);
+const U={sm:{value:sh.texture},lm:{value:new T.Matrix4()},ld:{value:new T.Vector3()},cam:{value:new T.Vector3()},bg:{value:new T.Color('#f4f1ea')}};
+const SH=`uniform sampler2D sm;uniform mat4 lm;uniform vec3 ld;uniform vec3 cam;uniform vec3 bg;
+float schatten(vec3 w,float k,float b){vec4 q=lm*vec4(w,1.);vec3 c=q.xyz*.5+.5;float s=0.;for(int i=-1;i<=1;i++)for(int j=-1;j<=1;j++){float d=texture2D(sm,c.xy+vec2(i,j)*1.6/2048.).r;s+=exp(-max(0.,(c.z-d)*19.-b)*k);}return s/9.;}`;
+const hautM=(map,o={})=>new T.ShaderMaterial({uniforms:{...U,map:{value:map},glanz:{value:o.glanz??.12},ton:{value:o.ton??1},o0:{value:o.cut?1:0}},side:o.side||0,transparent:!!o.tr,depthWrite:!o.tr,
+ vertexShader:`varying vec3 w,n;varying vec2 u;void main(){vec4 q=modelMatrix*vec4(position,1.);w=q.xyz;n=normalize(mat3(modelMatrix)*normal);u=uv;gl_Position=projectionMatrix*viewMatrix*q;}`,
+ fragmentShader:SH+`varying vec3 w,n;varying vec2 u;uniform sampler2D map;uniform float glanz,ton,o0;void main(){vec4 t=texture2D(map,u);if(t.a<${o.tr?'.02':'.4'})discard;vec3 N=normalize(n),V=normalize(cam-w);if(dot(N,V)<0.)N=-N;vec3 c=pow(t.rgb,vec3(2.2));
+ ${o.haut?'float gr=dot(c,vec3(.3,.6,.1));c=mix(vec3(.78,.55,.43),c*1.25,.42);':''}
+  ${o.haut?'if(o0>.5){if(w.y<5.45||(w.y<6.6&&abs(w.x)>.74-.1*max(0.,6.1-w.y)))discard;}':''}
+ float s=mix(.5,1.,schatten(w,3.,.05));float nl=dot(N,ld);float d=smoothstep(-.35,1.,nl)*s;vec3 f=c*(vec3(.42,.40,.40)*(.75+.25*N.y)+vec3(.12,.12,.14)*max(0.,dot(N,V))+vec3(.78,.74,.70)*d);vec3 h=normalize(ld+V);f+=glanz*pow(max(0.,dot(N,h)),28.)*s;f+=.05*pow(1.-max(0.,dot(N,V)),3.);gl_FragColor=vec4(pow(f*ton,vec3(1./2.2)),t.a);}`});
+const tiefM=new T.ShaderMaterial({vertexShader:`varying float z;varying vec3 q;void main(){q=position;vec4 p=projectionMatrix*viewMatrix*modelMatrix*vec4(position,1.);z=p.z*.5+.5;gl_Position=p;}`,fragmentShader:`varying float z;varying vec3 q;void main(){if(q.y>3.&&(q.y<5.45||(q.y<6.6&&abs(q.x)>.74-.1*max(0.,6.1-q.y))))discard;gl_FragColor=vec4(z,0.,0.,1.);}`,side:2});
+const hv=(t)=>`attribute vec3 tg;attribute vec4 a;attribute float sd;uniform vec3 cam;uniform float br;varying vec3 w,ta;varying vec4 A;varying float S;void main(){vec3 v=${t?'vec3(ldx)':'normalize(cam-position)'};vec3 r=normalize(cross(tg,v));float b=br*(1.-.55*a.x*a.x);vec3 p=position+r*sd*b;w=p;ta=tg;A=a;S=sd;gl_Position=projectionMatrix*viewMatrix*vec4(p,1.);${t?'zz=gl_Position.z*.5+.5;':''}}`;
+const haarM=new T.ShaderMaterial({uniforms:{...U,br:{value:.0085},grau:{value:1}},side:2,vertexShader:hv(0),
+ fragmentShader:SH+`varying vec3 w,ta;varying vec4 A;varying float S;uniform float grau;void main(){vec3 t=normalize(ta),V=normalize(cam-w);t=normalize(t+S*.25*cross(t,V));
+ float an=A.w;vec3 hell=vec3(.40,.275,.16),dunkel=vec3(.15,.088,.045);vec3 c=mix(dunkel,hell,.12+.95*A.y);c=mix(c*.62,c,smoothstep(0.,.25,A.x));c*=1.+.22*smoothstep(.5,1.,A.x);
+ vec3 aus=mix(vec3(.085,.066,.053),vec3(.20,.16,.13),A.y)*mix(.7,1.,smoothstep(0.,.2,A.x));c=mix(aus,c,mix(1.,an,grau));
+ float s=schatten(w,3.2,.01);float tl=dot(t,ld),tv=dot(t,V);float sl=sqrt(max(0.,1.-tl*tl)),sv=sqrt(max(0.,1.-tv*tv));float df=.35+.65*sl;
+ float sh1=(A.z-.5)*.16;float c1=sl*sv-tl*tv;float th=tl+tv+sh1-.05,th2=tl+tv+sh1+.12;float sp=exp(-th*th*38.),s2=exp(-th2*th2*14.);
+ vec3 f=c*(.27+.08*V.y)+c*df*s*1.15+vec3(1.,.93,.82)*sp*.17*s*(.4+A.z)*mix(.5,1.,an)+c*s2*.42*s;f+=c*.12*(1.-s);gl_FragColor=vec4(pow(f,vec3(1./2.2)),1.);}`});
+const haarT=new T.ShaderMaterial({uniforms:{...U,br:{value:.011}},side:2,vertexShader:'uniform vec3 ldx;varying float zz;'+hv(1),fragmentShader:'varying float zz;void main(){gl_FragColor=vec4(zz,0.,0.,1.);}'});haarT.uniforms.ldx=U.ld;
+const S=new T.Scene();const kopf=new T.Group();S.add(kopf);const holz=new T.MeshStandardMaterial({color:'#3a3a40',roughness:.5});const stab=new T.Mesh(new T.CylinderGeometry(.16,.16,3,40),holz);stab.position.set(0,3.6,.1);const teller=new T.Mesh(new T.CylinderGeometry(.3,.24,.35,40),holz);teller.position.set(0,5.3,.1);S.add(stab,teller,new T.HemisphereLight('#fff','#777',2));const dl=new T.DirectionalLight('#fff',3);dl.position.set(5,9,6);S.add(dl);const body=new T.Mesh(g(K.body),hautM(await tx('skin_young_caucasian_female_bare.jpg'),{haut:1,side:2,cut:1}));kopf.add(body);
+kopf.add(new T.Mesh(g(K.eyes),hautM(await tx('eyes_brownlight.png'),{glanz:.5})));
+for(const n of [['eyebrows',window.BR||'eyebrows_eyebrow001.png'],['eyelashes','eyelashes_eyelashes02.png']]){const m=new T.Mesh(g(K[n[0]]),hautM(await tx(n[1]),{tr:1,side:2,glanz:0,ton:n[0]=='eyebrows'?.8:1}));m.renderOrder=2;m.userData.kein=1;kopf.add(m);}
+{const pl=await (await fetch('/plug.json')).json();const G=new T.BufferGeometry();G.setAttribute('position',new T.Float32BufferAttribute(pl,3));const m=new T.Mesh(G,new T.MeshBasicMaterial({color:new T.Color().setRGB(.80,.62,.53),side:2}));m.userData.kein=1;kopf.add(m);}
+// Hand: Zeige-/Mittelfinger halten die Passee
+const Jt=K.joints,v3=a=>new T.Vector3(...a),hand=new T.Group();hand.userData.kein=0;S.add(hand);
+{const j=n=>v3(Jt[n]);const F=j('finger2-3.L____tail').sub(j('finger2-1.L____head')).add(j('finger3-3.L____tail').sub(j('finger3-1.L____head'))).normalize();
+ const mit=(a,b)=>j(a).add(j(b)).multiplyScalar(.5);const pt=mit('finger2-2.L____tail','finger3-2.L____tail').lerp(mit('finger2-2.L____head','finger3-2.L____head'),.5);
+ let Q=j('finger3-2.L____head').sub(j('finger2-2.L____head'));Q.addScaledVector(F,-Q.dot(F)).normalize();const Nn=new T.Vector3().crossVectors(F,Q);window.HB={F,Q,N:Nn,pt};
+ const m=new T.Mesh(g(K.hand),hautM(await tx('skin_young_caucasian_female.jpg'),{haut:1,side:2}));const wr=j('wrist.L____head'),el=v3([wr.x-.62,wr.y+1.05,wr.z-.55]);const arm=el.clone().sub(wr).normalize();
+ m.material.fragmentShader=m.material.fragmentShader.replace('vec4 t=texture2D','if(dot(lp-vec3('+wr.toArray().map(v=>v.toFixed(3)).join()+'),vec3('+arm.toArray().map(v=>v.toFixed(3)).join()+'))>.22)discard;vec4 t=texture2D').replace('varying vec3 w,n;','varying vec3 w,n,lp;');m.material.vertexShader=m.material.vertexShader.replace('varying vec3 w,n;','varying vec3 w,n,lp;').replace('void main(){','void main(){lp=position;');
+ hand.add(m);const ar=new T.Mesh(new T.CylinderGeometry(.33,.27,1.3,40,1,false),holz);ar.position.copy(wr).addScaledVector(arm,.8);ar.quaternion.setFromUnitVectors(new T.Vector3(0,1,0),arm);hand.add(ar);hand.matrixAutoUpdate=false;}
+function setzeHand(h){hand.visible=!!h;if(!h)return;const B=window.HB,A=new T.Matrix4().makeBasis(B.F,B.Q,B.N).setPosition(B.pt),C=new T.Matrix4().makeBasis(v3(h.F),v3(h.Q),v3(h.N)).setPosition(...h.p);hand.matrix.copy(C.multiply(new T.Matrix4().makeScale(h.s||1,h.s||1,h.s||1)).multiply(A.invert()));hand.updateMatrixWorld(true);}
+const M=48;let haar=null;
+async function lade(name){if(haar){S.remove(haar);haar.geometry.dispose();}const D=new Float32Array(await (await fetch('/sz_'+name+'.bin')).arrayBuffer()),st=M*3+4,n=D.length/st;const pos=new Float32Array(n*M*6),tg=new Float32Array(n*M*6),a=new Float32Array(n*M*8),sd=new Float32Array(n*M*2),ix=new Uint32Array(n*(M-1)*6);let q=0,k=0;
+ for(let i=0;i<n;i++){const b=i*st,r=D[b],r2=D[b+1],on=D[b+2];for(let j=0;j<M;j++){const o=b+4+j*3,p=b+4+Math.max(0,j-1)*3,e=b+4+Math.min(M-1,j+1)*3;let t=[D[e]-D[p],D[e+1]-D[p+1],D[e+2]-D[p+2]];const l=Math.hypot(...t)||1;for(let s=0;s<2;s++){const v=(i*M+j)*2+s;pos.set([D[o],D[o+1],D[o+2]],v*3);tg.set([t[0]/l,t[1]/l,t[2]/l],v*3);a.set([j/(M-1),r,r2,on],v*4);sd[v]=s?1:-1;}
+   if(j<M-1){const v=(i*M+j)*2;ix.set([v,v+1,v+2,v+1,v+3,v+2],k);k+=6;}}}
+ const G=new T.BufferGeometry();G.setAttribute('position',new T.BufferAttribute(pos,3));G.setAttribute('tg',new T.BufferAttribute(tg,3));G.setAttribute('a',new T.BufferAttribute(a,4));G.setAttribute('sd',new T.BufferAttribute(sd,1));G.setIndex(new T.BufferAttribute(ix,1));haar=new T.Mesh(G,haarM);haar.frustumCulled=false;S.add(haar);}
+window.bild=async(name,o)=>{if(name!==window.akt){await lade(name);window.akt=name;}
+ const W=o.w,H=o.h,SS=2;R.setSize(W*SS,H*SS);const c=new T.PerspectiveCamera(o.fov||14,W/H,1,100);c.position.set(...o.von);c.up.set(...(o.up||[0,1,0]));c.lookAt(...o.auf);c.updateMatrixWorld();U.cam.value.copy(c.position);haarM.uniforms.grau.value=name==='ergebnis'?.75:.8;
+ // Licht wandert mit der Kamera: schräg oben links
+ setzeHand(o.hand);const l=new T.Vector3(...(o.licht||[-.55,.8,.75])).applyQuaternion(o.lichtWelt?new T.Quaternion():c.quaternion).normalize();U.ld.value.copy(l);const zi=new T.Vector3(0,7.2,.4);lc.position.copy(zi).addScaledVector(l,10);lc.up.set(0,1,.01);lc.lookAt(zi);lc.updateMatrixWorld();U.lm.value.multiplyMatrices(lc.projectionMatrix,lc.matrixWorldInverse);
+ const alt=[];kopf.children.forEach(m=>{alt.push(m.material);m.visible=!m.userData.kein;m.material=tiefM;});haar.material=haarT;const hs=hand.visible;hand.visible=false;R.setRenderTarget(sh);R.setClearColor('#ffffff',1);R.clear();R.render(S,lc);R.setRenderTarget(null);kopf.children.forEach((m,i)=>{m.material=alt[i];m.visible=true;});haar.material=haarM;hand.visible=hs;
+ R.setClearColor('#'+(o.bg||'ffffff'),1);R.clear();R.render(S,c);
+ const k=document.createElement('canvas');k.width=W;k.height=H;const x=k.getContext('2d');x.imageSmoothingQuality='high';x.drawImage(R.domElement,0,0,W,H);
+ const pr=(o.punkte||[]).map(p=>{const v=new T.Vector3(...p).project(c);return [(v.x+1)/2*W,(1-v.y)/2*H];});return {url:k.toDataURL(o.typ||'image/png',o.q||.9),pr};};
+window.done=1;
+</script>
