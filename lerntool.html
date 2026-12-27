@@ -18,7 +18,7 @@
 <script src="lern-themen.js?v=20261107e"></script>
 <script src="kompetenzen.js?v=20261205c"></script>  <!-- Kompetenz-Landkarte V2: 18 Kompetenzen -->
 <script src="kompetenz-stand.js?v=20261119a"></script>  <!-- gemeinsame Rechnung für Lernstand (Lehrling und Meisterin) -->
-<script src="drei-minuten.js?v=20261222b"></script>  <!-- „3 Minuten am Tag“: erledigte Tage und Serie (Karte auf „Heute“) -->
+<script src="drei-minuten.js?v=20261228w"></script>  <!-- „3 Minuten am Tag“: erledigte Tage und Serie (Karte auf „Heute“) -->
 <script src="challenge-woche.js?v=20261217h"></script>  <!-- „Challenge der Woche“: Karte auf „Heute“, bis diese Woche gespielt -->
 <script src="selbstcheck.js?v=20261222d"></script>  <!-- Praxis-Tagebuch: Selbstcheck-Punkte, Vergleich mit der Meisterin -->
 <script src="fachgespraech.js?v=20261217j"></script>  <!-- LAP-Fallbeispiele: laut antworten wie im Fachgespräch, Prüfpunkte; Mikrofon -->
@@ -5051,7 +5051,7 @@ async function claudeAnfrage(system, userText, maxTokens) {
 // verlauf) – was gelesen werden darf, regelt die bestehende RLS.
 // Der Thema-Status kommt aus kompetenz-stand.js – dieselbe Rechnung wie im
 // Meisterin-Bereich (lernquiz.html).
-var ST = {lehrling:null, komp:{}, verlauf:[], geladen:false, ljGewaehlt:false, pausen:[], stylistin:false, praxisWoche:null};
+var ST = {lehrling:null, komp:{}, verlauf:[], geuebt:[], geladen:false, ljGewaehlt:false, pausen:[], stylistin:false, praxisWoche:null};
 var ST_WOCHENZIEL = 3;          // Standard, falls lehrlinge.wochenziel (noch) fehlt
 function stWochenziel() { var z = ST.lehrling && parseInt(ST.lehrling.wochenziel, 10); return z >= 1 && z <= 7 ? z : ST_WOCHENZIEL; }
 var ST_SITZT_NACH_TAGEN = GHD_STAND.SITZT_NACH_TAGEN;
@@ -5091,10 +5091,10 @@ function stWiederholListe() {
   return liste;
 }
 
-// Lerntage in Serie mit mindestens einer Lerneinheit (3 freie Tage pro Woche, Regel in drei-minuten.js)
+// Lerntage in Serie mit Quiz oder 10 Minuten Üben (3 freie Tage pro Woche, Regel in drei-minuten.js)
 function stStreak() {
   if (!window.GHD_DREI) return 0;
-  return GHD_DREI.serie(ST.verlauf.filter(function(v){ return v.erstellt_am; }).map(function(v){ return stISO(new Date(v.erstellt_am)); }), ST.pausen);
+  return GHD_DREI.serie(ST.geuebt.filter(function(v){ return v.erstellt_am; }).map(function(v){ return stISO(new Date(v.erstellt_am)); }), ST.pausen);
 }
 // „3 Minuten am Tag“ (Lernquiz-Modus): Karte bis zur Erledigung heute, mit Serie
 function st3mTage() {
@@ -5126,12 +5126,12 @@ function stWochenStart() {
 }
 function stDieseWoche() {
   var mo = stWochenStart();
-  return ST.verlauf.filter(function(v){ return v.erstellt_am && new Date(v.erstellt_am) >= mo; }).length;
+  return ST.geuebt.filter(function(v){ return v.erstellt_am && new Date(v.erstellt_am) >= mo; }).length;
 }
 // Wochentage (0 = Mo … 6 = So), an denen diese Woche geübt wurde
 function stWochenTage() {
   var mo = stWochenStart(), tage = {};
-  ST.verlauf.forEach(function(v){ if (v.erstellt_am && new Date(v.erstellt_am) >= mo) tage[(new Date(v.erstellt_am).getDay() + 6) % 7] = true; });
+  ST.geuebt.forEach(function(v){ if (v.erstellt_am && new Date(v.erstellt_am) >= mo) tage[(new Date(v.erstellt_am).getDay() + 6) % 7] = true; });
   return tage;
 }
 // Praxis-Einträge seit Montag (Datum der Übung zählt)
@@ -5176,7 +5176,7 @@ function stWochenzielZeichnen() {
     unten.appendChild(document.createTextNode('Noch '));
     var b = document.createElement('b'); b.textContent = rest + (rest === 1 ? ' Lerneinheit' : ' Lerneinheiten');
     unten.appendChild(b);
-    unten.appendChild(document.createTextNode(' bis zum Wochenziel 💪'));
+    unten.appendChild(document.createTextNode(' bis zum Wochenziel 💪 Es zählt jedes Quiz – oder ' + (window.GHD_DREI ? GHD_DREI.UEBEN_MINUTEN : 10) + ' Minuten Üben am Tag, egal wo in der App.'));
   }
   // Praxis-Ziel: Einträge im Praxis-Tagebuch diese Woche (null = nicht geladen → keine Zeile)
   var px = document.getElementById('st-wz-praxis'), pz = window.GHD_DREI ? GHD_DREI.PRAXIS_ZIEL : 1;
@@ -5312,6 +5312,12 @@ async function stLaden() {
       if (!w.error) ST.whFaellig = w.count || 0;
     } catch (e) {}
     ST.verlauf = res[1].data || [];
+    // Quiz-Verlauf + Tage mit mindestens 10 Minuten Üben (Regel in drei-minuten.js, Zeit aus lernzeit.js)
+    ST.geuebt = ST.verlauf;
+    try {
+      var lz = await sb2.from('lernzeit').select('datum,sekunden').eq('lehrling_id', ST.lehrling.id).order('datum', {ascending:false}).limit(1000);
+      if (!lz.error && window.GHD_DREI) ST.geuebt = GHD_DREI.mitUebung(ST.verlauf, lz.data);
+    } catch (e) {}
     try { await stPausenLaden(); } catch (e) {}
     await rmLaden();
     await fflLaden();
@@ -7273,8 +7279,8 @@ function woerniStartFuellen(){
       html=WOERNI_BEGLEITER.vorstellungHTML();
       if(html){ w.innerHTML=html; WOERNI_BEGLEITER.startKarteBinden(w, WB_ZIELE, woerniStartFuellen); return; }
     }
-    if(window.WOERNI&&ST.lehrling&&ST.verlauf&&ST.verlauf.length&&ST.verlauf[0].erstellt_am){
-      var letzte=ST.verlauf[0].erstellt_am, tage=Math.floor((Date.now()-new Date(letzte).getTime())/86400000);
+    if(window.WOERNI&&ST.lehrling&&ST.geuebt&&ST.geuebt.length&&ST.geuebt[0].erstellt_am){
+      var letzte=ST.geuebt[0].erstellt_am, tage=Math.floor((Date.now()-new Date(letzte).getTime())/86400000);
       if(tage>=7) html=WOERNI.einstieg(String(letzte).slice(0,10));
       if(html) html='<aside aria-label="Wörni" style="background:#F3EBD9;border:1px solid #E4DBC5;border-left:4px solid #896C32;border-radius:12px;padding:12px 14px;margin:0 0 16px">'+html.replace('woerni-zeile frei"','woerni-zeile frei" style="margin:0"')+'</aside>';
     }

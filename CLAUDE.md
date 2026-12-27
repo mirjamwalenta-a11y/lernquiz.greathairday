@@ -93,6 +93,12 @@ Entscheidungen der Inhaberin (2026-12-22), bei jeder Änderung einhalten:
 - **Lerntage in Serie:** Pro Woche (Mo–So) sind 3 Tage frei, egal welche
   (Sonntag und Montag geschlossen, 1 Tag Berufsschule). Die Regel steht nur
   in `serie()` in `drei-minuten.js`; keine zweite Rechnung danebenbauen.
+- **Üben zählt auch ohne Quiz** (Entscheidung 2026-12-27): Mindestens
+  10 Minuten aktives Üben an einem Tag, egal wo in der App, zählen als ein
+  Lerntag und eine Lerneinheit fürs Wochenziel – höchstens einmal pro Tag
+  und nur an Tagen ohne Quiz. Die Regel steht nur in `mitUebung()` in
+  `drei-minuten.js` (Zeit aus der Tabelle `lernzeit`). Neue Übungsseiten
+  brauchen deshalb immer `lernzeit.js`.
 - **Anerkennung für jeden**, kein Wettbewerb: keine Rangliste und kein
   Vergleich zwischen Lehrlingen.
 - **Praxis-Wochenziel:** 1 Eintrag im Praxis-Tagebuch pro Woche

@@ -61,6 +61,22 @@
       else if (!istFrei(pausen, iso(d)) && ++verpasst > FREI_PRO_WOCHE) return n;
     }
   }
+  // Üben ohne Quiz (Entscheidung der Inhaberin, 2026-12-27): Wer an einem Tag mindestens
+  // UEBEN_MINUTEN aktiv übt – egal wo in der App (Tabelle lernzeit, alle Bereiche zusammen) –,
+  // bekommt dafür einen Lerntag und eine Lerneinheit. Höchstens einmal pro Tag und nur an
+  // Tagen ohne Quiz, damit nichts doppelt zählt.
+  // verlauf: [{erstellt_am}], lernzeit: [{datum, sekunden}] – beide nur von EINEM Lehrling.
+  // Ergebnis: verlauf plus je ein Eintrag {erstellt_am, geuebt: true} pro Übungstag, neueste zuerst.
+  var UEBEN_MINUTEN = 10;
+  function mitUebung(verlauf, lernzeit) {
+    var liste = (verlauf || []).filter(function (v) { return v.erstellt_am; }), quiz = {}, sek = {};
+    liste.forEach(function (v) { quiz[iso(new Date(v.erstellt_am))] = true; });
+    (lernzeit || []).forEach(function (z) { var t = String(z.datum).slice(0, 10); sek[t] = (sek[t] || 0) + (z.sekunden || 0); });
+    Object.keys(sek).forEach(function (t) {
+      if (sek[t] >= UEBEN_MINUTEN * 60 && !quiz[t]) liste.push({ erstellt_am: new Date(t + 'T12:00:00').toISOString(), geuebt: true });
+    });
+    return liste.sort(function (a, b) { return new Date(b.erstellt_am) - new Date(a.erstellt_am); });
+  }
   function serieText(n) { return n + (n === 1 ? ' Lerntag' : ' Lerntage') + ' in Serie'; }
   function heuteErledigt(tage) { return (tage || []).indexOf(iso(new Date())) >= 0; }
 
@@ -98,5 +114,5 @@
     setTimeout(function () { URL.revokeObjectURL(a.href); a.remove(); }, 1000);
   }
 
-  window.GHD_DREI = { iso: iso, tageLokal: tageLokal, merken: merken, serie: serie, serieText: serieText, istFrei: istFrei, wocheFrei: wocheFrei, freiMerken: freiMerken, PRAXIS_ZIEL: PRAXIS_ZIEL, heuteErledigt: heuteErledigt, erinnerung: erinnerung };
+  window.GHD_DREI = { iso: iso, tageLokal: tageLokal, merken: merken, serie: serie, mitUebung: mitUebung, UEBEN_MINUTEN: UEBEN_MINUTEN, serieText: serieText, istFrei: istFrei, wocheFrei: wocheFrei, freiMerken: freiMerken, PRAXIS_ZIEL: PRAXIS_ZIEL, heuteErledigt: heuteErledigt, erinnerung: erinnerung };
 })();

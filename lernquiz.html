@@ -17,7 +17,7 @@
 <script src="lern-themen.js?v=20261107e"></script>
 <script src="kompetenzen.js?v=20261205c"></script>  <!-- Kompetenz-Landkarte V2: 18 Kompetenzen -->
 <script src="kompetenz-stand.js?v=20261119a"></script>  <!-- gemeinsame Rechnung für Lernstand (Lehrling und Meisterin) -->
-<script src="drei-minuten.js?v=20261222b"></script>  <!-- „3 Minuten am Tag“: erledigte Tage, Serie, Kalender-Erinnerung -->
+<script src="drei-minuten.js?v=20261228w"></script>  <!-- „3 Minuten am Tag“: erledigte Tage, Serie, Kalender-Erinnerung -->
 <script src="selbstcheck.js?v=20261222d"></script>  <!-- Praxis-Tagebuch: Selbstcheck-Punkte (bearbeitbar), Bewertung, Vergleich -->
 <script src="erklaeren.js?v=20261217k"></script>  <!-- „Lehrling erklärt“: Erklärungen lesen und Rückmeldung geben -->
 <script src="leistung-stand.js?v=20261205a"></script>  <!-- Bedarfsliste: wann ist eine Leistung erreicht (Lehrling und Meisterin) -->
@@ -2713,7 +2713,9 @@ async function ladeDashboard(){
       Promise.resolve(sb.from('farb_plaene').select('lehrling_id,status').in('lehrling_id',ids).eq('status','passt')).catch(function(){return {data:[]};}),
       // Verhaltensregeln bestätigt? (supabase/20261120_regeln_bestaetigung.sql; ohne Migration → keine Anzeige)
       Promise.resolve(rgAktuell()?sb.from('regeln_bestaetigung').select('lehrling_id,bestaetigt_am').in('lehrling_id',ids).eq('stand',rgAktuell()):{error:true}).catch(function(){return {error:true};}),
-      pausenLaden(ids)
+      pausenLaden(ids),
+      // Übungszeit dieser Woche: ab 10 Minuten am Tag zählt sie fürs Wochenziel (GHD_DREI.mitUebung)
+      Promise.resolve(sb.from('lernzeit').select('lehrling_id,datum,sekunden').in('lehrling_id',ids).gte('datum',berMontag(heuteISO())).limit(1000)).catch(function(){return {data:[]};})
     ]);
     if(r[7]&&!r[7].error){ rgVon={}; (r[7].data||[]).forEach(function(x){rgVon[x.lehrling_id]=x.bestaetigt_am;}); }
     // Team-Zahlen nur melden, wenn Quiz, Praxis und Prüfgespräche wirklich geladen sind (sonst würden Nullen gute Zahlen überschreiben)
@@ -2738,11 +2740,12 @@ async function ladeDashboard(){
   var moISO=berMontag(heuteISO()), pxOk=!!(r&&r[4]&&!r[4].error);
   function praxisWoche(l){ return (pxVon[l.id]||[]).filter(function(x){return String(x.datum)>=moISO;}).length; }
   function wocheFrei(l){ return GHD_DREI.wocheFrei(MB_PAUSEN[l.id],moISO); }
-  // Wochenziel: abgeschlossene Quizze seit Montag
+  // Wochenziel: abgeschlossene Quizze und Übungstage seit Montag
   var mo=new Date();mo.setHours(0,0,0,0);mo.setDate(mo.getDate()-((mo.getDay()+6)%7));
   var tagNr=(new Date().getDay()+6)%7; // 0 = Mo
   var wocheVon={};
-  (verlRes.data||[]).forEach(function(v){if(v.erstellt_am&&new Date(v.erstellt_am)>=mo)wocheVon[v.lehrling_id]=(wocheVon[v.lehrling_id]||0)+1;});
+  var vlVon=jeLehrling(verlRes.data||[]),lzVon=jeLehrling(r&&r[9]&&!r[9].error?r[9].data||[]:[]);
+  lehrlinge.forEach(function(l){wocheVon[l.id]=GHD_DREI.mitUebung(vlVon[l.id],lzVon[l.id]).filter(function(v){return new Date(v.erstellt_am)>=mo;}).length;});
 
   // Echte aktive Lehrlinge oben, darunter Stylistinnen; pausierte und Testzugänge (nur_test) eingeklappt
   var stylistinnen=lehrlinge.filter(function(l){return l.nur_test!==true&&istStylistin(l)&&l.aktiv!==false;});
@@ -3832,10 +3835,11 @@ async function anLehrling(){
       sb.from('praxis_eintraege').select('*').eq('lehrling_id',l.id).order('datum',{ascending:false}).limit(1000),
       sb.from('pruefgespraeche').select('art,ergebnis,erstellt_am').eq('lehrling_id',l.id).gte('erstellt_am',ab),
       sb.from('farb_plaene').select('status,erstellt_am').eq('lehrling_id',l.id).eq('status','passt').gte('erstellt_am',ab),
-      pausenLaden([l.id])]); }catch(e){ r=[{error:e},{},{},{},{}]; }
+      pausenLaden([l.id]),
+      Promise.resolve(sb.from('lernzeit').select('datum,sekunden').eq('lehrling_id',l.id).gte('datum',ab.slice(0,10)).order('datum').limit(1000)).catch(function(){return {data:[]};})]); }catch(e){ r=[{error:e},{},{},{},{}]; }
     if(AN.lehrling!==id||AN.monat!==monat) return;   // inzwischen weitergeklickt
     fehlt=!!(r[0].error||r[1].error);
-    punkte=anPunkte(monat,{verlauf:r[0].data,praxis:r[1].data,gespraeche:r[2].data,farb:r[3].data,pausen:MB_PAUSEN[l.id]||[],ziel:wochenzielVon(l)});
+    punkte=anPunkte(monat,{verlauf:GHD_DREI.mitUebung(r[0].data,r[5]&&!r[5].error?r[5].data:[]),praxis:r[1].data,gespraeche:r[2].data,farb:r[3].data,pausen:MB_PAUSEN[l.id]||[],ziel:wochenzielVon(l)});
   }
   box.innerHTML='<button class="mb-abm" id="an-zurueck" style="margin-bottom:12px">← Alle Lehrlinge</button>'+
     (da?'<div class="lab">'+escHtml(l.name)+'</div>'+anKarte(da)
@@ -4558,12 +4562,13 @@ async function zeigeBericht(){
     berAlle(function(){return sb.from('farb_plaene').select('id,lehrling_id,status,erstellt_am').in('lehrling_id',ids).order('id');}),
     sb.from('kompetenz').select('*').in('lehrling_id',ids),
     sb.from('lehrlinge_rueckmeldung').select('lehrling_id,hilfreich,leichter,veraendert,zitat_ok,erstellt_am').in('lehrling_id',ids).order('erstellt_am',{ascending:false}).limit(1000),
-    pausenLaden(ids)
+    pausenLaden(ids),
+    berAlle(function(){return sb.from('lernzeit').select('lehrling_id,datum,bereich,sekunden').in('lehrling_id',ids).order('datum').order('lehrling_id').order('bereich');})
   ].map(function(x){return Promise.resolve(x).catch(function(e){return {error:e};});}));
   if(r[0].error){ box.innerHTML=fehler; return; }
   // Praxis, Prüfgespräche, Farb-Fälle und Kompetenz sind optional (ohne Migration → leer)
   function daten(x){ return x&&!x.error?(x.data||[]):[]; }
-  BER_DATEN={alle:alle,verlauf:daten(r[0]),praxis:daten(r[1]),pg:daten(r[2]),ff:daten(r[3]),komp:daten(r[4]),rm:daten(r[5])};
+  BER_DATEN={alle:alle,verlauf:daten(r[0]),praxis:daten(r[1]),pg:daten(r[2]),ff:daten(r[3]),komp:daten(r[4]),rm:daten(r[5]),lz:daten(r[7])};
   berZeigen();
 }
 
@@ -4584,23 +4589,26 @@ function berRechnen(){
 
   var zeilen=B.alle.map(function(l){
     var vAlle=verl.filter(function(v){return v.l===l.id;});
+    // Quizze + Tage mit mindestens 10 Minuten Üben (älteste zuerst): für Lerntage und Wochenziel
+    var uAlle=GHD_DREI.mitUebung(B.verlauf.filter(function(x){return x.lehrling_id===l.id;}),B.lz.filter(function(x){return x.lehrling_id===l.id;}))
+      .map(function(x){return {tag:pazISO(new Date(x.erstellt_am)),geuebt:x.geuebt};}).reverse();
     var v=vAlle.filter(function(x){return drin(x.tag);});
     var p=prx.filter(function(x){return x.l===l.id&&drin(x.tag);});
     var g=pg.filter(function(x){return x.l===l.id&&drin(x.tag);});
     var f=ff.filter(function(x){return x.l===l.id&&drin(x.tag);});
-    var tage={}; v.forEach(function(x){tage[x.tag]=1;}); p.forEach(function(x){tage[x.tag]=1;});
+    var tage={}; uAlle.forEach(function(x){if(drin(x.tag)) tage[x.tag]=1;}); p.forEach(function(x){tage[x.tag]=1;});
     var anfang=null, ende=null;
     if(v.length>=10){ anfang=berSchnitt(v.slice(0,5).map(function(x){return x.q;})); ende=berSchnitt(v.slice(-5).map(function(x){return x.q;})); }
-    // Wochenziel: ab dem späteren von Zeitraum-Beginn, Lehrbeginn und erstem Quiz überhaupt
+    // Wochenziel: ab dem späteren von Zeitraum-Beginn, Lehrbeginn und erstem Lerntag überhaupt
     var wochen=0, erreicht=0;
-    if(vAlle.length){
-      var start=berMontag(vAlle[0].tag);
+    if(uAlle.length){
+      var start=berMontag(uAlle[0].tag);
       if(zr.von&&berMontag(zr.von)>start) start=berMontag(zr.von);
       var lb=l.lehrbeginn?String(l.lehrbeginn).slice(0,10):'';
       if(/^\d{4}-\d{2}-\d{2}$/.test(lb)&&berMontag(lb)>start) start=berMontag(lb);
       var ende2=endeMo;
-      if(l.aktiv===false){ var letzt=berMontag(vAlle[vAlle.length-1].tag); if(letzt<ende2) ende2=letzt; }
-      var proWoche={}; vAlle.forEach(function(x){var m=berMontag(x.tag); proWoche[m]=(proWoche[m]||0)+1;});
+      if(l.aktiv===false){ var letzt=berMontag(uAlle[uAlle.length-1].tag); if(letzt<ende2) ende2=letzt; }
+      var proWoche={}; uAlle.forEach(function(x){var m=berMontag(x.tag); proWoche[m]=(proWoche[m]||0)+1;});
       var ziel=wochenzielVon(l);
       for(var m=start, n=0; m<=ende2&&n<600; m=berPlusTage(m,7), n++){
         if((proWoche[m]||0)>=ziel){ wochen++; erreicht++; }
@@ -4615,7 +4623,7 @@ function berRechnen(){
       pxN:g.filter(function(x){return x.praxis;}).length, pxOk:g.filter(function(x){return x.praxis&&x.ok;}).length,
       ffN:f.length, ffPasst:f.filter(function(x){return x.passt;}).length,
       wochen:wochen, erreicht:erreicht, sitzt:(amp.z&&amp.z.sitzt)||0, themen:amp.n,
-      aktivImZeitraum:v.length>0||p.length>0||g.length>0||f.length>0};
+      aktivImZeitraum:v.length>0||Object.keys(tage).length>0||p.length>0||g.length>0||f.length>0};
   }).filter(function(z){return z.aktivImZeitraum||z.l.aktiv!==false;});
 
   // Bezeichnung: Name oder „Lehrling A“ (Reihenfolge nach Lehrjahr, dann Name)
@@ -4688,7 +4696,7 @@ function berAussagen(c){
     x:berN(c.aktivN,'Lehrling hat','Lehrlinge haben')+' im Zeitraum damit gelernt: '+berN(c.quiz,'Quiz','Quizze')+' an '+berN(c.tage,'Lerntag','Lerntagen')+
       (c.praxisN?', dazu '+berN(c.praxisN,'von der Meisterin bestätigter Praxis-Eintrag','von der Meisterin bestätigte Praxis-Einträge'):'')+'.'});
   var w=c.monate.length?'In '+c.mitUebung+' von '+berN(c.monate.length,'Monat','Monaten')+' wurde geübt. ':'';
-  if(c.wochen) w+='Das persönliche Wochenziel an Quizzen wurde in '+c.erreicht+' von '+berN(c.wochen,'Woche','Wochen')+' erreicht.';
+  if(c.wochen) w+='Das persönliche Wochenziel an Lerneinheiten wurde in '+c.erreicht+' von '+berN(c.wochen,'Woche','Wochen')+' erreicht.';
   a.push({t:'Lernen wiederholt sich im Alltag', x:w||'Für eine Aussage zur Regelmäßigkeit ist der Zeitraum noch zu kurz.'});
   var e;
   if(c.entwN) e='Bei '+berN(c.entwN,'Lehrling','Lehrlingen')+' mit mindestens 10 Quizzen lag der Anteil richtiger Antworten in den ersten 5 Quizzen bei '+berProz(c.anfang)+', in den letzten 5 bei '+berProz(c.ende)+'. ';
@@ -4722,11 +4730,11 @@ var BER_GRENZEN=[
 ];
 var BER_METHODE=[
   'Gezählt werden nur echte Lehrlinge: keine Testzugänge, keine Stylistinnen. Pausierte und ausgeschiedene Lehrlinge zählen, wenn sie im Zeitraum geübt haben – Ausgeschiedene ohne Namen.',
-  'Lerntage: Tage mit mindestens einem Quiz oder einem bestätigten Praxis-Eintrag.',
+  'Lerntage: Tage mit mindestens einem Quiz, mindestens 10 Minuten aktivem Üben in der App oder einem bestätigten Praxis-Eintrag.',
   'Anteil richtiger Antworten, erste 5 → letzte 5 Quizze: Durchschnitt der ersten 5 und der letzten 5 Quizze im Zeitraum, nur bei Lehrlingen mit mindestens 10 Quizzen.',
   'Praxis: nur Einträge im Praxis-Tagebuch, die die Meisterin bestätigt hat.',
   'Prüfgespräche und Praxis-Checks führt die Meisterin persönlich. Sie hält fest: verstanden (im Gespräch erklärt bzw. in der Praxis sicher gezeigt), teilweise oder noch nicht.',
-  'Wochenziel: abgeschlossene Wochen (Mo–So), in denen der Lehrling sein Wochenziel an Quizzen erreicht hat – ab Lehrbeginn bzw. erstem Quiz. Es gilt das heute eingestellte Wochenziel. Wochen mit eingetragenen freien Tagen zählen nur mit, wenn das Ziel erreicht wurde.',
+  'Wochenziel: abgeschlossene Wochen (Mo–So), in denen der Lehrling sein Wochenziel an Lerneinheiten erreicht hat – ab Lehrbeginn bzw. erstem Lerntag. Eine Lerneinheit ist ein Quiz oder, an Tagen ohne Quiz, mindestens 10 Minuten aktives Üben in der App (höchstens einmal pro Tag). Es gilt das heute eingestellte Wochenziel. Wochen mit eingetragenen freien Tagen zählen nur mit, wenn das Ziel erreicht wurde.',
   'Gefestigte Lernthemen: Stand heute, unabhängig vom Zeitraum. Gefestigt heißt mindestens 80 % richtig, mehrfach geübt und nach ein paar Tagen bestätigt.',
   'Rückmeldungen: Die Lehrlinge beantworten im Lern-Tool selbst ein paar kurze Fragen. Zitate erscheinen nur, wenn der Lehrling die Verwendung ohne Namen erlaubt hat.'
 ];
@@ -5968,7 +5976,7 @@ function fwWarnungen(l,daten){
   var ziel=wochenzielVon(l), mo=fwWochenStart(new Date()), verfehlt=0, zahlen=[];
   for(var i=1;i<=FW_WOCHEN;i++){
     var von=new Date(mo); von.setDate(von.getDate()-7*i); var bis=new Date(von); bis.setDate(bis.getDate()+7);
-    var n=(daten.verlauf||[]).filter(function(v){var t=new Date(v.erstellt_am);return t>=von&&t<bis;}).length;
+    var n=GHD_DREI.mitUebung(daten.verlauf,daten.lernzeit).filter(function(v){var t=new Date(v.erstellt_am);return t>=von&&t<bis;}).length;
     zahlen.push(n); if(n<ziel&&!GHD_DREI.wocheFrei(daten.pausen,pazISO(von))) verfehlt++;
   }
   if(verfehlt===FW_WOCHEN&&!out.some(function(w){return w.art==='pause';})) out.push({art:'woche',key:'woche',dringend:false,
@@ -6006,7 +6014,7 @@ async function fwLaden(lehrlinge,kompVon,verlauf){
     var seit=new Date(); seit.setDate(seit.getDate()-60);
     var r=await Promise.all([
       Promise.resolve(sb.from('wiederholung').select('lehrling_id,stufe,faellig_am').in('lehrling_id',ids).lte('faellig_am',heuteISO()).lt('stufe',4).limit(5000)).catch(function(){return {data:[]};}),
-      Promise.resolve(sb.from('lernzeit').select('lehrling_id,datum,sekunden').in('lehrling_id',ids).gte('datum',pazISO(seit)).limit(5000)).catch(function(){return {data:[]};})
+      Promise.resolve(sb.from('lernzeit').select('lehrling_id,datum,sekunden').in('lehrling_id',ids).gte('datum',pazISO(seit)).order('datum',{ascending:false}).limit(5000)).catch(function(){return {data:[]};})
     ]);
     wh=r[0]&&!r[0].error?r[0].data||[]:[]; lz=r[1]&&!r[1].error?r[1].data||[]:[];
   }
