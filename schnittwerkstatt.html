@@ -794,6 +794,9 @@ const klemm=(v,a=0,b=1)=>Math.min(b,Math.max(a,v)),weich=v=>v*v*(3-2*v);
 const ablPts=w=>w.map(q=>f(q.x)+','+f(q.y)).join(' ');
 const abl={t:0,an:false,raf:0,last:0,fest:null};
 const ablHell=(g,e,w)=>{const c=e.cloneNode();c.removeAttribute('class');c.removeAttribute('marker-end');c.setAttribute('fill','none');c.setAttribute('stroke','var(--surface)');c.setAttribute('stroke-width',w);c.setAttribute('stroke-linecap','round');g.insertBefore(c,e);};
+/* gepointete Strähne: läuft spitz aus */
+const ablZacke=(g,o)=>{const w=Math.atan2(o.z.y-o.p.y,o.z.x-o.p.x),c=Math.cos(w),n=Math.sin(w),q=(l,b)=>f(o.p.x+c*l-n*b)+','+f(o.p.y+n*l+c*b);
+  S('path',{d:'M'+q(o.len-16,-8)+' L'+q(o.len+3,0)+' L'+q(o.len-16,8),fill:HAAR.f,stroke:HAAR.k,'stroke-width':1.6,'stroke-linejoin':'round'},g);};
 function ablSchere(g,p,w,auf){
   const s=S('g',{transform:'translate('+f(p.x)+','+f(p.y)+') rotate('+f(w)+') scale(1.15)'},g);
   [1,0].forEach(hell=>{const c=hell?'var(--surface)':'var(--head-line)',d=hell?5:0;
@@ -908,13 +911,14 @@ ABL['pony-kurz']=[
   ponyZ('pony-kurz','Kurzer Pony','0°',leitAt(ponyStr(reihe(140,262,11,()=>147),201,.4),5),['Das schmale Dreieck vom vorderen Oberkopf nach vorne kämmen: 0°, natürlicher Fall.','Schnittlinie gerade. Die Leitsträhne liegt in der Mitte, Länge etwa Stirnmitte.','Mit wenig Spannung an der Linie schneiden.','Der kurze Pony endet in der Stirnmitte.']),
   stufe('pony-kurz','Leichte Stufung',[[138,360],[136,425],[184,469]],'zwischen Kinn und Schlüsselbein','Fertig: leichte Stufung und kurzer Pony.')];
 ABL['pony-seitlich']=[
-  ponyZ('pony-seitlich','Seitlicher Pony','0°',leitAt(ponyStr(reihe(126,232,10,x=>196-(x-126)*.6),237,.25),9),['Das Dreieck vom Seitenscheitel aus nach vorne kämmen, in die Richtung, in die der Pony später fällt.','Schnittlinie diagonal. Die Leitsträhne liegt am Scheitel, dort ist der Pony am kürzesten.','An der Linie schneiden: zur Seite wird der Pony länger.','Der seitliche Pony fällt schräg über die Stirn.']),
+  Object.assign(ponyZ('pony-seitlich','Seitlicher Pony','0°',[...Array(10)].map((_,i)=>{const t=i/9,x=146+t*92;return {p:{x,y:96-t*30},leit:i===9,z:{x:243+t*30,y:166-t*8},fall:s=>s<34?168-t*8:s<62?140-t*4:s<100?108+t*12:91,mehr:92+(i*37)%19};}),
+    ['Ein Dreieck vom Seitenscheitel aus abteilen.','Das ganze Dreieck zur kürzeren Seite ziehen. Die Leitsträhne liegt am Scheitel, dort ist der Pony am kürzesten.','Alle Strähnen auf der kürzeren Seite zusammenhalten und dort schneiden.','Zurückfallen lassen: Der Pony verläuft schräg, vom Scheitel zur anderen Seite immer länger.']),{bleibt:false,linie:[{x:214,y:174},{x:302,y:150}],dreieck:[[238,52],[136,118],[262,116]]}),
   stufe('pony-seitlich','Mittlere Stufung',[[146,342],[136,415],[184,468]],'knapp unter dem Kinn','Fertig: mittlere Stufung und seitlicher Pony. Die Seiten fallen weich.')];
 ABL['pony-curtain']=[
   ponyZ('pony-curtain','Curtain Bangs','45°',leitAt(ponyStr(reihe(113,289,13,x=>146+Math.pow(Math.abs(x-201)/88,1.5)*78),201,.42),6),['Das Dreieck mit Mittelscheitel nach vorne kämmen und 45° anheben. Jede Hälfte zur Mitte ziehen.','Schnittlinie im Bogen: in der Mitte kurz, nach außen länger. Die Leitsträhne liegt in der Mitte.','An der Linie schneiden, beide Hälften gleich.','Der Pony öffnet sich in der Mitte wie ein Vorhang.']),
   stufe('pony-curtain','Starke Stufung',[[148,308],[126,405],[188,470]],'etwa auf Kinnhöhe','Fertig: starke Stufung und Curtain Bangs. Der Pony geht weich in die Längen über.')];
 ABL['pony-fransig']=[
-  ponyZ('pony-fransig','Fransenpony','0°',leitAt(ponyStr(reihe(140,262,9,()=>174),201,.35),4),['Ein schmales, flaches Dreieck mit weniger Haar nach vorne kämmen: 0°, natürlicher Fall.','Die Leitsträhne liegt in der Mitte, Länge etwa Augenbraue.','Mit der Scherenspitze senkrecht in die Kante schneiden, nicht gerade durch.','Der Pony ist locker, die Kante ist fransig aufgelöst.']),
+  Object.assign(ponyZ('pony-fransig','Fransenpony','0°',leitAt(ponyStr(reihe(138,264,13,x=>174+(Math.round((x-138)/10.5)%2?-9:6)),201,.4),6),['Ein schmales, flaches Dreieck mit weniger Haar nach vorne kämmen: 0°, natürlicher Fall.','Die Leitsträhne liegt in der Mitte, Länge etwa Augenbraue.','Pointen: Die Schere steht senkrecht und schneidet mit der Spitze Zacke für Zacke in die Haarspitzen, nie gerade durch.','Der Pony ist locker, die Kante ist fransig aufgelöst.']),{point:true}),
   stufe('pony-fransig','Sehr starke Stufung',[[124,190],[82,345],[194,466]],'etwa auf Augenhöhe','Fertig: sehr starke Stufung und Fransenpony, viel Bewegung und fransige Längen.')];
 ABL['pony-gestuft']=[stufe('pony-gestuft','Gesichtspartie',[[136,250],[104,380],[190,474]],'etwa auf Nasenhöhe','Zurückfallen lassen: Oben am Gesicht kurz, nach innen immer länger.','vorher-front')];
 Object.values(ABL).forEach(zs=>zs.forEach(z=>{(z.str||[]).forEach(o=>{
@@ -962,15 +966,17 @@ function ablaufMacher(o){
       if(u>=t2-.4&&u<t4){const li=halb[1]>0,q=ablAuf(z.linie,li?halb[1]:halb[0]);ablSchere(g,{x:li?sp(q.x):q.x,y:q.y},li?180-q.w:q.w,sch<1?4+9*Math.abs(Math.sin(u*7)):3);}
     }else{
       const heb=u<t1?klemm((u-t0)/(t1-t0)):z.bleibt?1:1-klemm((u-t4)/(t5-t4)),da=klemm((u-1.1)/.5)*(1-klemm((u-t5+.7)/.6));
-      const h=S('g',{opacity:f(da)},g),teile=z.str.map(o=>{const ab=t2+.15+o.beim*(t3-t2-.3),ist=u>=ab,L=ist?o.len:o.len+o.mehr;
+      const h=S('g',{opacity:f(da)},g),teile=z.str.map(o=>{const ab=t2+.15+o.beim*(t3-t2-.3),ist=u>=ab,L=ist?o.len-(z.point?15:0):o.len+o.mehr;
         return {o,ab,ist,p:ablPts(ablWeg(o,L,s=>o.fall(s)+(o.heb(s)-o.fall(s))*weich(klemm(heb*1.5-.5*s/(o.len+o.mehr)))))};});
       teile.forEach(t=>{ablStrich(h,t.p,19,HAAR.k);});teile.forEach(t=>ablStrich(h,t.p,15.5,HAAR.f));
+      if(z.point)teile.forEach(t=>{if(t.ist)ablZacke(h,t.o);});
       teile.forEach((t,i)=>{if(!t.o.leit)ablStrich(h,t.p,i%2?1.4:2.2,i%2?HAAR.k:HAAR.h);});teile.forEach(t=>{if(t.o.leit)ablHell(h,S('polyline',{points:t.p,class:'guide-line'},h),7);});
       teile.forEach(({o,ab,ist})=>{if(!ist||u>ab+1)return;const v=u-ab,w=rad(o.heb(o.len+1)),y=v*v*130,d=v*(z.danach===270?.8:.5),p=f(o.z.x)+','+f(o.z.y+y)+' '+f(o.z.x+Math.cos(w+d)*o.mehr)+','+f(o.z.y+y+Math.sin(w+d)*o.mehr),s=S('g',{opacity:f(1-v)},g);ablStrich(s,p,17,HAAR.k);ablStrich(s,p,14,HAAR.f);});
       if(u>=t1&&u<t4){const k=weich(klemm((u-t1)/.5)),e=ablAuf(z.linie,k),w=[...z.linie.slice(0,e.i+1),e];(z.paar?[w,w.map(p=>({x:SP(p.x),y:p.y}))]:[w]).forEach(w=>ablHell(g,S('polyline',{points:ablPts(w),class:'cut-line',style:'stroke-width:3.2px'},g),6));}
-      if(u>=t2-.4&&u<t4){const re=z.paar&&sch>=.5,q=ablAuf(z.linie,z.paar?(re?sch*2-1:sch*2):sch);ablSchere(g,re?{x:SP(q.x),y:q.y}:q,re?180-q.w:q.w,sch<1?4+9*Math.abs(Math.sin(u*7)):3);}
+      if(u>=t2-.4&&u<t4){const re=z.paar&&sch>=.5,q=ablAuf(z.linie,z.paar?(re?sch*2-1:sch*2):sch);ablSchere(g,z.point?{x:q.x,y:q.y+6-12*Math.abs(Math.sin(u*7))}:re?{x:SP(q.x),y:q.y}:q,z.point?-90:re?180-q.w:q.w,sch<1?4+9*Math.abs(Math.sin(u*7)):3);}
       if(z.lot&&heb>.9){const {x,y}=z.lot;line(g,{x,y},{x,y:y+58},'ref-line');S('path',{d:'M'+x+','+(y+34)+' A34,34 0 0,0 '+(x+34)+','+y,class:'ang-line'},g);}
     }
+    if(z.dreieck&&u<t2){const h=S('g',{opacity:f(klemm((u-.4)/.4)*(1-klemm((u-t1)/.5)))},g);ablHell(h,S('polygon',{points:ablPts(z.dreieck.map(([x,y])=>({x,y}))),class:'sec-line',style:'stroke-width:3px;fill:none'},h),6);}
     if(!z.still?u>t1-.5&&u<t4+.3:u>t0&&u<t4+.3)T(z.winkel,Object.assign({class:'lbl-a',style:'font-size:28px'},z.lblAt),g);
     const k=o.wahl(),tx=fertig?'<b>Ergebnis:</b> '+o.info(k).ergebnis:'<b>'+(nr+1)+' · '+z.n+':</b> '+z.txt[ph];
     ergebnis(fertig);
@@ -1173,7 +1179,7 @@ const PONYS={
     facts:[['Abteilung','Dreieck vom vorderen Oberkopf, schmaler als beim stumpfen Pony'],['Winkel','0°, natürlicher Fall'],['Leitsträhne','stationär in der Mitte, Länge etwa Stirnmitte'],['Fingerstellung','waagrecht'],['Schnittlinie','gerade, mit Point-Cut weicher'],['Praxis-Tipp','Wirbel am Haaransatz vorher prüfen, sonst steht der kurze Pony ab. Trocken nachschneiden.']]},
   seitlich:{name:'Seitlicher Pony',en:'Side-swept bangs',angle:0,
     text:'Der Pony fällt schräg zur Seite. Am Scheitel ist er am kürzesten, zur anderen Seite hin wird er länger.',
-    facts:[['Abteilung','Dreieck vom Seitenscheitel aus'],['Winkel','0°, aber zur Seite verschoben (Ausschüttung verschoben)'],['Leitsträhne','stationär am Scheitel, die kürzeste Stelle'],['Fingerstellung','diagonal'],['Schnittlinie','diagonal, zur Seite länger bis etwa Wangenknochen'],['Praxis-Tipp','Immer in die Richtung kämmen, in die der Pony später fallen soll.']]},
+    facts:[['Abteilung','Dreieck vom Seitenscheitel aus'],['Winkel','0°, das ganze Dreieck zur kürzeren Seite gezogen'],['Leitsträhne','stationär am Scheitel, die kürzeste Stelle'],['Fingerstellung','auf der kürzeren Seite, alle Strähnen zusammen'],['Schnittlinie','auf der kürzeren Seite schneiden; zurückgefallen verläuft der Pony schräg bis etwa zum Wangenknochen'],['Praxis-Tipp','Zum Schneiden zur kürzeren Seite ziehen, danach in die Richtung kämmen, in die der Pony fallen soll.']]},
   curtain:{name:'Curtain Bangs',en:'Curtain bangs',angle:45,
     text:'Der Pony teilt sich in der Mitte wie ein Vorhang. In der Mitte ist er kurz, zu den Wangenknochen hin wird er länger und geht weich in die Längen über.',
     facts:[['Abteilung','Dreieck mit Mittelscheitel, in zwei Hälften'],['Winkel','etwa 45° nach vorne angehoben, jede Hälfte zur Mitte verschoben'],['Leitsträhne','stationär in der Mitte, etwa Nasenrücken'],['Fingerstellung','diagonal'],['Schnittlinie','leicht gebogen: Mitte kurz, außen länger'],['Praxis-Tipp','Mit Slice-Cut arbeiten, dann wird der Übergang zu den Längen weich.']]},
@@ -1182,7 +1188,7 @@ const PONYS={
     facts:[['Abteilung','vertikale oder diagonal-rückwärts Abteilungen entlang des Haaransatzes'],['Winkel','45°, nach vorne gezogen'],['Leitsträhne','stationär vorne, z. B. Kinn- oder Lippenlänge'],['Fingerstellung','im Bogen, der Kontur nach'],['Schnittlinie','im Bogen: oben am Gesicht kurz, nach innen länger'],['Praxis-Tipp','Alle Abteilungen zur vorderen Leitsträhne ziehen. So entsteht die Stufung zum Gesicht hin.']]},
   fransig:{name:'Fransiger Pony',en:'Wispy bangs',angle:0,
     text:'Ein lockerer, luftiger Pony mit weniger Haar. Die Kante ist nicht gerade, sondern aufgelöst.',
-    facts:[['Abteilung','schmales, flaches Dreieck (weniger Haar)'],['Winkel','0°, natürlicher Fall'],['Leitsträhne','stationär in der Mitte'],['Fingerstellung','waagrecht'],['Schnittlinie','Point-Cut, gezackt'],['Praxis-Tipp','Mit der Scherenspitze senkrecht in die Kante schneiden, dann wird sie luftig.']]}
+    facts:[['Abteilung','schmales, flaches Dreieck (weniger Haar)'],['Winkel','0°, natürlicher Fall'],['Leitsträhne','stationär in der Mitte'],['Fingerstellung','waagrecht, die Schere steht senkrecht'],['Schnittlinie','gepointet (Point-Cut), gezackt, nie gerade durch'],['Praxis-Tipp','Mit der Scherenspitze senkrecht in die Kante schneiden, dann wird sie luftig.']]}
 };
 const PONY_ORDER=['stumpf','kurz','seitlich','curtain','gestuft','fransig'];
 let pony={k:'curtain',view:'ablauf'};
@@ -1212,7 +1218,7 @@ function drawPonyFront(svg,k){
     tri(172,150,236);S('path',{d:'M172,80 L172,112',class:'ref-line'},sec);
     for(let x=152;x<=236;x+=5){const x1=x+16+(x-152)*.28,y1=160+(x1-160)*.55;strand(x,hlY(x),x1,y1,-8);}
     line(ann,{x:160,y:158},{x:272,y:220},'cut-line');guide(172,142,160);
-    lbl('Seitenscheitel',160,72,'end','lbl-s');lbl('kurz am Scheitel',150,160,'end');lbl('lang zur Seite',276,236,'start');
+    lbl('Seitenscheitel',160,72,'end','lbl-s');lbl('kurz am Scheitel',150,160,'end');lbl('lang zur Seite',276,236,'start');thin(ann,{x:262,y:338},{x:140,y:338},'ponySvg',{'stroke-width':2.4});lbl('zum Schneiden zur kürzeren Seite ziehen',195,360,'middle','lbl-a');
   } else if(k==='curtain'){
     tri(195,150,240);line(sec,{x:195,y:80},{x:195,y:113},'sec-line');
     for(let x=152;x<=238;x+=5){if(Math.abs(x-195)<3)continue;const s=x<195?-1:1,o=Math.abs(x-195),x1=x+s*(10+o*.45),y1=196+o*.55;strand(x,hlY(x),x1,y1,s*-6);}
