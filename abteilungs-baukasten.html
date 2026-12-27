@@ -50,6 +50,20 @@ header.top{padding-block:20px 14px;display:grid;gap:6px}
 .row{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
 .mini{appearance:none;border:1px solid var(--line);background:#fff;border-radius:6px;padding:5px 8px;font:600 12px Poppins,system-ui;cursor:pointer;color:var(--ink)}
 @media (max-width:700px){html{scroll-padding:calc(40vh + 110px) 0 80px}.stage{top:0;z-index:5}#board{max-height:40vh}.hint{min-height:0;padding:5px 10px;line-height:1.35}}
+@media (max-width:700px) and (max-height:700px){#board{max-height:32vh}#modus{flex-wrap:nowrap;overflow-x:auto}#modus .chip{flex:none}.stage:not(.ueben) .hint{display:none}html{scroll-padding-top:calc(32vh + 70px)}}
+@media (max-width:700px){
+.stage.ueben{position:static;display:flex;flex-direction:column;scroll-margin-top:0}
+.ueben #modus,.ueben .hint,.ueben #neuBox h3{display:none}
+.ueben #board{order:2;max-height:max(150px,min(48vh,calc(100vh - 400px)));max-height:max(150px,min(48vh,calc(100dvh - 355px)))}
+.ueben #pruefBox{display:contents}
+.ueben #pruefText{order:1;padding:8px 12px}
+.ueben #neuBox{order:3;display:flex;gap:6px;overflow-x:auto;padding:8px 12px 4px}
+.ueben #neuBox .tools{display:flex;flex:none}
+.ueben #neuBox .tb{flex:none;width:80px;align-content:start}
+.ueben.erst-linien #neuLinie{order:-1}
+.ueben #neuLinie .tb{width:104px}
+.ueben #pruefBox .row{order:4;padding:4px 12px 8px}
+}
 @media (min-width:701px){.ueben #board{max-height:max(280px,calc(100vh - 430px))}}
 #board [data-n],#board [data-griff]{touch-action:none}
 button:disabled{opacity:.45;cursor:default}
@@ -90,7 +104,7 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--accent);outline
       </div>
     </div>
 
-    <div class="panel">
+    <div class="panel" id="bedienfeld">
       <div class="seg" id="art" role="group" aria-label="Frei gestalten oder üben"></div>
       <div class="group" id="uebBox" hidden>
         <h3 id="uebStufe"></h3>
@@ -113,7 +127,7 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--accent);outline
         </div>
       </div>
 
-      <div class="group">
+      <div class="group" id="neuBox">
         <h3><span class="nr">2 · </span>Baustein auflegen</h3>
         <div class="tools" id="neuFlaeche"></div>
         <div class="tools" id="neuLinie" style="grid-template-columns:repeat(auto-fill,minmax(124px,1fr))"></div>
@@ -345,10 +359,14 @@ let runde=leereRunde(),meldung=null;
 try{const g=JSON.parse(sessionStorage.getItem(RKEY));if(g&&Array.isArray(g.stand)&&g.stand.length===UEBUNG.length&&UEBUNG[g.akt]){runde={akt:g.akt,stand:g.stand,gespeichert:!!g.gespeichert};for(const i in g.teile||{})if(UEBUNG[i])st.teile['ueb/'+i]=g.teile[i].filter(gueltig);}}catch(e){}
 function rundeMerken(){const t={};UEBUNG.forEach((_,i)=>{const x=st.teile['ueb/'+i];if(x&&x.length)t[i]=x;});try{sessionStorage.setItem(RKEY,JSON.stringify({...runde,teile:t}));}catch(e){}}
 const fertig=x=>x.ok||x.gezeigt;
+const schmal=matchMedia('(max-width:700px)');
+function zumBild(immer){const o=$('.stage').getBoundingClientRect().top;if(schmal.matches&&(immer||o<0))scrollTo(0,scrollY+o);}   // Handy: Aufgabe und Meldung stehen oben am Bild
 function uebFeld(){
   const an=ueb>=0;$$('[data-frei]').forEach(b=>b.setAttribute('aria-pressed',(b.dataset.frei==='1')!==an));
   $('#uebBox').hidden=$('#pruefBox').hidden=!an;$('#frisurBox').hidden=an;$('#hint').hidden=an&&modus==='waehlen';$$('.nr').forEach(e=>{e.hidden=an;});
-  $('.stage').classList.toggle('ueben',an);
+  // Handy: beim Üben liegen die Bausteine direkt unter dem Bild, damit alles ohne Wegscrollen sichtbar ist
+  const nb=$('#neuBox'),imBild=an&&schmal.matches;$('.stage').classList.toggle('ueben',an);$('.stage').classList.toggle('erst-linien',an&&UEBUNG[ueb].loesung[0].form==='linie');
+  if(imBild!==(nb.parentNode===$('.stage'))){if(imBild)$('.stage').insertBefore(nb,$('#pruefBox'));else $('#teilBox').before(nb);}
   if(!an)return;
   const u=UEBUNG[ueb],x=runde.stand[ueb],n=runde.stand.filter(fertig).length,ok=runde.stand.filter(y=>y.ok).length,alle=n===UEBUNG.length;
   $('#uebStufe').textContent='Übung '+(ueb+1)+' von '+UEBUNG.length+' · '+u.stufe;$('#uebTitel').textContent=u.titel;$('#uebAufgabe').textContent=u.text;
@@ -361,7 +379,7 @@ function uebFeld(){
   $('#loesung').hidden=fertig(x)||x.v<2;$('#pruefen').hidden=fertig(x);$('#weiter').hidden=!fertig(x)||alle;
 }
 function uebStart(i){ueb=runde.akt=i;verlauf=[];meldung=null;modus='waehlen';const x=runde.stand[i];
-  if(x.ok)meldung={kopf:'✓ Richtig!',text:UEBUNG[i].gut,gut:true};else if(x.gezeigt)meldung={kopf:'Lösung:',text:UEBUNG[i].erklaerung};wechsel();}
+  if(x.ok)meldung={kopf:'✓ Richtig!',text:UEBUNG[i].gut,gut:true};else if(x.gezeigt)meldung={kopf:'Lösung:',text:UEBUNG[i].erklaerung};wechsel();zumBild(true);$('#neuBox').scrollLeft=0;}
 function uebFertig(){
   if(runde.gespeichert||!runde.stand.every(fertig))return;runde.gespeichert=true;rundeMerken();
   if(window.ghdQuizSpeichernAntworten)ghdQuizSpeichernAntworten(runde.stand.map(x=>({thema:'Haarschnitt Techniken',korrekt:x.ok})),'uebSpeicher');
@@ -376,9 +394,10 @@ $('#pruefen').onclick=()=>{
     if(f){x.v++;meldung={kopf:'Noch nicht ganz.',text:f+' Tipp: '+u.tipp,gut:false};}
     else{x.ok=true;wahl=-1;kanten=[];meldung={kopf:'✓ Richtig!',text:u.gut,gut:true};}
   }
-  merken();alles();uebFertig();
+  merken();alles();uebFertig();zumBild();
 };
-$('#loesung').onclick=()=>{const u=UEBUNG[ueb],x=runde.stand[ueb];if(fertig(x))return;schritt();st.teile[blatt()]=JSON.parse(JSON.stringify(u.loesung));wahl=-1;kanten=[];modus='waehlen';x.gezeigt=true;meldung={kopf:'Lösung:',text:u.erklaerung};merken();alles();uebFertig();};
+$('#loesung').onclick=()=>{const u=UEBUNG[ueb],x=runde.stand[ueb];if(fertig(x))return;schritt();st.teile[blatt()]=JSON.parse(JSON.stringify(u.loesung));wahl=-1;kanten=[];modus='waehlen';x.gezeigt=true;meldung={kopf:'Lösung:',text:u.erklaerung};merken();alles();uebFertig();zumBild();};
+schmal.addEventListener('change',alles);
 $('#weiter').onclick=()=>{for(let k=1;k<=UEBUNG.length;k++){const i=(ueb+k)%UEBUNG.length;if(!fertig(runde.stand[i])){uebStart(i);return;}}};
 $('#uebListe').addEventListener('click',e=>{const b=e.target.closest('[data-ueb]');if(b)uebStart(+b.dataset.ueb);});
 $('#neueRunde').onclick=()=>{runde=leereRunde();UEBUNG.forEach((_,i)=>{delete st.teile['ueb/'+i];});$('#uebSpeicher').textContent='';uebStart(0);};
