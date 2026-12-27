@@ -350,6 +350,10 @@ footer{padding-block:40px 36px;color:#6B6455;font-size:12px;text-align:center}
     <div class="grid2">
       <div>
         <div class="svgbox"><svg id="trendSvg" viewBox="-60 -190 510 640" role="img" aria-label="Schnittzeichnung des gewählten Trendschnitts"></svg></div>
+        <div id="trendErg" hidden>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px"><figure class="svgbox" style="margin:0"><img id="erg-vorher" alt="" width="402" height="520" style="display:block;width:100%;height:auto"><figcaption style="padding:8px 12px;text-align:center;font-weight:600">Vorher: gleich lang</figcaption></figure><figure class="svgbox" style="margin:0"><img id="erg-nachher" alt="" width="402" height="520" style="display:block;width:100%;height:auto"><figcaption style="padding:8px 12px;text-align:center;font-weight:600">Nachher: geschnitten</figcaption></figure></div>
+          <div class="seg" role="group" aria-label="Ansicht Ergebnis" id="ergAns" style="margin-top:12px"></div>
+        </div>
         <div id="ablBox">
           <p id="ablText" style="min-height:4.8em;margin:12px 0"></p>
           <div class="seg" role="group" aria-label="Schritt im Ablauf" id="ablSchritte"></div>
@@ -1019,6 +1023,7 @@ renderPony();
    Neuer Schnitt = Eintrag in TRENDS + Zeichnung in REFD.side/back/front/top. */
 const TRENDS={
   butterfly:{name:'Butterfly Cut',en:'Butterfly cut',angle:'0° · über 90° · 90°',
+    ergebnis:'Links ist das Haar gleich lang, rechts ist es geschnitten. Die kürzere Lage vom Oberkopf liegt über der längeren Basis, vorne rahmen die Strähnen das Gesicht ein.',
     text:'Der Butterfly Cut verbindet drei Techniken: Die Basis bleibt lang und voll, der Oberkopf wird kürzer gestuft und die Gesichtspartie nach vorne gezogen. So liegt eine kürzere, bewegte Lage über der langen Basis.',
     facts:[
       ['Reihenfolge','1. Basis · 2. Oberkopf · 3. Gesicht'],
@@ -1157,6 +1162,16 @@ Object.values(ABL).forEach(zs=>zs.forEach(z=>z.str.forEach(o=>{
 const klemm=(v,a=0,b=1)=>Math.min(b,Math.max(a,v)),weich=v=>v*v*(3-2*v);
 const ablPts=w=>w.map(q=>f(q.x)+','+f(q.y)).join(' ');
 const abl={t:0,an:false,raf:0,last:0,fest:null};
+/* Ergebnis: Vorher und Nachher in derselben Ansicht, Dateien bilder/trend/<schnitt>/<vorher|nachher>-<ansicht>.webp */
+const ERG_ANS=[['side','Profil'],['back','Von hinten'],['front','Von vorne']],erg={v:'front'};
+function ergZeigen(an){
+  $('#trendErg').hidden=!an;$('#trendSvg').parentNode.hidden=an;
+  if(!an)return;
+  const n=TRENDS[trend.k].name,a=ERG_ANS.find(x=>x[0]===erg.v)[1];
+  ['vorher','nachher'].forEach(k=>{const b=$('#erg-'+k),q='bilder/trend/'+trend.k+'/'+k+'-'+erg.v+'.webp';if(b.getAttribute('src')!==q)b.src=q;b.alt=n+' '+k+', '+a;});
+  $$('#ergAns button').forEach(x=>x.setAttribute('aria-pressed',x.dataset.erg===erg.v));
+}
+ERG_ANS.forEach(([v,n])=>{const b=document.createElement('button');b.dataset.erg=v;b.textContent=n;b.onclick=()=>{erg.v=v;ergZeigen(true);};$('#ergAns').appendChild(b);});
 const ablDauer=()=>ABL[trend.k].length*ABL_T[6];
 function ablSchere(g,p,w,auf){
   const s=S('g',{transform:'translate('+f(p.x)+','+f(p.y)+') rotate('+f(w)+')'},g);
@@ -1168,7 +1183,7 @@ function ablSchere(g,p,w,auf){
 }
 function ablZeichne(){
   const svg=$('#trendSvg'),zs=ABL[trend.k],g=abl.dyn;if(!g||!g.isConnected)return;g.innerHTML='';
-  const nr=Math.min(zs.length-1,Math.floor(abl.t/ABL_T[6]+1e-6)),fertig=abl.t>=ablDauer(),u=abl.t-nr*ABL_T[6],id=svg.id;
+  const nr=Math.min(zs.length-1,Math.floor(abl.t/ABL_T[6]+1e-6)),fertig=abl.t>=ablDauer(),bild=fertig&&!!TRENDS[trend.k].ergebnis,u=abl.t-nr*ABL_T[6],id=svg.id;
   zs.slice(0,nr).forEach(z=>z.str.forEach(o=>S('polyline',{points:ablPts(ablWeg(o,o.len,o.fall)),fill:'none',stroke:'var(--hair)','stroke-width':1.8,'stroke-linecap':'round',opacity:.4},g)));
     const z=zs[nr],[t0,t1,t2,t3,t4,t5]=ABL_T,[a,b]=z.linie;
     const heb=u<t1?klemm((u-t0)/(t1-t0)):1-klemm((u-t4)/(t5-t4)),sch=klemm((u-t2-.15)/(t3-t2-.3));
@@ -1186,9 +1201,10 @@ function ablZeichne(){
     if(u>=t1&&u<t4){const k=weich(klemm((u-t1)/.5));line(g,a,{x:a.x+(b.x-a.x)*k,y:a.y+(b.y-a.y)*k},'cut-line',{'stroke-width':2.6});}
     if(u>=t2-.4&&u<t4){const w=Math.atan2(b.y-a.y,b.x-a.x),k=sch*1.04;ablSchere(g,{x:a.x+(b.x-a.x)*k,y:a.y+(b.y-a.y)*k},deg(w),sch<1?4+9*Math.abs(Math.sin(u*7)):3);}
     if(heb>.6||z.still)T(z.winkel,Object.assign({class:'lbl-a',style:'font-size:24px'},z.lblAt),g);
-    const text='<b>'+(nr+1)+' · '+z.n+':</b> '+z.txt[ph];
+    const text=bild?'<b>Ergebnis:</b> '+TRENDS[trend.k].ergebnis:'<b>'+(nr+1)+' · '+z.n+':</b> '+z.txt[ph];
+    ergZeigen(bild);
   if(abl.text!==text){abl.text=text;$('#ablText').innerHTML=text;}
-  $$('#ablSchritte button').forEach((x,i)=>x.setAttribute('aria-pressed',i===nr));
+  $$('#ablSchritte button').forEach((x,i)=>x.setAttribute('aria-pressed',i===(bild?nr+1:nr)));
   $('#ablPlay').textContent=abl.an?'Pause':fertig?'Nochmal ansehen':abl.t?'Weiter':'Ablauf starten';
 }
 function ablLauf(jetzt){
@@ -1203,14 +1219,14 @@ function ablAufbau(){
   abl.fest=S('g',{opacity:.6},svg);REFD.side[trend.k].sections(abl.fest,S('g',{'clip-path':'url(#'+svg.id+'Clip)'},abl.fest));
   abl.dyn=S('g',{},svg);abl.text=null;
   $('#ablSchritte').innerHTML='';
-  ABL[trend.k].map((z,i)=>(i+1)+' · '+z.n).forEach((n,i)=>{const b=document.createElement('button');b.textContent=n;b.onclick=()=>{abl.t=i*ABL_T[6];ablStart(!reduced);};$('#ablSchritte').appendChild(b);});
+  [...ABL[trend.k].map((z,i)=>(i+1)+' · '+z.n),...(TRENDS[trend.k].ergebnis?['Ergebnis']:[])].forEach((n,i)=>{const b=document.createElement('button');b.textContent=n;b.onclick=()=>{abl.t=i*ABL_T[6];ablStart(!reduced&&i<ABL[trend.k].length);};$('#ablSchritte').appendChild(b);});
   ablZeichne();
 }
 $('#ablPlay').onclick=()=>{if(!abl.an&&abl.t>=ablDauer())abl.t=0;ablStart(!abl.an);};
 function renderTrend(){
   const F=TRENDS[trend.k],svg=$('#trendSvg');
   const lauf=trend.view==='ablauf';$('#ablBox').hidden=!lauf;
-  if(lauf)ablAufbau();else{ablStart(false);drawSketch(svg,trend.k,trend.view,[0,3,4,5]);}
+  if(lauf)ablAufbau();else{ablStart(false);ergZeigen(false);drawSketch(svg,trend.k,trend.view,[0,3,4,5]);}
   $('#trendInfo').innerHTML='<div class="formhead"><div><span class="tag">'+F.en+'</span><h3 style="font-size:1.35rem;margin-top:4px">'+F.name+'</h3></div></div><p>'+F.text+'</p><dl class="facts">'+F.facts.map(x=>'<dt>'+x[0]+'</dt><dd>'+x[1]+'</dd>').join('')+'</dl>';
   $$('#trendChips .chip').forEach(x=>x.setAttribute('aria-pressed',x.dataset.trend===trend.k));
 }
