@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="robots" content="noindex, nofollow">  <!-- nicht in Suchmaschinen: erreichbar nur über den Link -->
+<script src="https://mirjamwalenta-a11y.github.io/abwesenheiten-ghd/ghd-sitzung.js"></script>  <!-- automatisch abmelden nach 15 min ohne Bedienung; Antippen hier zählt für alle Lern-Seiten -->
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="theme-color" content="#1c1917">
+<title>Welche Form ist das? · A Great Hair Day</title>
+<link rel="stylesheet" href="fonts/poppins.css?v=20261112">  <!-- Schrift selbst gehostet, kein Google -->
+
+<style>
+:root{
+  --bg:#F8F4EA; --surface:#FFFFFF; --surface-2:#F0E9D8; --ink:#211D17; --muted:#6B6455; --line:#E4DBC5;
+  --accent:#896C32; --accent-soft:#F3EBD9; --mono:ui-monospace,"SFMono-Regular",Menlo,Consolas,monospace;
+  color-scheme:light;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 Poppins,system-ui,-apple-system,"Segoe UI",sans-serif;-webkit-font-smoothing:antialiased}
+[hidden]{display:none!important}
+.wrap{max-width:1180px;margin:0 auto;padding-inline:16px}
+h1{font-size:clamp(1.6rem,4vw,2.2rem);font-weight:600;margin:0;text-wrap:balance}
+h3{font-size:13px;margin:0;color:var(--muted);text-transform:uppercase;letter-spacing:1px}
+p{margin:0;max-width:65ch}
+.tag{font-size:10px;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;color:var(--accent)}
+header.top{padding-block:20px 14px;display:grid;gap:6px}
+.back-link{justify-self:start;color:var(--muted);font-size:13px;text-decoration:none}
+.back-link:hover{color:var(--accent)}
+.layout{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(300px,1fr);gap:16px;align-items:start;padding-bottom:40px}
+@media (max-width:700px){.layout{grid-template-columns:minmax(0,1fr)}}
+.stage{background:var(--surface);border:1px solid var(--line);border-radius:8px;overflow:hidden;scroll-margin-top:0}
+.stage img{display:block;width:100%;height:auto;max-height:calc(100vh - 260px);object-fit:contain}
+.antworten{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+@media (max-width:700px){.layout{gap:8px}.stage img{max-height:max(150px,min(44vh,calc(100vh - 420px)));max-height:max(150px,min(44vh,calc(100dvh - 372px)))}.panel{padding:10px 12px;gap:8px}.tb.rest{display:none}}
+.panel{background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:14px;display:grid;gap:14px}
+.group{display:grid;gap:8px}
+.tb{appearance:none;border:1.5px solid var(--line);background:#fff;border-radius:8px;padding:6px 4px 7px;display:grid;justify-items:center;gap:3px;cursor:pointer;font:600 11.5px Poppins,system-ui;color:var(--ink);text-align:center;line-height:1.2}
+.tb svg{width:40px;height:28px}
+.tb:hover{border-color:var(--accent)}
+.btn{appearance:none;border:1px solid var(--accent);background:var(--accent);color:#fff;font:600 13px Poppins,system-ui;padding:9px 13px;border-radius:6px;cursor:pointer}
+.btn.ghost{background:transparent;color:var(--accent)}
+.row{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+button:focus-visible,input:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.tb:disabled{cursor:default;border-color:var(--line)}
+</style>
+<link rel="stylesheet" href="lern-stil.css?v=20261203b">  <!-- gemeinsames Aussehen der Lern-Seiten -->
+
+<script src="https://mirjamwalenta-a11y.github.io/abwesenheiten-ghd/ghd-offline.js" data-schluessel="en_meisterin,m_eingeloggt"></script>  <!-- offline nutzbar: Service Worker, gemerkte Daten, Nachsync -->
+<link rel="apple-touch-icon" href="https://mirjamwalenta-a11y.github.io/abwesenheiten-ghd/icon-512.png">
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <a class="back-link" href="schnittwerkstatt.html?v=20261228z#formen">← Schnittwerkstatt</a>
+    <span class="tag">greathairday · Praxis</span>
+    <h1>Welche Form ist das?</h1>
+    <p class="muted">Schau dir die Frisur an und tippe auf die richtige Grundform. Eine Runde hat 8 Frisuren.</p>
+  </header>
+
+  <div class="layout">
+    <div class="stage" id="buehne"><img id="bild" width="402" height="520" alt=""></div>
+    <div class="panel" id="feld">
+      <h3 id="stand"></h3>
+      <p id="frage" style="font-size:13px"></p>
+      <div class="antworten" id="antworten" role="group" aria-label="Grundform wählen"></div>
+      <p id="meldung" aria-live="polite" style="font-size:13px;line-height:1.4"></p>
+      <p id="speicher" aria-live="polite" style="font-size:12px"></p>
+      <div class="row"><button class="btn" id="weiter" hidden>Nächste Frisur</button><a class="btn ghost" id="nachlesen" href="schnittwerkstatt.html?v=20261228z#formen" style="text-decoration:none" hidden>Grundformen ansehen</a></div>
+    </div>
+  </div>
+</div>
+
+<script>
+(function(){
+'use strict';
+const $=s=>document.querySelector(s);
+const bildPfad=n=>'bilder/'+n+'.webp';
+/* Farben und Zeichen der vier Grundformen wie im Abteilungs-Baukasten */
+const FORM={
+  kompakt:['Kompakt','0°','#3D64A8','M4,5H36V23H4Z'],
+  graduiert:['Graduiert','45°','#E3B505','M20,3L34,25H6Z'],
+  gleich:['Gleichmäßig stufig','90°','#2E8540','M20,3A11,11 0 1 1 19.9,3Z'],
+  zunehmend:['Zunehmend stufig','über 90°','#C44030','M11,4H29L36,24H4Z']
+};
+/* Nur Frisuren mit einer eindeutigen Grundform, je Form von der Seite (s) und von hinten (h).
+   Mischformen (Butterfly, Wolf, Pixie) sind absichtlich nicht dabei. */
+const BILDER={
+  kompakt:{s:['trend/kompakt/nachher-side','trend/longbob/nachher-side','baukasten/seite-A-lang-gerade-0'],h:['trend/kompakt/nachher-back','trend/longbob/nachher-back','baukasten/hinten-A-lang-gerade']},
+  graduiert:{s:['trend/graduiert/nachher-side','baukasten/seite-D-kinn-vorne','baukasten/seite-D-schulter-gerade'],h:['trend/graduiert/nachher-back','baukasten/hinten-D-kinn-vorne']},
+  gleich:{s:['trend/gleich/nachher-side','baukasten/seite-E-kinn-gerade'],h:['trend/gleich/nachher-back','baukasten/hinten-E-kinn-v']},
+  zunehmend:{s:['trend/zunehmend/nachher-side','baukasten/seite-C-lang-gerade-kinn','baukasten/seite-C-lang-v-unter'],h:['trend/zunehmend/nachher-back','baukasten/hinten-C-lang-v','baukasten/hinten-C-schulter-v']}
+};
+const WORAN={
+  kompakt:{s:'Alle Spitzen enden auf einer Linie. Das Gewicht liegt unten an der Kontur, die Oberfläche ist glatt.',h:'Die Spitzen bilden eine volle Linie. Das Gewicht liegt unten an der Kontur, es gibt keine Stufen.'},
+  graduiert:{s:'Hinten kurz und rund, nach vorne länger. Das Volumen und die Gewichtslinie sitzen am Hinterkopf.',h:'Der Nacken ist kurz, darüber baut sich Volumen auf. Die Seiten sind länger.'},
+  gleich:{s:'Die Form folgt der Kopfrundung. Die Stufen sind überall, es gibt keine Gewichtslinie.',h:'Rund und locker wie die Kopfform. Die Stufen sind überall, es gibt keine Gewichtslinie.'},
+  zunehmend:{s:'Oben kürzer, zu den Spitzen immer länger. Die Länge bleibt unten erhalten, das Haar wirkt leicht.',h:'Die Stufen fallen übereinander und werden nach unten länger. Die Länge bleibt erhalten, das Haar wirkt leicht.'}
+};
+const ANSICHT={s:'von der Seite',h:'von hinten'},ORDNUNG=Object.keys(FORM);
+const mischen=a=>{for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;};
+let runde=[],nr=0,zuletzt=[],schluss=false;
+function neueRunde(){                             // je Form einmal Seite und einmal Hinten, möglichst andere Bilder als vorher
+  const wahl=(f,a)=>{const l=BILDER[f][a],frisch=l.filter(b=>!zuletzt.includes(b));return mischen((frisch.length?frisch:l).slice())[0];};
+  runde=mischen(ORDNUNG.flatMap(f=>['s','h'].map(a=>({f,a,b:wahl(f,a),antwort:null}))));
+  zuletzt=runde.map(x=>x.b);nr=0;schluss=false;$('#speicher').textContent='';zeigen();
+}
+const richtige=()=>runde.filter(x=>x.antwort===x.f).length;
+function zeigen(){
+  const x=runde[nr],an=x.antwort!==null,ok=x.antwort===x.f,letzte=nr===runde.length-1;
+  const i=$('#bild');if(i.getAttribute('src')!==bildPfad(x.b))i.src=bildPfad(x.b);
+  i.alt='Frisur '+ANSICHT[x.a];                   // Form nicht verraten
+  $('#stand').textContent=schluss?'Dein Ergebnis':'Frisur '+(nr+1)+' von '+runde.length;$('#buehne').hidden=schluss;$('#antworten').hidden=schluss;$('#speicher').hidden=!schluss;
+  $('#frage').textContent='Du siehst die Frisur '+ANSICHT[x.a]+'. Wo liegt das Gewicht, wo sind Stufen?';$('#frage').hidden=an;
+  $('#antworten').innerHTML=ORDNUNG.map(k=>{const [n,w,c,d]=FORM[k],r=an&&k===x.f,fa=an&&k===x.antwort&&!ok;
+    return '<button class="tb'+(an&&!r&&!fa?' rest':'')+'" data-form="'+k+'"'+(an?' disabled':'')+(r||fa?' style="border-color:'+(r?'#2E8540':'#C44030')+'"':'')+'><svg viewBox="0 0 40 28" aria-hidden="true"><path d="'+d+'" fill="'+c+'" fill-opacity=".35" stroke="'+c+'" stroke-width="2.4" stroke-linejoin="round"/></svg><span>'+(r?'✓ ':fa?'✗ ':'')+n+'<br>'+w+'</span></button>';}).join('');
+  const m=$('#meldung');m.innerHTML='';
+  if(an&&!schluss){const b=document.createElement('b');b.textContent=ok?'✓ Richtig! ':'Das ist '+FORM[x.f][0].toLowerCase()+'. ';b.style.color=ok?'#2E8540':'#C44030';m.append(b,WORAN[x.f][x.a]);}
+  if(schluss){const f=[...new Set(runde.filter(y=>y.antwort!==y.f).map(y=>FORM[y.f][0].toLowerCase()))],b=document.createElement('b');
+    b.textContent=richtige()+' von '+runde.length+' richtig erkannt. ';m.append(b,f.length?'Schau dir noch einmal an: '+f.join(', ')+'.':'Du erkennst alle vier Formen.');}
+  $('#weiter').hidden=!an;$('#weiter').textContent=schluss?'Neue Runde':letzte?'Ergebnis ansehen':'Nächste Frisur';$('#nachlesen').hidden=!schluss;
+}
+function zumBild(){const o=$(schluss?'#feld':'#buehne').getBoundingClientRect().top;if(matchMedia('(max-width:700px)').matches)scrollTo(0,scrollY+o);}
+$('#antworten').addEventListener('click',e=>{
+  const b=e.target.closest('[data-form]'),x=runde[nr];if(!b||x.antwort!==null)return;x.antwort=b.dataset.form;zeigen();zumBild();$('#weiter').focus({preventScroll:true});
+  // Fertige Runde einmal im Verlauf des angemeldeten Lehrlings speichern (quiz-verlauf.js)
+  if(nr===runde.length-1&&window.ghdQuizSpeichernAntworten)ghdQuizSpeichernAntworten(runde.map(y=>({thema:'Haarschnitt Techniken',korrekt:y.antwort===y.f})),'speicher');
+});
+$('#weiter').onclick=()=>{if(schluss)neueRunde();else{if(nr===runde.length-1)schluss=true;else nr++;zeigen();}zumBild();};
+neueRunde();
+})();
+</script>
+<script src="lern-leiste.js?v=20261208a" data-aktiv="praxis" defer></script>  <!-- Leiste unten: Heute, Üben, Praxis, Fortschritt -->
+<script src="rechtliches-fuss.js?v=20261203b" defer></script>  <!-- Links: Impressum, Datenschutz, Nutzungsbedingungen -->
+<script src="lib/supabase-2.120.0.js" defer></script>
+<script src="quiz-verlauf.js?v=20261203b" defer></script>  <!-- Fertige Runde im Verlauf/Kompetenz des Lehrlings speichern -->
+<script src="lernzeit.js?v=20261130a" data-bereich="schnittwerkstatt" defer></script>  <!-- Lernzeit: aktive Minuten für die Teilnahmebestätigung (supabase/20261130_lernzeit.sql) -->
+</body>
+</html>
