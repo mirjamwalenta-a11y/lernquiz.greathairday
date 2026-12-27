@@ -151,14 +151,14 @@ const FORM={
   seitlich:['Seitlicher Knoten',['Das Haar auf eine Seite kämmen und hinter dem Ohr zusammennehmen.','Dort einen Zopf als feste Basis binden.','Die Längen eindrehen und um die Basis legen.','Mit U-Nadeln feststecken, Enden verstecken.']],
   zwei:['Zwei tiefe Knoten',['Hinten einen geraden Mittelscheitel bis in den Nacken ziehen.','Auf jeder Seite hinter dem Ohr einen tiefen Zopf binden.','Jeden Zopf eindrehen und zu einem Knoten legen.','Feststecken und prüfen: Beide Knoten sitzen gleich hoch und sind gleich groß.']],
   dutt:['Hoher Dutt',['Das Haar glatt nach oben kämmen.','Hoch am Oberkopf mit einem Haargummi einen Pferdeschwanz binden.','Die Längen eindrehen und um die Basis legen, bei Bedarf über einen Haar-Donut.','Mit U-Nadeln in der Basis feststecken, Enden verstecken.']],
-  banane:['Banane',['Das ganze Haar hinten auf eine Seite kämmen.','Knapp neben der Mitte eine senkrechte Reihe Klemmnadeln überkreuzt stecken.','Das Haar zur Mitte zurücknehmen und zu einer senkrechten Rolle eindrehen.','Die Kante mit U-Nadeln in der Nadelreihe feststecken, Enden oben in der Rolle verstecken.']],
+  banane:['Banane',['Das ganze Haar hinten auf eine Seite kämmen.','Knapp neben der Mitte vom Nacken nach oben eine senkrechte Reihe Klemmnadeln überkreuzt stecken.','Das Haar zur Mitte zurücknehmen und zu einer senkrechten Rolle eindrehen.','Die Kante mit U-Nadeln in der Nadelreihe feststecken, Enden oben in der Rolle verstecken.']],
   flecht:['Geflochtener Knoten',['Links und rechts je einen Zopf nach hinten flechten.','Das restliche Haar im Nacken zusammenbinden und flechten.','Die Zöpfe im Nacken übereinander zu einem Knoten legen.','Mit U-Nadeln in der Basis feststecken, Enden verstecken.']],
-  korb:['Korbgeflecht',['Links und rechts je einen Zopf nach hinten flechten und feststecken.','Das Haar im Nacken in gleich breite, glatte Strähnen teilen.','Die Strähnen abwechselnd über und unter einander führen, wie bei einem Korb.','Das Geflecht nach unten einschlagen und rundherum feststecken.']],
+  korb:['Korbgeflecht',['Das Haar im Nacken in gleich breite, glatte Strähnen teilen.','Die Strähnen abwechselnd über und unter einander führen, wie bei einem Korb.','Das Geflecht nach unten einschlagen, die Enden darunter verstecken und rundherum feststecken.']],
   locken:['Gesteckte Locken',['Das ganze Haar mit dem Lockenstab in Locken legen und auskühlen lassen.','Am Hinterkopf eine feste Basis binden oder stecken.','Locke für Locke zu einer Schlaufe legen und in der Basis feststecken.','Im Nacken einige Locken frei fallen lassen.']],
-  schleife:['Haarschleife',['Das Haar am Hinterkopf glatt zusammenbinden.','Aus den Längen eine Schlaufe legen und in zwei gleich große Hälften teilen.','Beide Hälften zur Seite ziehen und feststecken.','Eine Strähne über die Mitte legen und unter der Schleife befestigen.']],
+  schleife:['Haarschleife',['Das Haar am Hinterkopf glatt zusammenbinden.','Aus den Längen eine Schlaufe legen und in zwei gleich große Hälften teilen. Die Enden schauen nach vorne heraus.','Beide Hälften zur Seite ziehen und feststecken.','Die Enden über die Mitte legen und unter der Schleife befestigen.']],
   halb:['Halb offen mit Knoten',['Die Längen glätten oder wellen.','Das Haar über den Ohren abteilen und am Hinterkopf zusammennehmen.','Diese Partie zu einem Knoten legen und feststecken.','Die offenen Längen gleichmäßig verteilen und kämmen.']]
 };
-const TIEF=['chignon','gedreht','messy','flecht','korb'],STRAEHNEN=['locker','curtain','zurueck'],LANGNOETIG=['dutt','flecht','korb','schleife','zwei'];
+const TIEF=['chignon','gedreht','messy','flecht','korb'],STRAEHNEN=['locker','curtain','zurueck'],VORNE_ZUERST=['banane','korb','schleife'],LANGNOETIG=['dutt','flecht','korb','schleife','zwei'];
 /* Hinweise nach Gesichtsform wie in „Hochstecken nach Gesichtsform“, LAP-Vorgaben wie in der LAP-Praxis */
 const HINWEISE=[
   [b=>b.gf==='rund'&&b.h&&b.v&&!['dutt','seitlich'].includes(b.h)&&b.v!=='volumen','Ein rundes Gesicht wirkt länger mit Höhe am Oberkopf. Gut passen ein hoher Dutt, Volumen am Oberkopf oder ein seitlicher Knoten.'],
@@ -191,9 +191,10 @@ function zeigen(){
   const klein=x=>'<p style="font-size:13px;color:var(--muted)">'+x+'</p>',kasten=(n,x)=>'<p style="font-size:13px;background:var(--accent-soft);border-radius:6px;padding:8px 10px"><b>'+n+':</b> '+x+'</p>';let h='';
   LOB.filter(x=>x[0](b)).forEach(x=>{h+=kasten('Gute Wahl',x[1]);});HINWEISE.filter(x=>x[0](b)).forEach(x=>{h+=kasten('Hinweis',x[1]);});
   if(b.v||b.h){
-    const st=[['vor','Vorbereitung',['Haar trocken föhnen und griffig machen (Volumen- oder Texturspray).','Bereitlegen: Stielkamm, Toupierkamm, Haargummis, U-Nadeln, Klemmnadeln, Haarspray.'].concat(b.h==='halb'?[]:['Das Haar für vorne abteilen und wegstecken.'])]];
+    const st=[['vor','Vorbereitung',['Haar trocken föhnen und griffig machen (Volumen- oder Texturspray).','Bereitlegen: Stielkamm, Toupierkamm, Haargummis, U-Nadeln, Klemmnadeln, Haarspray.'].concat(b.h==='halb'?[]:[VORNE_ZUERST.includes(b.h)?'Das Haar für vorne abteilen.':'Das Haar für vorne abteilen und wegstecken.'])]];
     if(b.h)st.push(['h:'+b.h,FORM[b.h][0],FORM[b.h][1]]);
-    if(b.v)st.push(['v:'+b.v,VORNE[b.v][0],VORNE[b.v][1]]);
+    // Bei diesen Formen kommt das Haar vorne vor der Form hinten dran (antoupieren, Flechtkranz)
+    if(b.v)st.splice(VORNE_ZUERST.includes(b.h)?1:st.length,0,['v:'+b.v,VORNE[b.v][0],VORNE[b.v][1]]);
     if(b.v&&b.h)st.push(['ende','Kontrolle und Finish',['Von allen Seiten im Spiegel kontrollieren.','Prüfen: Keine Nadel ist sichtbar, nichts drückt, alles hält.','Haarschmuck einsetzen und mit Haarspray fixieren.']]);
     h+='<h3>Dein Arbeitsplan</h3><p style="font-size:13px;color:var(--muted)" id="hakStand"></p>'+st.map(([id,n,t],i)=>'<label style="font-size:13px;border-top:1px solid var(--line);padding-top:6px;display:flex;gap:8px;align-items:flex-start;cursor:pointer"><input type="checkbox" data-hak="'+id+'"'+(stand.hak[id]?' checked':'')+' style="accent-color:var(--accent);width:17px;height:17px;flex:none;margin:2px 0 0"><span><b>'+(i+1)+'. '+n+'</b><br>'+t.join('<br>')+'</span></label>').join('');
     if(KUNDIN.some(([k])=>!b[k]))h+=klein('Wähle oben auch Gesichtsform, Haar und Anlass, dann bekommst du passende Hinweise dazu.');
