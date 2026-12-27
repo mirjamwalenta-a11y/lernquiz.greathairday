@@ -82,7 +82,7 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--accent);outline
     </div>
 
     <div class="panel">
-      <p style="font-size:13px">Schau zuerst Gesicht, Haar und Anlass der Kundin an. Dann wähle, wie das Haar vorne liegt und welche Form du hinten steckst. Nochmal antippen nimmt einen Baustein wieder weg.</p>
+      <p style="font-size:13px">Schau zuerst Gesicht, Haar und Anlass der Kundin an. Dann wähle die Form hinten. Danach siehst du, welche Varianten vorne dazu passen. Nochmal antippen nimmt einen Baustein wieder weg.</p>
       <div class="group" id="wahl"></div>
       <div class="row"><button class="btn warn" id="leer">Auswahl leeren</button></div>
       <div class="group" id="plan"></div>
@@ -104,28 +104,34 @@ const KUNDIN=[
   ['an','Anlass',[['alltag','Alltag'],['hochzeit','Hochzeit'],['ball','Ball oder Fest'],['lap','LAP-Übung']]]
 ];
 const BAU=[
-  ['v','1 · Vorne',[['mitte','Glatt, Mittelscheitel'],['seite','Seitenscheitel, langer Pony'],['locker','Weich mit Strähnen'],['curtain','Curtain Bangs'],['volumen','Volumen am Oberkopf'],['kranz','Flechtkranz']]],
-  ['h','2 · Form hinten',[['chignon','Tiefer Chignon'],['gedreht','Gedrehter Knoten'],['messy','Lockerer Chignon'],['seitlich','Seitlicher Knoten'],['zwei','Zwei tiefe Knoten'],['dutt','Hoher Dutt'],['banane','Banane'],['flecht','Geflochtener Knoten'],['korb','Korbgeflecht'],['locken','Gesteckte Locken'],['schleife','Haarschleife'],['halb','Halb offen mit Knoten']]]
+  ['h','1 · Form hinten',[['chignon','Tiefer Chignon'],['gedreht','Gedrehter Knoten'],['messy','Lockerer Chignon'],['seitlich','Seitlicher Knoten'],['zwei','Zwei tiefe Knoten'],['dutt','Hoher Dutt'],['banane','Banane'],['flecht','Geflochtener Knoten'],['korb','Korbgeflecht'],['locken','Gesteckte Locken'],['schleife','Haarschleife'],['halb','Halb offen mit Knoten']]],
+  ['v','2 · Vorne',[['mitte','Glatt, Mittelscheitel'],['seite','Seitenscheitel, langer Pony'],['locker','Weich mit Strähnen'],['curtain','Curtain Bangs'],['volumen','Volumen am Oberkopf'],['kranz','Flechtkranz']]]
 ];
 
 /* ---------- Bilder ---------- */
-const pfad=n=>'bilder/hochsteck-baukasten/'+n+'.webp';
-/* Formen, die man auch von vorne sieht: eigenes Vorderbild */
-const VORNE_SICHTBAR=['dutt','zwei','halb','seitlich'];
-/* Profil je Form; halb offen hat noch kein Profilbild. Tiefe Knoten richten sich danach, wie das Haar vorne liegt. */
-const PROFIL={seitlich:'gedreht',zwei:'gedreht',dutt:'dutt',banane:'banane',flecht:'flechtknoten',korb:'flecht',locken:'locker',schleife:'glatt'};
-function profil(b){
-  if(b.h==='halb')return null;
-  if(['chignon','gedreht','messy'].includes(b.h))return b.v==='kranz'?'flechtknoten':b.v==='locker'||b.h==='messy'?'locker':'knoten';
-  return PROFIL[b.h]||'knoten';
-}
+const pfad=n=>'bilder/hochstecken-baukasten/'+n+'.webp';
+/* Je Form hinten: was vorne dazu passt, mit den drei zusammengehörigen Bildern [Vorne, Profil, Hinten].
+   Nur diese Paare sind wählbar. null: davon gibt es noch kein Bild. */
+const PASST={
+  chignon:{mitte:['v-mitte','s-glatt-chignon','h-chignon'],seite:['v-seite','s-glatt-chignon','h-chignon'],volumen:['v-volumen','s-vol-chignon','h-chignon'],locker:['v-weich-chignon','s-weich-chignon','h-weich-chignon']},
+  gedreht:{mitte:['v-mitte','s-glatt-gedreht','h-gedreht'],seite:['v-seite','s-glatt-gedreht','h-gedreht'],volumen:['v-volumen','s-vol-gedreht','h-gedreht'],locker:['v-weich-gedreht','s-weich-gedreht','h-weich-gedreht']},
+  messy:{locker:['v-locker','s-messy','h-messy'],curtain:['v-curtain','s-messy','h-messy']},
+  seitlich:{seite:['v-seite-seitlich','s-glatt-seitlich','h-seitlich'],locker:['v-locker-seitlich','s-lock-seitlich','h-seitlich'],curtain:['v-curtain-seitlich','s-weich-seitlich','h-seitlich']},
+  zwei:{mitte:['v-mitte-zwei','s-glatt-seitlich','h-zwei'],curtain:['v-curtain-zwei','s-weich-seitlich','h-zwei']},
+  dutt:{mitte:['v-mitte-dutt','s-glatt-dutt','h-dutt'],volumen:['v-volumen-dutt','s-vol-dutt','h-dutt'],locker:['v-weich-dutt','s-weich-dutt','h-weich-dutt']},
+  banane:{volumen:['v-volumen','s-banane','h-banane']},
+  flecht:{kranz:['v-kranz','s-kranz','h-flecht']},
+  korb:{kranz:['v-kranz','s-kranz','h-korb']},
+  locken:{locker:['v-locker',null,'h-locken']},
+  schleife:{mitte:['v-mitte','s-glatt-schleife','h-schleife'],volumen:['v-volumen','s-vol-schleife','h-schleife']},
+  halb:{mitte:['v-mitte-halb','s-glatt-halb','h-halb'],volumen:['v-volumen-halb','s-vol-halb','h-halb']}
+};
 const ANSICHT=[['vorne','Vorne'],['seite','Profil'],['hinten','Hinten']];
 $('#bilder').innerHTML=ANSICHT.map(([k,n])=>'<figure style="margin:0" data-ans="'+k+'"><img alt="Deine Hochsteckfrisur: '+n+'" width="400" height="540" style="display:block;width:100%;height:auto;border-radius:6px"><figcaption style="font-size:12px;color:var(--muted);text-align:center;padding-top:3px">'+n+'</figcaption></figure>').join('');
 function bilder(){
-  const b=stand.bau,v=b.v||'mitte',h=b.h||'chignon',p=profil({v,h});
-  const q={vorne:'vorne-'+v+(VORNE_SICHTBAR.includes(h)?'-'+h:''),seite:p&&'seite-'+p,hinten:'hinten-'+h};
+  const b=stand.bau,p=PASST[b.h||'chignon'],t=p[b.v]||Object.values(p)[0],q={vorne:t[0],seite:t[1],hinten:t[2]};
   ANSICHT.forEach(([k])=>{const f=$('[data-ans='+k+']'),i=f.querySelector('img');f.hidden=!q[k];if(q[k]&&i.getAttribute('src')!==pfad(q[k]))i.src=pfad(q[k]);});
-  $('#bildText').textContent=!b.v&&!b.h?'Das ist nur ein Beispiel. Wähle unten deine Bausteine.':!b.h?'Hinten siehst du noch ein Beispiel. Wähle die Form.':!b.v?'Vorne siehst du noch ein Beispiel. Wähle, wie das Haar liegt.':'So ungefähr sieht deine Frisur aus.'+(p?' Das Profil kann im Detail abweichen.':' Von der Seite gibt es dazu noch kein Bild.');
+  $('#bildText').textContent=!b.h?'Das ist nur ein Beispiel. Wähle unten zuerst die Form hinten.':!b.v?'Wähle noch, wie das Haar vorne liegt.':'So ungefähr sieht deine Frisur aus.'+(t[1]?'':' Von der Seite gibt es dazu noch kein Bild.');
 }
 
 /* ---------- Arbeitsplan: Name, Schritte ---------- */
@@ -172,7 +178,14 @@ const LOB=[
   [b=>b.gf==='oval'&&b.h&&b.v,'Zu einem ovalen Gesicht passt fast jede Hochsteckfrisur. Entscheide nach Anlass und Typ.']
 ];
 
+function vornePassend(){                          // nur anbieten, was zur Form hinten passt
+  const b=stand.bau,p=b.h?Object.keys(PASST[b.h]):[];
+  if(b.v&&!p.includes(b.v))delete b.v;if(p.length===1)b.v=p[0];
+  $$('[data-bau=v]').forEach(x=>{x.hidden=!p.includes(x.dataset.wert);});
+  $('#vorneText').textContent=!p.length?'Wähle zuerst die Form hinten.':p.length===1?'Zu dieser Form passt vorne nur diese Variante.':'';$('#vorneText').hidden=p.length>1;
+}
 function zeigen(){
+  vornePassend();
   bilder();const b=stand.bau,box=$('#plan');$$('[data-bau]').forEach(x=>x.setAttribute('aria-pressed',b[x.dataset.bau]===x.dataset.wert));
   const klein=x=>'<p style="font-size:13px;color:var(--muted)">'+x+'</p>',kasten=(n,x)=>'<p style="font-size:13px;background:var(--accent-soft);border-radius:6px;padding:8px 10px"><b>'+n+':</b> '+x+'</p>';let h='';
   LOB.filter(x=>x[0](b)).forEach(x=>{h+=kasten('Gute Wahl',x[1]);});HINWEISE.filter(x=>x[0](b)).forEach(x=>{h+=kasten('Hinweis',x[1]);});
@@ -189,8 +202,8 @@ function zeigen(){
 }
 function hakStand(){const x=$$('[data-hak]'),e=$('#hakStand');if(e)e.textContent=x.filter(i=>i.checked).length+' von '+x.length+' erledigt';}
 [...KUNDIN,...BAU].forEach(([k,l,werte])=>{const g=document.createElement('div');g.className='group';g.innerHTML='<h3>'+l+'</h3>';const seg=document.createElement('div');seg.className='seg';seg.setAttribute('role','group');seg.setAttribute('aria-label',l);
-  werte.forEach(([w,n])=>{const b=document.createElement('button');b.className='chip';b.textContent=n;b.dataset.bau=k;b.dataset.wert=w;b.onclick=()=>{if(stand.bau[k]===w)delete stand.bau[k];else stand.bau[k]=w;merken();zeigen();};seg.appendChild(b);});
-  g.appendChild(seg);$('#wahl').appendChild(g);});
+  werte.forEach(([w,n])=>{const b=document.createElement('button');b.className='chip';b.textContent=n;b.dataset.bau=k;b.dataset.wert=w;b.onclick=()=>{if(stand.bau[k]===w)delete stand.bau[k];else stand.bau[k]=w;zeigen();merken();};seg.appendChild(b);});
+  g.appendChild(seg);if(k==='v'){const t=document.createElement('p');t.id='vorneText';t.style.cssText='font-size:13px;color:var(--muted)';g.appendChild(t);}$('#wahl').appendChild(g);});
 Object.keys(stand.bau).forEach(k=>{const f=[...KUNDIN,...BAU].find(x=>x[0]===k);if(!f||!f[2].some(x=>x[0]===stand.bau[k]))delete stand.bau[k];});
 $('#plan').addEventListener('change',e=>{const id=e.target.dataset.hak;if(!id)return;if(e.target.checked)stand.hak[id]=1;else delete stand.hak[id];merken();hakStand();});
 $('#leer').onclick=()=>{stand={bau:{},hak:{}};merken();zeigen();};
