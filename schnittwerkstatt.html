@@ -1023,28 +1023,31 @@ renderPony();
    Neuer Schnitt = Eintrag in TRENDS + Zeichnung in REFD.side/back/front/top. */
 const TRENDS={
   butterfly:{name:'Butterfly Cut',en:'Butterfly cut',angle:'0° · über 90° · 90°',
-    ergebnis:'Links ist das Haar gleich lang, rechts ist es geschnitten. Die kürzere Lage vom Oberkopf liegt über der längeren Basis, vorne rahmen die Strähnen das Gesicht ein.',
-    text:'Der Butterfly Cut verbindet drei Techniken: Die Basis bleibt lang und voll, der Oberkopf wird kürzer gestuft und die Gesichtspartie nach vorne gezogen. So liegt eine kürzere, bewegte Lage über der langen Basis.',
+    ergebnis:'Links ist das Haar gleich lang, rechts ist es geschnitten. Die kürzere Lage vom Oberkopf liegt über der längeren Basis, vorne rahmen die Strähnen das Gesicht ein. Von hinten siehst du die V-Form der Basis.',
+    text:'Der Butterfly Cut verbindet drei Techniken: Die Basis bleibt lang und läuft hinten in V-Form zu, der Oberkopf wird kürzer gestuft und die Gesichtspartie nach vorne gezogen. So liegt eine kürzere, bewegte Lage über der langen Basis.',
     facts:[
       ['Reihenfolge','1. Basis · 2. Oberkopf · 3. Gesicht'],
       ['Winkel','Basis 0° · Oberkopf über 90° · Gesicht 90° (zum Boden gemessen)'],
-      ['Abteilungen','Basis horizontal · Oberkopf vertikal · Gesicht parallel zum Haaransatz'],
+      ['Abteilungen','Basis diagonal, parallel zur Schnittlinie · Oberkopf vertikal · Gesicht parallel zum Haaransatz'],
       ['Passee halten','Basis: im natürlichen Fall nach unten. Oberkopf: senkrecht nach oben, alles zu einem Punkt über dem höchsten Punkt. Gesicht: waagrecht nach vorne ziehen'],
       ['Leitsträhne','stationär: Basis im Nacken · Oberkopf am höchsten Punkt · Gesicht vorne an der Stirn'],
-      ['Fingerstellung','Basis waagrecht · Oberkopf waagrecht · Gesicht senkrecht'],
-      ['Längen','Oberkopf: in der Mitte am kürzesten, zu den Rändern länger. Gesicht: vorne kurz, nach hinten länger'],
+      ['Fingerstellung','Basis diagonal, parallel zur Schnittlinie · Oberkopf waagrecht · Gesicht senkrecht'],
+      ['Längen','Basis: V-Form, Mitte hinten am längsten, zu den Seiten kürzer. Oberkopf: in der Mitte am kürzesten, zu den Rändern länger. Gesicht: vorne kurz, nach hinten länger'],
       ['Verbindung','Oberkopf und Basis werden nicht verbunden: Basis wegklammern']]}
 };
 const punktKreis=(g,x,y)=>{S('circle',{cx:x,cy:y,r:6,fill:'var(--surface)',stroke:'var(--angle)','stroke-width':1.8},g);S('circle',{cx:x,cy:y,r:1.8,fill:'var(--angle)'},g);};
+/* Basis in V-Form: Mitte hinten am längsten, zu den Seiten kürzer. Abteilungen parallel zur Schnittlinie. */
+const vfSeite=x=>x<=151?390:390-(x-151)*.56,vfHinten=x=>390-Math.abs(x-195)*.5;
+const vfClip=(g,cl,n,d)=>{const v=g.ownerSVGElement,c=S('clipPath',{id:v.id+n},v.querySelector('defs'));S('path',{d},c);return S('g',{'clip-path':'url(#'+v.id+n+')'},cl);};
 REFD.side.butterfly={
   sections(g,cl){
-    for(let y=141;y<=262;y+=16)line(cl,{x:60,y},{x:y<172?236:205,y},'sec-line');
+    const vf=vfClip(g,cl,'VSec','M60,125 L239,125 L236,185 L236,300 L60,300 Z');for(let y=150;y<=330;y+=18)line(vf,{x:80,y},{x:240,y:y-90},'sec-line');
     for(let x=118;x<=230;x+=16)line(cl,{x,y:50},{x,y:125},'sec-line');
     [252,266].forEach(x=>line(cl,{x,y:60},{x:x-6,y:180},'sec-line'));
     line(cl,{x:60,y:125},{x:239,y:125},'part-line',{'stroke-width':2.4});line(cl,{x:241,y:60},{x:236,y:180},'part-line',{'stroke-width':2.4});
   },
   angles(g,id){
-    for(let x=104;x<=230;x+=14)thin(g,{x,y:196},{x,y:374},id,{'stroke-width':1.2,opacity:.65});
+    for(let x=104;x<=230;x+=14)thin(g,{x,y:196},{x,y:vfSeite(x)-4},id,{'stroke-width':1.2,opacity:.65});
     T('0° · Basis',{x:-54,y:306,class:'lbl-a'},g);T('natürlicher Fall',{x:-54,y:322,class:'lbl-a'},g);
     const A={x:190,y:-22};[212,226,240,255,285,298].forEach(a=>line(g,P(a),A,'ang-line',{'stroke-width':1.5}));
     T('über 90° · Oberkopf',{x:-54,y:20,class:'lbl-a'},g);T('zu einem Punkt',{x:-54,y:36,class:'lbl-a'},g);T('nach oben gezogen',{x:-54,y:52,class:'lbl-a'},g);
@@ -1057,13 +1060,13 @@ REFD.side.butterfly={
     T('Leitsträhne:',{x:216,y:-8,class:'lbl-g'},g);T('höchster Punkt',{x:216,y:8,class:'lbl-g'},g);
     const v=P(336);line(g,v,{x:372,y:v.y},'guide-line');line(g,{x:378,y:86},{x:378,y:166},'cut-line');
     T('Leitsträhne vorne',{x:322,y:188,class:'lbl-g'},g);
-    const n=P(NAPE);line(g,n,{x:n.x,y:374},'guide-line');line(g,{x:90,y:378},{x:244,y:378},'cut-line');
-    T('Leitsträhne Nacken',{x:-54,y:350,class:'lbl-g'},g);T('Kontur gerade',{x:167,y:398,'text-anchor':'middle',class:'lbl-g'},g);
+    const n=P(NAPE);line(g,n,{x:n.x,y:386},'guide-line');S('polyline',{points:'86,390 151,390 244,'+f(vfSeite(244)),class:'cut-line'},g);
+    T('Leitsträhne Nacken',{x:-54,y:350,class:'lbl-g'},g);T('V-Form: Mitte hinten am längsten,',{x:86,y:412,class:'lbl-g'},g);T('zu den Seiten kürzer',{x:86,y:428,class:'lbl-g'},g);
   }
 };
 REFD.back.butterfly={
   sections(g,cl){
-    for(let y=172;y<=270;y+=16)line(cl,{x:90,y},{x:300,y},'sec-line');
+    const vf=vfClip(g,cl,'VSec','M80,156 L104,156 Q195,128 286,156 L310,156 L310,300 L80,300 Z');for(let y=172;y<=330;y+=18)S('polyline',{points:'90,'+(y-52)+' 195,'+y+' 300,'+(y-52),class:'sec-line'},vf);
     const df=g.ownerSVGElement.querySelector('defs'),cid=g.ownerSVGElement.id+'BSec',cp=S('clipPath',{id:cid},df);S('path',{d:'M104,156 Q195,128 286,156 L286,60 L104,60 Z'},cp);
     const h=S('g',{'clip-path':'url(#'+cid+')'},cl);for(let x=115;x<=275;x+=16)line(h,{x,y:50},{x,y:170},'sec-line');
     S('path',{d:'M104,156 Q195,128 286,156',class:'part-line','stroke-width':2.4},cl);
@@ -1071,14 +1074,14 @@ REFD.back.butterfly={
   angles(g,id){
     const A={x:195,y:-22};[[106,150],[119,115],[143,88],[168,75],[222,75],[247,88],[271,115],[284,150]].forEach(([x,y])=>line(g,{x,y},A,'ang-line',{'stroke-width':1.5}));
     T('über 90° · Oberkopf',{x:-54,y:20,class:'lbl-a'},g);T('zu einem Punkt',{x:-54,y:36,class:'lbl-a'},g);T('nach oben gezogen',{x:-54,y:52,class:'lbl-a'},g);
-    for(let x=103;x<=290;x+=14)if(Math.abs(x-195)>5)thin(g,{x,y:196},{x,y:374},id,{'stroke-width':1.2,opacity:.65});
+    for(let x=103;x<=290;x+=14)if(Math.abs(x-195)>5)thin(g,{x,y:196},{x,y:vfHinten(x)-4},id,{'stroke-width':1.2,opacity:.65});
     T('0° · Basis',{x:-54,y:306,class:'lbl-a'},g);T('natürlicher Fall',{x:-54,y:322,class:'lbl-a'},g);
   },
   guide(g){
     line(g,{x:195,y:70},{x:195,y:-18},'guide-line');S('circle',{cx:195,cy:-22,r:5,fill:'var(--accent)'},g);line(g,{x:155,y:-28},{x:235,y:-28},'cut-line');
     T('Leitsträhne:',{x:228,y:-8,class:'lbl-g'},g);T('höchster Punkt',{x:228,y:8,class:'lbl-g'},g);
-    line(g,{x:195,y:272},{x:195,y:374},'guide-line');line(g,{x:90,y:378},{x:300,y:378},'cut-line');
-    T('Leitsträhne',{x:310,y:330,class:'lbl-g'},g);T('Mitte Nacken',{x:310,y:346,class:'lbl-g'},g);T('Kontur gerade',{x:195,y:398,'text-anchor':'middle',class:'lbl-g'},g);
+    line(g,{x:195,y:272},{x:195,y:386},'guide-line');S('polyline',{points:'88,'+f(vfHinten(88))+' 195,390 302,'+f(vfHinten(302)),class:'cut-line'},g);
+    T('Leitsträhne',{x:310,y:330,class:'lbl-g'},g);T('Mitte Nacken',{x:310,y:346,class:'lbl-g'},g);T('V-Form: Mitte am längsten, zu den Seiten kürzer',{x:195,y:416,'text-anchor':'middle',class:'lbl-g'},g);
   }
 };
 REFD.front.butterfly={
@@ -1091,7 +1094,7 @@ REFD.front.butterfly={
   angles(g,id){
     const A={x:195,y:-22};[[143,88],[168,75],[222,75],[247,88]].forEach(([x,y])=>line(g,{x,y},A,'ang-line',{'stroke-width':1.5}));
     T('über 90° · Oberkopf',{x:-54,y:20,class:'lbl-a'},g);T('zu einem Punkt',{x:-54,y:36,class:'lbl-a'},g);T('nach oben gezogen',{x:-54,y:52,class:'lbl-a'},g);
-    fSide(g,(q,sd)=>{[[172,112],[147,118],[128,136],[115,162]].forEach(([x,y])=>punktKreis(g,mx(x,sd),y));for(let x=82;x<=108;x+=13)thin(g,{x:mx(x,sd),y:232},{x:mx(x,sd),y:374},id,{'stroke-width':1.2,opacity:.65});});
+    fSide(g,(q,sd)=>{[[172,112],[147,118],[128,136],[115,162]].forEach(([x,y])=>punktKreis(g,mx(x,sd),y));for(let x=82;x<=108;x+=13)thin(g,{x:mx(x,sd),y:232},{x:mx(x,sd),y:349-(x-72)*.45},id,{'stroke-width':1.2,opacity:.65});});
     T('90° · Gesicht',{x:304,y:106,class:'lbl-a'},g);T('nach vorne gezogen',{x:304,y:122,class:'lbl-a'},g);T('(von vorne: Punkt)',{x:304,y:138,class:'lbl-a'},g);
     T('0° · Basis',{x:-54,y:306,class:'lbl-a'},g);T('natürlicher Fall',{x:-54,y:322,class:'lbl-a'},g);
   },
@@ -1099,7 +1102,7 @@ REFD.front.butterfly={
     line(g,{x:195,y:70},{x:195,y:-18},'guide-line');S('circle',{cx:195,cy:-22,r:5,fill:'var(--accent)'},g);line(g,{x:155,y:-28},{x:235,y:-28},'cut-line');
     T('Leitsträhne:',{x:228,y:-8,class:'lbl-g'},g);T('höchster Punkt',{x:228,y:8,class:'lbl-g'},g);
     ['M180,140 Q132,190 124,330','M210,140 Q258,190 266,330'].forEach(d=>S('path',{d,class:'cut-line'},g));
-    line(g,{x:72,y:378},{x:118,y:378},'cut-line');line(g,{x:272,y:378},{x:318,y:378},'cut-line');
+    line(g,{x:70,y:354},{x:120,y:331.5},'cut-line');line(g,{x:320,y:354},{x:270,y:331.5},'cut-line');T('Basis: vorne kürzer,',{x:328,y:346,class:'lbl-g'},g);T('nach hinten länger',{x:328,y:362,class:'lbl-g'},g);
     T('gesichtsumrahmender Bogen: vorne kurz, nach hinten länger',{x:195,y:404,'text-anchor':'middle',class:'lbl-g'},g);T('beide Seiten gleich (gespiegelt)',{x:195,y:422,'text-anchor':'middle',class:'lbl-g'},g);
   }
 };
@@ -1137,10 +1140,10 @@ const ABL_VB='-60 -190 510 640',ABL_T=[1.2,2.8,3.5,5.6,6.1,7.8,8.8];
 const ablBogen=(a,off)=>s=>{const w=a-s/(R+off)*180/Math.PI;return w>180?w-90:90;};
 const ablSeite=s=>90+45*Math.max(0,1-s/45);
 const ABL={butterfly:[
-  {n:'Basis',winkel:'0°',lblAt:{x:-54,y:330},linie:[{x:252,y:405},{x:72,y:405}],
+  {n:'Basis',winkel:'0°',lblAt:{x:-54,y:330},linie:[{x:76,y:405},{x:151,y:405},{x:250,y:348}],
     str:[...[200,178,160,145,130].map(a=>({p:P(a),fall:ablBogen(a,4)})),...[[147,265],[166,235],[186,205],[206,185],[226,182]].map(([x,y])=>({p:{x,y},fall:()=>90}))].map((o,i)=>Object.assign(o,{leit:i===5,mehr:[30,18,34,22,36,20,32,16,28,20][i]})),
-    ziel:(o,q)=>({x:q.x,y:405}),still:true,
-    txt:['Die Basis ist abgeteilt. Oberkopf und Gesicht sind weggeklammert.','Das Haar bleibt still im natürlichen Fall: 0°, nicht anheben.','Finger waagrecht. Die Leitsträhne liegt im Nacken.','Gerade an der Linie schneiden.','Die Basis bleibt lang und voll.']},
+    still:true,
+    txt:['Die Basis ist abgeteilt. Oberkopf und Gesicht sind weggeklammert.','Das Haar bleibt still im natürlichen Fall: 0°, nicht anheben.','Die Leitsträhne liegt in der Mitte vom Nacken, hier ist der längste Punkt. Finger diagonal, parallel zur Schnittlinie.','Von der Mitte hinten zu den Seiten schneiden, die andere Seite genauso.','Die Basis bleibt lang: hinten in der Mitte am längsten, zu den Seiten kürzer. Das ist die V-Form.']},
   {n:'Oberkopf',winkel:'über 90°',lblAt:{x:-54,y:-60},linie:[{x:228,y:-130},{x:144,y:-130}],
     str:[212,226,240,255,270,285,298].map((a,i)=>({p:P(a),fall:a<=270?ablBogen(a,5+i*3):ablSeite,z:{x:190+(i-4)*6,y:-130},leit:a===270,mehr:[34,24,38,28,36,22,32][i]})),
     ziel:o=>o.z,danach:270,
@@ -1150,14 +1153,18 @@ const ABL={butterfly:[
     ziel:o=>({x:395,y:o.p.y}),danach:0,lot:true,
     txt:['Die Gesichtspartie parallel zum Haaransatz abteilen.','Waagrecht nach vorne ziehen: 90° zum Boden.','Finger senkrecht. Die Leitsträhne liegt vorne an der Stirn.','An der Linie schneiden.','Zurückfallen lassen: vorne kurz, nach hinten länger.']}
 ]};
+/* Schnittlinie als Linienzug: Stelle bei Anteil k (mit Richtung) und Anteil, der einem Punkt am nächsten liegt */
+const ablStuecke=l=>l.slice(1).map((b,i)=>({a:l[i],b,n:Math.hypot(b.x-l[i].x,b.y-l[i].y)}));
+function ablAuf(l,k){const st=ablStuecke(l);let r=k*st.reduce((t,x)=>t+x.n,0),i=0;while(i<st.length-1&&r>st[i].n)r-=st[i++].n;const {a,b,n}=st[i],q=r/n;return {x:a.x+(b.x-a.x)*q,y:a.y+(b.y-a.y)*q,w:deg(Math.atan2(b.y-a.y,b.x-a.x)),i};}
+function ablNah(l,p){let best=0,d0=1e9;for(let i=0;i<=200;i++){const q=ablAuf(l,i/200),d=Math.hypot(q.x-p.x,q.y-p.y);if(d<d0){d0=d;best=i/200;}}return best;}
+const ablHoehe=(l,x)=>{const t=l.slice(1).findIndex(b=>x<=b.x),i=t<0?l.length-2:t,a=l[i],b=l[i+1];return a.y+(b.y-a.y)*(x-a.x)/(b.x-a.x);};
 const ablWeg=(o,L,wi,n=36)=>{let q={x:o.p.x,y:o.p.y};const w=[q],d=L/n;for(let i=0;i<n;i++){const a=rad(wi((i+.5)*d));q={x:q.x+Math.cos(a)*d,y:q.y+Math.sin(a)*d};w.push(q);}return w;};
 Object.values(ABL).forEach(zs=>zs.forEach(z=>z.str.forEach(o=>{
   if(z.still){ /* 0° kompakt: das Haar hängt still und wird nie bewegt, die Schnittlinie wird im Fall erreicht */
-    let lo=0,hi=500;for(let i=0;i<30;i++){const m=(lo+hi)/2,w=ablWeg(o,m,o.fall);w[36].y<405?lo=m:hi=m;}
+    let lo=0,hi=500;for(let i=0;i<30;i++){const m=(lo+hi)/2,w=ablWeg(o,m,o.fall);w[36].y<ablHoehe(z.linie,w[36].x)?lo=m:hi=m;}
     o.len=lo;o.heb=o.fall;
   }else{const c=z.ziel(o),dx=c.x-o.p.x,dy=c.y-o.p.y,w=(deg(Math.atan2(dy,dx))+360)%360;o.len=Math.hypot(dx,dy);o.heb=s=>s<o.len?w:z.danach;}
-  o.ende=ablWeg(o,o.len,o.fall)[36];const hw=ablWeg(o,o.len,o.heb)[36],[a,b]=z.linie;
-  o.beim=Math.min(1,Math.max(0,((hw.x-a.x)*(b.x-a.x)+(hw.y-a.y)*(b.y-a.y))/((b.x-a.x)**2+(b.y-a.y)**2)));
+  o.ende=ablWeg(o,o.len,o.fall)[36];o.beim=ablNah(z.linie,ablWeg(o,o.len,o.heb)[36]);
 })));
 const klemm=(v,a=0,b=1)=>Math.min(b,Math.max(a,v)),weich=v=>v*v*(3-2*v);
 const ablPts=w=>w.map(q=>f(q.x)+','+f(q.y)).join(' ');
@@ -1185,7 +1192,7 @@ function ablZeichne(){
   const svg=$('#trendSvg'),zs=ABL[trend.k],g=abl.dyn;if(!g||!g.isConnected)return;g.innerHTML='';
   const nr=Math.min(zs.length-1,Math.floor(abl.t/ABL_T[6]+1e-6)),fertig=abl.t>=ablDauer(),bild=fertig&&!!TRENDS[trend.k].ergebnis,u=abl.t-nr*ABL_T[6],id=svg.id;
   zs.slice(0,nr).forEach(z=>z.str.forEach(o=>S('polyline',{points:ablPts(ablWeg(o,o.len,o.fall)),fill:'none',stroke:'var(--hair)','stroke-width':1.8,'stroke-linecap':'round',opacity:.4},g)));
-    const z=zs[nr],[t0,t1,t2,t3,t4,t5]=ABL_T,[a,b]=z.linie;
+    const z=zs[nr],[t0,t1,t2,t3,t4,t5]=ABL_T;
     const heb=u<t1?klemm((u-t0)/(t1-t0)):1-klemm((u-t4)/(t5-t4)),sch=klemm((u-t2-.15)/(t3-t2-.3));
     const ph=u<t0?0:u<t1?1:u<t2?2:u<t4?3:4;
     if(z.lot&&heb>.6)line(g,{x:300,y:135},{x:300,y:215},'ref-line');
@@ -1198,8 +1205,8 @@ function ablZeichne(){
       if(ist&&u<ab+.9){const v=u-ab,c=ablWeg(o,o.len,o.heb)[36],w=rad(o.heb(o.len+1)),fy=v*v*120,dr=v*(z.danach===270?.9:.5);
         line(g,{x:c.x,y:c.y+fy},{x:c.x+Math.cos(w+dr)*o.mehr,y:c.y+fy+Math.sin(w+dr)*o.mehr},'',{stroke:'var(--hair)','stroke-width':2,'stroke-linecap':'round',opacity:f(1-v/.9)});}
     });
-    if(u>=t1&&u<t4){const k=weich(klemm((u-t1)/.5));line(g,a,{x:a.x+(b.x-a.x)*k,y:a.y+(b.y-a.y)*k},'cut-line',{'stroke-width':2.6});}
-    if(u>=t2-.4&&u<t4){const w=Math.atan2(b.y-a.y,b.x-a.x),k=sch*1.04;ablSchere(g,{x:a.x+(b.x-a.x)*k,y:a.y+(b.y-a.y)*k},deg(w),sch<1?4+9*Math.abs(Math.sin(u*7)):3);}
+    if(u>=t1&&u<t4){const k=weich(klemm((u-t1)/.5));const q=ablAuf(z.linie,k);S('polyline',{points:ablPts([...z.linie.slice(0,q.i+1),q]),class:'cut-line','stroke-width':2.6},g);}
+    if(u>=t2-.4&&u<t4){const q=ablAuf(z.linie,sch*1.04);ablSchere(g,q,q.w,sch<1?4+9*Math.abs(Math.sin(u*7)):3);}
     if(heb>.6||z.still)T(z.winkel,Object.assign({class:'lbl-a',style:'font-size:24px'},z.lblAt),g);
     const text=bild?'<b>Ergebnis:</b> '+TRENDS[trend.k].ergebnis:'<b>'+(nr+1)+' · '+z.n+':</b> '+z.txt[ph];
     ergZeigen(bild);
