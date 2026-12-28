@@ -1360,12 +1360,17 @@ const TRENDS={
       ['Längen','auf Schulterhöhe, hinten Mitte am kürzesten, zu den Seiten bis nach vorne leicht länger'],
       ['Verbindung','Seiten an die Länge vom Hinterkopf anschließen']]}
 };
+/* Profil: Enden im Nacken (Bogen vom Hinterkopf zur langen Kontur), Ansatz und Enden der Seiten bei 45° */
+const NK=(()=>{const n=14,a=[62,249],b=[74,270],c=[85,322],d=[86,388];return [...Array(n+1)].map((_,i)=>{const t=i/n,q=k=>(1-t)**3*a[k]+3*t*(1-t)**2*b[k]+3*t*t*(1-t)*c[k]+t**3*d[k];return {x:q(0),y:q(1)};});})();
+const SE=[[274,176],[262,190],[250,204],[240,222],[234,242]],SK=[...Array(15)].map((_,i)=>{const t=(i-1)/12,d=-98+t*106,x=352*(1-t)*(1-2*t)+4*330*t*(1-t)+334*t*(2*t-1);return {x,y:x+d};});
 const punktKreis=(g,x,y)=>{S('circle',{cx:x,cy:y,r:6,fill:'var(--surface)',stroke:'var(--angle)','stroke-width':1.8},g);S('circle',{cx:x,cy:y,r:1.8,fill:'var(--angle)'},g);};
 /* Basis in V-Form: Mitte hinten am längsten, zu den Seiten kürzer. Abteilungen parallel zur Schnittlinie. */
 const vfSeite=x=>390-(x-86)*.13+(x-86)*(x-86)*.00102,vfHinten=x=>390-Math.abs(x-195)*.5;
 const vfClip=(g,cl,n,d)=>{const v=g.ownerSVGElement,c=S('clipPath',{id:v.id+n},v.querySelector('defs'));S('path',{d},c);return S('g',{'clip-path':'url(#'+v.id+n+')'},cl);};
 /* Lange Basis in V-Form, kürzere Lage am Oberkopf, Partie nach vorne: H = Höhe des Punkts, X = Schnittlinie vorne */
-const lageSkizze=(H,X,ges,VX=y=>X-12+(y-86)*.42)=>({
+const weg=(g,p,k)=>S('path',{d:'M'+p.map(q=>f(q.x)+','+f(q.y)).join(' L'),class:'cut-line','stroke-linejoin':'round'},g);
+const kurve=(a,b,c,d,n=14)=>[...Array(n+1)].map((_,i)=>{const t=i/n,q=k=>(1-t)**3*a[k]+3*t*(1-t)**2*b[k]+3*t*t*(1-t)*c[k]+t**3*d[k];return {x:q(0),y:q(1)};});
+const lageSkizze=(H,X,ges,ende,VX=y=>X-12+(y-86)*.42)=>({
  side:{
   sections(g,cl){
     const vf=vfClip(g,cl,'VSec','M60,125 L239,125 L236,185 L236,300 L60,300 Z');for(let y=150;y<=330;y+=18)line(vf,{x:80,y},{x:240,y:y-90},'sec-line');
@@ -1374,12 +1379,15 @@ const lageSkizze=(H,X,ges,VX=y=>X-12+(y-86)*.42)=>({
     line(cl,{x:60,y:125},{x:239,y:125},'part-line',{'stroke-width':2.4});line(cl,{x:241,y:60},{x:236,y:180},'part-line',{'stroke-width':2.4});
   },
   angles(g,id){
-    for(let x=104;x<=230;x+=14)thin(g,{x,y:196},{x,y:vfSeite(x)-4},id,{'stroke-width':1.2,opacity:.65});
-    T('0° · Basis',{x:-54,y:306,class:'lbl-a'},g);T('natürlicher Fall',{x:-54,y:322,class:'lbl-a'},g);
-    const A={x:190,y:H};[212,226,240,255,285,298].forEach(a=>line(g,P(a),A,'ang-line',{'stroke-width':1.5}));
+    for(let x=118;x<=230;x+=14)thin(g,{x,y:196},{x,y:vfSeite(x)-4},id,{'stroke-width':1.2,opacity:.65});
+    T('0° · Basis',{x:-54,y:306,class:'lbl-a'},g);T('natürlicher',{x:-54,y:322,class:'lbl-a'},g);T('Fall',{x:-54,y:338,class:'lbl-a'},g);
+    const A={x:190,y:H};[212,226,240,255,285,298,311,324].forEach(a=>line(g,P(a),A,'ang-line',{'stroke-width':1.5}));
     T('über 90° · Oberkopf',{x:-54,y:20,class:'lbl-a'},g);T('zu einem Punkt',{x:-54,y:36,class:'lbl-a'},g);T('nach oben gezogen',{x:-54,y:52,class:'lbl-a'},g);
     [310,320,329].forEach(a=>{const p=P(a);thin(g,p,{x:VX(p.y)-5,y:p.y},id);});
     thin(g,{x:287,y:152},{x:VX(152)-5,y:152},id);
+    [198,184,170,156].forEach(a=>thin(g,P(a),P(a,R+45),id));[[142,5],[131,9],[121,12]].forEach(([a,i])=>thin(g,P(a),NK[i],id));
+    T('90° zur',{x:-54,y:150,class:'lbl-a'},g);T('Kopfrundung',{x:-54,y:166,class:'lbl-a'},g);T('Hinterkopf',{x:-54,y:182,class:'lbl-a'},g);T('im Nacken',{x:-54,y:250,class:'lbl-a'},g);T('auslaufend',{x:-54,y:266,class:'lbl-a'},g);
+    SE.forEach(([a,b],i)=>thin(g,{x:a,y:b},SK[i*3+1],id));T('45° · Seiten',{x:350,y:222,class:'lbl-a'},g);T('nach vorne',{x:350,y:238,class:'lbl-a'},g);
     T('90° · '+ges,{x:300,y:58,class:'lbl-a'},g);T('nach vorne gezogen',{x:300,y:74,class:'lbl-a'},g);
   },
   guide(g){
@@ -1387,8 +1395,8 @@ const lageSkizze=(H,X,ges,VX=y=>X-12+(y-86)*.42)=>({
     T('Leitsträhne:',{x:216,y:H+14,class:'lbl-g'},g);T('höchster Punkt',{x:216,y:H+30,class:'lbl-g'},g);
     const v=P(336);line(g,v,{x:VX(v.y)-6,y:v.y},'guide-line');line(g,{x:VX(86),y:86},{x:VX(166),y:166},'cut-line');
     T('Leitsträhne vorne',{x:322,y:188,class:'lbl-g'},g);
-    const n=P(NAPE);line(g,n,{x:n.x,y:386},'guide-line');S('polyline',{points:[86,106,126,146,166,186,206,226,246,266].map(x=>x+','+f(vfSeite(x))).join(' '),class:'cut-line'},g);S('path',{d:'M292,304 Q240,346 266,'+f(vfSeite(266)),class:'cut-line'},g);T('Bogen am Gesicht:',{x:302,y:326,class:'lbl-g'},g);T('nach innen länger',{x:302,y:342,class:'lbl-g'},g);
-    T('Leitsträhne Nacken',{x:-54,y:350,class:'lbl-g'},g);T('V-Form: Mitte hinten am längsten,',{x:86,y:412,class:'lbl-g'},g);T('Seiten nach vorne leicht länger',{x:86,y:428,class:'lbl-g'},g);
+    const n=P(NAPE);line(g,n,{x:n.x,y:386},'guide-line');S('polyline',{points:[86,106,126,146,166,186,206,226,246,266].map(x=>x+','+f(vfSeite(x))).join(' '),class:'cut-line'},g);weg(g,[...Array.from({length:15},(_,i)=>P(212-i*4.4,R+48)),...NK]);weg(g,SK);T('Bogen: nach',{x:352,y:318,class:'lbl-g'},g);T('unten länger',{x:352,y:334,class:'lbl-g'},g);
+    T('Leitsträhne',{x:-54,y:358,class:'lbl-g'},g);T('Nacken',{x:-54,y:374,class:'lbl-g'},g);T('V-Form: Mitte hinten am längsten,',{x:86,y:412,class:'lbl-g'},g);T('Seiten nach vorne leicht länger'+ende,{x:86,y:428,class:'lbl-g'},g);
   }
  },
  back:{
@@ -1402,13 +1410,16 @@ const lageSkizze=(H,X,ges,VX=y=>X-12+(y-86)*.42)=>({
     const A={x:195,y:H};[[106,150],[119,115],[143,88],[168,75],[222,75],[247,88],[271,115],[284,150]].forEach(([x,y])=>line(g,{x,y},A,'ang-line',{'stroke-width':1.5}));
     T('über 90° · Oberkopf',{x:-54,y:20,class:'lbl-a'},g);T('zu einem Punkt',{x:-54,y:36,class:'lbl-a'},g);T('nach oben gezogen',{x:-54,y:52,class:'lbl-a'},g);
     for(let x=103;x<=290;x+=14)if(Math.abs(x-195)>5)thin(g,{x,y:196},{x,y:vfHinten(x)-4},id,{'stroke-width':1.2,opacity:.65});
+    [172,186,200,340,354,368].forEach(q=>{const p=EP(q);thin(g,p,add(p,EN(q),30),id);});[[195,176],[195,214],[165,194],[225,194],[165,232],[225,232]].forEach(([x,y])=>punktKreis(g,x,y));
+    T('90° · Hinterkopf',{x:322,y:206,class:'lbl-a'},g);T('und Nacken',{x:322,y:222,class:'lbl-a'},g);T('(von hinten:',{x:322,y:238,class:'lbl-a'},g);T('Punkt)',{x:322,y:254,class:'lbl-a'},g);
     T('0° · Basis',{x:-54,y:306,class:'lbl-a'},g);T('natürlicher Fall',{x:-54,y:322,class:'lbl-a'},g);
   },
   guide(g){
     line(g,{x:195,y:70},{x:195,y:H+4},'guide-line');S('circle',{cx:195,cy:H,r:5,fill:'var(--accent)'},g);line(g,{x:155,y:H-6},{x:235,y:H-6},'cut-line');
     T('Leitsträhne:',{x:228,y:H+14,class:'lbl-g'},g);T('höchster Punkt',{x:228,y:H+30,class:'lbl-g'},g);
     line(g,{x:195,y:272},{x:195,y:386},'guide-line');S('polyline',{points:'88,'+f(vfHinten(88))+' 195,390 302,'+f(vfHinten(302)),class:'cut-line'},g);
-    T('Leitsträhne',{x:310,y:330,class:'lbl-g'},g);T('Mitte Nacken',{x:310,y:346,class:'lbl-g'},g);T('V-Form: Mitte am längsten, zu den Seiten kürzer',{x:195,y:416,'text-anchor':'middle',class:'lbl-g'},g);
+    [1,-1].forEach(k=>{const X=x=>k>0?x:390-x,e=EP(200),w=add(e,EN(200),33),v=EP(172),u=add(v,EN(172),33);S('path',{d:'M'+X(f(w.x)*1)+','+f(w.y)+' Q'+X(f(u.x)-6)+','+f((w.y+u.y)/2)+' '+X(f(u.x)*1)+','+f(u.y)+' C'+X(f(u.x)*1+4)+','+f(u.y+50)+' '+X(86)+',270 '+X(88)+','+f(vfHinten(88)),class:'cut-line'},g);});
+    T('Leitsträhne',{x:310,y:330,class:'lbl-g'},g);T('Mitte Nacken',{x:310,y:346,class:'lbl-g'},g);T('V-Form: Mitte am längsten, zu den Seiten kürzer'+ende,{x:195,y:416,'text-anchor':'middle',class:'lbl-g'},g);
   }
  },
  front:{
@@ -1419,10 +1430,11 @@ const lageSkizze=(H,X,ges,VX=y=>X-12+(y-86)*.42)=>({
     S('path',{d:'M118,118 Q135,86 195,86 Q255,86 272,118',class:'part-line','stroke-width':2.4},cl);
   },
   angles(g,id){
-    const A={x:195,y:H};[[143,88],[168,75],[222,75],[247,88]].forEach(([x,y])=>line(g,{x,y},A,'ang-line',{'stroke-width':1.5}));
+    const A={x:195,y:H};[[143,88],[168,75],[222,75],[247,88],[172,110],[218,110]].forEach(([x,y])=>line(g,{x,y},A,'ang-line',{'stroke-width':1.5}));
     T('über 90° · Oberkopf',{x:-54,y:20,class:'lbl-a'},g);T('zu einem Punkt',{x:-54,y:36,class:'lbl-a'},g);T('nach oben gezogen',{x:-54,y:52,class:'lbl-a'},g);
     fSide(g,(q,sd)=>{[[172,112],[147,118],[128,136],[115,162]].forEach(([x,y])=>punktKreis(g,mx(x,sd),y));for(let x=82;x<=108;x+=13)thin(g,{x:mx(x,sd),y:232},{x:mx(x,sd),y:340+(x-72)*.13},id,{'stroke-width':1.2,opacity:.65});});
     T('90° · '+ges,{x:304,y:106,class:'lbl-a'},g);T('nach vorne gezogen',{x:304,y:122,class:'lbl-a'},g);T('(von vorne: Punkt)',{x:304,y:138,class:'lbl-a'},g);
+    fSide(g,(q,sd)=>[[113,170,134,210],[108,198,124,247],[107,224,121,284]].forEach(([a,b,c,d])=>thin(g,{x:mx(a,sd),y:b},{x:mx(c,sd),y:d},id)));T('45° · Seiten',{x:-54,y:190,class:'lbl-a'},g);T('nach vorne',{x:-54,y:206,class:'lbl-a'},g);
     T('0° · Basis',{x:-54,y:306,class:'lbl-a'},g);T('natürlicher Fall',{x:-54,y:322,class:'lbl-a'},g);
   },
   guide(g){
@@ -1430,7 +1442,7 @@ const lageSkizze=(H,X,ges,VX=y=>X-12+(y-86)*.42)=>({
     T('Leitsträhne:',{x:228,y:H+14,class:'lbl-g'},g);T('höchster Punkt',{x:228,y:H+30,class:'lbl-g'},g);
     ['M180,140 C126,186 104,290 158,356','M210,140 C264,186 286,290 232,356'].forEach(d=>S('path',{d,class:'cut-line'},g));
     line(g,{x:70,y:344},{x:158,y:356},'cut-line');line(g,{x:320,y:344},{x:232,y:356},'cut-line');T('Seiten: nach vorne',{x:328,y:346,class:'lbl-g'},g);T('leicht länger',{x:328,y:362,class:'lbl-g'},g);
-    T('gesichtsumrahmender Bogen: oben kurz, nach innen länger',{x:195,y:404,'text-anchor':'middle',class:'lbl-g'},g);T('beide Seiten gleich (gespiegelt)',{x:195,y:422,'text-anchor':'middle',class:'lbl-g'},g);
+    T('gesichtsumrahmender Bogen: oben kurz, nach innen länger',{x:195,y:404,'text-anchor':'middle',class:'lbl-g'},g);T('beide Seiten gleich (gespiegelt)'+ende,{x:195,y:422,'text-anchor':'middle',class:'lbl-g'},g);
   }
  },
  top:{
@@ -1449,6 +1461,8 @@ const lageSkizze=(H,X,ges,VX=y=>X-12+(y-86)*.42)=>({
     [158,172,186,204,218,232].forEach(x=>thin(g,{x,y:112},{x,y:46-Math.abs(x-195)*.3},id));
     T('90° · '+ges,{x:268,y:50,class:'lbl-a'},g);T('nach vorne gezogen',{x:268,y:66,class:'lbl-a'},g);
     [[195,262],[160,248],[230,248],[150,205],[240,205],[163,170],[227,170]].forEach(([x,y])=>{const d=norm({x:195-x,y:206-y});thin(g,{x,y},{x:195-d.x*11,y:206-d.y*11},id);});
+    [28,50,130,152].forEach(q=>{const p=TP(q),l=Math.hypot(Math.cos(rad(q))/TRX,Math.sin(rad(q))/TRY);thin(g,p,{x:p.x+Math.cos(rad(q))/TRX/l*24,y:p.y+Math.sin(rad(q))/TRY/l*24},id);});[[-1,122],[-1,142],[-1,162],[1,122],[1,142],[1,162]].forEach(([k,y])=>{const x=195+k*TRX*Math.sqrt(1-((y-TC.y)/TRY)**2);thin(g,{x,y},{x:x+k*4,y:y-40},id);});
+    T('45° · Seiten',{x:-54,y:104,class:'lbl-a'},g);T('nach vorne',{x:-54,y:120,class:'lbl-a'},g);T('90° · Hinterkopf und Nacken: von der Kopfrundung weg',{x:195,y:380,'text-anchor':'middle',class:'lbl-a'},g);
     [[195,292],[143,276],[247,276],[118,236],[272,236],[118,186],[272,186]].forEach(([x,y])=>punktKreis(g,x,y));
     T('über 90° · Oberkopf',{x:304,y:200,class:'lbl-a'},g);T('zur Mitte und',{x:304,y:216,class:'lbl-a'},g);T('nach oben',{x:304,y:232,class:'lbl-a'},g);
     T('0° · Basis: natürlicher Fall',{x:195,y:346,'text-anchor':'middle',class:'lbl-a'},g);T('(von oben als Punkt sichtbar)',{x:195,y:362,'text-anchor':'middle',class:'lbl-a'},g);
@@ -1462,8 +1476,8 @@ const lageSkizze=(H,X,ges,VX=y=>X-12+(y-86)*.42)=>({
 });
 REFD.top=REFD.top||{};
 const skizze=(k,o)=>['side','back','front','top'].forEach(v=>{REFD[v][k]=o[v];});
-skizze('butterfly',lageSkizze(-22,373,'Gesicht'));
-skizze('wolf',lageSkizze(14,345,'Pony'));
+skizze('butterfly',lageSkizze(-22,373,'Pony',''));
+skizze('wolf',lageSkizze(14,345,'Pony',' · Kontur slicen'));
 /* Long Bob: kompakt auf Schulterhöhe */
 skizze('longbob',{
   side:{sections:(g,cl)=>VIEWS.side.sections(g,'kompakt',cl),
@@ -1478,28 +1492,29 @@ skizze('longbob',{
   top:{sections:(g,cl)=>VIEWS.top.sections(g,'kompakt',cl),angles:(g,id)=>VIEWS.top.angles(g,'kompakt',id),guide:g=>VIEWS.top.guide(g,'kompakt')}});
 /* Pixie: Nacken 45°, Hinterkopf und Oberkopf 90° zur Kopfrundung, vorne waagrecht */
 const pixR=a=>R+18+Math.max(0,Math.min(1,(a-190)/70))*16;
+/* Pixie: Enden der Seiten bei 45°, kurz um das Ohr */
+const PS=[...Array(13)].map((_,i)=>{const t=(i-1)/10,d=-98+t*134,x=308*(1-t)*(1-2*t)+4*276*t*(1-t)+254*t*(2*t-1);return {x,y:x+d};});
 skizze('pixie',{
   side:{
     sections(g,cl){for(let y=217;y<=262;y+=15)line(cl,{x:60,y},{x:205,y},'sec-line');const v=vfClip(g,cl,'PSec','M60,40 L246,40 L240,201 L60,201 Z'),pv=P(232);[166,180,194,208,256,272,288,304].forEach(a=>line(v,pv,P(a,R+5),'sec-line'));line(v,pv,{x:205,y:201},'sec-line');line(v,pv,{x:240,y:170},'sec-line');
       [252,266].forEach(x=>line(cl,{x,y:60},{x:x-6,y:180},'sec-line'));line(cl,{x:60,y:201},{x:240,y:201},'part-line',{'stroke-width':2.4});line(cl,{x:241,y:60},{x:236,y:201},'part-line',{'stroke-width':2.4});},
     angles(g,id){const d=dirFloor(45);[116,126,136,146].forEach(a=>{const p=P(a);thin(g,p,add(p,d,24),id);});T('45° · Nacken',{x:-54,y:300,class:'lbl-a'},g);
-      [168,184,200,216,232,248,264,280,294].forEach(a=>thin(g,P(a),P(a,pixR(a)-3),id));T('90° zur Kopfrundung',{x:-54,y:52,class:'lbl-a'},g);
-      [310,322].forEach(a=>{const p=P(a);thin(g,p,{x:p.x+50,y:p.y},id);});thin(g,{x:287,y:152},{x:333,y:152},id);T('90° · Pony und',{x:314,y:78,class:'lbl-a'},g);T('Seiten nach vorne',{x:314,y:94,class:'lbl-a'},g);},
-    guide(g){const n=P(NAPE),d=dirFloor(45);line(g,n,add(n,d,26),'guide-line');const q=add(n,d,28),e=add(P(150),d,28);line(g,q,e,'cut-line');
-      S('polyline',{points:Array.from({length:33},(_,i)=>{const a=164+i*4.2,q=P(a,pixR(a));return f(q.x)+','+f(q.y);}).join(' '),class:'cut-line'},g);
-      const v=P(336);line(g,v,{x:v.x+48,y:v.y},'guide-line');line(g,{x:309,y:94},{x:344,y:164},'cut-line');T('Leitsträhne Nacken',{x:-54,y:318,class:'lbl-g'},g);T('Leitsträhne vorne',{x:322,y:186,class:'lbl-g'},g);T('oben etwas länger',{x:228,y:22,class:'lbl-g'},g);}},
+      [168,184,200,216,232,248,264,280,294,307].forEach(a=>thin(g,P(a),P(a,pixR(a)-3),id));T('90° zur Kopfrundung',{x:-54,y:52,class:'lbl-a'},g);
+      [317,326].forEach(a=>{const p=P(a);thin(g,p,{x:p.x+50,y:p.y},id);});thin(g,{x:287,y:152},{x:333,y:152},id);T('90° · Pony',{x:352,y:96,class:'lbl-a'},g);SE.concat([[226,262]]).forEach(([a,b],i)=>thin(g,{x:a,y:b},PS[i*2+1],id));T('45° · Seiten',{x:322,y:212,class:'lbl-a'},g);T('nach vorne',{x:322,y:228,class:'lbl-a'},g);},
+    guide(g){const n=P(NAPE),d=dirFloor(45);line(g,n,add(n,d,26),'guide-line');const q=add(n,d,28),e=add(P(150),d,28);weg(g,[q,...kurve([q.x-6,q.y-8],[e.x+8,e.y+6],[P(160,R+20).x+2,P(160,R+20).y+12],[P(166,R+18).x,P(166,R+18).y]),...Array.from({length:37},(_,i)=>P(170+i*4.1,pixR(170+i*4.1)))]);weg(g,PS);T('vom Pony um das',{x:322,y:262,class:'lbl-g'},g);T('Ohr zum Nacken',{x:322,y:278,class:'lbl-g'},g);T('verbinden',{x:322,y:294,class:'lbl-g'},g);T('Zum Schluss: Kontur slicen',{x:195,y:398,'text-anchor':'middle',class:'lbl-g'},g);
+      const v=P(336);line(g,v,{x:v.x+48,y:v.y},'guide-line');line(g,{x:309,y:94},{x:344,y:164},'cut-line');T('Leitsträhne Nacken',{x:-54,y:318,class:'lbl-g'},g);T('Leitsträhne vorne',{x:322,y:186,class:'lbl-g'},g);T('oben etwas länger',{x:246,y:8,class:'lbl-g'},g);}},
   back:{
     sections(g,cl){for(let y=217;y<=270;y+=15)line(cl,{x:60,y},{x:330,y},'sec-line');const v=vfClip(g,cl,'PSec','M80,50 H310 V201 H80 Z'),pv={x:195,y:112};[[110,201],[145,201],[178,201],[212,201],[245,201],[280,201],[90,150],[300,150],[120,60],[160,50],[195,50],[230,50],[270,60]].forEach(([x,y])=>line(v,pv,{x,y},'sec-line'));line(cl,{x:60,y:201},{x:330,y:201},'part-line',{'stroke-width':2.4});},
     angles(g,id){[190,212,234,256,284,306,328,350].forEach(t=>{const p=EP(t);thin(g,p,add(p,EN(t),t>225&&t<315?30:20),id,{'stroke-width':1.6});});T('90° zur Kopfrundung',{x:195,y:12,'text-anchor':'middle',class:'lbl-a'},g);[160,180,210,230].forEach(x=>thin(g,{x,y:238},{x,y:262},id));T('45° · Nacken, zum Betrachter hin angehoben',{x:195,y:372,'text-anchor':'middle',class:'lbl-a'},g);},
-    guide(g){S('path',{d:'M83,196 C78,90 130,36 195,36 C260,36 312,90 307,196',class:'cut-line'},g);line(g,{x:195,y:272},{x:195,y:290},'guide-line');S('path',{d:'M152,286 Q195,304 238,286',class:'cut-line'},g);T('Leitsträhne Mitte Nacken',{x:195,y:390,'text-anchor':'middle',class:'lbl-g'},g);}},
+    guide(g){S('path',{d:'M152,286 C108,268 85,236 83,196 C78,90 130,36 195,36 C260,36 312,90 307,196 C305,236 282,268 238,286',class:'cut-line'},g);line(g,{x:195,y:272},{x:195,y:290},'guide-line');S('path',{d:'M152,286 Q195,304 238,286',class:'cut-line'},g);T('Leitsträhne Mitte Nacken · Kontur slicen',{x:195,y:390,'text-anchor':'middle',class:'lbl-g'},g);}},
   front:{
     sections(g,cl){fSide(g,(q,sd)=>{[[178,87,172,112],[160,89,148,116],[143,95,130,130],[128,105,116,156]].forEach(([a,b,c,d])=>line(cl,{x:mx(a,sd),y:b},{x:mx(c,sd),y:d},'sec-line'));});line(cl,{x:195,y:86},{x:195,y:114},'sec-line');S('path',{d:'M118,118 Q135,86 195,86 Q255,86 272,118',class:'part-line','stroke-width':2.4},cl);},
     angles(g,id){[225,247,270,293,315].forEach(t=>{const p=EP(t);thin(g,p,add(p,EN(t),30),id,{'stroke-width':1.6});});T('90° zur Kopfrundung',{x:195,y:12,'text-anchor':'middle',class:'lbl-a'},g);
-      fSide(g,(q,sd)=>[[172,112],[147,118],[128,136],[115,162]].forEach(([x,y])=>punktKreis(g,mx(x,sd),y)));T('90° · nach vorne',{x:304,y:120,class:'lbl-a'},g);T('(von vorne: Punkt)',{x:304,y:136,class:'lbl-a'},g);},
-    guide(g){S('path',{d:'M103,120 Q135,36 195,36 Q255,36 287,120',class:'cut-line'},g);S('path',{d:'M116,186 Q195,142 274,186',class:'cut-line'},g);fSide(g,(q,sd)=>line(g,{x:mx(96,sd),y:236},{x:mx(120,sd),y:222},'cut-line'));T('Pony kurz, Ohren frei',{x:195,y:372,'text-anchor':'middle',class:'lbl-g'},g);T('beide Seiten gleich',{x:195,y:390,'text-anchor':'middle',class:'lbl-g'},g);}},
+      fSide(g,(q,sd)=>[[172,112],[147,118],[128,136],[115,162]].forEach(([x,y])=>punktKreis(g,mx(x,sd),y)));fSide(g,(q,sd)=>[[113,176,132,199],[107,200,121,218]].forEach(([a,b,c,d])=>thin(g,{x:mx(a,sd),y:b},{x:mx(c,sd),y:d},id)));T('45° · Seiten',{x:-54,y:190,class:'lbl-a'},g);T('nach vorne',{x:-54,y:206,class:'lbl-a'},g);T('90° · nach vorne',{x:304,y:120,class:'lbl-a'},g);T('(von vorne: Punkt)',{x:304,y:136,class:'lbl-a'},g);},
+    guide(g){S('path',{d:'M103,120 Q135,36 195,36 Q255,36 287,120',class:'cut-line'},g);S('path',{d:'M116,186 Q195,142 274,186',class:'cut-line'},g);fSide(g,(q,sd)=>S('path',{d:'M'+mx(145,sd)+',172 C'+mx(138,sd)+',200 '+mx(126,sd)+',222 '+mx(104,sd)+',240',class:'cut-line'},g));T('Pony kurz, Ohren frei',{x:195,y:372,'text-anchor':'middle',class:'lbl-g'},g);T('beide Seiten gleich · Kontur slicen',{x:195,y:390,'text-anchor':'middle',class:'lbl-g'},g);}},
   top:{
     sections:(g,cl)=>VIEWS.top.sections(g,'gleich',cl),
-    angles(g,id){for(let t=0;t<360;t+=45)if(t!==270){const p=TP(t);thin(g,p,add(p,norm({x:Math.cos(rad(t))/TRX,y:Math.sin(rad(t))/TRY}),t>180?28:18),id,{'stroke-width':1.8});}T('90° zur Kopfrundung, vorne nach vorne gezogen',{x:195,y:374,'text-anchor':'middle',class:'lbl-a'},g);},
+    angles(g,id){for(let t=0;t<=180;t+=30){const p=TP(t);thin(g,p,add(p,norm({x:Math.cos(rad(t))/TRX,y:Math.sin(rad(t))/TRY}),t>180?28:18),id,{'stroke-width':1.8});}[172,195,218].forEach(x=>thin(g,{x,y:112},{x,y:74},id));[-1,1].forEach(k=>[128,150].forEach(y=>{const x=195+k*TRX*Math.sqrt(1-((y-TC.y)/TRY)**2);thin(g,{x,y},{x:x+k*7,y:y-30},id);}));T('90° · Pony nach vorne',{x:-54,y:60,class:'lbl-a'},g);T('45° · Seiten',{x:-54,y:112,class:'lbl-a'},g);T('nach vorne',{x:-54,y:128,class:'lbl-a'},g);T('90° zur Kopfrundung: Hinterkopf und Oberkopf',{x:195,y:374,'text-anchor':'middle',class:'lbl-a'},g);},
     guide(g){g.ownerSVGElement.querySelectorAll('text').forEach(t=>{if(/^vorne \(/.test(t.textContent))t.setAttribute('y',46);});S('ellipse',{cx:TC.x,cy:TC.y-5,rx:TRX+24,ry:TRY+28,class:'cut-line'},g);T('hinten kurz, oben und vorne etwas länger',{x:195,y:392,'text-anchor':'middle',class:'lbl-g'},g);}}});
 const trend={k:'butterfly',view:'ablauf'};
 const trendAblauf=ablaufMacher({svg:$('#trendSvg'),wahl:()=>trend.k,info:k=>TRENDS[k]});
