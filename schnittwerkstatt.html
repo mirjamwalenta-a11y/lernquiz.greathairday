@@ -419,7 +419,7 @@ footer{padding-block:40px 36px;color:#6B6455;font-size:12px;text-align:center}
     <div class="panel">
       <h3>Formen-Baukasten</h3>
       <p>Aus welchen Formen besteht ein Haarschnitt? Setze bei 8 echten Frisuren in jeden Bereich die richtige Form ein und schau dir danach die Schnittzeichnung dazu an.</p>
-      <div><a class="btn" href="abteilungs-baukasten.html?v=20261229o" style="display:inline-block;text-decoration:none">Formen-Baukasten öffnen</a></div>
+      <div><a class="btn" href="abteilungs-baukasten.html?v=20261229p" style="display:inline-block;text-decoration:none">Formen-Baukasten öffnen</a></div>
     </div>
   </section>
 
@@ -573,7 +573,7 @@ const VIEWS={
     else{const pv=P(232);[118,135,152,170,190,300,320].forEach(a=>line(cl,pv,P(a,R+5),'sec-line'));S('circle',{cx:f(pv.x),cy:f(pv.y),r:3.5,fill:'var(--section)'},g);T('Pivot',{x:f(pv.x-8),y:f(pv.y-8),'text-anchor':'end',class:'lbl-s'},g);}
   },
   angles(g,k,id){const F=FORMS[k];
-    if(k==='kompakt'){for(let x=100;x<=260;x+=32){const y=C.y-Math.sqrt(R*R-(x-C.x)*(x-C.x));line(g,{x,y},{x,y:296},'ang-line',{'stroke-width':1.6,'marker-end':'url(#'+id+'A)'});}line(g,{x:84,y:300},{x:276,y:300},'ang-line',{'stroke-width':1.6});T('0° · natürlicher Fall',{x:-30,y:250,class:'lbl-a'},g);return;}
+    if(k==='kompakt'){for(let x=100;x<=260;x+=32){const y=C.y-Math.sqrt(R*R-(x-C.x)*(x-C.x));line(g,{x,y},{x,y:297+(x-84)*.07},'ang-line',{'stroke-width':1.6,'marker-end':'url(#'+id+'A)'});}T('0° · natürlicher Fall',{x:-54,y:274,class:'lbl-a'},g);return;}
     if(k==='gleich'){[120,143,166,189,212,235,258,281,304,326].forEach((a,i)=>{arrow(g,P(a),nrm(a),37,id+'A');if(i===3){line(g,P(a),add(P(a),tanNape(a),34),'ref-line');angleArc(g,P(a),tanNape(a),nrm(a),90,18);}});
       T('alle Strähnen gleich lang',{x:-30,y:330,class:'lbl-a'},g);return;}
     if(k==='zunehmend'){const G={x:190,y:66};[118,140,162,184,206,228,250].forEach((a,i)=>{const p=P(a);line(g,p,G,'ang-line',{'stroke-width':1.8,'marker-end':'url(#'+id+'A)'});if(i===3){line(g,p,add(p,{x:0,y:1},30),'ref-line');angleArc(g,p,{x:0,y:1},norm({x:G.x-p.x,y:G.y-p.y}),180,16);}});
@@ -585,7 +585,7 @@ const VIEWS={
       if(i===2){const ref=F.ref==='head'?tanNape(a):{x:0,y:1};line(g,O,add(O,ref,34),'ref-line');if(F.theta>0)angleArc(g,O,ref,d,F.theta,18);else T('0°',{x:f(O.x-10),y:f(O.y+30),'text-anchor':'end',class:'lbl-a'},g);}
     });},
   guide(g,k){
-    if(k==='kompakt'){const n=P(NAPE);line(g,n,{x:n.x,y:302},'guide-line');line(g,{x:40,y:302},{x:300,y:302},'cut-line');T('Schnittlinie waagrecht',{x:300,y:318,'text-anchor':'end',class:'lbl-g'},g);T('Leitsträhne',{x:f(n.x-8),y:292,'text-anchor':'end',class:'lbl-g'},g);}
+    if(k==='kompakt'){const n=P(NAPE);line(g,n,{x:n.x,y:306},'guide-line');line(g,{x:78,y:301},{x:296,y:316},'cut-line');T('nach vorne ganz leicht länger',{x:190,y:370,'text-anchor':'middle',class:'lbl-g'},g);T('Leitsträhne Nacken',{x:-54,y:296,class:'lbl-g'},g);}
     else if(k==='graduiert'){const d=dirFloor(45),n=P(NAPE),G=add(n,d,34),pp={x:-d.y,y:d.x};line(g,n,G,'guide-line');const a1=add(G,pp,-150),a2=add(G,pp,60);line(g,a1,a2,'cut-line');T('Leitsträhne 45°',{x:f(G.x+8),y:f(G.y+22),class:'lbl-g'},g);T('Schnittlinie',{x:f(a1.x+6),y:f(a1.y+4),class:'lbl-g'},g);}
     else if(k==='gleich'){const r=R+40,s=P(118,r),e=P(330,r);S('path',{d:'M'+f(s.x)+','+f(s.y)+' A'+r+','+r+' 0 1,1 '+f(e.x)+','+f(e.y),class:'cut-line'},g);[150,215,280].forEach(a=>line(g,P(a),P(a,R+40),'guide-line',{'stroke-width':3,opacity:.8}));T('wandernde Leitsträhne',{x:-55,y:40,class:'lbl-g'},g);}
     else{const t=P(TOP);line(g,t,{x:t.x,y:t.y-14},'guide-line');line(g,{x:40,y:t.y-14},{x:320,y:t.y-14},'cut-line');T('stationäre Leitsträhne',{x:f(t.x+10),y:f(t.y-22),class:'lbl-g'},g);}
@@ -752,7 +752,7 @@ REFD.front={
   kompakt:{
     sections(g,cl){for(let y=96;y<=196;y+=20)line(cl,{x:90,y},{x:300,y},'sec-line');},
     angles(g,id){fSide(g,(g,sd)=>{for(let x=100;x<=140;x+=10)thin(g,{x:mx(x,sd),y:150},{x:mx(x,sd),y:297},id,{'stroke-width':1.3});});T('0° · natürlicher Fall',{x:195,y:360,'text-anchor':'middle',class:'lbl-a'},g);},
-    guide(g){line(g,{x:90,y:300},{x:152,y:300},'cut-line');line(g,{x:238,y:300},{x:300,y:300},'cut-line');T('Kontur waagrecht',{x:195,y:380,'text-anchor':'middle',class:'lbl-g'},g);}
+    guide(g){line(g,{x:90,y:298},{x:152,y:303},'cut-line');line(g,{x:238,y:303},{x:300,y:298},'cut-line');T('nach vorne ganz leicht länger',{x:195,y:380,'text-anchor':'middle',class:'lbl-g'},g);}
   },
   graduiert:{
     sections(g,cl){for(let y=96;y<=196;y+=20)line(cl,{x:90,y},{x:300,y},'sec-line');},
@@ -1555,7 +1555,7 @@ const SPEC={
   kompakt:{
     sections:['Horizontale Abteilungen','Parallel zum Boden, von unten nach oben. Jede neue Abteilung wird auf die vorherige heruntergekämmt. Von oben sehen sie aus wie Ringe um den Kopf.'],
     angles:['0° – natürlicher Fall','Nichts wird angehoben. Im Profil zeigen die Pfeile gerade nach unten, von oben zeichnet man einen Punkt im Kreis (die Strähne fällt senkrecht ins Blatt).'],
-    guide:['Stationäre Leitsträhne im Nacken','Die erste Strähne im Nacken bestimmt die Länge. Alle weiteren werden zu dieser Linie gekämmt. Die Schnittlinie ist waagrecht, die Finger liegen parallel zur Abteilung.'],
+    guide:['Stationäre Leitsträhne im Nacken','Die erste Strähne im Nacken bestimmt die Länge. Alle weiteren werden zu dieser Linie gekämmt. Die Schnittlinie wird zu den Seiten ganz leicht länger, die Finger liegen parallel zur Abteilung.'],
     result:['Kontur = Gewichtslinie','Alle Enden treffen sich auf einer Linie. Das Gewicht sitzt voll an der Kontur, die Oberfläche ist glatt und unaktiviert.']},
   graduiert:{
     sections:['Horizontal, Pivot im Nacken','Am Hinterkopf horizontale Abteilungen, im Nacken strahlen die Abteilungen von einem Punkt am Hinterhauptbein aus (Pivot). Oben wird vertikal abgeteilt.'],

@@ -305,7 +305,7 @@ function neu(art,form,w,h){
 /* ---------- Formen erkennen ----------
    Der Lehrling setzt in jeden Bereich der Frisur die Form ein, die dort geschnitten wird (Wunsch der Inhaberin, 2026-12-28).
    Es geht um den Aufbau des Haarschnitts, damit die Schnittzeichnung verständlich wird; abgeteilt wird hier nicht.
-   Grundformen bestehen aus einer Form, Trendfrisuren haben je Bereich die passende Form (Vorlage der Inhaberin, 2026-12-28).
+   Grundformen bestehen aus einer Form (graduiert: Oberkopf und Seiten kompakt, Entscheidung vom 2026-12-28), Trendfrisuren haben je Bereich die passende Form (Vorlage der Inhaberin, 2026-12-28).
    Links die Frisur, rechts die Struktur: Der Fächer um den Kopf zeigt, wie lang das Haar 90° vom Kopf weg ist.
    form = richtige Form je Bereich, warum = Erklärung danach. Bilder der Schnittzeichnung: Reiter „Profil“ der
    Schnittwerkstatt als Bild gespeichert (bilder/schnittzeichnung/); ändert sich die Zeichnung dort, das Bild erneuern. */
@@ -313,7 +313,7 @@ const NAME={nacken:'Nacken',hinterkopf:'Hinterkopf',oberkopf:'Oberkopf',seiten:'
 const alleGleich=a=>Object.fromEntries(REIHE.map(b=>[b,a]));
 const UEBUNG=[
  {k:'kompakt',stufe:'Grundform',titel:'Klassischer Bob',form:alleGleich('kompakt'),warum:'Kompakte Form: Alles fällt bei 0° auf eine Linie. Darum sind die Haare oben am längsten und die Enden liegen im Nacken gerade.'},
- {k:'graduiert',stufe:'Grundform',titel:'Graduierter Bob',form:alleGleich('graduiert'),warum:'Graduierte Form: Mit 45° stufen sich die Enden übereinander. Im Nacken ist es kurz, nach oben wird es länger.'},
+ {k:'graduiert',stufe:'Grundform',titel:'Graduierter Bob',form:{nacken:'graduiert',hinterkopf:'graduiert',oberkopf:'kompakt',seiten:'kompakt'},warum:'Nacken und Hinterkopf werden 45° angehoben: Die Enden stufen sich übereinander und bauen Volumen auf. Oberkopf und Seiten sind kompakt, sie fallen bei 0° darüber und werden nach vorne länger.'},
  {k:'zunehmend',stufe:'Grundform',titel:'Zunehmend stufig',form:alleGleich('zunehmend'),warum:'Zunehmend stufige Form: Oben über 90° gezogen und kurz geschnitten, die Seiten 45° nach vorne gezogen. Zum Nacken hin wird das Haar immer länger.'},
  {k:'gleich',stufe:'Grundform',titel:'Gleichmäßig stufig',form:alleGleich('gleich'),warum:'Gleichmäßig stufige Form: Überall 90° zur Kopfrundung. Der Fächer ist rundherum gleich breit, also ist jede Strähne gleich lang.'},
  {k:'longbob',stufe:'Trendfrisur',titel:'Long Bob',form:alleGleich('kompakt'),warum:'Der Long Bob ist überall kompakt: 0°, nur länger als der klassische Bob.'},
@@ -339,7 +339,7 @@ const SCHILD={nacken:[158,238],hinterkopf:[143,170],oberkopf:[176,103],seiten:[2
 const STUECK={nacken:[113,155],hinterkopf:[155,215],oberkopf:[215,318]};
 /* Seiten: so gezeichnet, wie die Partie gehalten wird (Wunsch der Inhaberin, 2026-12-28). r = Richtung in Grad (90 = natürlicher Fall,
    45 = 45° nach vorne, 0 = waagrecht nach vorne), l = Länge oben am Gesicht und unten beim Ohr; boden = Enden vorne und hinten auf einer Linie */
-const SEITEN={kompakt:{r:90,boden:[290,287]},longbob:{r:90,boden:[322,312]},graduiert:{r:45,l:[64,64]},gleich:{r:0,l:[52,52]},zunehmend:{r:45,l:[42,128]},pixie:{r:45,l:[34,44]},butterfly:{r:45,l:[50,128]},wolf:{r:45,l:[36,104]}};
+const SEITEN={kompakt:{r:90,boden:[290,287]},longbob:{r:90,boden:[322,312]},graduiert:{r:90,boden:[312,292]},gleich:{r:0,l:[52,52]},zunehmend:{r:45,l:[42,128]},pixie:{r:45,l:[34,44]},butterfly:{r:45,l:[50,128]},wolf:{r:45,l:[36,104]}};
 function seite(k){
   const L=SEITEN[k],dx=Math.cos(L.r*TAU),dy=Math.sin(L.r*TAU),A=L.boden?[268,146]:[280,134],B=[217,180],aus=[];let innen='M'+P(A)+'L'+P(B),m;
   for(let i=0;i<=12;i++){
@@ -408,7 +408,7 @@ const BEREICHE={
 /* Stand der Runde: nur bis die Seite geschlossen wird (sessionStorage), damit am gemeinsamen Gerät
    niemand die Runde einer anderen Person weiterspielt. Fertige Runden gehen über quiz-verlauf.js in den
    Verlauf des angemeldeten Lehrlings. Richtig = selbst gelöst, auch nach einem Tipp; „Lösung zeigen“ = nicht richtig. */
-const RKEY='formen-erkennen-v1',leereRunde=()=>({akt:0,stand:UEBUNG.map(()=>({v:0,ok:false,gezeigt:false,wahl:{}})),gespeichert:false});
+const RKEY='formen-erkennen-v2',leereRunde=()=>({akt:0,stand:UEBUNG.map(()=>({v:0,ok:false,gezeigt:false,wahl:{}})),gespeichert:false});
 let runde=leereRunde(),meldung=null,bereich='nacken',geprueft=false,mitZeichnung=false;
 try{const g=JSON.parse(sessionStorage.getItem(RKEY));if(g&&Array.isArray(g.stand)&&g.stand.length===UEBUNG.length&&UEBUNG[g.akt]&&g.stand.every(x=>x&&x.wahl&&Object.entries(x.wahl).every(([b,a])=>NAME[b]&&FLAECHE[a])))runde={akt:g.akt,stand:g.stand.map(x=>({v:+x.v||0,ok:!!x.ok,gezeigt:!!x.gezeigt,wahl:x.wahl})),gespeichert:!!g.gespeichert};}catch(e){}
 function rundeMerken(){try{sessionStorage.setItem(RKEY,JSON.stringify(runde));}catch(e){}}
@@ -452,7 +452,7 @@ function uebFeld(){
   if(!an){$('#formWahl').hidden=true;return;}
   const u=UEBUNG[ueb],x=runde.stand[ueb],f=fertig(x),n=runde.stand.filter(fertig).length,ok=runde.stand.filter(y=>y.ok).length,alle=n===UEBUNG.length,voll=REIHE.every(b=>x.wahl[b]);
   $('#uebStufe').textContent='Schnitt '+(ueb+1)+' von '+UEBUNG.length+' · '+u.stufe;$('#uebTitel').textContent=u.titel;
-  $('#uebAufgabe').textContent='Links siehst du die Frisur, rechts die Struktur: Der Fächer zeigt, wie lang das Haar an jeder Stelle ist. Die Seiten sind so gezeichnet, wie du sie beim Schneiden hältst. Setze in jeden Bereich die richtige Form ein, durch Antippen oder Hineinziehen. '+(u.stufe==='Grundform'?'Eine Grundform besteht überall aus derselben Form.':'Bei Trendfrisuren können die Bereiche verschieden sein.')+'';
+  $('#uebAufgabe').textContent='Links siehst du die Frisur, rechts die Struktur: Der Fächer zeigt, wie lang das Haar an jeder Stelle ist. Die Seiten sind so gezeichnet, wie du sie beim Schneiden hältst. Setze in jeden Bereich die richtige Form ein, durch Antippen oder Hineinziehen. '+'Achte bei jedem Bereich darauf, wie das Haar gehalten wird.';
   $('#uebListe').innerHTML=UEBUNG.map((q,i)=>{const y=runde.stand[i];return '<button class="chip" data-ueb="'+i+'" aria-pressed="'+(i===ueb)+'" aria-label="'+q.titel+(y.ok?', gelöst':y.gezeigt?', Lösung angesehen':'')+'">'+(i+1)+(y.ok?' ✓':y.gezeigt?' –':'')+'</button>';}).join('');
   $('#uebStand').textContent=alle?'Alle Schnitte gemacht: '+ok+' von '+UEBUNG.length+' selbst gelöst.':n?n+' von '+UEBUNG.length+' gemacht.':'';
   $('#uebNeu').hidden=!alle;
