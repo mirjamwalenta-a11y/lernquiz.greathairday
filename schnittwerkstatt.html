@@ -419,7 +419,7 @@ footer{padding-block:40px 36px;color:#6B6455;font-size:12px;text-align:center}
     <div class="panel">
       <h3>Formen-Baukasten</h3>
       <p>Aus welchen Formen besteht ein Haarschnitt? Setze bei 8 echten Frisuren in jeden Bereich die richtige Form ein und schau dir danach die Schnittzeichnung dazu an.</p>
-      <div><a class="btn" href="abteilungs-baukasten.html?v=20261229p" style="display:inline-block;text-decoration:none">Formen-Baukasten öffnen</a></div>
+      <div><a class="btn" href="abteilungs-baukasten.html?v=20261229q" style="display:inline-block;text-decoration:none">Formen-Baukasten öffnen</a></div>
     </div>
   </section>
 
@@ -464,7 +464,7 @@ const ss=(a,b,x)=>{const t=Math.min(1,Math.max(0,(x-a)/(b-a)));return t*t*(3-2*t
 const FORMS={
   kompakt:{name:'Kompakte Form',en:'Solid',angle:'0°',theta:0,ref:'floor',
     facts:[['Winkel','0°, natürlicher Fall, kein Anheben'],['Leitsträhne','stationär, im Nacken'],['Abteilungen','horizontal oder diagonal'],['Fingerstellung','parallel zur Abteilung'],['Längen','innen länger als außen, alle Enden auf einer Linie, zu den Seiten ganz leicht länger'],['Struktur','unaktiviert, glatte Oberfläche'],['Gewicht','maximal, direkt an der Kontur']],
-    text:'Alles Haar wird im natürlichen Fall auf eine Linie geschnitten. Weil die oberen Haare einen längeren Weg bis zur Kontur haben, sind sie länger. So entsteht die volle, glatte Linie eines Bobs.'},
+    text:'Alles Haar wird im natürlichen Fall auf eine Linie geschnitten. Weil die oberen Haare einen längeren Weg bis zur Kontur haben, sind sie länger. So entsteht die volle, glatte Linie eines Bobs. Geschnitten wird 2D: Wir gehen nicht mit der Kopfrundung mit, darum wird das Haar zu den Seiten optisch ein wenig länger.'},
   graduiert:{name:'Graduierte Form',en:'Graduation',angle:'1–89°',theta:45,ref:'floor',
     facts:[['Winkel','hier 45° (mittel) · allgemein 1–30° niedrig, 31–60° mittel, 61–89° hoch'],['Leitsträhne','meist stationär im Nacken'],['Abteilungen','horizontal am Hinterkopf, Pivot im Nacken, vertikal am Oberkopf'],['Fingerstellung','parallel zur Abteilung, Kontur vorne länger'],['Längen','außen kürzer, innen länger'],['Struktur','außen aktiviert, innen unaktiviert'],['Gewicht','Gewichtslinie oberhalb der Kontur']],
     text:'Die Strähnen werden angehoben und geschnitten. Die Enden stufen sich übereinander, darüber bildet sich die Gewichtslinie. Je höher der Winkel, desto höher liegt die Gewichtslinie.'},
@@ -847,7 +847,7 @@ const SCH='Schnittlinie',ABL={
   {n:'Hinterkopf',winkel:'0°',lblAt:{x:-40,y:270},von:'vorher-back',zu:'kompakt/nachher-back',still:true,mitte:201,linie:[{x:201,y:368},{x:345,y:379}],
    txt:['Vorher ist das Haar überall gleich lang. Wir beginnen hinten im Nacken.','Das Haar bleibt still im natürlichen Fall: 0°, nicht anheben. Die Leitsträhne liegt im Nacken.','Die Schnittlinie wird zu den Seiten ganz leicht länger, nie nach oben. Finger parallel zur Abteilung.','Von der Mitte zur Seite schneiden, dann die andere Seite genauso.','Alle Enden liegen auf einer Linie, außen ganz leicht länger. Das Gewicht sitzt voll an der Kontur.']},
   {n:'Seiten',winkel:'0°',lblAt:{x:-40,y:270},von:'kompakt/stufe1-side',zu:'kompakt/nachher-side',still:true,linie:[{x:136,y:366},{x:318,y:388}],pf:[30,65,100],
-   txt:['Jetzt im Profil: Hinten ist fertig, die Seite ist noch lang.','Auch die Seite bleibt still bei 0°. Die Länge von hinten ist die Leitsträhne.','Die Schnittlinie von hinten nach vorne weiterführen.','An der Linie schneiden, die andere Seite genauso.','Fertig ist die kompakte Form: eine volle, glatte Linie.']}],
+   txt:['Jetzt im Profil: Hinten ist fertig, die Seite ist noch lang.','Auch die Seite bleibt still bei 0°. Die Länge von hinten ist die Leitsträhne.','2D schneiden: Die Schnittlinie von hinten nach vorne weiterführen, nicht mit der Kopfrundung mitgehen. Darum wird es vorne optisch ein wenig länger.','An der Linie schneiden, die andere Seite genauso.','Fertig ist die kompakte Form: eine volle, glatte Linie.']}],
  graduiert:[
   mitLinie({n:'Nacken',winkel:'45°',lblAt:{x:-44,y:336},von:'vorher-side',zu:'kompakt/stufe1-side',danach:135,
    str:auf45(NACKEN,204),
@@ -888,8 +888,11 @@ const SCH='Schnittlinie',ABL={
     linie:[{x:432,y:78},{x:483,y:200}],
     str:[[305,97],[297,110],[290,124],[283,139],[277,155],[271,171]].map(([x,y],i)=>({p:{x,y},leit:i===0,z:{x:440+(y-97)*.42,y},fall:s=>s<150?116-i*4:93,mehr:[34,24,32,26,35,28][i]})),
     txt:['Die Ponypartie an der Stirn parallel zum Haaransatz abteilen. Eine Strähne vom Oberkopf kommt als Leitsträhne mit.','Waagrecht nach vorne ziehen: 90° zum Boden.','Finger leicht schräg. Die Leitsträhne liegt vorne an der Stirn, dort ist es am kürzesten.','An der Linie schneiden: zu den Seiten wird es leicht länger.','Zurückfallen lassen: Der Pony ist fertig, die Seiten sind noch lang.']},
-  mitLinie({n:'Seiten verbinden',winkel:'45°',lblAt:{x:440,y:370},von:'butterfly/pony-side',zu:'butterfly/nachher-side',gehoben:'butterfly/nachher-side',danach:45,str:seiten(5,22,368,334,346),
-    txt:['Jetzt die Verbindung vom Pony zu den Seiten: die ganze Seite abteilen, vom Pony um das Ohr herum bis zum Nacken.','Das ganze Seitenhaar nach vorne ziehen und 45° halten.','Die längste Strähne vom Pony ist die Leitsträhne. Die Schnittlinie führt von dort bis zur seitlichen Kontur.','Im Bogen schneiden: oben an der Ponylänge beginnen, nach unten immer länger. Die andere Seite genauso.','Zurückfallen lassen: Pony, Seiten und seitliche Kontur sind verbunden. Fertig ist der Butterfly Cut.']})],
+  mitLinie({n:'Seiten verbinden',winkel:'45°',lblAt:{x:440,y:370},von:'butterfly/pony-side',zu:'butterfly/stumpf-side',gehoben:'butterfly/stumpf-side',danach:45,str:seiten(5,22,368,334,346),
+    txt:['Jetzt die Verbindung vom Pony zu den Seiten: die ganze Seite abteilen, vom Pony um das Ohr herum bis zum Nacken.','Das ganze Seitenhaar nach vorne ziehen und 45° halten.','Die längste Strähne vom Pony ist die Leitsträhne. Die Schnittlinie führt von dort bis zur seitlichen Kontur.','Im Bogen schneiden: oben an der Ponylänge beginnen, nach unten immer länger. Die andere Seite genauso.','Zurückfallen lassen: Pony, Seiten und seitliche Kontur sind verbunden.']}),
+  {n:'Kontur slicen',winkel:'',lblAt:{x:0,y:0},von:'butterfly/stumpf-side',zu:'butterfly/nachher-side',still:true,blende:true,
+   slice:[[[214,236],[226,330]],[[200,330],[248,470]],[[160,340],[206,474]],[[134,330],[140,474]],[[112,310],[66,430]],[[84,200],[72,296]]],linie:[{x:0,y:0},{x:1,y:1}],
+   txt:['Alles ist verbunden. Zum Schluss kommt die Kontur, sie ist noch zu kompakt.','Das Haar fällt natürlich: 0°, nicht anheben. Strähne für Strähne nehmen.','Slicen: Die Schere ist leicht geöffnet und liegt flach an der Strähne.','Mit der leicht geöffneten Schere zu den Spitzen gleiten, nicht ganz zumachen: zuerst die Seiten, dann hinunter bis in den Nacken.','Die Kontur ist weich und beweglich, die Länge bleibt. Fertig ist der Butterfly Cut.']}],
  wolf:[
   {n:'Basis',winkel:'0°',lblAt:{x:-40,y:330},von:'vorher-back',zu:'wolf/stufe1-back',still:true,mitte:201,
     linie:[{x:201,y:474},{x:340,y:388}],
@@ -1315,14 +1318,14 @@ const TRENDS={
     ergebnis:'Links ist das Haar gleich lang, rechts ist es geschnitten. Die kürzere Lage vom Oberkopf liegt über der längeren Basis, vorne rahmen die Strähnen das Gesicht ein. Von hinten siehst du die V-Form der Basis.',
     text:'Der Butterfly Cut verbindet drei Techniken: Die Basis bleibt lang und läuft hinten in V-Form zu, der Oberkopf wird kürzer gestuft und die Gesichtspartie nach vorne gezogen. So liegt eine kürzere, bewegte Lage über der langen Basis.',
     facts:[
-      ['Reihenfolge','1. Basis · 2. Oberkopf bis zur Stirnkontur · 3. Hinterkopf und Nacken verbinden · 4. Pony · 5. Seiten verbinden'],
+      ['Reihenfolge','1. Basis · 2. Oberkopf bis zur Stirnkontur · 3. Hinterkopf und Nacken verbinden · 4. Pony · 5. Seiten verbinden · 6. Kontur slicen'],
       ['Winkel','Basis 0° · Oberkopf über 90° · Hinterkopf 90° zur Kopfrundung, im Nacken auslaufend bis 0° · Pony 90° (zum Boden gemessen) · Seiten 45° nach vorne'],
       ['Abteilungen','Basis diagonal, parallel zur Schnittlinie · Oberkopf vertikal · Gesicht parallel zum Haaransatz'],
       ['Passee halten','Basis: im natürlichen Fall nach unten. Oberkopf: senkrecht nach oben, alles zu einem Punkt über dem höchsten Punkt. Hinterkopf: senkrecht von der Kopfrundung weg, im Nacken immer weniger anheben. Pony: waagrecht nach vorne. Seiten: 45° nach vorne'],
       ['Leitsträhne','stationär: Basis im Nacken · Oberkopf am höchsten Punkt · Gesicht vorne an der Stirn'],
       ['Fingerstellung','Basis diagonal, parallel zur Schnittlinie · Oberkopf waagrecht · Gesicht leicht schräg, zu den Seiten leicht länger'],
       ['Längen','Basis: hinten V-Form mit der Mitte am längsten, die Seiten nach vorne leicht länger. Oberkopf: in der Mitte am kürzesten, zu den Rändern länger. Gesicht: oben kurz, im Bogen zu den Spitzen länger'],
-      ['Verbindung','Oberkopf bis zur Stirnkontur, Hinterkopf zum Nacken und Pony zu den Seiten: Jeder Bereich wird mit einer Leitsträhne vom vorherigen verbunden']]},
+      ['Verbindung','Oberkopf bis zur Stirnkontur, Hinterkopf zum Nacken und Pony zu den Seiten: Jeder Bereich wird mit einer Leitsträhne vom vorherigen verbunden. Zum Schluss die Kontur slicen']]},
   wolf:{name:'Wolf Cut',en:'Wolf cut',angle:'0° · über 90° · 90°',
     ergebnis:'Links ist das Haar gleich lang, rechts ist es geschnitten. Oben sitzt viel Volumen, der Pony ist kurz und die Längen laufen fransig aus.',
     text:'Der Wolf Cut lebt vom Gegensatz: Am Oberkopf ist er kurz und stark gestuft, die Längen darunter bleiben schmal und fransig. Der Pony geht weich in die Seiten über.',
@@ -1476,7 +1479,7 @@ const lageSkizze=(H,X,ges,ende,VX=y=>X-12+(y-86)*.42)=>({
 });
 REFD.top=REFD.top||{};
 const skizze=(k,o)=>['side','back','front','top'].forEach(v=>{REFD[v][k]=o[v];});
-skizze('butterfly',lageSkizze(-22,373,'Pony',''));
+skizze('butterfly',lageSkizze(-22,373,'Pony',' · Kontur slicen'));
 skizze('wolf',lageSkizze(14,345,'Pony',' · Kontur slicen'));
 /* Long Bob: kompakt auf Schulterhöhe */
 skizze('longbob',{

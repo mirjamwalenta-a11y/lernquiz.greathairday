@@ -6,7 +6,7 @@
 // Neue Seiten/Dateien dieser App hier bei `vorab` ergänzen.
 self.GHD_OFFLINE = {
   app: 'lernquiz',
-  version: '2026-12-29p',
+  version: '2026-12-29q',
   start: './lerntool.html',
   vorab: [
     './',
@@ -42,6 +42,7 @@ self.GHD_OFFLINE = {
     './bilder/trend/butterfly/stufe1-back.webp',
     './bilder/trend/butterfly/stufe1-side.webp',
     './bilder/trend/butterfly/stufe2-side.webp',
+    './bilder/trend/butterfly/stumpf-side.webp',
     './bilder/schnittzeichnung/butterfly-profil.webp',
     './bilder/schnittzeichnung/gleich-profil.webp',
     './bilder/schnittzeichnung/graduiert-profil.webp',
