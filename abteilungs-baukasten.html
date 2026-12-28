@@ -6,7 +6,7 @@
 <script src="https://mirjamwalenta-a11y.github.io/abwesenheiten-ghd/ghd-sitzung.js"></script>  <!-- automatisch abmelden nach 15 min ohne Bedienung; Antippen hier zählt für alle Lern-Seiten -->
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <meta name="theme-color" content="#1c1917">
-<title>Abteilungs-Baukasten · A Great Hair Day</title>
+<title>Formen-Baukasten · A Great Hair Day</title>
 <link rel="stylesheet" href="fonts/poppins.css?v=20261112">  <!-- Schrift selbst gehostet, kein Google -->
 
 <style>
@@ -89,7 +89,7 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--accent);outline
   <header class="top">
     <a class="back-link" href="schnittwerkstatt.html?v=20261203c#ueben">← Schnittwerkstatt</a>
     <span class="tag">greathairday · Praxis</span>
-    <h1>Abteilungs-Baukasten</h1>
+    <h1>Formen-Baukasten</h1>
     <p class="muted">Aus welchen Formen besteht der Haarschnitt? Bei „Formen erkennen“ setzt du in jeden Bereich die richtige Form ein: Nacken, Hinterkopf, Oberkopf und Seiten. Danach siehst du die Schnittzeichnung mit den Farben der Formen. Bei „Frei gestalten“ legst du die Formen selbst auf eine Frisur.</p>
   </header>
 
@@ -314,12 +314,12 @@ const alleGleich=a=>Object.fromEntries(REIHE.map(b=>[b,a]));
 const UEBUNG=[
  {k:'kompakt',stufe:'Grundform',titel:'Klassischer Bob',form:alleGleich('kompakt'),warum:'Kompakte Form: Alles fällt bei 0° auf eine Linie. Darum sind die Haare oben am längsten und die Enden liegen im Nacken gerade.'},
  {k:'graduiert',stufe:'Grundform',titel:'Graduierter Bob',form:alleGleich('graduiert'),warum:'Graduierte Form: Mit 45° stufen sich die Enden übereinander. Im Nacken ist es kurz, nach oben wird es länger.'},
- {k:'zunehmend',stufe:'Grundform',titel:'Zunehmend stufig',form:alleGleich('zunehmend'),warum:'Zunehmend stufige Form: Oben über 90° gezogen und kurz geschnitten, zum Nacken hin wird das Haar immer länger.'},
+ {k:'zunehmend',stufe:'Grundform',titel:'Zunehmend stufig',form:alleGleich('zunehmend'),warum:'Zunehmend stufige Form: Oben über 90° gezogen und kurz geschnitten, die Seiten 45° nach vorne gezogen. Zum Nacken hin wird das Haar immer länger.'},
  {k:'gleich',stufe:'Grundform',titel:'Gleichmäßig stufig',form:alleGleich('gleich'),warum:'Gleichmäßig stufige Form: Überall 90° zur Kopfrundung. Der Fächer ist rundherum gleich breit, also ist jede Strähne gleich lang.'},
  {k:'longbob',stufe:'Trendfrisur',titel:'Long Bob',form:alleGleich('kompakt'),warum:'Der Long Bob ist überall kompakt: 0°, nur länger als der klassische Bob.'},
- {k:'pixie',stufe:'Trendfrisur',titel:'Pixie Cut',form:{nacken:'graduiert',hinterkopf:'gleich',oberkopf:'gleich',seiten:'gleich'},warum:'Der Nacken liegt mit 45° eng an. Der restliche Kopf wird 90° zur Kopfrundung geschnitten.'},
- {k:'butterfly',stufe:'Trendfrisur',titel:'Butterfly Cut',form:{nacken:'kompakt',hinterkopf:'gleich',oberkopf:'zunehmend',seiten:'zunehmend'},warum:'Nacken 0°: Die Basis bleibt lang. Hinterkopf 90° zur Kopfrundung. Oberkopf über 90° nach oben gezogen, die Seiten werden nach unten länger.'},
- {k:'wolf',stufe:'Trendfrisur',titel:'Wolf Cut',form:{nacken:'kompakt',hinterkopf:'gleich',oberkopf:'zunehmend',seiten:'zunehmend'},warum:'Gleicher Aufbau wie beim Butterfly Cut, nur am Oberkopf und Hinterkopf viel kürzer. Fransig wird die Kontur zum Schluss durch das Slicen.'}
+ {k:'pixie',stufe:'Trendfrisur',titel:'Pixie Cut',form:{nacken:'graduiert',hinterkopf:'gleich',oberkopf:'gleich',seiten:'gleich'},warum:'Der Nacken liegt mit 45° eng an. Hinterkopf und Oberkopf werden 90° zur Kopfrundung geschnitten, die Seiten 45° nach vorne gezogen.'},
+ {k:'butterfly',stufe:'Trendfrisur',titel:'Butterfly Cut',form:{nacken:'kompakt',hinterkopf:'gleich',oberkopf:'zunehmend',seiten:'zunehmend'},warum:'Nacken 0°: Die Basis bleibt lang. Hinterkopf 90° zur Kopfrundung. Oberkopf über 90° nach oben gezogen. Seiten 45° nach vorne gezogen, sie werden nach unten länger.'},
+ {k:'wolf',stufe:'Trendfrisur',titel:'Wolf Cut',form:{nacken:'kompakt',hinterkopf:'gleich',oberkopf:'zunehmend',seiten:'zunehmend'},warum:'Gleicher Aufbau wie beim Butterfly Cut, auch die Seiten 45° nach vorne, nur am Oberkopf und Hinterkopf viel kürzer. Fransig wird die Kontur zum Schluss durch das Slicen.'}
 ];
 /* ---------- Struktur: Fächer um den Kopf ----------
    Kopf und Maße wie in der Schnittzeichnung (Profil): Mittelpunkt 190/175, Radius 100, Nacken bei 113°, Stirn bei 318°.
@@ -334,6 +334,7 @@ const LAENGEN={
   butterfly:{l:[[113,210],[130,135],[140,108],[155,82],[185,78],[215,78],[270,62],[326,46]],boden:352},
   wolf:{l:[[113,210],[130,130],[140,94],[155,64],[185,56],[215,56],[270,42],[326,28]],boden:342}
 };
+const VORNE=['zunehmend','pixie','butterfly','wolf'];   // hier werden die Seiten 45° nach vorne gezogen (wie im Ablauf); steht am Schild, sobald die Form stimmt
 const SCHILD={nacken:[158,238],hinterkopf:[143,170],oberkopf:[176,103],seiten:[272,212]};   // Namen stehen im Kopf, damit der Fächer frei bleibt
 const STUECK={nacken:[113,155],hinterkopf:[155,215],oberkopf:[215,318]};
 const SEITE='M203,126 Q238,110 272,118 L280,134 C272,150 263,160 258,172 C248,176 232,171 222,175 C214,171 207,171 203,176 Z';
@@ -422,8 +423,8 @@ function uebZeichnen(){
   const reihe=l=>{const i=fest?-1:REIHE.indexOf(bereich);return l.filter((_,j)=>j!==i).join('')+(i<0?'':l[i]);};
   REIHE.forEach(b=>{                              // Namensschilder; am kleinen Handy nur für den gewählten Bereich, sonst ✓ oder ✗
     const a=x.wahl[b],an=!fest&&b===bereich,ok=(geprueft||fest)&&a?a===U.form[b]:null,z=ok===null?'':ok?'✓':'✗',t=gross||an?(z?z+' ':'')+NAME[b]:z;if(!t)return;
-    const [mx,my]=gross||an?SCHILD[b]:st[b].m,grad=gross&&a?FLAECHE[a][4]:'',w=Math.max(20*u,t.length*fs*.62+12*u),H=(grad?33:20)*u,sx=Math.max(-46,Math.min(334-w,mx-w/2-(gross||b!=="hinterkopf"?0:30))),zeile=(q,y)=>'<text x="'+r1(sx+w/2)+'" y="'+r1(y+fs*.36)+'" text-anchor="middle" font-family="Poppins,system-ui" font-weight="600" font-size="'+r1(fs)+'" fill="#211D17">'+q+'</text>';
-    schild+='<g data-bereich="'+b+'" aria-hidden="true"><rect x="'+r1(sx)+'" y="'+r1(my-H/2)+'" width="'+r1(w)+'" height="'+r1(H)+'" rx="'+r1(10*u)+'" fill="#fff" stroke="'+(ok===false?'#C44030':ok?'#2E8540':an?'#896C32':'#E4DBC5')+'" stroke-width="'+r1(1.6*u)+'"/>'+(grad?zeile(t,my-6.5*u)+zeile(grad,my+7.5*u):zeile(t,my))+'</g>';
+    const [mx,my]=gross||an?SCHILD[b]:st[b].m,vorn=gross&&ok&&b==='seiten'&&VORNE.includes(U.k),grad=vorn?'45°':gross&&a?FLAECHE[a][4]:'',w=Math.max(20*u,(vorn?10:t.length)*fs*.62+12*u),H=(vorn?47:grad?33:20)*u,sx=Math.max(-46,Math.min(334-w,mx-w/2-(gross||b!=="hinterkopf"?0:30))),zeile=(q,y)=>'<text x="'+r1(sx+w/2)+'" y="'+r1(y+fs*.36)+'" text-anchor="middle" font-family="Poppins,system-ui" font-weight="600" font-size="'+r1(fs)+'" fill="#211D17">'+q+'</text>';
+    schild+='<g data-bereich="'+b+'" aria-hidden="true"><rect x="'+r1(sx)+'" y="'+r1(my-H/2)+'" width="'+r1(w)+'" height="'+r1(H)+'" rx="'+r1(10*u)+'" fill="#fff" stroke="'+(ok===false?'#C44030':ok?'#2E8540':an?'#896C32':'#E4DBC5')+'" stroke-width="'+r1(1.6*u)+'"/>'+(vorn?zeile(t,my-14*u)+zeile(grad,my)+zeile('nach vorne',my+14*u):grad?zeile(t,my-6.5*u)+zeile(grad,my+7.5*u):zeile(t,my))+'</g>';
   });
   board.innerHTML='<svg x="0" y="0" width="253" height="405" viewBox="46 24 303 485" preserveAspectRatio="xMidYMid slice"><image href="'+bildPfad('trend/'+U.k+'/nachher-side')+'" width="402" height="520"/>'+reihe(flaechen(b=>({d:BEREICHE[U.k][b][0]}),true))+'</svg>'
     +'<g transform="translate(302 24)">'+KOPFBILD+reihe(flaechen(b=>st[b]))+schild+'</g>';
