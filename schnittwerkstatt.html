@@ -829,8 +829,9 @@ const vorne=ziel=>HAARANSATZ.map(([x,y],i)=>({p:{x,y},leit:i===0,z:{x:ziel(x,y,i
 const zumPunkt=(ps,a,b,y,leit)=>ps.map(([px,py],i)=>({p:{x:px,y:py},leit:i===leit,z:{x:a+(b-a)*i/(ps.length-1),y},fall:px>262?ablFall(px):s=>s<150?(130-i*2)-s*(.22-i*.012):97-i*.5,mehr:[30,22,34,24,32,28,20,33,25][i%9]}));
 const OBERKOPF=[[128,79],[142,68],[157,59],[172,53],[187,50],[202,48],[217,49],[232,52],[246,56],[260,61],[274,68],[287,78],[299,90]];
 const HINTEN=[[80,190],[80,177],[82,164],[85,151],[89,138],[94,125],[101,112],[109,100],[118,89],[128,79]];
-const SEITE=[[271,171],[267,184],[263,197],[258,210],[252,222],[245,233]];
-const seiten=(L0,L1)=>SEITE.map(([x,y],i)=>{const l=(L0+(L1-L0)*i/(SEITE.length-1))*Math.SQRT1_2;return {p:{x,y},leit:i===0,z:{x:x+l,y:y+l},fall:()=>93,mehr:[26,32,24,30,22,28][i]};});
+/* Ansatz genau an der Haarkante der Bilder pony-side, sonst sieht man Haut zwischen Haar und Passee */
+const SEITE={butterfly:[[246,180],[239,194],[233,208],[232,222],[236,236],[241,250]],wolf:[[245,166],[238,179],[233,192],[237,206],[242,220],[246,234]],pixie:[[241,158],[234,170],[229,182],[233,195],[238,208],[242,221]]};
+const seiten=(k,L0,L1)=>SEITE[k].map(([x,y],i)=>{const l=(L0+(L1-L0)*i/(SEITE[k].length-1))*Math.SQRT1_2;return {p:{x,y},leit:i===0,z:{x:x+l,y:y+l},fall:()=>93,mehr:[26,32,24,30,22,28][i]};});
 const linieAus=str=>{const a=str.map(o=>({x:o.z.x,y:o.z.y})),v=(p,q,k)=>({x:p.x+(p.x-q.x)*k,y:p.y+(p.y-q.y)*k});return [v(a[0],a[1],1),...a,v(a[a.length-1],a[a.length-2],1)];};
 /* Graduierung: alle Strähnen 45° auf eine einzige gerade Schnittlinie (senkrecht zur Strähne), c = Lage der Linie */
 const NACKEN=[[102,236],[108,247],[115,257],[122,267],[130,276],[139,284]],HINTERKOPF=[[88,140],[84,153],[82,166],[81,179],[81,192],[83,205],[87,218],[94,228]];
@@ -883,7 +884,7 @@ const SCH='Schnittlinie',ABL={
     linie:[{x:432,y:78},{x:483,y:200}],
     str:[[305,97],[297,110],[290,124],[283,139],[277,155],[271,171]].map(([x,y],i)=>({p:{x,y},leit:i===0,z:{x:440+(y-97)*.42,y},fall:s=>s<150?116-i*4:93,mehr:[34,24,32,26,35,28][i]})),
     txt:['Die Ponypartie an der Stirn parallel zum Haaransatz abteilen. Eine Strähne vom Oberkopf kommt als Leitsträhne mit.','Waagrecht nach vorne ziehen: 90° zum Boden.','Finger leicht schräg. Die Leitsträhne liegt vorne an der Stirn, dort ist es am kürzesten.','An der Linie schneiden: zu den Seiten wird es leicht länger.','Zurückfallen lassen: Der Pony ist fertig, die Seiten sind noch lang.']},
-  mitLinie({n:'Seiten verbinden',winkel:'45°',lblAt:{x:440,y:250},von:'butterfly/pony-side',zu:'butterfly/nachher-side',danach:45,str:seiten(172,282),
+  mitLinie({n:'Seiten verbinden',winkel:'45°',lblAt:{x:440,y:250},von:'butterfly/pony-side',zu:'butterfly/nachher-side',danach:45,str:seiten('butterfly',180,282),
     txt:['Jetzt die Verbindung vom Pony zu den Seiten: die Seite parallel zum Haaransatz abteilen.','Die Passee nach vorne ziehen und 45° halten.','Die längste Strähne vom Pony ist die Leitsträhne. Die Schnittlinie führt von dort bis zur seitlichen Kontur.','Im Bogen schneiden: oben an der Ponylänge beginnen, nach unten immer länger. Die andere Seite genauso.','Zurückfallen lassen: Pony, Seiten und seitliche Kontur sind verbunden. Fertig ist der Butterfly Cut.']})],
  wolf:[
   {n:'Basis',winkel:'0°',lblAt:{x:-40,y:330},von:'vorher-back',zu:'wolf/stufe1-back',still:true,mitte:201,
@@ -901,7 +902,7 @@ const SCH='Schnittlinie',ABL={
     linie:[{x:378,y:78},{x:429,y:200}],
     str:[[305,97],[297,110],[290,124],[283,139],[277,155],[271,171]].map(([x,y],i)=>({p:{x,y},leit:i===0,z:{x:386+(y-97)*.42,y},fall:s=>s<150?116-i*4:93,mehr:[34,24,32,26,35,28][i]})),
     txt:['Den Pony an der Stirn parallel zum Haaransatz abteilen. Eine Strähne vom Oberkopf kommt als Leitsträhne mit.','Waagrecht nach vorne ziehen: 90° zum Boden.','Finger leicht schräg. Die Leitsträhne liegt vorne an der Stirn, dort ist es am kürzesten.','An der Linie schneiden: zu den Seiten wird es leicht länger.','Zurückfallen lassen: Der Pony ist kurz, die Seiten sind noch lang.']},
-  mitLinie({n:'Seiten verbinden',winkel:'45°',lblAt:{x:420,y:250},von:'wolf/pony-side',zu:'wolf/nachher-side',danach:45,str:seiten(128,232),
+  mitLinie({n:'Seiten verbinden',winkel:'45°',lblAt:{x:420,y:250},von:'wolf/pony-side',zu:'wolf/nachher-side',danach:45,str:seiten('wolf',136,232),
     txt:['Jetzt die Verbindung vom Pony zu den Seiten: die Seite parallel zum Haaransatz abteilen.','Die Passee nach vorne ziehen und 45° halten.','Die längste Strähne vom Pony ist die Leitsträhne. Die Schnittlinie führt von dort bis zu den Längen.','Schneiden: oben an der Ponylänge beginnen, nach unten immer länger. Die andere Seite genauso.','Zurückfallen lassen: Pony, Seiten und Längen sind verbunden. Zum Schluss die Spitzen fransig schneiden. Fertig ist der Wolf Cut.']})],
  pixie:[
   mitLinie({n:'Nacken',winkel:'45°',lblAt:{x:-44,y:336},von:'vorher-side',zu:'pixie/nacken-side',danach:135,
@@ -913,7 +914,7 @@ const SCH='Schnittlinie',ABL={
    txt:['Den Oberkopf vom Wirbel bis ganz nach vorne zur Stirnkontur abteilen. Eine Strähne vom Hinterkopf kommt als Leitsträhne mit.','Senkrecht von der Kopfrundung weg halten: 90° zur Kopfrundung.','Etwas länger lassen als am Hinterkopf, das gibt Volumen.','Der Rundung nach schneiden, bis zur Stirnkontur.','Hinterkopf, Oberkopf und Stirnkontur sind verbunden. Oben bleibt genug Länge zum Stylen.']}),
   mitLinie({n:'Pony',winkel:'90°',lblAt:{x:380,y:240},von:'pixie/stufe3-side',zu:'pixie/pony-side',danach:0,lot:{x:340,y:190},str:vorne(x=>x+66),
    txt:['Den Pony an der Stirn parallel zum Haaransatz abteilen. Eine Strähne vom Oberkopf kommt als Leitsträhne mit.','Waagrecht nach vorne ziehen: 90° zum Boden.','Die Leitsträhne liegt vorne an der Stirn.','An der Linie schneiden.','Der Pony ist kurz, die Seiten sind noch lang.']}),
-  mitLinie({n:'Seiten verbinden',winkel:'45°',lblAt:{x:380,y:300},von:'pixie/pony-side',zu:'pixie/nachher-side',danach:45,str:seiten(62,46),
+  mitLinie({n:'Seiten verbinden',winkel:'45°',lblAt:{x:380,y:300},von:'pixie/pony-side',zu:'pixie/nachher-side',danach:45,str:seiten('pixie',66,46),
    txt:['Zum Schluss die Verbindung vom Pony über die Seiten bis zum Hinterkopf: die Seite parallel zum Haaransatz abteilen.','Die Passee nach vorne ziehen und 45° halten.','Die längste Strähne vom Pony ist die Leitsträhne. Zum Ohr hin wird es kürzer.','An der Linie schneiden, die andere Seite genauso.','Ohren und Kontur sauber freischneiden und mit dem Nacken verbinden. Fertig ist der Pixie Cut.']})],
  longbob:[
   {n:'Hinterkopf',winkel:'0°',lblAt:{x:-40,y:300},von:'vorher-back',zu:'longbob/nachher-back',still:true,mitte:201,linie:[{x:201,y:396},{x:345,y:416}],
