@@ -335,9 +335,19 @@ const LAENGEN={
   wolf:{l:[[113,210],[130,130],[140,94],[155,64],[185,56],[215,56],[270,42],[326,28]],boden:342}
 };
 const VORNE=['zunehmend','pixie','butterfly','wolf'];   // hier werden die Seiten 45° nach vorne gezogen (wie im Ablauf); steht am Schild, sobald die Form stimmt
-const SCHILD={nacken:[158,238],hinterkopf:[143,170],oberkopf:[176,103],seiten:[272,212]};   // Namen stehen im Kopf, damit der Fächer frei bleibt
+const SCHILD={nacken:[158,238],hinterkopf:[143,170],oberkopf:[176,103],seiten:[290,346]};   // Namen stehen im Kopf, damit der Fächer frei bleibt
 const STUECK={nacken:[113,155],hinterkopf:[155,215],oberkopf:[215,318]};
-const SEITE='M203,126 Q238,110 272,118 L280,134 C272,150 263,160 258,172 C248,176 232,171 222,175 C214,171 207,171 203,176 Z';
+/* Seiten: so gezeichnet, wie die Partie gehalten wird (Wunsch der Inhaberin, 2026-12-28). r = Richtung in Grad (90 = natürlicher Fall,
+   45 = 45° nach vorne, 0 = waagrecht nach vorne), l = Länge oben am Gesicht und unten beim Ohr; boden = Enden vorne und hinten auf einer Linie */
+const SEITEN={kompakt:{r:90,boden:[290,287]},longbob:{r:90,boden:[322,312]},graduiert:{r:45,l:[64,64]},gleich:{r:0,l:[52,52]},zunehmend:{r:45,l:[42,128]},pixie:{r:45,l:[34,44]},butterfly:{r:45,l:[50,128]},wolf:{r:45,l:[36,104]}};
+function seite(k){
+  const L=SEITEN[k],dx=Math.cos(L.r*TAU),dy=Math.sin(L.r*TAU),A=L.boden?[268,146]:[280,134],B=[217,180],aus=[];let innen='M'+P(A)+'L'+P(B),m;
+  for(let i=0;i<=12;i++){
+    const t=i/12,p=[A[0]+(B[0]-A[0])*t,A[1]+(B[1]-A[1])*t],l=L.boden?L.boden[0]+(L.boden[1]-L.boden[0])*t-p[1]:L.l[0]+(L.l[1]-L.l[0])*Math.pow(t,1.5),q=[p[0]+dx*l,p[1]+dy*l];
+    aus.push(q);if(i&&i<12&&i%3===0)innen+='M'+P(p)+'L'+P(q);if(i===6)m=[(p[0]+q[0])/2,(p[1]+q[1])/2];
+  }
+  return {d:'M203,126 Q238,110 272,118 L'+P(A)+'L'+aus.concat([B]).map(P).join('L')+'L203,176 Z',innen,m};
+}
 const KOPFBILD='<g fill="#fff" stroke="#211D17" stroke-width="2" stroke-linejoin="round"><path d="M150,345 L150,267 A100,100 0 1,1 280,135 C288,158 286,178 291,194 L309,222 L293,229 C297,240 295,250 289,257 C293,268 287,285 271,292 C257,298 243,296 233,290 L233,345"/><ellipse cx="205" cy="195" rx="11" ry="19"/><path d="M266,178 q6,-3 12,0" fill="none" stroke-width="1.5"/></g>';
 const amKopf=(a,r)=>[190+(100+r)*Math.cos(a*TAU),175+(100+r)*Math.sin(a*TAU)];
 function laenge(k,a){
@@ -347,7 +357,7 @@ function laenge(k,a){
   return l;
 }
 function stueck(k,b){                             // Umriss eines Bereichs im Fächer und die Trennlinien darin
-  if(b==='seiten')return {d:SEITE,innen:'',m:[238,147]};
+  if(b==='seiten')return seite(k);
   const [a,e]=STUECK[b],aus=[],inn=[];for(let w=a;w<=e;w+=1){aus.push(amKopf(w,laenge(k,w)));inn.unshift(amKopf(w,1));}
   const n=Math.round((e-a)/20),m=(a+e)/2;let innen='';for(let i=1;i<n;i++){const w=a+(e-a)*i/n;innen+='M'+P(amKopf(w,1))+'L'+P(amKopf(w,laenge(k,w)));}
   return {d:'M'+aus.concat(inn).map(P).join('L')+'Z',innen,m:amKopf(m,laenge(k,m)/2)};
@@ -442,7 +452,7 @@ function uebFeld(){
   if(!an){$('#formWahl').hidden=true;return;}
   const u=UEBUNG[ueb],x=runde.stand[ueb],f=fertig(x),n=runde.stand.filter(fertig).length,ok=runde.stand.filter(y=>y.ok).length,alle=n===UEBUNG.length,voll=REIHE.every(b=>x.wahl[b]);
   $('#uebStufe').textContent='Schnitt '+(ueb+1)+' von '+UEBUNG.length+' · '+u.stufe;$('#uebTitel').textContent=u.titel;
-  $('#uebAufgabe').textContent='Links siehst du die Frisur, rechts die Struktur: Der Fächer zeigt, wie lang das Haar an jeder Stelle ist. Setze in jeden Bereich die richtige Form ein, durch Antippen oder Hineinziehen. '+(u.stufe==='Grundform'?'Eine Grundform besteht überall aus derselben Form.':'Bei Trendfrisuren können die Bereiche verschieden sein.')+'';
+  $('#uebAufgabe').textContent='Links siehst du die Frisur, rechts die Struktur: Der Fächer zeigt, wie lang das Haar an jeder Stelle ist. Die Seiten sind so gezeichnet, wie du sie beim Schneiden hältst. Setze in jeden Bereich die richtige Form ein, durch Antippen oder Hineinziehen. '+(u.stufe==='Grundform'?'Eine Grundform besteht überall aus derselben Form.':'Bei Trendfrisuren können die Bereiche verschieden sein.')+'';
   $('#uebListe').innerHTML=UEBUNG.map((q,i)=>{const y=runde.stand[i];return '<button class="chip" data-ueb="'+i+'" aria-pressed="'+(i===ueb)+'" aria-label="'+q.titel+(y.ok?', gelöst':y.gezeigt?', Lösung angesehen':'')+'">'+(i+1)+(y.ok?' ✓':y.gezeigt?' –':'')+'</button>';}).join('');
   $('#uebStand').textContent=alle?'Alle Schnitte gemacht: '+ok+' von '+UEBUNG.length+' selbst gelöst.':n?n+' von '+UEBUNG.length+' gemacht.':'';
   $('#uebNeu').hidden=!alle;
