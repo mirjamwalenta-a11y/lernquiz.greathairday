@@ -792,7 +792,7 @@ const upTo=n=>[...Array(n+1).keys()];
    Jeder Schnitt beginnt mit gleich langem Haar und entsteht Schritt für Schritt: `von` ist das Bild vorher, `zu` nachher.
    still = 0°: das Haar bewegt sich nie, nur Schere und Spitzen. Sonst wird eine Passee aus Strähnen fester Länge angehoben.
    Neuer Schnitt = Eintrag in ABL + Bilder unter bilder/trend/<schnitt>/. */
-const ABL_VB='-60 -200 580 750',ABL_T=[1.6,3.2,3.9,6,6.4,8.2,9.4];
+const ABL_VB='-60 -200 580 750',ABL_RAUM={wolf:'-110 -225 630 815'},ABL_T=[1.6,3.2,3.9,6,6.4,8.2,9.4];
 const HAAR={f:'#5B4033',k:'#2B1A13',h:'#7C5D4C'}; /* Haarfarben aus den Bildern */
 const bildPfad=n=>'bilder/trend/'+n+'.webp';
 /* Schnittlinie als Linienzug: Stelle bei Anteil k (mit Richtung) und Anteil, der einem Punkt am nächsten liegt */
@@ -820,8 +820,9 @@ const ablStrich=(g,p,w,farbe)=>S('polyline',{points:p,fill:'none',stroke:farbe,'
 /* Passee-Vorlagen: Fächer senkrecht zur Kopfrundung (alle gleich lang) und Gesichtspartie am Haaransatz */
 const KOPF={x:190,y:166};
 const kopfR=w=>w<215?112:w<235?116:w<285?121:125;
+const kopfGlatt=w=>{const k=[[100,112],[200,112],[225,116],[260,121],[300,125],[360,125]],i=k.findIndex(p=>p[0]>=w),a=k[i-1],b=k[i];return a[1]+(b[1]-a[1])*weich((w-a[0])/(b[0]-a[0]));};
 const ablFall=x=>x<200?s=>s<150?128-s*.2:97:x<262?s=>s<150?112-s*.1:95:s=>s<150?116-(x-262)*.05:93;
-const faecher=(w0,w1,n,LL,leit,rein=4)=>[...Array(n)].map((_,i)=>{const w=w0+(w1-w0)*i/(n-1),L=typeof LL==='function'?LL(w):LL,r=kopfR(w)-(w<212?rein:4),c=Math.cos(rad(w)),s=Math.sin(rad(w)),p={x:KOPF.x+c*r,y:KOPF.y+s*r};
+const faecher=(w0,w1,n,LL,leit,rein)=>[...Array(n)].map((_,i)=>{const w=w0+(w1-w0)*i/(n-1),L=typeof LL==='function'?LL(w):LL,r=rein?kopfGlatt(w)-rein:kopfR(w)-4,c=Math.cos(rad(w)),s=Math.sin(rad(w)),p={x:KOPF.x+c*r,y:KOPF.y+s*r};
   return {p,z:{x:p.x+c*L,y:p.y+s*L},leit:i===leit,fall:w<205?()=>92:ablFall(p.x),mehr:20+(i*7)%13};});
 const HAARANSATZ=[[305,97],[297,110],[290,124],[283,139],[277,155],[271,171]];
 const vorne=ziel=>HAARANSATZ.map(([x,y],i)=>({p:{x,y},leit:i===0,z:{x:ziel(x,y,i),y},fall:s=>s<150?116-i*4:93,mehr:[34,24,32,26,35,28][i]}));
@@ -829,9 +830,9 @@ const vorne=ziel=>HAARANSATZ.map(([x,y],i)=>({p:{x,y},leit:i===0,z:{x:ziel(x,y,i
 const zumPunkt=(ps,a,b,y,leit)=>ps.map(([px,py],i)=>({p:{x:px,y:py},leit:i===leit,z:{x:a+(b-a)*i/(ps.length-1),y},fall:px>262?ablFall(px):s=>s<150?(130-i*2)-s*(.22-i*.012):97-i*.5,mehr:[30,22,34,24,32,28,20,33,25][i%9]}));
 const OBERKOPF=[[128,79],[142,68],[157,59],[172,53],[187,50],[202,48],[217,49],[232,52],[246,56],[260,61],[274,68],[287,78],[299,90]];
 const HINTEN=[[80,190],[80,177],[82,164],[85,151],[89,138],[94,125],[101,112],[109,100],[118,89],[128,79]];
-/* Ansatz genau an der Haarkante der Bilder pony-side, sonst sieht man Haut zwischen Haar und Passee */
-const SEITE={butterfly:[[246,180],[239,194],[233,208],[232,222],[236,236],[241,250]],wolf:[[245,166],[238,179],[233,192],[237,206],[242,220],[246,234]],pixie:[[241,158],[234,170],[229,182],[233,195],[238,208],[242,221]]};
-const seiten=(k,L0,L1)=>SEITE[k].map(([x,y],i)=>{const l=(L0+(L1-L0)*i/(SEITE[k].length-1))*Math.SQRT1_2;return {p:{x,y},leit:i===0,z:{x:x+l,y:y+l},fall:()=>93,mehr:[26,32,24,30,22,28][i]};});
+/* Ganze Seite: Ansatz vom Pony oben um das Ohr herum bis zum Nacken, alle Strähnen 45° nach vorne. dx, dy = Haarkante des Schnitts */
+const SEITE=[[241,158],[231,163],[220,166],[209,169],[198,172],[187,175],[177,179],[168,186],[161,195],[157,206],[155,219],[154,232],[153,246],[153,259],[153,271]];
+const seiten=(dx,dy,L0,L1)=>SEITE.map(([x,y],i)=>{const t=i/(SEITE.length-1),l=(L0+(L1-L0)*t)*Math.SQRT1_2;x+=dx;y+=dy;return {p:{x,y},leit:i===0,z:{x:x+l,y:y+l},fall:()=>93,mehr:[26,32,24,30,22,28][i%6]};});
 const linieAus=str=>{const a=str.map(o=>({x:o.z.x,y:o.z.y})),v=(p,q,k)=>({x:p.x+(p.x-q.x)*k,y:p.y+(p.y-q.y)*k});return [v(a[0],a[1],1),...a,v(a[a.length-1],a[a.length-2],1)];};
 /* Graduierung: alle Strähnen 45° auf eine einzige gerade Schnittlinie (senkrecht zur Strähne), c = Lage der Linie */
 const NACKEN=[[102,236],[108,247],[115,257],[122,267],[130,276],[139,284]],HINTERKOPF=[[88,140],[84,153],[82,166],[81,179],[81,192],[83,205],[87,218],[94,228]];
@@ -884,38 +885,43 @@ const SCH='Schnittlinie',ABL={
     linie:[{x:432,y:78},{x:483,y:200}],
     str:[[305,97],[297,110],[290,124],[283,139],[277,155],[271,171]].map(([x,y],i)=>({p:{x,y},leit:i===0,z:{x:440+(y-97)*.42,y},fall:s=>s<150?116-i*4:93,mehr:[34,24,32,26,35,28][i]})),
     txt:['Die Ponypartie an der Stirn parallel zum Haaransatz abteilen. Eine Strähne vom Oberkopf kommt als Leitsträhne mit.','Waagrecht nach vorne ziehen: 90° zum Boden.','Finger leicht schräg. Die Leitsträhne liegt vorne an der Stirn, dort ist es am kürzesten.','An der Linie schneiden: zu den Seiten wird es leicht länger.','Zurückfallen lassen: Der Pony ist fertig, die Seiten sind noch lang.']},
-  mitLinie({n:'Seiten verbinden',winkel:'45°',lblAt:{x:440,y:250},von:'butterfly/pony-side',zu:'butterfly/nachher-side',danach:45,str:seiten('butterfly',180,282),
-    txt:['Jetzt die Verbindung vom Pony zu den Seiten: die Seite parallel zum Haaransatz abteilen.','Die Passee nach vorne ziehen und 45° halten.','Die längste Strähne vom Pony ist die Leitsträhne. Die Schnittlinie führt von dort bis zur seitlichen Kontur.','Im Bogen schneiden: oben an der Ponylänge beginnen, nach unten immer länger. Die andere Seite genauso.','Zurückfallen lassen: Pony, Seiten und seitliche Kontur sind verbunden. Fertig ist der Butterfly Cut.']})],
+  mitLinie({n:'Seiten verbinden',winkel:'45°',lblAt:{x:440,y:250},von:'butterfly/pony-side',zu:'butterfly/nachher-side',gehoben:'butterfly/nachher-side',danach:45,str:seiten(5,22,180,262),
+    txt:['Jetzt die Verbindung vom Pony zu den Seiten: die ganze Seite abteilen, vom Pony um das Ohr herum bis zum Nacken.','Das ganze Seitenhaar nach vorne ziehen und 45° halten.','Die längste Strähne vom Pony ist die Leitsträhne. Die Schnittlinie führt von dort bis zur seitlichen Kontur.','Im Bogen schneiden: oben an der Ponylänge beginnen, nach unten immer länger. Die andere Seite genauso.','Zurückfallen lassen: Pony, Seiten und seitliche Kontur sind verbunden. Fertig ist der Butterfly Cut.']})],
  wolf:[
   {n:'Basis',winkel:'0°',lblAt:{x:-40,y:330},von:'vorher-back',zu:'wolf/stufe1-back',still:true,mitte:201,
     linie:[{x:201,y:474},{x:340,y:388}],
-    txt:['Vorher ist das Haar überall gleich lang. Zuerst kommen die Längen, Oberkopf und Gesicht sind weggeklammert.','Das Haar bleibt still im natürlichen Fall: 0°, nicht anheben. Die Leitsträhne liegt in der Mitte vom Nacken.','Schnittlinie in V-Form. Finger diagonal, parallel zur Schnittlinie.','Von der Mitte zur Seite schneiden, dann die andere Seite genauso.','Die Längen laufen hinten zur Mitte schmal zu. Die Seiten 2D schneiden: nach vorne leicht länger. Fransig werden sie zum Schluss mit der Scherenspitze.']},
+    txt:['Vorher ist das Haar überall gleich lang. Zuerst kommen die Längen, Oberkopf und Gesicht sind weggeklammert.','Das Haar bleibt still im natürlichen Fall: 0°, nicht anheben. Die Leitsträhne liegt in der Mitte vom Nacken.','Schnittlinie in V-Form. Finger diagonal, parallel zur Schnittlinie.','Von der Mitte zur Seite schneiden, dann die andere Seite genauso.','Die Längen laufen hinten zur Mitte schmal zu. Die Seiten 2D schneiden: nach vorne leicht länger. Fransig werden sie zum Schluss durch das Slicen.']},
   {n:'Oberkopf bis Stirn',winkel:'über 90°',lblAt:{x:-44,y:-20},von:'wolf/stufe1-side',zu:'wolf/oberkopf-side',danach:270,
     linie:[{x:272,y:-92},{x:146,y:-92}],
     str:zumPunkt(OBERKOPF,168,250,-92,5),
     txt:['Jetzt im Profil: den Oberkopf vom Wirbel bis ganz nach vorne zur Stirnkontur abteilen. Die Längen bleiben weggeklammert.','Senkrecht nach oben kämmen, alles zu einem Punkt: über 90°. Auch die Haare an der Stirnkontur kommen mit.','Finger waagrecht. Kürzer als beim Butterfly Cut. Die Leitsträhne liegt am höchsten Punkt.','An der Linie schneiden, von der Stirnkontur bis zum Wirbel.','Zurückfallen lassen: Oben entsteht viel Volumen. Der Hinterkopf ist noch nicht verbunden.']},
-  {n:'Hinterkopf verbinden',winkel:'über 90°',lblAt:{x:-44,y:-20},von:'wolf/oberkopf-side',zu:'wolf/hinterkopf-side',danach:270,
-    linie:[{x:200,y:-92},{x:118,y:-92}],
-    str:zumPunkt(HINTEN,136,186,-92,9),
-    txt:['Jetzt die Verbindung zum Nacken: den Hinterkopf Abteilung für Abteilung dazunehmen. Eine Strähne vom Oberkopf kommt als Leitsträhne mit.','Alles nach oben zur Leitsträhne am Oberkopf kämmen: über 90°.','Die Schnittlinie bleibt dieselbe wie am Oberkopf. Je tiefer die Abteilung liegt, desto länger bleibt das Haar.','An der Linie schneiden. Haare aus dem Nacken, die nicht mehr hinaufreichen, werden nicht geschnitten: So bleibt die Länge erhalten.','Zurückfallen lassen: Oberkopf, Hinterkopf und Längen im Nacken sind verbunden.']},
+  mitLinie({n:'Hinterkopf und Nacken verbinden',winkel:'90°',lblAt:{x:-90,y:-20},von:'wolf/oberkopf-side',zu:'wolf/hinterkopf-side',gehoben:'wolf/gehoben-side',danach:180,
+    str:faecher(232,114,29,w=>140+58*Math.pow(klemm((180-w)/66),1.4),0,13).map((o,i)=>Object.assign(o,{mehr:[13,9,15,11,14][i%5]})),
+    txt:['Jetzt die Verbindung zum Nacken: den ganzen Hinterkopf vom Wirbel bis zur Nackenkontur abteilen. Eine Strähne vom Oberkopf kommt als Leitsträhne mit.','Senkrecht von der Kopfrundung weg halten: 90° zur Kopfrundung, bis ganz hinunter in den Nacken.','Die Schnittlinie beginnt oben an der Leitsträhne und wird zum Nacken hin länger.','Vom Wirbel bis zum Nacken in einer Linie schneiden, so ist alles verbunden.','Zurückfallen lassen: Oberkopf, Hinterkopf und Nacken sind verbunden. Im Nacken bleiben die Längen.']}),
   {n:'Pony',winkel:'90°',lblAt:{x:396,y:240},von:'wolf/hinterkopf-side',zu:'wolf/pony-side',danach:0,lot:{x:356,y:190},
     linie:[{x:378,y:78},{x:429,y:200}],
     str:[[305,97],[297,110],[290,124],[283,139],[277,155],[271,171]].map(([x,y],i)=>({p:{x,y},leit:i===0,z:{x:386+(y-97)*.42,y},fall:s=>s<150?116-i*4:93,mehr:[34,24,32,26,35,28][i]})),
     txt:['Den Pony an der Stirn parallel zum Haaransatz abteilen. Eine Strähne vom Oberkopf kommt als Leitsträhne mit.','Waagrecht nach vorne ziehen: 90° zum Boden.','Finger leicht schräg. Die Leitsträhne liegt vorne an der Stirn, dort ist es am kürzesten.','An der Linie schneiden: zu den Seiten wird es leicht länger.','Zurückfallen lassen: Der Pony ist kurz, die Seiten sind noch lang.']},
-  mitLinie({n:'Seiten verbinden',winkel:'45°',lblAt:{x:420,y:250},von:'wolf/pony-side',zu:'wolf/nachher-side',danach:45,str:seiten('wolf',136,232),
-    txt:['Jetzt die Verbindung vom Pony zu den Seiten: die Seite parallel zum Haaransatz abteilen.','Die Passee nach vorne ziehen und 45° halten.','Die längste Strähne vom Pony ist die Leitsträhne. Die Schnittlinie führt von dort bis zu den Längen.','Schneiden: oben an der Ponylänge beginnen, nach unten immer länger. Die andere Seite genauso.','Zurückfallen lassen: Pony, Seiten und Längen sind verbunden. Zum Schluss die Spitzen fransig schneiden. Fertig ist der Wolf Cut.']})],
+  mitLinie({n:'Seiten verbinden',winkel:'45°',lblAt:{x:420,y:250},von:'wolf/pony-side',zu:'wolf/stumpf-side',gehoben:'wolf/stumpf-side',danach:45,str:seiten(4,4,136,222),
+    txt:['Jetzt die Verbindung vom Pony zu den Seiten: die ganze Seite abteilen, vom Pony um das Ohr herum bis zum Nacken.','Das ganze Seitenhaar nach vorne ziehen und 45° halten.','Die längste Strähne vom Pony ist die Leitsträhne. Die Schnittlinie führt von dort bis zu den Längen.','Schneiden: oben an der Ponylänge beginnen, nach unten immer länger. Die andere Seite genauso.','Zurückfallen lassen: Pony, Seiten und Längen sind verbunden.']}),
+  {n:'Kontur slicen',winkel:'',lblAt:{x:0,y:0},von:'wolf/stumpf-side',zu:'wolf/nachher-side',still:true,blende:true,
+   slice:[[[222,215],[246,316]],[[206,240],[214,340]],[[178,330],[222,460]],[[158,300],[204,430]],[[122,300],[86,448]],[[106,240],[72,368]]],linie:[{x:0,y:0},{x:1,y:1}],
+   txt:['Alles ist verbunden. Zum Schluss kommt die Kontur, sie ist noch zu kompakt.','Das Haar fällt natürlich: 0°, nicht anheben. Strähne für Strähne nehmen.','Slicen: Die Schere ist leicht geöffnet und liegt flach an der Strähne.','Mit der leicht geöffneten Schere zu den Spitzen gleiten, nicht ganz zumachen: zuerst die Seiten, dann hinunter bis in den Nacken.','Die Kontur ist weich und fransig. Fertig ist der Wolf Cut.']}],
  pixie:[
   mitLinie({n:'Nacken',winkel:'45°',lblAt:{x:-44,y:336},von:'vorher-side',zu:'pixie/nacken-side',danach:135,
    str:auf45(NACKEN,172),
    txt:['Vorher ist das Haar überall gleich lang. Wir beginnen im Nacken, der Rest ist weggeklammert.','Die Passee 45° vom Nacken weg anheben.','Sehr kurz: Die Finger liegen nah am Kopf. Die Leitsträhne liegt im Nacken.','An der Linie schneiden.','Der Nacken ist kurz und liegt eng an. Das obere Haar ist noch weggeklammert.']}),
-  mitLinie({n:'Hinterkopf verbinden',winkel:'90°',lblAt:{x:-44,y:20},von:'pixie/nacken-side',zu:'pixie/stufe2-side',danach:180,str:faecher(212,118,17,w=>40+(w-118)*.25,16,16),
+  mitLinie({n:'Hinterkopf verbinden',winkel:'90°',lblAt:{x:-44,y:20},von:'pixie/nacken-side',zu:'pixie/stufe2-side',danach:180,str:faecher(212,118,17,w=>40+(w-118)*.25,16,13),
    txt:['Jetzt den Hinterkopf bis zum Nacken abteilen. Eine Strähne vom Nacken kommt als Leitsträhne mit.','Senkrecht von der Kopfrundung weg halten: 90° zur Kopfrundung.','Finger im Nacken nah am Kopf, nach oben wird es etwas länger.','Vom Nacken bis zum Wirbel in einer Linie schneiden, so ist alles verbunden.','Nacken und Hinterkopf sind verbunden: unten eng, nach oben etwas voller.']}),
-  mitLinie({n:'Oberkopf bis Stirn',winkel:'90°',lblAt:{x:-44,y:20},von:'pixie/stufe2-side',zu:'pixie/stufe3-side',danach:270,str:faecher(324,212,20,w=>w<250?58+(w-212)*.32:70,19),
+  mitLinie({n:'Oberkopf bis Stirn',winkel:'90°',lblAt:{x:-44,y:20},von:'pixie/stufe2-side',zu:'pixie/stufe3-side',danach:270,str:faecher(324,212,20,w=>62+10*weich(klemm((w-212)/60)),19,11),
    txt:['Den Oberkopf vom Wirbel bis ganz nach vorne zur Stirnkontur abteilen. Eine Strähne vom Hinterkopf kommt als Leitsträhne mit.','Senkrecht von der Kopfrundung weg halten: 90° zur Kopfrundung.','Etwas länger lassen als am Hinterkopf, das gibt Volumen.','Der Rundung nach schneiden, bis zur Stirnkontur.','Hinterkopf, Oberkopf und Stirnkontur sind verbunden. Oben bleibt genug Länge zum Stylen.']}),
   mitLinie({n:'Pony',winkel:'90°',lblAt:{x:380,y:240},von:'pixie/stufe3-side',zu:'pixie/pony-side',danach:0,lot:{x:340,y:190},str:vorne(x=>x+66),
    txt:['Den Pony an der Stirn parallel zum Haaransatz abteilen. Eine Strähne vom Oberkopf kommt als Leitsträhne mit.','Waagrecht nach vorne ziehen: 90° zum Boden.','Die Leitsträhne liegt vorne an der Stirn.','An der Linie schneiden.','Der Pony ist kurz, die Seiten sind noch lang.']}),
-  mitLinie({n:'Seiten verbinden',winkel:'45°',lblAt:{x:380,y:300},von:'pixie/pony-side',zu:'pixie/nachher-side',danach:45,str:seiten('pixie',66,46),
-   txt:['Zum Schluss die Verbindung vom Pony über die Seiten bis zum Hinterkopf: die Seite parallel zum Haaransatz abteilen.','Die Passee nach vorne ziehen und 45° halten.','Die längste Strähne vom Pony ist die Leitsträhne. Zum Ohr hin wird es kürzer.','An der Linie schneiden, die andere Seite genauso.','Ohren und Kontur sauber freischneiden und mit dem Nacken verbinden. Fertig ist der Pixie Cut.']})],
+  mitLinie({n:'Seiten verbinden',winkel:'45°',lblAt:{x:380,y:300},von:'pixie/pony-side',zu:'pixie/stumpf-side',gehoben:'pixie/stumpf-side',danach:45,str:seiten(0,0,66,48),
+   txt:['Zum Schluss die Verbindung vom Pony über die Seiten bis zum Hinterkopf: die ganze Seite abteilen, vom Pony um das Ohr herum bis zum Nacken.','Das ganze Seitenhaar nach vorne ziehen und 45° halten.','Die längste Strähne vom Pony ist die Leitsträhne. Zum Ohr hin wird es kürzer.','An der Linie schneiden, die andere Seite genauso.','Zurückfallen lassen: Pony, Seiten und Nacken sind verbunden. Das Ohr ist frei.']}),
+  {n:'Kontur slicen',winkel:'',lblAt:{x:0,y:0},von:'pixie/stumpf-side',zu:'pixie/nachher-side',still:true,blende:true,
+   slice:[[[242,168],[230,232]],[[222,180],[224,246]],[[208,184],[208,232]],[[170,232],[180,278]],[[158,240],[164,292]],[[140,232],[149,298]]],linie:[{x:0,y:0},{x:1,y:1}],
+   txt:['Alles ist verbunden. Zum Schluss kommt die Kontur, sie ist noch zu kompakt.','Das Haar fällt natürlich: 0°, nicht anheben. Strähne für Strähne nehmen.','Slicen: Die Schere ist leicht geöffnet und liegt flach an der Strähne.','Mit der leicht geöffneten Schere zu den Spitzen gleiten, nicht ganz zumachen: zuerst vor dem Ohr, dann im Nacken.','Die Kontur ist fein und weich. Fertig ist der Pixie Cut.']}],
  longbob:[
   {n:'Hinterkopf',winkel:'0°',lblAt:{x:-40,y:300},von:'vorher-back',zu:'longbob/nachher-back',still:true,mitte:201,linie:[{x:201,y:396},{x:345,y:416}],
    txt:['Vorher ist das Haar überall gleich lang. Wir beginnen hinten im Nacken.','Das Haar bleibt still im natürlichen Fall: 0°, nicht anheben. Die Leitsträhne liegt in der Mitte vom Nacken.','Schnittlinie auf Schulterhöhe: Die Mitte ist am kürzesten, zu den Seiten wird es leicht länger.','Von der Mitte zur Seite schneiden, dann die andere Seite genauso.','Hinten ist die Kontur voll und zu den Seiten leicht länger.']},
@@ -981,14 +987,18 @@ function ablaufMacher(o){
     const nr=Math.min(liste.length-1,Math.floor(st.t/ABL_T[6]+1e-6)),fertig=st.t>=dauer(),u=st.t-nr*ABL_T[6];
     const z=liste[nr],[t0,t1,t2,t3,t4,t5]=ABL_T,sch=klemm((u-t2-.15)/(t3-t2-.3)),ph=u<t0?0:u<t1?1:u<t2?2:u<t4?3:4;
     /* Bilder: vorheriger Schritt blendet aus, `von` liegt unten, `zu` kommt durch das Schneiden dazu */
-    const auf={};auf[z.von]=1;auf[z.zu]=z.blende?weich(sch):z.still?(sch>0?1:0):weich(klemm((u-t5+1.1)/1));
+    const auf={};auf[z.von]=1;const hoch=z.gehoben?weich(klemm((u-t0)/.7)):0;if(z.gehoben&&z.gehoben!==z.zu)auf[z.gehoben]=hoch;auf[z.zu]=z.gehoben===z.zu?hoch:z.slice?weich(klemm((u-t0-.4)/(t4-t0-.6))):z.blende?weich(sch):z.still?(sch>0?1:0):weich(klemm((u-t5+1.1)/1));
     if(nr&&liste[nr-1].zu!==z.von)auf[liste[nr-1].zu]=1-weich(klemm(u/.6));
     Object.keys(st.img).forEach(n=>st.img[n].setAttribute('opacity',f(auf[n]||0)));
     const a=z.linie[0],b=z.linie[z.linie.length-1],halb=z.mitte?[klemm(sch*2),klemm(sch*2-1)]:[sch,0],sp=x=>2*z.mitte-x;
     liste.forEach((y,i)=>{if(!y.still||y.blende)return;const w=i<nr?[1,1]:i===nr?halb:[0,0],a=y.linie[0];
       w.forEach((k,s)=>{const br=k<=0?0:ablAuf(y.linie,k).x-a.x+(k>=1?90:0),c=st.auf[i][s];c.setAttribute('x',f(s?a.x-br:a.x));c.setAttribute('width',f(br));});});
     st.ab.forEach(s=>{const v=s.nr===nr?u-(t2+.15+(z.mitte?(s.seite+s.k)/2:s.k)*(t3-t2-.3)):-1,da=v>0&&v<1;s.g.setAttribute('opacity',da?f(1-v):0);if(da)s.g.setAttribute('transform','translate(0,'+f(v*v*70)+')');});
-    if(z.still){
+    if(z.slice){ /* Schere gleitet leicht geöffnet an jeder Strähne zu den Spitzen, feine Haare fallen */
+      const N=z.slice.length,q=klemm((u-t0)/(t4-t0-.3))*N,i=Math.min(N-1,Math.floor(q)),v=klemm((q-i)/.8),[a,b]=z.slice[i],w=deg(Math.atan2(b[1]-a[1],b[0]-a[0]));
+      z.slice.forEach(([a,b],j)=>[0,1,2].forEach(m=>{const s=(q-j-.35-m*.15)/.9;if(s<=0||s>=1)return;const x=a[0]+(b[0]-a[0])*(.6+m*.18)+(m-1)*5,y=a[1]+(b[1]-a[1])*(.6+m*.18)+s*s*110;S('path',{d:'M'+f(x)+','+f(y)+' q'+(4-m*3)+',10 '+(m-1)*3+',22',fill:'none',stroke:HAAR.f,'stroke-width':1.8,'stroke-linecap':'round',opacity:f(1-s)},g);}));
+      if(u>t0-.3&&u<t4)ablSchere(g,{x:a[0]+(b[0]-a[0])*weich(v),y:a[1]+(b[1]-a[1])*weich(v)},w,8);
+    }else if(z.still){
       const zeig=klemm((u-t0+.2)/.5)*(1-klemm((u-t2)/.4)),h=S('g',{opacity:f(zeig)},g);
       const yAn=x=>{let d=1e9,y=0;for(let i=0;i<=60;i++){const q=ablAuf(z.linie,i/60);if(Math.abs(q.x-x)<d){d=Math.abs(q.x-x);y=q.y;}}return y;};
       if(!z.blende)(z.pf||[38,82,122]).forEach(d=>(z.mitte?[1,-1]:[1]).forEach(k=>{const x=a.x+d,y=yAn(x);ablHell(h,thin(h,{x:a.x+k*d,y:y-150},{x:a.x+k*d,y:y-6},id,{'stroke-width':2.8}),6);}));
@@ -1008,7 +1018,7 @@ function ablaufMacher(o){
       if(z.lot&&heb>.9){const {x,y}=z.lot;line(g,{x,y},{x,y:y+58},'ref-line');S('path',{d:'M'+x+','+(y+34)+' A34,34 0 0,0 '+(x+34)+','+y,class:'ang-line'},g);}
     }
     if(z.dreieck&&u<t2){const h=S('g',{opacity:f(klemm((u-.4)/.4)*(1-klemm((u-t1)/.5)))},g);ablHell(h,S('polygon',{points:ablPts(z.dreieck.map(([x,y])=>({x,y}))),class:'sec-line',style:'stroke-width:3px;fill:none'},h),6);}
-    if(!z.still?u>t1-.5&&u<t4+.3:u>t0&&u<t4+.3)T(z.winkel,Object.assign({class:'lbl-a',style:'font-size:28px'},z.lblAt),g);
+    if(z.winkel&&(!z.still?u>t1-.5&&u<t4+.3:u>t0&&u<t4+.3))T(z.winkel,Object.assign({class:'lbl-a',style:'font-size:28px'},z.lblAt),g);
     const k=o.wahl(),tx=fertig?'<b>Ergebnis:</b> '+o.info(k).ergebnis:'<b>'+(nr+1)+' · '+z.n+':</b> '+z.txt[ph];
     ergebnis(fertig);
     if(st.text!==tx){st.text=tx;text.innerHTML=tx;}
@@ -1023,11 +1033,11 @@ function ablaufMacher(o){
   }
   function start(an){cancelAnimationFrame(st.raf);st.an=an;st.last=performance.now();if(an)st.raf=requestAnimationFrame(lauf);zeichne();}
   function aufbau(){
-    const liste=zs();st.k=o.wahl();bild.innerHTML='';bild.id=id;defs(bild,id,SIDE_PATH+' Z');
+    const liste=zs();st.k=o.wahl();bild.innerHTML='';bild.id=id;const vb=ABL_RAUM[st.k]||ABL_VB;bild.setAttribute('viewBox',vb);const [bx,by,bw,bh]=vb.split(' ');defs(bild,id,SIDE_PATH+' Z');
     const df=bild.querySelector('defs'),foto=(n,p)=>{const i=S('image',{x:0,y:0,width:402,height:520},p);i.setAttribute('href',bildPfad(n));return i;};
-    S('rect',{x:-60,y:-200,width:580,height:750,fill:'#EEEEEB'},bild);
+    S('rect',{x:bx,y:by,width:bw,height:bh,fill:'#EEEEEB'},bild);
     st.img={};st.auf={};st.ab=[];
-    const reihe=[];liste.forEach(z=>[z.von,z.zu].forEach(n=>{if(!reihe.includes(n))reihe.push(n);}));
+    const reihe=[];liste.forEach(z=>[z.von,z.gehoben,z.zu].forEach(n=>{if(n&&!reihe.includes(n))reihe.push(n);}));
     reihe.forEach(n=>{const w=S('g',{opacity:0},bild),i=foto(n,w),nr=liste.findIndex(z=>z.still&&!z.blende&&z.zu===n);st.img[n]=w;
       if(nr>=0){const c=S('clipPath',{id:id+'Auf'+nr},df);st.auf[nr]=[0,1].map(()=>S('rect',{x:0,y:0,width:0,height:520},c));i.setAttribute('clip-path','url(#'+id+'Auf'+nr+')');}});
     liste.forEach((z,nr)=>{if(!z.still||z.blende)return;const N=z.mitte?7:10;
@@ -1314,26 +1324,26 @@ const TRENDS={
     ergebnis:'Links ist das Haar gleich lang, rechts ist es geschnitten. Oben sitzt viel Volumen, der Pony ist kurz und die Längen laufen fransig aus.',
     text:'Der Wolf Cut lebt vom Gegensatz: Am Oberkopf ist er kurz und stark gestuft, die Längen darunter bleiben schmal und fransig. Der Pony geht weich in die Seiten über.',
     facts:[
-      ['Reihenfolge','1. Basis (Längen) · 2. Oberkopf bis zur Stirnkontur · 3. Hinterkopf verbinden · 4. Pony · 5. Seiten verbinden'],
-      ['Winkel','Basis 0° · Oberkopf und Hinterkopf über 90° · Pony 90° (zum Boden gemessen) · Seiten 45° nach vorne'],
+      ['Reihenfolge','1. Basis (Längen) · 2. Oberkopf bis zur Stirnkontur · 3. Hinterkopf und Nacken verbinden · 4. Pony · 5. Seiten verbinden · 6. Kontur slicen'],
+      ['Winkel','Basis 0° · Oberkopf über 90° · Hinterkopf und Nacken 90° zur Kopfrundung · Pony 90° (zum Boden gemessen) · Seiten 45° nach vorne'],
       ['Abteilungen','Basis diagonal, parallel zur Schnittlinie · Oberkopf vertikal · Pony parallel zum Haaransatz'],
-      ['Passee halten','Basis: im natürlichen Fall. Oberkopf: senkrecht nach oben zu einem Punkt, kürzer als beim Butterfly Cut. Hinterkopf: hinauf zur selben Leitsträhne. Pony: waagrecht nach vorne. Seiten: 45° nach vorne'],
+      ['Passee halten','Basis: im natürlichen Fall. Oberkopf: senkrecht nach oben zu einem Punkt, kürzer als beim Butterfly Cut. Hinterkopf und Nacken: senkrecht von der Kopfrundung weg. Pony: waagrecht nach vorne. Seiten: 45° nach vorne'],
       ['Leitsträhne','stationär: Basis im Nacken · Oberkopf am höchsten Punkt · Pony vorne an der Stirn'],
       ['Fingerstellung','Basis diagonal · Oberkopf waagrecht · Pony leicht schräg, zu den Seiten leicht länger'],
       ['Längen','Oberkopf kurz, Längen hinten in V-Form mit der Mitte am längsten, die Seiten nach vorne leicht länger'],
-      ['Verbindung','Oberkopf bis zur Stirnkontur, Hinterkopf zu den Längen und Pony zu den Seiten: Jeder Bereich wird mit einer Leitsträhne vom vorherigen verbunden. Spitzen zum Schluss mit der Scherenspitze fransig schneiden']]},
+      ['Verbindung','Oberkopf bis zur Stirnkontur, Hinterkopf bis zum Nacken und Pony zu den Seiten: Jeder Bereich wird mit einer Leitsträhne vom vorherigen verbunden. Zum Schluss die Kontur slicen']]},
   pixie:{name:'Pixie Cut',en:'Pixie cut',angle:'45° · 90°',
     ergebnis:'Links ist das Haar gleich lang, rechts ist es geschnitten. Nacken und Seiten sind kurz, die Ohren frei, oben bleibt etwas mehr Länge.',
     text:'Der Pixie Cut ist ein kurzer Haarschnitt. Der Nacken liegt eng an, nach oben wird das Haar länger. So entsteht Volumen am Oberkopf und ein weicher Pony.',
     facts:[
-      ['Reihenfolge','1. Nacken · 2. Hinterkopf verbinden · 3. Oberkopf bis zur Stirnkontur · 4. Pony · 5. Seiten verbinden'],
+      ['Reihenfolge','1. Nacken · 2. Hinterkopf verbinden · 3. Oberkopf bis zur Stirnkontur · 4. Pony · 5. Seiten verbinden · 6. Kontur slicen'],
       ['Winkel','Nacken 45° · Hinterkopf und Oberkopf 90° zur Kopfrundung · Pony 90° (zum Boden gemessen) · Seiten 45° nach vorne'],
       ['Abteilungen','Nacken horizontal · Hinterkopf und Oberkopf radial vom Wirbel · Seiten parallel zum Haaransatz'],
       ['Passee halten','Nacken: leicht anheben, Finger nah am Kopf. Hinterkopf und Oberkopf: senkrecht von der Kopfrundung weg. Pony: waagrecht nach vorne. Seiten: 45° nach vorne'],
       ['Leitsträhne','im Nacken beginnen, dann wandernd bis zum Oberkopf'],
       ['Fingerstellung','parallel zur Kopfrundung'],
       ['Längen','Nacken am kürzesten, zum Oberkopf länger'],
-      ['Verbindung','Nacken, Hinterkopf, Oberkopf, Stirnkontur, Pony und Seiten: Jeder Bereich wird mit einer Leitsträhne vom vorherigen verbunden']]},
+      ['Verbindung','Nacken, Hinterkopf, Oberkopf, Stirnkontur, Pony und Seiten: Jeder Bereich wird mit einer Leitsträhne vom vorherigen verbunden. Zum Schluss die Kontur slicen']]},
   longbob:{name:'Long Bob',en:'Long bob',angle:'0°',
     ergebnis:'Links ist das Haar gleich lang, rechts ist es geschnitten. Die Kontur liegt voll auf Schulterhöhe und wird von hinten bis nach vorne leicht länger.',
     text:'Der Long Bob ist eine kompakte Form auf Schulterhöhe. Alles Haar wird im natürlichen Fall geschnitten, so bleibt die Kontur voll und glänzend. Von der Mitte hinten wird er zu den Seiten und nach vorne leicht länger.',
