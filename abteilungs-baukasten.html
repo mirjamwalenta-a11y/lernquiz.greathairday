@@ -49,23 +49,23 @@ header.top{padding-block:20px 14px;display:grid;gap:6px}
 .btn.warn{border-color:#C44030;color:#C44030;background:transparent}
 .row{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
 .mini{appearance:none;border:1px solid var(--line);background:#fff;border-radius:6px;padding:5px 8px;font:600 12px Poppins,system-ui;cursor:pointer;color:var(--ink)}
+.formen{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
+.form{align-content:center;touch-action:none;user-select:none;-webkit-user-select:none}
 @media (max-width:700px){html{scroll-padding:calc(40vh + 110px) 0 80px}.stage{top:0;z-index:5}#board{max-height:40vh}.hint{min-height:0;padding:5px 10px;line-height:1.35}}
 @media (max-width:700px) and (max-height:700px){#board{max-height:32vh}#modus{flex-wrap:nowrap;overflow-x:auto}#modus .chip{flex:none}.stage:not(.ueben) .hint{display:none}html{scroll-padding-top:calc(32vh + 70px)}}
 @media (max-width:700px){
 .stage.ueben{position:static;display:flex;flex-direction:column;scroll-margin-top:0}
-.ueben #modus,.ueben .hint,.ueben #neuBox h3{display:none}
-.ueben #board{order:2;max-height:max(150px,min(48vh,calc(100vh - 400px)));max-height:max(150px,min(48vh,calc(100dvh - 355px)))}
-.ueben #pruefBox{display:contents}
-.ueben #pruefText{order:1;padding:8px 12px}
-.ueben #neuBox{order:3;display:flex;gap:6px;overflow-x:auto;padding:8px 12px 4px}
-.ueben #neuBox .tools{display:flex;flex:none}
-.ueben #neuBox .tb{flex:none;width:80px;align-content:start}
-.ueben.erst-linien #neuLinie{order:-1}
-.ueben #neuLinie .tb{width:104px}
-.ueben #pruefBox .row{order:4;padding:4px 12px 8px}
+.ueben #board{max-height:max(170px,min(48vh,calc(100vh - 350px)));max-height:max(170px,min(48vh,calc(100dvh - 330px)))}
+.formen{grid-template-columns:repeat(2,minmax(0,1fr))}
+.form{grid-template-columns:auto minmax(0,1fr);justify-items:start;text-align:left;min-height:44px;padding:4px 6px}
+.form svg{width:32px;height:22px}
 }
-@media (min-width:701px){.ueben #board{max-height:max(280px,calc(100vh - 430px))}}
+@media (min-width:701px){.ueben #board{max-height:max(280px,calc(100vh - 400px))}}
 #board [data-n],#board [data-griff]{touch-action:none}
+.zieh{position:fixed;z-index:50;pointer-events:none;transform:translate(-50%,-50%);width:64px;height:45px}
+.zieh svg{width:100%;height:100%}
+#board [data-bereich]{cursor:pointer;outline:none}
+#board [data-bereich]:focus-visible .rand{stroke:#211D17}
 button:disabled{opacity:.45;cursor:default}
 .mini{min-height:40px}
 .leiste-bilder{display:flex;gap:6px;overflow-x:auto;padding-bottom:4px}
@@ -90,7 +90,7 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--accent);outline
     <a class="back-link" href="schnittwerkstatt.html?v=20261203c#ueben">← Schnittwerkstatt</a>
     <span class="tag">greathairday · Praxis</span>
     <h1>Abteilungs-Baukasten</h1>
-    <p class="muted">Lege Abteilungen, Formen und Schnittlinien direkt über eine Frisur. Du kannst jeden Baustein verschieben, drehen, in der Größe ändern, seine Kanten biegen oder einzelne Kanten löschen. Bei „Übungen“ löst du 8 Aufgaben und lässt sie prüfen.</p>
+    <p class="muted">Aus welchen Formen besteht der Haarschnitt? Bei „Formen erkennen“ setzt du in jeden Bereich die richtige Form ein: Nacken, Hinterkopf, Oberkopf und Seiten. Danach siehst du die Schnittzeichnung dazu. Bei „Frei gestalten“ legst du die Formen selbst auf eine Frisur.</p>
   </header>
 
   <div class="layout">
@@ -98,19 +98,23 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--accent);outline
       <div class="seg" id="modus" role="group" aria-label="Was möchtest du tun?" style="padding:8px 10px;border-bottom:1px solid var(--line)"></div>
       <svg id="board" viewBox="0 0 402 520" role="img" aria-label="Frisur mit deinen Bausteinen"></svg>
       <div class="hint" id="hint" aria-live="polite"></div>
-      <div id="pruefBox" class="group" style="padding:8px 12px;border-top:1px solid var(--line)" hidden>
+      <div id="formWahl" class="group" style="padding:8px 12px 0" hidden>
+        <p id="formFrage" aria-live="polite" style="font-size:13px;line-height:1.4"></p>
+        <div class="formen" id="formen" role="group" aria-label="Form einsetzen"></div>
+      </div>
+      <div id="pruefBox" class="group" style="padding:8px 12px" hidden>
         <p id="pruefText" aria-live="polite" style="font-size:13px;line-height:1.4"></p>
-        <div class="row"><button class="btn" id="pruefen">Prüfen</button><button class="btn ghost" id="loesung" hidden>Lösung zeigen</button><button class="btn" id="weiter" hidden>Nächste Übung</button></div>
+        <div class="row"><button class="btn" id="pruefen">Prüfen</button><button class="btn ghost" id="loesung" hidden>Lösung zeigen</button><button class="btn ghost" id="zeichnung" hidden></button><button class="btn" id="weiter" hidden>Nächster Schnitt</button></div>
       </div>
     </div>
 
     <div class="panel" id="bedienfeld">
-      <div class="seg" id="art" role="group" aria-label="Frei gestalten oder üben"></div>
+      <div class="seg" id="art" role="group" aria-label="Formen erkennen oder frei gestalten"></div>
       <div class="group" id="uebBox" hidden>
         <h3 id="uebStufe"></h3>
         <p id="uebTitel" style="font-weight:600"></p>
         <p id="uebAufgabe" style="font-size:13px"></p>
-        <div class="seg" id="uebListe" role="group" aria-label="Übung wählen"></div>
+        <div class="seg" id="uebListe" role="group" aria-label="Haarschnitt wählen"></div>
         <p id="uebStand" style="font-size:13px;color:var(--muted)"></p>
         <p id="uebSpeicher" aria-live="polite" style="font-size:12px"></p>
         <div class="row" id="uebNeu" hidden><button class="btn ghost" id="neueRunde">Neue Runde</button></div>
@@ -130,7 +134,6 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--accent);outline
       <div class="group" id="neuBox">
         <h3><span class="nr">2 · </span>Baustein auflegen</h3>
         <div class="tools" id="neuFlaeche"></div>
-        <div class="tools" id="neuLinie" style="grid-template-columns:repeat(auto-fill,minmax(124px,1fr))"></div>
       </div>
 
       <div class="group" id="teilBox">
@@ -153,10 +156,10 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--accent);outline
         </div>
       </div>
 
-      <div class="row"><button class="btn ghost" id="undo">Rückgängig</button><button class="btn warn" id="leeren">Alles zurücksetzen</button></div>
+      <div class="row" id="undoBox"><button class="btn ghost" id="undo">Rückgängig</button><button class="btn warn" id="leeren">Alles zurücksetzen</button></div>
 
       <div class="group">
-        <h3>Was bedeuten die Farben?</h3>
+        <h3>Die vier Formen</h3>
         <ul class="legende" id="legende"></ul>
       </div>
     </div>
@@ -181,17 +184,12 @@ const VORLAGEN={
 };
 
 /* ---------- Bausteine ----------
-   Name, Farbe der Linie, Erklärung, Farbe der Fläche (heller, damit sie auf dunklem Haar zu erkennen ist).
-   Farben der Flächen: die vier Grundformen. Farben der Linien: wie bei der LAP und im Schnitt-Designer. */
+   Name, Farbe, Erklärung, Farbe der Fläche (heller, damit sie auf dunklem Haar zu erkennen ist), Winkel. */
 const FLAECHE={
-  kompakt:['Kompakt','#3D64A8','0°. Volle Längen, alle Enden auf einer Linie.','#7FA6F2'],
-  graduiert:['Graduiert','#E3B505','45°. Aufbauendes Volumen, zum Beispiel im Nacken und am Hinterkopf.','#FFDC4A'],
-  zunehmend:['Zunehmend stufig','#C44030','Über 90°. Oben kürzer, zu den Spitzen länger.','#F0806E'],
-  gleich:['Gleichmäßig stufig','#2E8540','90° zur Kopfrundung. Überall gleich lang.','#6FD086']
-};
-const LINIE={
-  haupt:['Hauptabteilung','#C44030','Rot gestrichelt. Zum Beispiel Mittelscheitel oder von Ohr zu Ohr.','11 7'],
-  unter:['Unterabteilung (Passé)','#3D64A8','Blau gepunktet. Einzelne Strähnen und Passés.','0.1 7']
+  kompakt:['Kompakt','#3D64A8','0°. Volle Längen, alle Enden auf einer Linie.','#7FA6F2','0°'],
+  graduiert:['Graduiert','#E3B505','45°. Aufbauendes Volumen, zum Beispiel im Nacken und am Hinterkopf.','#FFDC4A','45°'],
+  zunehmend:['Zunehmend stufig','#C44030','Über 90°. Oben kürzer, zu den Spitzen länger.','#F0806E','über 90°'],
+  gleich:['Gleichmäßig stufig','#2E8540','90° zur Kopfrundung. Überall gleich lang.','#6FD086','90°']
 };
 /* Eckpunkte im Feld -0.5 bis 0.5, im Uhrzeigersinn; b = Biegung (Höhe des Bogens geteilt durch Kantenlänge, + ist außen) */
 const KREIS=.2071;
@@ -199,18 +197,17 @@ const FORM={
   rechteck:[[-.5,-.5],[.5,-.5],[.5,.5],[-.5,.5]],
   dreieck:[[0,-.5],[.5,.5],[-.5,.5]],
   trapez:[[-.28,-.5],[.28,-.5],[.5,.5],[-.5,.5]],
-  oval:[[0,-.5],[.5,0],[0,.5],[-.5,0]],
-  linie:[[-.5,0],[.5,0]]
+  oval:[[0,-.5],[.5,0],[0,.5],[-.5,0]]
 };
 const NEU=[['kompakt','rechteck','Rechteck',150,64],['graduiert','dreieck','Dreieck',120,110],['zunehmend','dreieck','Dreieck',120,110],['zunehmend','trapez','Trapez',140,90],['gleich','oval','Kreis',120,120],['gleich','oval','Oval',170,105]];
 
 /* ---------- Zustand ---------- */
 const KEY='abteilungs-baukasten-v1';
-let st={gruppe:'schnitt',vorlage:'kompakt',ansicht:'side',teile:{}},wahl=-1,kanten=[],modus='waehlen',foto=null,verlauf=[],zug=null,ueb=-1;   // ueb: laufende Übung, -1 = frei gestalten
+let st={gruppe:'schnitt',vorlage:'kompakt',ansicht:'side',teile:{}},wahl=-1,kanten=[],modus='waehlen',foto=null,verlauf=[],zug=null,ueb=-1;   // ueb: laufende Aufgabe, -1 = frei gestalten
 const vorlage=()=>VORLAGEN[st.gruppe][1].find(v=>v[0]===st.vorlage);
-const blatt=()=>ueb>=0?'ueb/'+ueb:st.gruppe==='foto'?'foto':st.vorlage+'/'+st.ansicht;
+const blatt=()=>st.gruppe==='foto'?'foto':st.vorlage+'/'+st.ansicht;
 const teile=()=>st.teile[blatt()]||(st.teile[blatt()]=[]);
-const gueltig=t=>t&&FORM[t.form]&&(t.form==='linie'?LINIE:FLAECHE)[t.art]&&['x','y','w','h','dreh','deck'].every(k=>Number.isFinite(t[k]))&&Array.isArray(t.b)&&t.b.length===anzahl(t)&&t.b.every(Number.isFinite)&&Array.isArray(t.weg);
+const gueltig=t=>t&&FORM[t.form]&&FLAECHE[t.art]&&['x','y','w','h','dreh','deck'].every(k=>Number.isFinite(t[k]))&&Array.isArray(t.b)&&t.b.length===anzahl(t)&&t.b.every(Number.isFinite)&&Array.isArray(t.weg);
 try{
   const g=JSON.parse(localStorage.getItem(KEY));
   if(g&&g.teile&&VORLAGEN[g.gruppe]&&g.gruppe!=='foto'){
@@ -219,12 +216,11 @@ try{
     for(const k in g.teile)if(Array.isArray(g.teile[k]))st.teile[k]=g.teile[k].filter(gueltig);
   }
 }catch(e){}
-function merken(){const t={};for(const k in st.teile)if(k!=='foto'&&!k.startsWith('ueb/')&&st.teile[k].length)t[k]=st.teile[k];try{localStorage.setItem(KEY,JSON.stringify({...st,teile:t}));}catch(e){}if(ueb>=0)rundeMerken();}
+function merken(){const t={};for(const k in st.teile)if(k!=='foto'&&st.teile[k].length)t[k]=st.teile[k];try{localStorage.setItem(KEY,JSON.stringify({...st,teile:t}));}catch(e){}}
 function schritt(){verlauf.push([blatt(),JSON.stringify(teile())]);if(verlauf.length>60)verlauf.shift();}
 
 /* ---------- Geometrie ---------- */
-function anzahl(t){return t.form==='linie'?1:FORM[t.form].length;}
-const istLinie=t=>t.form==='linie';
+function anzahl(t){return FORM[t.form].length;}
 function welt(t,[x,y]){const c=Math.cos(t.dreh*TAU),s=Math.sin(t.dreh*TAU),a=x*t.w,b=y*t.h;return [t.x+c*a-s*b,t.y+s*a+c*b];}
 function lokal(t,[x,y]){const c=Math.cos(t.dreh*TAU),s=Math.sin(t.dreh*TAU),a=x-t.x,b=y-t.y;return [(c*a+s*b)/t.w,(-s*a+c*b)/t.h];}
 function kante(t,i){                              // Kante i mit Bogen: Anfang, zwei Griffe, Ende, Mitte (alles am Bild)
@@ -244,22 +240,23 @@ function flaeche(t){let d='';for(let i=0;i<anzahl(t);i++){const k=kante(t,i);if(
 /* ---------- Zeichnen ---------- */
 const board=$('#board');let mass=[402,520];
 const einheit=()=>{const m=board.getScreenCTM();return m&&m.a?1/m.a:1;};
-const farbe=t=>(istLinie(t)?LINIE:FLAECHE)[t.art][1];
+const farbe=t=>FLAECHE[t.art][1];
 function zeichne(){
+  if(ueb>=0){uebZeichnen();return;}
   const u=einheit(),T=teile();let h='';
-  const src=ueb>=0?bildPfad('trend/'+UEBUNG[ueb].bild):st.gruppe==='foto'?foto:bildPfad(vorlage()[2][st.ansicht]);
+  const src=st.gruppe==='foto'?foto:bildPfad(vorlage()[2][st.ansicht]);
   board.setAttribute('viewBox','0 0 '+mass[0]+' '+mass[1]);
   h+=src?'<image href="'+src+'" x="0" y="0" width="'+mass[0]+'" height="'+mass[1]+'"/>':'<text x="201" y="260" text-anchor="middle" font-family="Poppins,system-ui" font-size="15" fill="#6B6455">Wähle unten ein Foto aus.</text>';
   T.forEach((t,n)=>{
-    const c=farbe(t),l=istLinie(t),an=n===wahl;h+='<g data-n="'+n+'">';
-    if(!l)h+='<path data-flaeche="'+n+'" d="'+flaeche(t)+'" fill="'+FLAECHE[t.art][3]+'" fill-opacity="'+t.deck/100+'" style="cursor:move"/>';
+    const c=farbe(t),an=n===wahl;h+='<g data-n="'+n+'">';
+    h+='<path data-flaeche="'+n+'" d="'+flaeche(t)+'" fill="'+FLAECHE[t.art][3]+'" fill-opacity="'+t.deck/100+'" style="cursor:move"/>';
     let hof='',linien='',griffe='';
     for(let i=0;i<anzahl(t);i++){
-      const k=kante(t,i),d='M'+P(k.a)+bogen(k),dash=l?' stroke-dasharray="'+LINIE[t.art][3]+'"':'',o=l?t.deck/100:1;
+      const k=kante(t,i),d='M'+P(k.a)+bogen(k);
       if(t.weg[i]){if(modus!=='loeschen')continue;linien+='<path d="M'+P(k.a)+'L'+P(k.e)+'" fill="none" stroke="#fff" stroke-width="2" stroke-dasharray="3 5" opacity=".9"/>';griffe+='<path data-n="'+n+'" data-kante="'+i+'" d="M'+P(k.a)+'L'+P(k.e)+'" fill="none" stroke="transparent" stroke-width="'+r1(26*u)+'" style="cursor:pointer"/>';continue;}
       if(modus==='biegen'&&an&&kanten.includes(i))hof+='<path d="'+d+'" fill="none" stroke="#896C32" stroke-width="11" stroke-linecap="round" opacity=".75"/>';
-      hof+='<path d="'+d+'" fill="none" stroke="#fff" stroke-width="6" stroke-linecap="round" opacity="'+.8*o+'"/>';linien+='<path d="'+d+'" fill="none" stroke="'+c+'" stroke-width="'+(l&&t.art==='unter'?4.5:3.6)+'" stroke-linecap="round" stroke-linejoin="round" opacity="'+o+'"'+dash+'/>';
-      if(l||modus!=='waehlen')griffe+='<path data-n="'+n+'" data-kante="'+i+'" d="'+d+'" fill="none" stroke="transparent" stroke-width="'+r1(28*u)+'" style="cursor:'+(modus==='waehlen'?'move':'pointer')+'"/>';
+      hof+='<path d="'+d+'" fill="none" stroke="#fff" stroke-width="6" stroke-linecap="round" opacity=".8"/>';linien+='<path d="'+d+'" fill="none" stroke="'+c+'" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round"/>';
+      if(modus!=='waehlen')griffe+='<path data-n="'+n+'" data-kante="'+i+'" d="'+d+'" fill="none" stroke="transparent" stroke-width="'+r1(28*u)+'" style="cursor:pointer"/>';
     }
     h+=hof+linien+griffe+'</g>';
   });
@@ -268,10 +265,9 @@ function zeichne(){
 }
 function griffe(t,u){
   const g=(q,was,titel,zeichen,c='#896C32')=>'<g data-griff="'+was+'" style="cursor:grab"><title>'+titel+'</title><circle cx="'+r1(q[0])+'" cy="'+r1(q[1])+'" r="'+r1(22*u)+'" fill="transparent"/><circle cx="'+r1(q[0])+'" cy="'+r1(q[1])+'" r="'+r1(11*u)+'" fill="#fff" stroke="'+c+'" stroke-width="'+r1(2.5*u)+'"/>'+(zeichen?'<path d="'+zeichen+'" transform="translate('+P(q)+') scale('+u.toFixed(3)+')" fill="none" stroke="'+c+'" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>':'')+'</g>';
-  if(modus==='biegen')return Array.from({length:anzahl(t)},(_,i)=>i).filter(i=>!t.weg[i]&&(kanten.includes(i)||istLinie(t))).map(i=>g(kante(t,i).mitte,'b'+i,'Kante biegen','')).join('');
+  if(modus==='biegen')return Array.from({length:anzahl(t)},(_,i)=>i).filter(i=>!t.weg[i]&&kanten.includes(i)).map(i=>g(kante(t,i).mitte,'b'+i,'Kante biegen','')).join('');
   if(modus!=='waehlen')return '';
   const weg=q=>g(q,'weg','Baustein löschen','M-4,-4L4,4M4,-4L-4,4','#C44030');
-  if(istLinie(t)){const k=kante(t,0),m=k.mitte,w=t.dreh*TAU;return weg([m[0]+Math.sin(w)*34*u,m[1]-Math.cos(w)*34*u])+g(k.a,'anfang','Anfang der Linie ziehen','')+g(k.e,'ende','Ende der Linie ziehen','');}
   const m=12*u/t.w,v=12*u/t.h,c=[[-.5-m,-.5-v],[.5+m,-.5-v],[.5+m,.5+v],[-.5-m,.5+v]].map(q=>welt(t,q)),oben=welt(t,[0,-.5-34*u/t.h]);
   return '<path d="M'+c.map(P).join('L')+'Z" fill="none" stroke="#896C32" stroke-width="'+r1(1.5*u)+'" stroke-dasharray="'+r1(4*u)+' '+r1(4*u)+'" pointer-events="none"/>'
     +weg(c[0])+g(c[2],'gross','Größe ändern','M-4,-4L4,4M4,0V4H0M-4,0V-4H0')+g(welt(t,[.5+m,0]),'breit','Breite ändern','M-5,0H5M2,-3L5,0L2,3M-2,-3L-5,0L-2,3')+g(welt(t,[0,.5+v]),'hoch','Höhe ändern','M0,-5V5M-3,2L0,5L3,2M-3,-2L0,-5L3,-2')
@@ -286,8 +282,7 @@ function feld(){
   $('#hint').textContent=HINWEIS[modus];
   const t=teile()[wahl];$('#teil').hidden=!t;$('#teilLeer').hidden=!!t;$('#undo').disabled=!verlauf.length;
   if(!t)return;
-  const M=istLinie(t)?LINIE:FLAECHE;
-  $('#teilArt').innerHTML=Object.entries(M).map(([k,v])=>'<button class="sw" data-art="'+k+'" aria-pressed="'+(k===t.art)+'"><i style="background:'+v[1]+'"></i>'+v[0]+'</button>').join('');
+  $('#teilArt').innerHTML=Object.entries(FLAECHE).map(([k,v])=>'<button class="sw" data-art="'+k+'" aria-pressed="'+(k===t.art)+'"><i style="background:'+v[1]+'"></i>'+v[0]+'</button>').join('');
   $('#deck').value=t.deck;$('#deckWert').textContent=t.deck+' %';
   $('#biegen').hidden=modus!=='biegen';$('#biegText').textContent=kanten.length?(kanten.length===1?'1 Kante ausgewählt.':kanten.length+' Kanten ausgewählt.'):'Tippe zuerst eine Kante auf der Frisur an.';
   $$('[data-tu=aussen],[data-tu=innen],[data-tu=gerade]').forEach(b=>{b.disabled=!kanten.length;});
@@ -299,120 +294,164 @@ function vorlagenZeigen(){
 }
 function alles(){zeichne();feld();uebFeld();}
 function wechsel(){                               // andere Frisur: jede Ansicht hat ihre eigenen Bausteine
-  wahl=-1;kanten=[];if(ueb>=0||st.gruppe!=='foto'){mass=[402,520];}else if(foto)mass=fotoMass;merken();vorlagenZeigen();alles();
+  wahl=-1;kanten=[];if(st.gruppe!=='foto'){mass=[402,520];}else if(foto)mass=fotoMass;merken();vorlagenZeigen();alles();
 }
-function setModus(m){modus=m;kanten=[];const t=teile()[wahl];if(m==='biegen'&&t&&istLinie(t)&&!t.weg[0])kanten=[0];alles();}
+function setModus(m){modus=m;kanten=[];alles();}
 function neu(art,form,w,h){
   schritt();const T=teile(),v=(T.length%6)*14;
-  T.push({art,form,x:mass[0]/2-20+v,y:mass[1]*.36+v,w,h,dreh:0,deck:form==='linie'?100:35,b:Array(anzahl({form})).fill(form==='oval'?KREIS:0),weg:Array(anzahl({form})).fill(false)});
+  T.push({art,form,x:mass[0]/2-20+v,y:mass[1]*.36+v,w,h,dreh:0,deck:35,b:Array(anzahl({form})).fill(form==='oval'?KREIS:0),weg:Array(anzahl({form})).fill(false)});
   wahl=T.length-1;modus='waehlen';kanten=[];merken();alles();
 }
-/* ---------- Übungen ----------
-   Aufgaben, Lösungen und Texte sind von der Inhaberin freigegeben (2026-12-27). Geprüft wird großzügig:
-   richtige Linie oder Farbe, ungefähr die richtige Stelle und Größe. Maße in Bildpunkten der Vorlage (402 × 520).
-   pruefe() gibt den ersten Fehler als Satz zurück, sonst nichts. */
-const strich=(art,x1,y1,x2,y2)=>{const l=Math.hypot(x2-x1,y2-y1);return {art,form:'linie',x:(x1+x2)/2,y:(y1+y2)/2,w:l,h:l,dreh:Math.atan2(y2-y1,x2-x1)/TAU,deck:100,b:[0],weg:[false]};};
-const flach=(form,art,x,y,w,h,dreh)=>({art,form,x,y,w,h,dreh:dreh||0,deck:45,b:Array(anzahl({form})).fill(form==='oval'?KREIS:0),weg:Array(anzahl({form})).fill(false)});
-function lage(t){                                 // Umriss eines Bausteins: Schwerpunkt, Breite, Höhe, Fläche
-  const q=[];for(let i=0;i<anzahl(t);i++){const k=kante(t,i);for(let n=0;n<8;n++){const u=n/8,v=1-u;q.push([0,1].map(c=>v*v*v*k.a[c]+3*v*v*u*k.g1[c]+3*v*u*u*k.g2[c]+u*u*u*k.e[c]));}}
-  let A=0,x=0,y=0;q.forEach((p,i)=>{const n=q[(i+1)%q.length],c=p[0]*n[1]-n[0]*p[1];A+=c;x+=(p[0]+n[0])*c;y+=(p[1]+n[1])*c;});
-  const X=q.map(p=>p[0]),Y=q.map(p=>p[1]),re=Math.max(...X),li=Math.min(...X);
-  return {q,x:x/(3*A),y:y/(3*A),fl:Math.abs(A/2),re,b:re-li,h:Math.max(...Y)-Math.min(...Y)};
-}
-const drin=(q,x,y)=>{let d=false;q.forEach((a,i)=>{const b=q[(i+1)%q.length];if((a[1]>y)!==(b[1]>y)&&x<(b[0]-a[0])*(y-a[1])/(b[1]-a[1])+a[0])d=!d;});return d;};
-function deckt(q,cx,cy,rx,ry){let n=0,m=0;for(let i=-9;i<=9;i++)for(let j=-9;j<=9;j++)if(i*i+j*j<=81){n++;if(drin(q,cx+i/9*rx,cy+j/9*ry))m++;}return m/n;}
-const enden=t=>{const k=kante(t,0);return [k.a,k.e].sort((a,b)=>a[1]-b[1]);};   // oberes Ende zuerst
-const steil=t=>{const [o,u]=enden(t);return Math.atan2(u[1]-o[1],Math.abs(u[0]-o[0]))/TAU;};   // 0 = waagrecht, 90 = senkrecht
-const FALSCH_LINIE='Das ist nicht die richtige Linie.',FALSCH_FARBE='Die Farbe passt noch nicht.';
-const zwei=(T,a,b)=>[T.find(t=>t.art===a),T.find(t=>t.art===b)];
+/* ---------- Formen erkennen ----------
+   Der Lehrling setzt in jeden Bereich der Frisur die Form ein, die dort geschnitten wird (Wunsch der Inhaberin, 2026-12-28).
+   Es geht um den Aufbau des Haarschnitts, damit die Schnittzeichnung verständlich wird; abgeteilt wird hier nicht.
+   form = richtige Form je Bereich, warum = Erklärung danach. Bilder der Schnittzeichnung: Reiter „Profil“ der
+   Schnittwerkstatt als Bild gespeichert (bilder/schnittzeichnung/); ändert sich die Zeichnung dort, das Bild erneuern. */
+const NAME={nacken:'Nacken',hinterkopf:'Hinterkopf',oberkopf:'Oberkopf',seiten:'Seiten'},REIHE=Object.keys(NAME);
+const alleGleich=a=>Object.fromEntries(REIHE.map(b=>[b,a]));
 const UEBUNG=[
- {stufe:'Leicht',titel:'Der Mittelscheitel',bild:'kompakt/nachher-back',text:'Teile den Hinterkopf in zwei gleiche Hälften. Lege die Hauptabteilung vom Oberkopf bis in den Nacken.',
-  loesung:[strich('haupt',201,46,201,318)],erklaerung:'Hauptabteilung (rot gestrichelt), senkrecht in der Mitte.',tipp:'Schau auf den Wirbel und auf die Mitte vom Nacken. Verbinde beide Punkte gerade.',gut:'Beide Hälften sind gleich groß. So arbeitest du links und rechts gleich.',
-  pruefe([t]){if(t.art!=='haupt')return FALSCH_LINIE;const [o,u]=enden(t);if(steil(t)<78)return 'Die Linie ist noch nicht senkrecht.';if(Math.abs(o[0]-201)>28||Math.abs(u[0]-201)>28)return 'Die Linie liegt noch nicht in der Mitte.';if(o[1]>110)return 'Die Linie beginnt noch nicht oben am Kopf.';if(u[1]<245)return 'Die Linie reicht noch nicht bis in den Nacken.';}},
- {stufe:'Leicht',titel:'Von Ohr zu Ohr',bild:'pixie/nachher-side',text:'Trenne den Vorderkopf vom Hinterkopf. Lege die Hauptabteilung vom höchsten Punkt des Kopfes bis zum Ohr.',
-  loesung:[strich('haupt',205,48,186,196)],erklaerung:'Hauptabteilung (rot gestrichelt), vom Oberkopf hinunter zum Ohr.',tipp:'Such zuerst das Ohr. Dann geh fast gerade nach oben bis zum höchsten Punkt.',gut:'Vorne und hinten sind getrennt. Jetzt kannst du hinten beginnen.',
-  pruefe([t]){if(t.art!=='haupt')return FALSCH_LINIE;const [o,u]=enden(t);if(Math.hypot(u[0]-187,u[1]-212)>48)return 'Die Linie endet noch nicht beim Ohr.';if(o[1]>95||o[0]<155||o[0]>255)return 'Die Linie beginnt noch nicht am höchsten Punkt des Kopfes.';}},
- {stufe:'Leicht',titel:'Die erste Passé im Nacken',bild:'kompakt/nachher-back',text:'Du beginnst mit der kompakten Form. Lege die erste Unterabteilung im Nacken.',
-  loesung:[strich('unter',138,286,264,286)],erklaerung:'Unterabteilung (blau gepunktet), waagrecht im Nacken.',tipp:'Bei der kompakten Form liegt die Abteilung so wie die Schnittlinie. Beginne unten.',gut:'Waagrecht abgeteilt, parallel zur Schnittlinie. Aus dieser Passé wird deine Leitsträhne.',
-  pruefe([t]){if(t.art!=='unter')return FALSCH_LINIE;if(steil(t)>10)return 'Die Linie ist noch nicht waagrecht.';if(t.y<235)return 'Die Linie liegt noch zu weit oben.';if(t.y>345)return 'Die Linie liegt noch zu weit unten.';if(Math.abs(t.x-201)>45)return 'Die Linie liegt noch nicht in der Mitte vom Nacken.';if(t.w<70)return 'Die Linie ist noch zu kurz.';}},
- {stufe:'Mittel',titel:'Die kompakte Form',bild:'kompakt/nachher-side',text:'Wo sitzt bei diesem Bob das Gewicht? Lege den passenden Baustein auf.',
-  loesung:[flach('rechteck','kompakt',178,326,216,84,5)],erklaerung:'Rechteck Kompakt (blau), unten bei den Spitzen, über die ganze Breite.',tipp:'Alle Haare fallen bei 0° auf eine Linie. Wo treffen sich die Enden?',gut:'Das ganze Gewicht liegt unten an der Kontur. Darum wirkt der Bob voll.',
-  pruefe([t]){if(t.art!=='kompakt')return FALSCH_FARBE;const l=lage(t);if(l.y<278||l.y>390)return 'Der Baustein liegt noch nicht unten bei den Spitzen.';if(l.h>190)return 'Der Baustein ist noch zu hoch.';if(l.b<130)return 'Der Baustein ist noch zu schmal.';if(l.x<125||l.x>235)return 'Der Baustein liegt noch zu weit auf einer Seite.';}},
- {stufe:'Mittel',titel:'Die graduierte Form',bild:'graduiert/nachher-side',text:'Wo entsteht hier das Volumen? Lege das passende Dreieck auf.',
-  loesung:[flach('dreieck','graduiert',138,232,134,146,172)],erklaerung:'Dreieck Graduiert (gelb), am Hinterkopf und im Nacken.',tipp:'Such die rundeste Stelle hinten. Darunter wird das Haar zum Nacken hin kürzer.',gut:'45° bauen Volumen auf. Die Gewichtslinie sitzt am Hinterkopf.',
-  pruefe([t]){if(t.art!=='graduiert')return FALSCH_FARBE;const l=lage(t);if(l.x>168||l.x<75||l.re>262)return 'Der Baustein liegt noch nicht am Hinterkopf.';if(l.y<150)return 'Der Baustein liegt noch zu weit oben.';if(l.y>295)return 'Der Baustein liegt noch zu weit unten.';if(l.fl<3500)return 'Der Baustein ist noch zu klein.';}},
- {stufe:'Mittel',titel:'Die gleichmäßig stufige Form',bild:'gleich/nachher-side',text:'Alle Haare sind hier gleich lang. Lege die Form auf, die zur Kopfrundung passt.',
-  loesung:[flach('oval','gleich',192,142,244,192)],erklaerung:'Kreis oder Oval Gleichmäßig stufig (grün), über der Kopfrundung.',tipp:'Du hältst jede Strähne 90° zur Kopfrundung. Welche Form hat der Kopf?',gut:'Die Form folgt dem Kopf. Es gibt keine Gewichtslinie.',
-  pruefe([t]){if(t.art!=='gleich')return FALSCH_FARBE;if(t.form!=='oval')return 'Die Form passt noch nicht zur Kopfrundung.';const l=lage(t);if(l.fl>78000)return 'Der Baustein ist noch zu groß.';if(deckt(l.q,192,142,105,85)<.6)return l.fl<19000?'Der Baustein ist noch zu klein.':'Der Baustein liegt noch nicht über der Kopfrundung.';}},
- {stufe:'Schwer',titel:'Zunehmend stufig: zwei Bausteine',bild:'zunehmend/nachher-side',text:'Dieser Schnitt besteht aus zwei Teilen: Oben wird über 90° geschnitten, hinten bleibt eine Länge. Lege beide Bausteine auf.',
-  loesung:[flach('dreieck','zunehmend',198,97,210,104),flach('rechteck','kompakt',152,432,186,82)],erklaerung:'Dreieck Zunehmend stufig (rot) am Oberkopf und Rechteck Kompakt (blau) unten bei den Längen.',tipp:'Wo sind die Haare am kürzesten? Dort liegt Rot. Wo ist hinten alles eine Länge? Dort liegt Blau.',gut:'Oben kurz und leicht, unten bleibt die Länge erhalten.',
-  pruefe(T){const [a,b]=zwei(T,'zunehmend','kompakt');if(!a||!b)return 'Die Farben passen noch nicht.';const l=lage(a),k=lage(b);if(l.y>k.y)return 'Die beiden Bausteine sind vertauscht.';if(l.y>170||l.x<115||l.x>285)return 'Rot liegt noch nicht am Oberkopf.';if(l.fl<2500)return 'Rot ist noch zu klein.';if(l.fl>45000)return 'Rot ist noch zu groß.';if(k.y<340||k.x<85||k.x>245)return 'Blau liegt noch nicht unten bei den Längen.';if(k.b<90)return 'Blau ist noch zu schmal.';if(k.h>210)return 'Blau ist noch zu hoch.';}},
- {stufe:'Schwer',titel:'Pixie: zwei Bausteine',bild:'pixie/nachher-side',text:'Der Nacken wird mit 45° geschnitten, der restliche Kopf mit 90° zur Kopfrundung. Lege beide Bausteine auf.',
-  loesung:[flach('oval','gleich',203,118,232,142),flach('dreieck','graduiert',134,240,82,102,168)],erklaerung:'Kreis oder Oval Gleichmäßig stufig (grün) über Hinterkopf und Oberkopf, Dreieck Graduiert (gelb) im Nacken.',tipp:'Beginne im Nacken: 45° ist Gelb. 90° zur Kopfrundung ist Grün.',gut:'Der Nacken liegt eng an, oben bleibt genug Länge zum Stylen.',
-  pruefe(T){const [a,b]=zwei(T,'gleich','graduiert');if(!a||!b)return 'Die Farben passen noch nicht.';const l=lage(a),k=lage(b);if(l.y>k.y)return 'Die beiden Bausteine sind vertauscht.';if(a.form!=='oval')return 'Grün passt noch nicht zur Kopfrundung.';if(l.y>172||l.x<135||l.x>270)return 'Grün liegt noch nicht oben am Kopf.';if(l.fl<10000)return 'Grün ist noch zu klein.';if(l.fl>62000)return 'Grün ist noch zu groß.';if(k.y<195||k.y>305||k.x<85||k.x>178)return 'Gelb liegt noch nicht im Nacken.';if(k.fl<1200)return 'Gelb ist noch zu klein.';if(k.fl>20000)return 'Gelb ist noch zu groß.';}}
+ {k:'kompakt',stufe:'Leicht',titel:'Klassischer Bob',form:alleGleich('kompakt'),warum:'Alles fällt bei 0° auf eine Linie. Das ganze Gewicht liegt an der Kontur.'},
+ {k:'gleich',stufe:'Leicht',titel:'Gleichmäßig stufig',form:alleGleich('gleich'),warum:'Überall 90° zur Kopfrundung, jede Strähne ist gleich lang. Es gibt keine Gewichtslinie.'},
+ {k:'longbob',stufe:'Leicht',titel:'Long Bob',form:alleGleich('kompakt'),warum:'Auch der Long Bob ist überall kompakt: 0°, nur länger als der klassische Bob.'},
+ {k:'graduiert',stufe:'Mittel',titel:'Graduierter Bob',form:{nacken:'graduiert',hinterkopf:'graduiert',oberkopf:'kompakt',seiten:'kompakt'},warum:'Nacken und Hinterkopf werden 45° angehoben, das baut Volumen auf. Oberkopf und Seiten fallen bei 0° darüber.'},
+ {k:'zunehmend',stufe:'Mittel',titel:'Zunehmend stufig',form:{nacken:'kompakt',hinterkopf:'zunehmend',oberkopf:'zunehmend',seiten:'zunehmend'},warum:'Oben und am Gesicht wird es zu den Spitzen immer länger. Im Nacken bleibt eine Länge bei 0°.'},
+ {k:'pixie',stufe:'Schwer',titel:'Pixie Cut',form:{nacken:'graduiert',hinterkopf:'gleich',oberkopf:'gleich',seiten:'gleich'},warum:'Der Nacken liegt mit 45° eng an. Der restliche Kopf wird 90° zur Kopfrundung geschnitten.'},
+ {k:'butterfly',stufe:'Schwer',titel:'Butterfly Cut',form:{nacken:'kompakt',hinterkopf:'gleich',oberkopf:'zunehmend',seiten:'zunehmend'},warum:'Die Basis im Nacken bleibt bei 0° lang. Der Hinterkopf wird 90° zur Kopfrundung verbunden, der Oberkopf über 90° nach oben gezogen, die Seiten werden nach unten länger.'},
+ {k:'wolf',stufe:'Schwer',titel:'Wolf Cut',form:{nacken:'kompakt',hinterkopf:'gleich',oberkopf:'zunehmend',seiten:'zunehmend'},warum:'Gleicher Aufbau wie beim Butterfly Cut, nur oben viel kürzer. Fransig wird die Kontur zum Schluss durch das Slicen.'}
 ];
+const TIPP={                                       // Hinweis zur richtigen Form, ohne sie zu nennen
+  kompakt:'Hier wird nichts angehoben. Alle Enden treffen sich auf einer Linie.',
+  graduiert:'Hier wird nur leicht angehoben. Die Enden stufen sich eng übereinander und bauen Volumen auf.',
+  gleich:'Hier folgt die Form der Kopfrundung. Jede Strähne wird senkrecht vom Kopf weg gehalten.',
+  zunehmend:'Hier ist das Haar innen kurz und wird zu den Spitzen immer länger.'
+};
+const BEREICHE={
+ kompakt:{nacken:['M79,241L88,240L98,240L108,240L118,240L128,240L138,240L148,240L158,240L168,240L178,240L186,243L188,252L188,262L187,272L187,282L186,292L186,302L185,311L185,321L184,331L184,341L183,350L182,360L177,366L170,365L163,365L154,367L145,365L136,362L128,358L121,355L112,355L104,351L97,345L91,338L84,335L80,328L77,319L75,310L74,301L73,291L73,281L73,271L73,261L74,251L76,243Z',131,297],
+  hinterkopf:['M185,129L193,132L193,141L193,151L192,161L192,171L192,180L191,190L191,200L190,210L190,220L188,229L182,235L172,235L162,235L152,235L142,235L132,235L122,235L112,235L102,235L92,235L82,234L77,229L77,219L78,210L79,200L80,190L81,181L82,172L84,162L86,153L91,146L100,143L109,141L118,139L128,137L137,135L146,134L156,132L165,131L175,130L184,129Z',139,185],
+  oberkopf:['M190,44L200,44L210,45L219,46L229,47L238,49L247,51L256,53L265,56L274,59L282,63L290,67L298,72L306,78L313,85L319,93L323,101L325,110L321,116L315,110L309,103L302,102L295,109L290,117L282,122L273,122L263,121L253,121L243,121L233,121L223,121L213,121L203,122L194,123L184,124L174,125L165,126L155,127L146,129L137,130L127,132L118,134L109,136L100,138L93,135L93,127L96,118L100,110L104,102L109,93L114,86L120,78L127,71L135,65L143,60L151,55L159,51L168,49L177,46L186,45Z',201,87],
+  seiten:['M210,126L220,126L230,126L240,126L250,126L260,126L270,126L279,128L284,134L281,143L279,152L277,161L275,170L273,179L271,188L269,198L268,207L267,217L266,226L265,236L264,245L264,255L263,265L263,275L263,285L263,295L264,305L269,312L277,316L287,317L296,319L302,326L302,336L303,345L304,355L302,363L295,370L286,371L279,375L272,376L264,379L256,383L247,382L239,380L231,375L226,368L219,363L213,368L208,375L199,375L190,372L188,364L188,354L189,344L189,334L190,324L190,314L191,305L191,295L191,285L192,275L192,265L193,256L193,246L194,236L194,226L195,216L195,206L196,197L196,187L197,177L197,167L198,157L198,148L199,138L202,129Z',236,212]},
+ longbob:{nacken:['M79,241L88,240L98,240L108,240L118,240L128,240L138,240L148,240L158,240L168,240L178,240L186,243L188,253L188,262L187,272L187,282L186,292L186,302L185,311L185,321L184,331L184,341L183,351L183,361L182,370L182,380L181,390L181,400L176,407L169,407L162,409L153,409L145,406L136,403L128,399L120,397L112,398L103,395L96,389L89,386L82,384L77,377L74,368L73,358L73,348L73,338L73,328L73,318L73,308L73,298L73,288L73,278L73,268L73,258L74,248Z',130,307],
+  hinterkopf:['M185,129L193,132L193,141L193,151L192,161L192,171L192,180L191,190L191,200L190,210L190,220L188,229L182,235L172,235L162,235L152,235L142,235L132,235L122,235L112,235L102,235L92,235L82,234L77,229L77,219L78,210L79,200L80,191L81,181L82,172L84,162L86,153L91,146L100,143L109,141L118,139L128,137L137,135L146,134L156,132L165,131L175,130L184,129Z',139,185],
+  oberkopf:['M190,44L200,44L210,45L219,46L229,47L238,49L247,51L256,53L265,56L274,59L282,63L290,67L298,72L306,78L313,85L319,93L323,101L325,110L321,116L315,110L309,103L302,102L295,109L290,117L282,122L273,122L263,121L253,121L243,121L233,121L223,121L213,121L203,122L194,123L184,124L174,125L165,126L155,127L146,129L137,130L127,132L118,134L109,136L100,138L93,135L93,127L96,118L100,110L105,102L109,93L114,86L120,78L127,71L135,65L143,60L151,55L159,51L168,49L177,46L186,45Z',201,87],
+  seiten:['M210,126L220,126L230,126L240,126L250,126L260,126L270,126L279,128L284,134L281,143L279,151L277,161L275,170L273,179L271,188L269,198L268,207L267,217L266,226L265,236L264,245L264,255L263,265L263,275L263,285L263,295L264,305L269,312L277,316L287,317L296,319L302,326L302,335L302,345L302,355L302,366L302,376L302,386L302,396L302,405L303,415L303,425L300,433L293,434L285,428L278,429L271,428L264,431L256,433L248,430L239,428L232,423L226,415L219,410L213,415L207,421L199,420L190,416L186,409L186,400L186,390L187,380L187,370L188,361L188,351L189,341L189,331L190,321L190,311L191,302L191,292L192,282L192,272L193,262L193,253L194,243L194,233L194,223L195,213L195,203L196,194L196,184L197,174L197,164L198,155L198,145L199,135L204,128Z',240,325]},
+ graduiert:{nacken:['M89,235L98,234L108,234L118,234L128,234L138,234L148,234L158,234L168,234L178,234L186,237L187,246L186,256L186,266L185,276L185,285L184,295L184,305L183,315L179,322L171,321L163,317L154,313L146,309L138,305L131,300L123,293L116,286L109,279L103,271L98,264L93,256L90,247L86,239Z',148,269],
+  hinterkopf:['M185,129L193,132L193,141L193,151L192,161L192,170L191,180L190,190L190,200L189,209L189,219L185,227L176,229L166,229L156,229L146,229L136,229L126,229L116,229L106,229L96,229L86,229L77,226L74,218L73,208L72,198L73,189L74,179L76,170L78,161L81,152L87,146L96,144L106,142L115,140L124,138L133,136L143,134L152,133L161,131L171,130L180,129Z',139,182],
+  oberkopf:['M195,44L205,44L215,45L224,47L233,48L242,51L251,53L260,55L269,58L278,61L286,65L295,69L302,74L310,81L317,88L323,95L327,104L329,113L328,122L322,122L317,114L312,106L305,105L299,112L294,120L286,122L276,122L266,121L256,121L246,121L236,121L226,121L216,121L206,122L197,122L187,123L177,124L168,125L158,127L149,128L140,130L130,132L121,133L112,135L103,137L94,139L87,137L89,129L92,121L96,113L101,104L106,96L111,89L117,81L123,74L131,68L138,62L147,58L155,54L164,50L172,48L182,46L191,45Z',203,87],
+  seiten:['M210,126L220,126L230,126L240,126L250,126L260,126L270,126L280,127L288,129L289,137L286,146L284,155L281,164L279,172L275,181L272,189L268,198L264,206L261,215L260,224L259,234L258,244L258,254L258,264L258,273L259,283L260,293L261,302L265,311L273,315L282,317L291,319L296,326L298,335L300,344L300,353L293,356L284,354L277,358L270,364L261,362L253,358L245,353L238,347L230,346L222,345L214,340L206,336L198,329L191,322L188,313L189,304L189,294L190,284L190,274L191,265L192,255L192,245L193,235L193,226L194,216L195,206L195,196L196,187L196,177L197,167L197,157L198,148L199,138L202,129Z',236,203]},
+ gleich:{nacken:['M75,225L84,224L94,224L104,224L114,224L124,224L134,224L144,224L154,224L164,224L174,224L184,225L189,232L189,241L188,251L188,261L187,271L187,280L186,290L186,300L185,310L185,320L183,329L177,334L170,331L164,335L158,343L152,344L144,344L136,348L128,346L121,343L113,341L109,334L107,327L110,318L107,311L102,303L103,294L102,285L99,276L94,268L89,260L82,257L76,252L73,243L71,234L73,226Z',141,273],
+  hinterkopf:['M185,129L193,132L193,141L193,151L192,161L192,171L192,180L191,190L191,200L190,210L186,217L177,219L167,219L157,219L147,219L137,219L127,219L117,219L107,219L97,219L87,219L77,219L71,213L70,204L71,194L73,185L70,177L67,169L69,161L73,152L81,147L90,145L99,143L108,141L118,139L127,137L136,135L145,134L155,132L164,131L174,130L183,129Z',139,177],
+  oberkopf:['M187,44L197,44L207,45L216,47L225,48L234,48L244,49L253,51L262,54L271,58L279,62L288,65L296,68L304,73L312,79L319,86L326,92L332,100L337,108L340,117L338,124L329,125L320,122L313,117L305,121L296,123L286,122L277,122L267,121L257,121L247,121L237,121L227,121L217,121L207,122L197,122L188,123L178,124L169,125L159,127L150,128L140,130L131,131L122,133L113,135L103,137L94,139L85,141L82,135L86,127L90,119L95,111L100,103L105,95L111,88L117,80L124,73L131,67L139,61L147,56L155,52L164,49L173,47L182,45Z',202,88],
+  seiten:['M210,126L220,126L230,126L240,126L250,126L260,126L270,126L280,127L289,127L299,129L301,136L298,145L295,153L291,161L288,169L282,176L275,184L268,189L261,188L254,194L247,201L241,208L238,217L235,226L234,235L233,245L233,255L233,263L227,267L223,275L224,284L226,293L228,302L230,310L226,318L225,325L221,329L214,324L207,317L200,319L199,326L198,334L200,342L196,345L190,339L189,330L190,321L190,311L191,302L191,292L192,282L192,272L193,262L193,253L194,243L194,233L194,223L195,213L195,203L196,194L196,184L197,174L197,164L198,155L198,145L199,135L204,128Z',232,183]},
+ zunehmend:{nacken:['M66,255L75,254L85,254L95,254L105,254L115,254L125,254L135,254L145,254L155,254L165,254L175,254L185,254L194,256L197,264L197,274L197,284L198,294L198,304L198,314L199,324L199,334L199,344L199,353L200,363L200,373L200,383L200,393L201,403L201,413L201,423L201,433L202,442L202,452L202,462L202,472L196,476L187,475L180,481L171,483L162,483L152,483L142,482L133,480L126,477L118,479L109,480L100,479L93,475L86,477L79,472L75,463L72,454L70,445L65,437L59,431L57,421L58,412L60,402L62,393L65,385L67,376L63,370L58,364L63,357L68,349L72,341L75,332L76,323L73,315L75,307L76,298L70,293L63,291L61,283L60,273L60,263L65,256Z',133,386],
+  hinterkopf:['M185,129L193,132L194,141L194,151L194,161L194,171L195,181L195,191L195,201L195,211L196,221L196,231L196,241L191,248L182,249L172,249L162,249L152,249L142,249L132,249L122,249L112,249L102,249L92,249L82,249L72,249L65,245L65,236L67,227L69,218L72,209L74,200L77,191L79,182L81,173L83,164L85,155L90,147L98,143L107,141L117,139L126,137L135,136L144,134L154,132L163,131L173,130L182,129Z',136,194],
+  oberkopf:['M186,45L196,45L206,45L216,45L225,47L235,49L244,50L253,52L262,55L271,58L279,61L288,65L296,70L304,75L311,82L318,89L323,96L326,105L328,114L325,122L320,119L316,111L310,104L303,104L297,111L291,119L283,122L273,122L263,121L253,121L243,121L233,121L223,121L213,121L204,122L194,123L184,124L175,125L165,126L156,127L146,129L137,130L128,132L118,134L109,136L100,138L93,135L94,127L97,119L101,110L105,102L110,94L115,86L121,78L128,72L135,66L143,60L151,56L160,52L169,49L178,47Z',198,87],
+  seiten:['M210,126L220,126L230,126L240,126L250,126L260,126L270,126L280,127L287,131L286,140L283,149L281,158L279,167L277,176L274,184L271,193L267,202L263,210L259,218L254,226L248,234L242,241L235,248L232,257L230,266L230,276L229,286L229,296L229,306L230,315L231,325L233,334L236,343L240,351L247,350L251,341L254,333L258,324L264,317L273,315L282,317L287,325L286,334L286,344L287,354L288,363L290,372L292,381L287,388L285,396L288,405L291,414L292,423L289,431L282,437L275,435L270,427L265,419L261,411L257,403L251,395L245,388L238,390L236,398L240,406L246,414L247,421L244,429L248,437L252,445L257,453L263,461L268,469L267,474L259,471L252,472L253,479L251,485L242,485L233,483L224,479L216,475L209,470L207,461L207,451L207,441L206,431L206,421L206,411L206,401L205,392L205,382L205,372L205,362L204,352L204,342L204,332L203,322L203,312L203,302L203,292L202,283L202,273L202,263L202,253L201,243L201,233L201,223L200,213L200,204L200,194L200,184L199,174L199,164L199,154L199,144L199,134L205,128Z',238,231]},
+ butterfly:{nacken:['M65,255L73,254L83,254L93,254L103,254L113,254L123,254L133,254L143,254L153,254L163,254L173,254L183,254L193,255L197,263L197,273L197,283L198,292L198,302L198,312L198,322L199,332L199,342L199,352L200,362L200,371L200,381L200,391L201,401L201,411L201,421L201,431L202,441L202,451L202,461L202,470L196,473L187,471L179,470L172,476L163,478L153,478L144,477L135,476L127,473L120,474L112,475L104,475L96,471L89,470L81,470L76,462L74,453L73,444L72,434L69,426L62,420L57,415L57,406L59,397L62,388L66,380L62,373L58,366L65,361L71,354L70,347L64,341L67,334L74,327L79,319L82,311L84,302L84,293L82,283L80,274L76,266L69,264L63,265L62,257Z',133,383],
+  hinterkopf:['M185,129L193,132L194,141L194,151L194,161L194,171L195,181L195,191L195,201L195,211L196,221L196,231L196,241L191,248L182,249L172,249L162,249L152,249L142,249L132,249L122,249L112,249L102,249L92,249L82,249L72,249L63,247L61,239L63,230L66,221L69,212L72,203L75,194L78,186L80,177L83,168L85,159L88,150L95,144L104,142L113,140L122,138L131,136L141,135L150,133L159,132L169,130L178,129Z',136,194],
+  oberkopf:['M191,44L201,44L211,44L221,45L230,47L239,49L248,52L257,54L266,56L275,58L284,62L292,66L300,71L308,75L316,80L322,88L329,94L335,102L340,110L342,118L338,124L329,125L321,121L317,112L312,104L306,99L299,104L294,112L290,119L281,122L271,121L261,121L251,121L241,121L231,121L221,121L211,121L202,122L192,123L182,124L173,125L163,126L154,127L144,129L135,131L126,132L117,134L107,136L98,138L92,134L94,125L97,117L101,108L105,100L110,92L116,84L122,77L129,70L136,64L144,59L152,54L161,51L170,48L179,46L188,45Z',204,87],
+  seiten:['M210,126L220,126L230,126L240,126L250,126L260,126L270,126L280,127L287,131L286,140L284,149L282,158L279,167L277,176L273,184L269,192L265,201L260,208L254,216L246,222L239,227L232,234L228,242L225,251L222,260L220,269L218,278L216,287L216,297L215,306L216,315L219,323L224,331L229,339L235,347L235,355L235,365L234,375L234,385L235,395L236,404L238,412L241,421L244,430L248,438L253,446L258,454L263,462L267,469L262,471L255,467L248,470L250,477L245,481L236,481L227,479L219,475L211,471L207,463L207,453L207,443L206,433L206,423L206,413L206,403L205,394L205,384L205,374L205,364L204,354L204,344L204,334L204,324L203,314L203,304L203,294L202,285L202,275L202,265L202,255L201,245L201,235L201,225L201,215L200,206L200,196L200,186L199,176L199,166L199,156L199,146L199,136L203,128Z',234,219]},
+ wolf:{nacken:['M77,235L86,234L96,234L106,234L116,234L126,234L136,234L146,234L156,234L164,239L171,246L178,251L185,257L189,265L193,273L197,282L200,290L203,299L206,308L207,318L207,327L202,331L195,334L193,343L195,352L199,361L204,369L210,376L214,383L211,390L216,398L222,405L226,414L224,421L217,425L210,419L203,415L197,410L192,403L185,398L178,399L170,396L164,390L158,382L154,374L149,366L142,367L137,375L132,383L125,390L118,396L110,400L103,407L98,415L94,423L89,429L85,422L84,413L78,406L77,397L80,389L84,381L82,373L84,366L91,360L98,352L102,344L103,336L102,328L97,321L97,313L100,304L100,295L100,286L98,277L94,268L89,260L83,254L76,253L72,245L74,237Z',148,315],
+  hinterkopf:['M166,128L170,134L171,144L173,153L176,162L176,171L171,178L164,185L159,193L156,201L155,211L155,220L152,227L143,229L133,229L123,229L113,229L103,229L93,229L83,229L75,226L74,218L72,210L67,203L70,195L75,187L78,178L79,169L80,159L76,152L76,145L84,142L94,140L103,138L112,136L121,134L130,132L140,130L149,129L159,128Z',121,179],
+  oberkopf:['M228,42L237,45L245,49L254,52L262,54L270,54L277,59L286,63L295,65L303,69L310,76L317,82L324,89L330,97L335,105L339,113L339,120L330,122L320,122L310,121L301,120L291,119L281,119L271,118L262,118L252,117L242,117L232,117L222,117L212,118L202,118L193,119L183,120L173,121L164,122L154,123L145,125L136,126L126,128L117,130L108,132L99,134L89,136L80,137L75,133L78,125L83,117L89,110L95,102L102,95L109,88L116,81L123,74L131,68L138,62L146,57L151,51L157,45L166,43L176,42L186,42L195,44L204,47L212,47L220,44Z',193,85],
+  seiten:['M213,122L223,122L233,122L243,122L253,122L263,123L273,123L282,124L292,124L302,125L311,126L321,127L331,127L340,128L346,135L346,144L343,153L337,160L332,164L327,158L321,152L314,149L307,144L301,149L295,157L293,164L288,169L281,174L274,181L266,186L259,184L252,189L246,196L242,205L240,214L238,223L238,233L233,240L227,247L226,256L226,266L227,276L229,285L230,294L226,296L221,289L216,281L213,272L209,264L206,255L205,246L211,239L215,231L218,222L219,213L218,203L216,194L211,186L205,179L197,174L188,171L182,166L179,157L177,148L175,139L176,130L183,125L193,124L202,123L212,123Z',239,162]},
+ pixie:{nacken:['M105,208L114,207L124,207L134,207L144,207L154,207L163,210L165,218L168,227L169,237L168,247L168,256L167,266L166,276L161,284L155,290L148,287L145,279L142,270L138,262L133,254L127,246L122,238L116,231L111,223L105,216L103,209Z',144,235],
+  hinterkopf:['M168,123L174,129L174,138L173,148L173,158L172,168L172,178L171,187L170,197L163,202L153,202L143,202L133,202L123,202L113,202L103,202L96,197L93,188L92,179L90,169L86,161L85,152L87,143L93,137L102,135L111,132L120,131L130,129L139,127L148,125L158,124L167,123Z',134,165],
+  oberkopf:['M191,41L199,45L208,45L217,43L227,44L236,45L245,47L254,50L263,53L272,56L281,57L290,61L296,68L304,74L312,79L319,85L326,92L332,99L337,107L336,115L327,117L317,116L308,116L298,115L288,114L278,114L269,113L259,113L249,113L239,113L229,113L219,113L209,114L199,114L190,115L180,116L171,117L161,118L152,120L142,121L133,123L124,125L115,127L105,129L96,130L93,124L96,116L101,108L106,100L112,93L117,85L115,78L121,72L129,67L137,63L146,61L156,60L164,57L171,51L179,45L188,42Z',216,82],
+  seiten:['M210,118L220,118L230,118L240,118L250,118L260,118L270,118L279,120L284,127L283,137L280,145L274,153L269,161L265,169L259,177L252,180L245,178L238,184L234,192L231,201L227,209L221,217L217,223L210,218L204,211L201,202L194,195L186,191L178,187L177,178L177,168L178,159L178,149L179,139L179,129L184,122L193,120L202,119Z',219,156]}
+};
 /* Stand der Runde: nur bis die Seite geschlossen wird (sessionStorage), damit am gemeinsamen Gerät
    niemand die Runde einer anderen Person weiterspielt. Fertige Runden gehen über quiz-verlauf.js in den
    Verlauf des angemeldeten Lehrlings. Richtig = selbst gelöst, auch nach einem Tipp; „Lösung zeigen“ = nicht richtig. */
-const RKEY='abteilungs-uebungen-v1',leereRunde=()=>({akt:0,stand:UEBUNG.map(()=>({v:0,ok:false,gezeigt:false})),gespeichert:false});
-let runde=leereRunde(),meldung=null;
-try{const g=JSON.parse(sessionStorage.getItem(RKEY));if(g&&Array.isArray(g.stand)&&g.stand.length===UEBUNG.length&&UEBUNG[g.akt]){runde={akt:g.akt,stand:g.stand,gespeichert:!!g.gespeichert};for(const i in g.teile||{})if(UEBUNG[i])st.teile['ueb/'+i]=g.teile[i].filter(gueltig);}}catch(e){}
-function rundeMerken(){const t={};UEBUNG.forEach((_,i)=>{const x=st.teile['ueb/'+i];if(x&&x.length)t[i]=x;});try{sessionStorage.setItem(RKEY,JSON.stringify({...runde,teile:t}));}catch(e){}}
+const RKEY='formen-erkennen-v1',leereRunde=()=>({akt:0,stand:UEBUNG.map(()=>({v:0,ok:false,gezeigt:false,wahl:{}})),gespeichert:false});
+let runde=leereRunde(),meldung=null,bereich='nacken',geprueft=false,mitZeichnung=false;
+try{const g=JSON.parse(sessionStorage.getItem(RKEY));if(g&&Array.isArray(g.stand)&&g.stand.length===UEBUNG.length&&UEBUNG[g.akt]&&g.stand.every(x=>x&&x.wahl&&Object.entries(x.wahl).every(([b,a])=>NAME[b]&&FLAECHE[a])))runde={akt:g.akt,stand:g.stand.map(x=>({v:+x.v||0,ok:!!x.ok,gezeigt:!!x.gezeigt,wahl:x.wahl})),gespeichert:!!g.gespeichert};}catch(e){}
+function rundeMerken(){try{sessionStorage.setItem(RKEY,JSON.stringify(runde));}catch(e){}}
 const fertig=x=>x.ok||x.gezeigt;
 const schmal=matchMedia('(max-width:700px)');
-function zumBild(immer){const o=$('.stage').getBoundingClientRect().top;if(schmal.matches&&(immer||o<0))scrollTo(0,scrollY+o);}   // Handy: Aufgabe und Meldung stehen oben am Bild
+function zumBild(immer){const o=$('.stage').getBoundingClientRect().top;if(schmal.matches&&(immer||o<0))scrollTo(0,scrollY+o);}   // Handy: Bild, Formen und Meldung stehen zusammen
+function uebZeichnen(){
+  const U=UEBUNG[ueb],x=runde.stand[ueb],fest=fertig(x);
+  if(mitZeichnung){const h={zunehmend:520,butterfly:490,wolf:490}[U.k]||450;board.setAttribute('viewBox','0 0 510 '+h);board.setAttribute('aria-label','Schnittzeichnung '+U.titel+' im Profil');board.innerHTML='<image href="bilder/schnittzeichnung/'+U.k+'-profil.webp" width="510" height="'+h+'"/>';return;}
+  board.setAttribute('viewBox',schmal.matches?'-90 0 582 520':'0 0 402 520');board.setAttribute('aria-label','Frisur '+U.titel+' mit vier Bereichen');
+  const u=einheit(),fs=11.5*u;let h='<image href="'+bildPfad('trend/'+U.k+'/nachher-side')+'" width="402" height="520"/>',schild='';
+  REIHE.forEach(b=>{
+    const [d,mx,my]=BEREICHE[U.k][b],a=x.wahl[b],an=!fest&&b===bereich,ok=geprueft||fest?a===U.form[b]:null,c=a?FLAECHE[a][1]:'#fff';
+    h+='<g data-bereich="'+b+'"'+(fest?'':' tabindex="0" role="button"')+' aria-label="'+NAME[b]+(a?': '+FLAECHE[a][0]:': noch leer')+(an?', ausgewählt':'')+'"><path d="'+d+'" fill="'+(a?FLAECHE[a][3]:'#fff')+'" fill-opacity="'+(a?.5:an?.3:.12)+'"/>'
+      +(an?'<path d="'+d+'" fill="none" stroke="#fff" stroke-width="'+r1(6.5*u)+'" stroke-linejoin="round"/>':'')
+      +'<path class="rand" d="'+d+'" fill="none" stroke="'+(an?'#896C32':c)+'" stroke-width="'+r1((an?3.2:2)*u)+'" stroke-linejoin="round"'+(a||an?'':' stroke-dasharray="'+r1(5*u)+' '+r1(4*u)+'"')+'/></g>';
+    const t=(ok===null||!a?'':ok?'✓ ':'✗ ')+NAME[b],w=t.length*fs*.62+(ok===null||!a?0:fs*.5)+(a?30*u:14*u),H=20*u,eng=u>.9,   // kleines Bild: Schilder hinten nach links, Seiten nach rechts, damit sie sich nicht überdecken
+      sx=eng&&b==='seiten'?mx-22:eng&&b!=='oberkopf'?mx+44-w:mx-w/2,sy=my-H/2;
+    schild+='<g pointer-events="none"><rect x="'+r1(sx)+'" y="'+r1(sy)+'" width="'+r1(w)+'" height="'+r1(H)+'" rx="'+r1(H/2)+'" fill="#fff" stroke="'+(an?'#896C32':ok===false&&a?'#C44030':ok?'#2E8540':'#E4DBC5')+'" stroke-width="'+r1(1.6*u)+'"/>'
+      +(a?symbol(ZEICHEN[a]).replace('<svg ','<svg x="'+r1(sx+4*u)+'" y="'+r1(sy+3*u)+'" width="'+r1(20*u)+'" height="'+r1(14*u)+'" '):'')
+      +'<text x="'+r1(sx+(a?25*u:w/2))+'" y="'+r1(my+fs*.36)+'"'+(a?'':' text-anchor="middle"')+' font-family="Poppins,system-ui" font-weight="600" font-size="'+r1(fs)+'" fill="#211D17">'+t+'</text></g>';
+  });
+  board.innerHTML=h+schild;
+}
+function einsetzen(art,b){
+  const x=runde.stand[ueb];if(fertig(x))return;
+  bereich=b||bereich;x.wahl[bereich]=art;geprueft=false;meldung=null;
+  const i=REIHE.indexOf(bereich),leer=[...REIHE.slice(i+1),...REIHE.slice(0,i)].find(q=>!x.wahl[q]);if(leer)bereich=leer;
+  rundeMerken();alles();
+}
+function waehle(b){if(fertig(runde.stand[ueb]))return;bereich=b;alles();}
 function uebFeld(){
   const an=ueb>=0;$$('[data-frei]').forEach(b=>b.setAttribute('aria-pressed',(b.dataset.frei==='1')!==an));
-  $('#uebBox').hidden=$('#pruefBox').hidden=!an;$('#frisurBox').hidden=an;$('#hint').hidden=an&&modus==='waehlen';$$('.nr').forEach(e=>{e.hidden=an;});
-  // Handy: beim Üben liegen die Bausteine direkt unter dem Bild, damit alles ohne Wegscrollen sichtbar ist
-  const nb=$('#neuBox'),imBild=an&&schmal.matches;$('.stage').classList.toggle('ueben',an);$('.stage').classList.toggle('erst-linien',an&&UEBUNG[ueb].loesung[0].form==='linie');
-  if(imBild!==(nb.parentNode===$('.stage'))){if(imBild)$('.stage').insertBefore(nb,$('#pruefBox'));else $('#teilBox').before(nb);}
-  if(!an)return;
-  const u=UEBUNG[ueb],x=runde.stand[ueb],n=runde.stand.filter(fertig).length,ok=runde.stand.filter(y=>y.ok).length,alle=n===UEBUNG.length;
-  $('#uebStufe').textContent='Übung '+(ueb+1)+' von '+UEBUNG.length+' · '+u.stufe;$('#uebTitel').textContent=u.titel;$('#uebAufgabe').textContent=u.text;
-  $('#uebListe').innerHTML=UEBUNG.map((_,i)=>{const y=runde.stand[i];return '<button class="chip" data-ueb="'+i+'" aria-pressed="'+(i===ueb)+'" aria-label="Übung '+(i+1)+(y.ok?', gelöst':y.gezeigt?', Lösung angesehen':'')+'">'+(i+1)+(y.ok?' ✓':y.gezeigt?' –':'')+'</button>';}).join('');
-  $('#uebStand').textContent=alle?'Alle Übungen gemacht: '+ok+' von '+UEBUNG.length+' selbst gelöst.':n?n+' von '+UEBUNG.length+' gemacht.':'Lege die Bausteine auf und tippe auf „Prüfen“.';
+  $('#uebBox').hidden=$('#pruefBox').hidden=!an;['#frisurBox','#hint','#modus','#neuBox','#teilBox','#undoBox'].forEach(q=>{$(q).hidden=an;});$('.stage').classList.toggle('ueben',an);
+  if(!an){$('#formWahl').hidden=true;return;}
+  const u=UEBUNG[ueb],x=runde.stand[ueb],f=fertig(x),n=runde.stand.filter(fertig).length,ok=runde.stand.filter(y=>y.ok).length,alle=n===UEBUNG.length,voll=REIHE.every(b=>x.wahl[b]);
+  $('#uebStufe').textContent='Schnitt '+(ueb+1)+' von '+UEBUNG.length+' · '+u.stufe;$('#uebTitel').textContent=u.titel;
+  $('#uebAufgabe').textContent='Aus welchen Formen besteht dieser Haarschnitt? Tippe einen Bereich an und setze die Form ein. Du kannst die Form auch mit dem Finger auf den Bereich ziehen.';
+  $('#uebListe').innerHTML=UEBUNG.map((q,i)=>{const y=runde.stand[i];return '<button class="chip" data-ueb="'+i+'" aria-pressed="'+(i===ueb)+'" aria-label="'+q.titel+(y.ok?', gelöst':y.gezeigt?', Lösung angesehen':'')+'">'+(i+1)+(y.ok?' ✓':y.gezeigt?' –':'')+'</button>';}).join('');
+  $('#uebStand').textContent=alle?'Alle Schnitte gemacht: '+ok+' von '+UEBUNG.length+' selbst gelöst.':n?n+' von '+UEBUNG.length+' gemacht.':'';
   $('#uebNeu').hidden=!alle;
-  if(meldung&&'zahl' in meldung&&meldung.zahl!==teile().length)meldung=null;   // „Noch leer“ usw. verschwindet, sobald sich etwas ändert
-  const m=meldung,p=$('#pruefText');p.innerHTML='';const b=document.createElement('b');
-  if(m){b.textContent=m.kopf+' ';b.style.color=m.gut===true?'#2E8540':m.gut===false?'#C44030':'';p.append(b,m.text);}else{b.textContent='Aufgabe: ';p.append(b,u.text);}
-  $('#loesung').hidden=fertig(x)||x.v<2;$('#pruefen').hidden=fertig(x);$('#weiter').hidden=!fertig(x)||alle;
+  $('#formWahl').hidden=f;$('#formFrage').innerHTML='<b>'+u.titel+':</b> Welche Form hat der Bereich <b>'+NAME[bereich]+'</b>?';
+  $$('[data-setze]').forEach(b=>b.setAttribute('aria-pressed',x.wahl[bereich]===b.dataset.setze));
+  const m=meldung,p=$('#pruefText');p.innerHTML='';p.hidden=!m;
+  if(m){const b=document.createElement('b');b.textContent=m.kopf+' ';b.style.color=m.gut===true?'#2E8540':m.gut===false?'#C44030':'';p.append(b,m.text);}
+  $('#loesung').hidden=f||x.v<2;$('#pruefen').hidden=f;$('#pruefen').disabled=!voll||geprueft;$('#weiter').hidden=!f||alle;
+  $('#zeichnung').hidden=!f;$('#zeichnung').textContent=mitZeichnung?'Formen ansehen':'Schnittzeichnung ansehen';
 }
-function uebStart(i){ueb=runde.akt=i;verlauf=[];meldung=null;modus='waehlen';const x=runde.stand[i];
-  if(x.ok)meldung={kopf:'✓ Richtig!',text:UEBUNG[i].gut,gut:true};else if(x.gezeigt)meldung={kopf:'Lösung:',text:UEBUNG[i].erklaerung};wechsel();zumBild(true);$('#neuBox').scrollLeft=0;}
+const fertigText=(i,x)=>x.ok?{kopf:'✓ Richtig!',text:UEBUNG[i].warum,gut:true}:{kopf:'Lösung:',text:UEBUNG[i].warum};
+function uebStart(i,still){ueb=runde.akt=i;verlauf=[];modus='waehlen';wahl=-1;geprueft=mitZeichnung=false;const x=runde.stand[i];bereich=REIHE.find(b=>!x.wahl[b])||REIHE[0];meldung=fertig(x)?fertigText(i,x):null;rundeMerken();alles();zeichne();if(!still)zumBild(true);}
 function uebFertig(){
   if(runde.gespeichert||!runde.stand.every(fertig))return;runde.gespeichert=true;rundeMerken();
   if(window.ghdQuizSpeichernAntworten)ghdQuizSpeichernAntworten(runde.stand.map(x=>({thema:'Haarschnitt Techniken',korrekt:x.ok})),'uebSpeicher');
 }
 $('#pruefen').onclick=()=>{
-  const u=UEBUNG[ueb],x=runde.stand[ueb],T=teile(),n=u.loesung.length,linie=u.loesung[0].form==='linie';if(fertig(x))return;
-  if(!T.length)meldung={kopf:'Noch leer.',text:'Lege zuerst '+(n>1?'zwei Bausteine':linie?'eine Linie':'einen Baustein')+' auf die Frisur.',zahl:0};
-  else if(T.length<n)meldung={kopf:'Es fehlt noch etwas.',text:'Hier brauchst du zwei Bausteine.',zahl:T.length};
-  else if(T.length>n)meldung={kopf:'Das ist zu viel.',text:'Hier brauchst du nur '+(n>1?'zwei Bausteine':linie?'eine Linie':'einen Baustein')+'. Lösche den Rest mit dem roten ✕.',zahl:T.length};
-  else{
-    const f=T.some(t=>istLinie(t)!==linie)?(linie?'Hier brauchst du eine Linie, keine Farbfläche.':'Hier brauchst du eine Farbfläche, keine Linie.'):u.pruefe(T);
-    if(f){x.v++;meldung={kopf:'Noch nicht ganz.',text:f+' Tipp: '+u.tipp,gut:false};}
-    else{x.ok=true;wahl=-1;kanten=[];meldung={kopf:'✓ Richtig!',text:u.gut,gut:true};}
-  }
-  merken();alles();uebFertig();zumBild();
+  const u=UEBUNG[ueb],x=runde.stand[ueb];if(fertig(x)||!REIHE.every(b=>x.wahl[b]))return;
+  const f=REIHE.filter(b=>x.wahl[b]!==u.form[b]);geprueft=true;
+  if(f.length){x.v++;bereich=f[0];meldung={kopf:(4-f.length)+' von 4 richtig.',text:'Schau noch einmal auf '+(bereich==='seiten'?'die Seiten':'den '+NAME[bereich])+': '+TIPP[u.form[bereich]],gut:false};}
+  else{x.ok=true;meldung=fertigText(ueb,x);}
+  rundeMerken();alles();uebFertig();zumBild();
 };
-$('#loesung').onclick=()=>{const u=UEBUNG[ueb],x=runde.stand[ueb];if(fertig(x))return;schritt();st.teile[blatt()]=JSON.parse(JSON.stringify(u.loesung));wahl=-1;kanten=[];modus='waehlen';x.gezeigt=true;meldung={kopf:'Lösung:',text:u.erklaerung};merken();alles();uebFertig();zumBild();};
-schmal.addEventListener('change',alles);
+$('#loesung').onclick=()=>{const x=runde.stand[ueb];if(fertig(x))return;x.wahl={...UEBUNG[ueb].form};x.gezeigt=true;meldung=fertigText(ueb,x);rundeMerken();alles();uebFertig();zumBild();};
+$('#zeichnung').onclick=()=>{mitZeichnung=!mitZeichnung;alles();zeichne();};
 $('#weiter').onclick=()=>{for(let k=1;k<=UEBUNG.length;k++){const i=(ueb+k)%UEBUNG.length;if(!fertig(runde.stand[i])){uebStart(i);return;}}};
 $('#uebListe').addEventListener('click',e=>{const b=e.target.closest('[data-ueb]');if(b)uebStart(+b.dataset.ueb);});
-$('#neueRunde').onclick=()=>{runde=leereRunde();UEBUNG.forEach((_,i)=>{delete st.teile['ueb/'+i];});$('#uebSpeicher').textContent='';uebStart(0);};
-[['1','Frei gestalten'],['0','Übungen']].forEach(([k,n])=>{const b=document.createElement('button');b.className='chip';b.textContent=n;b.dataset.frei=k;b.onclick=()=>{if(k==='0'){if(ueb<0)uebStart(runde.akt);}else if(ueb>=0){ueb=-1;verlauf=[];meldung=null;wechsel();}};$('#art').appendChild(b);});
+$('#neueRunde').onclick=()=>{runde=leereRunde();$('#uebSpeicher').textContent='';uebStart(0);};
+board.addEventListener('click',e=>{const g=ueb>=0&&e.target.closest('[data-bereich]');if(g)waehle(g.dataset.bereich);});
+board.addEventListener('keydown',e=>{const g=ueb>=0&&e.target.closest('[data-bereich]');if(!g||(e.key!=='Enter'&&e.key!==' '))return;e.preventDefault();waehle(g.dataset.bereich);const n=board.querySelector('[data-bereich="'+bereich+'"]');if(n)n.focus();});
+[['0','Formen erkennen'],['1','Frei gestalten']].forEach(([k,n])=>{const b=document.createElement('button');b.className='chip';b.textContent=n;b.dataset.frei=k;b.onclick=()=>{if(k==='0'){if(ueb<0)uebStart(runde.akt);}else if(ueb>=0){ueb=-1;verlauf=[];meldung=null;board.setAttribute('aria-label','Frisur mit deinen Bausteinen');wechsel();}};$('#art').appendChild(b);});
 
-const symbol=(t)=>{let d='';for(let i=0;i<anzahl(t);i++){const k=kante(t,i);if(!i)d='M'+P(k.a);d+=bogen(k);}const c=farbe(t),l=istLinie(t);return '<svg viewBox="0 0 40 28" aria-hidden="true"><path d="'+d+(l?'':'Z')+'" fill="'+(l?'none':c)+'" fill-opacity=".35" stroke="'+c+'" stroke-width="2.4" stroke-linecap="round"'+(l?' stroke-dasharray="'+(t.art==='haupt'?'6 5':'0.1 5')+'"':'')+'/></svg>';};
+const symbol=(t)=>{let d='';for(let i=0;i<anzahl(t);i++){const k=kante(t,i);if(!i)d='M'+P(k.a);d+=bogen(k);}const c=farbe(t);return '<svg viewBox="0 0 40 28" aria-hidden="true"><path d="'+d+'Z" fill="'+c+'" fill-opacity=".35" stroke="'+c+'" stroke-width="2.4" stroke-linecap="round"/></svg>';};
 const muster=(art,form,w,h)=>({art,form,x:20,y:14,w,h,dreh:0,b:Array(anzahl({form})).fill(form==='oval'?KREIS:0),weg:[]});
+const ZEICHEN={kompakt:muster('kompakt','rechteck',34,20),graduiert:muster('graduiert','dreieck',28,22),gleich:muster('gleich','oval',23,23),zunehmend:muster('zunehmend','trapez',34,22)};
 
 [['waehlen','Bewegen'],['biegen','Kante biegen'],['loeschen','Kante löschen']].forEach(([k,n])=>{const b=document.createElement('button');b.className='chip';b.textContent=n;b.dataset.modus=k;b.onclick=()=>setModus(k);$('#modus').appendChild(b);});
 Object.entries(VORLAGEN).forEach(([k,[n,l]])=>{const b=document.createElement('button');b.className='chip';b.textContent=n;b.dataset.gruppe=k;b.onclick=()=>{if(st.gruppe===k)return;st.gruppe=k;if(l.length){st.vorlage=l[0][0];if(!l[0][2][st.ansicht])st.ansicht=Object.keys(l[0][2])[0];}wechsel();};$('#gruppen').appendChild(b);});
 $('#vorlagen').addEventListener('click',e=>{const b=e.target.closest('[data-vorlage]');if(!b)return;const x=$('#vorlagen').scrollLeft;st.vorlage=b.dataset.vorlage;if(!vorlage()[2][st.ansicht])st.ansicht=Object.keys(vorlage()[2])[0];wechsel();$('#vorlagen').scrollLeft=x;});
 $('#ansichten').addEventListener('click',e=>{const b=e.target.closest('[data-ansicht]');if(!b)return;const x=$('#vorlagen').scrollLeft;st.ansicht=b.dataset.ansicht;wechsel();$('#vorlagen').scrollLeft=x;});
 NEU.forEach(([a,f,n,w,h])=>{const b=document.createElement('button');b.className='tb';b.dataset.neu=a+'-'+n;const s=Math.min(34/w,23/h);b.innerHTML=symbol(muster(a,f,w*s,h*s))+n+'<br>'+FLAECHE[a][0];b.onclick=()=>neu(a,f,w,h);$('#neuFlaeche').appendChild(b);});
-Object.entries(LINIE).forEach(([k,v])=>{const b=document.createElement('button');b.className='tb';b.dataset.neu=k;b.innerHTML=symbol(muster(k,'linie',34,34))+v[0];b.onclick=()=>neu(k,'linie',150,150);$('#neuLinie').appendChild(b);});
-$('#legende').innerHTML='<li class="kopf">Farbfläche: So wird geschnitten</li>'+[['kompakt','rechteck',34,20],['graduiert','dreieck',28,22],['zunehmend','dreieck',28,22],['gleich','oval',23,23]].map(([a,f,w,h])=>'<li>'+symbol(muster(a,f,w,h))+'<span><b>'+FLAECHE[a][0]+'</b><br>'+FLAECHE[a][2]+'</span></li>').join('')+'<li class="kopf">Linie: So wird abgeteilt</li>'+Object.entries(LINIE).map(([k,v])=>'<li>'+symbol(muster(k,'linie',34,34))+'<span><b>'+v[0]+'</b><br>'+v[2]+'</span></li>').join('');
+/* Formen zum Einsetzen: antippen oder auf den Bereich ziehen */
+Object.keys(ZEICHEN).forEach(a=>{
+  const b=document.createElement('button');b.className='tb form';b.dataset.setze=a;b.innerHTML=symbol(ZEICHEN[a])+'<span>'+FLAECHE[a][0]+'<br>'+FLAECHE[a][4]+'</span>';let z=null,gezogen=false;
+  b.addEventListener('pointerdown',e=>{if(e.button>0||z)return;gezogen=false;z={id:e.pointerId,x:e.clientX,y:e.clientY,el:null};try{b.setPointerCapture(e.pointerId);}catch(x){}});
+  b.addEventListener('pointermove',e=>{if(!z||e.pointerId!==z.id)return;if(!z.el){if(Math.hypot(e.clientX-z.x,e.clientY-z.y)<8)return;gezogen=true;z.el=document.createElement('div');z.el.className='zieh';z.el.innerHTML=symbol(ZEICHEN[a]);document.body.appendChild(z.el);}z.el.style.left=e.clientX+'px';z.el.style.top=e.clientY+'px';});
+  const los=e=>{if(!z||e.pointerId!==z.id)return;const el=z.el;z=null;if(!el)return;el.remove();if(e.type!=='pointerup')return;const q=document.elementFromPoint(e.clientX,e.clientY),g=q&&q.closest('[data-bereich]');if(g)einsetzen(a,g.dataset.bereich);};
+  b.addEventListener('pointerup',los);b.addEventListener('pointercancel',los);
+  b.onclick=()=>{if(gezogen){gezogen=false;return;}einsetzen(a);};$('#formen').appendChild(b);
+});
+$('#legende').innerHTML=Object.keys(ZEICHEN).map(a=>'<li>'+symbol(ZEICHEN[a])+'<span><b>'+FLAECHE[a][0]+'</b><br>'+FLAECHE[a][2]+'</span></li>').join('');
 
 $('#teilArt').addEventListener('click',e=>{const b=e.target.closest('[data-art]');if(!b)return;schritt();teile()[wahl].art=b.dataset.art;merken();alles();});
 let deckNeu=true;
@@ -447,7 +486,7 @@ $('#foto').addEventListener('change',e=>{
 /* ---------- Finger und Maus ---------- */
 const punkt=e=>{const p=board.createSVGPoint();p.x=e.clientX;p.y=e.clientY;const q=p.matrixTransform(board.getScreenCTM().inverse());return [q.x,q.y];};
 board.addEventListener('pointerdown',e=>{
-  if(zug||e.button>0)return;const p=punkt(e),gr=e.target.closest('[data-griff]'),ka=e.target.closest('[data-kante]'),g=e.target.closest('[data-n]');
+  if(ueb>=0||zug||e.button>0)return;const p=punkt(e),gr=e.target.closest('[data-griff]'),ka=e.target.closest('[data-kante]'),g=e.target.closest('[data-n]');
   if(gr)zug={was:gr.dataset.griff};
   else if(g){
     const n=+g.dataset.n;if(n!==wahl){wahl=n;kanten=[];}
@@ -467,7 +506,6 @@ board.addEventListener('pointermove',e=>{
   else if(w==='gross'){const f=Math.hypot(p[0]-o.x,p[1]-o.y)/Math.hypot(zug.p[0]-o.x,zug.p[1]-o.y),g=Math.max(f,18/Math.min(o.w,o.h));if(Math.max(o.w,o.h)*g<=900){t.w=o.w*g;t.h=o.h*g;}}
   else if(w==='breit')t.w=W(o.w+2*(lokal(o,p)[0]-lokal(o,zug.p)[0])*o.w);
   else if(w==='hoch')t.h=W(o.h+2*(lokal(o,p)[1]-lokal(o,zug.p)[1])*o.h);
-  else if(w==='anfang'||w==='ende'){const k=kante(o,0),a=w==='anfang'?p:k.a,b=w==='ende'?p:k.e,l=Math.hypot(b[0]-a[0],b[1]-a[1]);if(l>=18){t.w=t.h=l;t.x=(a[0]+b[0])/2;t.y=(a[1]+b[1])/2;t.dreh=Math.atan2(b[1]-a[1],b[0]-a[0])/TAU;}}
   else{const i=w==='kante'?zug.i:+w.slice(1);if(!kanten.includes(i))kanten=kanten.concat(i);const b=biegungAn(t,i,p);kanten.forEach(j=>{t.b[j]=b;});}
   zeichne();
 });
@@ -483,7 +521,7 @@ function ende(e){
 }
 board.addEventListener('pointerup',ende);board.addEventListener('pointercancel',ende);
 addEventListener('resize',zeichne);
-if(location.hash==='#uebungen')uebStart(runde.akt);else wechsel();
+vorlagenZeigen();if(location.hash==='#frei')wechsel();else uebStart(runde.akt,true);
 })();
 </script>
 <script src="lern-leiste.js?v=20261208a" data-aktiv="praxis" defer></script>  <!-- Leiste unten: Heute, Üben, Praxis, Fortschritt -->
