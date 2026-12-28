@@ -74,7 +74,7 @@ button:disabled{opacity:.45;cursor:default}
 .legende{list-style:none;margin:0;padding:0;display:grid;gap:8px;font-size:13px;line-height:1.4}
 .legende li{display:flex;gap:10px;align-items:center}
 .legende .kopf{font-weight:600}
-.legende svg{flex:none;width:44px;height:31px}
+.legende svg{flex:none;width:72px;height:80px}
 .unsichtbar{position:absolute;width:1px;height:1px;opacity:0;overflow:hidden}
 .unsichtbar:focus-visible{outline:none}
 button:focus-visible,input:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
@@ -90,7 +90,7 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--accent);outline
     <a class="back-link" href="schnittwerkstatt.html?v=20261203c#ueben">← Schnittwerkstatt</a>
     <span class="tag">greathairday · Praxis</span>
     <h1>Abteilungs-Baukasten</h1>
-    <p class="muted">Aus welchen Formen besteht der Haarschnitt? Bei „Formen erkennen“ setzt du in jeden Bereich die richtige Form ein: Nacken, Hinterkopf, Oberkopf und Seiten. Danach siehst du die Schnittzeichnung dazu. Bei „Frei gestalten“ legst du die Formen selbst auf eine Frisur.</p>
+    <p class="muted">Aus welchen Formen besteht der Haarschnitt? Bei „Formen erkennen“ setzt du in jeden Bereich die richtige Form ein: Nacken, Hinterkopf, Oberkopf und Seiten. Danach siehst du die Schnittzeichnung mit den Farben der Formen. Bei „Frei gestalten“ legst du die Formen selbst auf eine Frisur.</p>
   </header>
 
   <div class="layout">
@@ -305,22 +305,57 @@ function neu(art,form,w,h){
 /* ---------- Formen erkennen ----------
    Der Lehrling setzt in jeden Bereich der Frisur die Form ein, die dort geschnitten wird (Wunsch der Inhaberin, 2026-12-28).
    Es geht um den Aufbau des Haarschnitts, damit die Schnittzeichnung verständlich wird; abgeteilt wird hier nicht.
+   Grundformen bestehen aus einer Form, Trendfrisuren haben je Bereich die passende Form (Vorlage der Inhaberin, 2026-12-28).
+   Links die Frisur, rechts die Struktur: Der Fächer um den Kopf zeigt, wie lang das Haar 90° vom Kopf weg ist.
    form = richtige Form je Bereich, warum = Erklärung danach. Bilder der Schnittzeichnung: Reiter „Profil“ der
    Schnittwerkstatt als Bild gespeichert (bilder/schnittzeichnung/); ändert sich die Zeichnung dort, das Bild erneuern. */
 const NAME={nacken:'Nacken',hinterkopf:'Hinterkopf',oberkopf:'Oberkopf',seiten:'Seiten'},REIHE=Object.keys(NAME);
 const alleGleich=a=>Object.fromEntries(REIHE.map(b=>[b,a]));
 const UEBUNG=[
- {k:'kompakt',stufe:'Leicht',titel:'Klassischer Bob',form:alleGleich('kompakt'),warum:'Alles fällt bei 0° auf eine Linie. Das ganze Gewicht liegt an der Kontur.'},
- {k:'gleich',stufe:'Leicht',titel:'Gleichmäßig stufig',form:alleGleich('gleich'),warum:'Überall 90° zur Kopfrundung, jede Strähne ist gleich lang. Es gibt keine Gewichtslinie.'},
- {k:'longbob',stufe:'Leicht',titel:'Long Bob',form:alleGleich('kompakt'),warum:'Auch der Long Bob ist überall kompakt: 0°, nur länger als der klassische Bob.'},
- {k:'graduiert',stufe:'Mittel',titel:'Graduierter Bob',form:{nacken:'graduiert',hinterkopf:'graduiert',oberkopf:'kompakt',seiten:'kompakt'},warum:'Nacken und Hinterkopf werden 45° angehoben, das baut Volumen auf. Oberkopf und Seiten fallen bei 0° darüber.'},
- {k:'zunehmend',stufe:'Mittel',titel:'Zunehmend stufig',form:{nacken:'kompakt',hinterkopf:'zunehmend',oberkopf:'zunehmend',seiten:'zunehmend'},warum:'Oben und am Gesicht wird es zu den Spitzen immer länger. Im Nacken bleibt eine Länge bei 0°.'},
- {k:'pixie',stufe:'Schwer',titel:'Pixie Cut',form:{nacken:'graduiert',hinterkopf:'gleich',oberkopf:'gleich',seiten:'gleich'},warum:'Der Nacken liegt mit 45° eng an. Der restliche Kopf wird 90° zur Kopfrundung geschnitten.'},
- {k:'butterfly',stufe:'Schwer',titel:'Butterfly Cut',form:{nacken:'kompakt',hinterkopf:'gleich',oberkopf:'zunehmend',seiten:'zunehmend'},warum:'Die Basis im Nacken bleibt bei 0° lang. Der Hinterkopf wird 90° zur Kopfrundung verbunden, der Oberkopf über 90° nach oben gezogen, die Seiten werden nach unten länger.'},
- {k:'wolf',stufe:'Schwer',titel:'Wolf Cut',form:{nacken:'kompakt',hinterkopf:'gleich',oberkopf:'zunehmend',seiten:'zunehmend'},warum:'Gleicher Aufbau wie beim Butterfly Cut, nur oben viel kürzer. Fransig wird die Kontur zum Schluss durch das Slicen.'}
+ {k:'kompakt',stufe:'Grundform',titel:'Klassischer Bob',form:alleGleich('kompakt'),warum:'Kompakte Form: Alles fällt bei 0° auf eine Linie. Darum sind die Haare oben am längsten und die Enden liegen im Nacken gerade.'},
+ {k:'graduiert',stufe:'Grundform',titel:'Graduierter Bob',form:alleGleich('graduiert'),warum:'Graduierte Form: Mit 45° stufen sich die Enden übereinander. Im Nacken ist es kurz, nach oben wird es länger.'},
+ {k:'zunehmend',stufe:'Grundform',titel:'Zunehmend stufig',form:alleGleich('zunehmend'),warum:'Zunehmend stufige Form: Oben über 90° gezogen und kurz geschnitten, zum Nacken hin wird das Haar immer länger.'},
+ {k:'gleich',stufe:'Grundform',titel:'Gleichmäßig stufig',form:alleGleich('gleich'),warum:'Gleichmäßig stufige Form: Überall 90° zur Kopfrundung. Der Fächer ist rundherum gleich breit, also ist jede Strähne gleich lang.'},
+ {k:'longbob',stufe:'Trendfrisur',titel:'Long Bob',form:alleGleich('kompakt'),warum:'Der Long Bob ist überall kompakt: 0°, nur länger als der klassische Bob.'},
+ {k:'pixie',stufe:'Trendfrisur',titel:'Pixie Cut',form:{nacken:'graduiert',hinterkopf:'gleich',oberkopf:'gleich',seiten:'gleich'},warum:'Der Nacken liegt mit 45° eng an. Der restliche Kopf wird 90° zur Kopfrundung geschnitten.'},
+ {k:'butterfly',stufe:'Trendfrisur',titel:'Butterfly Cut',form:{nacken:'kompakt',hinterkopf:'gleich',oberkopf:'zunehmend',seiten:'zunehmend'},warum:'Nacken 0°: Die Basis bleibt lang. Hinterkopf 90° zur Kopfrundung. Oberkopf über 90° nach oben gezogen, die Seiten werden nach unten länger.'},
+ {k:'wolf',stufe:'Trendfrisur',titel:'Wolf Cut',form:{nacken:'kompakt',hinterkopf:'gleich',oberkopf:'zunehmend',seiten:'zunehmend'},warum:'Gleicher Aufbau wie beim Butterfly Cut, nur am Oberkopf und Hinterkopf viel kürzer. Fransig wird die Kontur zum Schluss durch das Slicen.'}
 ];
+/* ---------- Struktur: Fächer um den Kopf ----------
+   Kopf und Maße wie in der Schnittzeichnung (Profil): Mittelpunkt 190/175, Radius 100, Nacken bei 113°, Stirn bei 318°.
+   l = Länge je Stelle [Winkel, Länge], schematisch. boden = Enden auf einer waagrechten Linie, schraeg = Enden auf einer 45°-Linie. */
+const LAENGEN={
+  kompakt:{l:[[113,74],[326,74]],boden:290},
+  longbob:{l:[[113,86],[326,86]],boden:332},
+  graduiert:{l:[[113,66],[326,66]],schraeg:150},
+  gleich:{l:[[113,52],[326,52]]},
+  zunehmend:{l:[[113,112],[155,94],[215,72],[270,52],[326,34]]},
+  pixie:{l:[[113,14],[135,18],[155,27],[185,40],[215,44],[326,44]]},
+  butterfly:{l:[[113,210],[130,135],[140,108],[155,82],[185,78],[215,78],[270,62],[326,46]],boden:352},
+  wolf:{l:[[113,210],[130,130],[140,94],[155,64],[185,56],[215,56],[270,42],[326,28]],boden:342}
+};
+const SCHILD={nacken:[158,238],hinterkopf:[143,170],oberkopf:[176,103],seiten:[272,212]};   // Namen stehen im Kopf, damit der Fächer frei bleibt
+const STUECK={nacken:[113,155],hinterkopf:[155,215],oberkopf:[215,318]};
+const SEITE='M203,126 Q238,110 272,118 L280,134 C272,150 263,160 258,172 C248,176 232,171 222,175 C214,171 207,171 203,176 Z';
+const KOPFBILD='<g fill="#fff" stroke="#211D17" stroke-width="2" stroke-linejoin="round"><path d="M150,345 L150,267 A100,100 0 1,1 280,135 C288,158 286,178 291,194 L309,222 L293,229 C297,240 295,250 289,257 C293,268 287,285 271,292 C257,298 243,296 233,290 L233,345"/><ellipse cx="205" cy="195" rx="11" ry="19"/><path d="M266,178 q6,-3 12,0" fill="none" stroke-width="1.5"/></g>';
+const amKopf=(a,r)=>[190+(100+r)*Math.cos(a*TAU),175+(100+r)*Math.sin(a*TAU)];
+function laenge(k,a){
+  const L=LAENGEN[k],i=Math.max(1,L.l.findIndex(p=>p[0]>=a)),[a0,l0]=L.l[i-1],[a1,l1]=L.l[i];let l=l0+(l1-l0)*(a-a0)/(a1-a0);const p=amKopf(a,0),s=Math.sin(a*TAU),c=Math.cos(a*TAU);
+  if(L.boden&&a<178)l=Math.min(l,(L.boden-p[1])/s);
+  if(L.schraeg&&a<220&&s-c>.1)l=Math.min(l,(L.schraeg-p[1]+p[0])/(s-c));
+  return l;
+}
+function stueck(k,b){                             // Umriss eines Bereichs im Fächer und die Trennlinien darin
+  if(b==='seiten')return {d:SEITE,innen:'',m:[238,147]};
+  const [a,e]=STUECK[b],aus=[],inn=[];for(let w=a;w<=e;w+=1){aus.push(amKopf(w,laenge(k,w)));inn.unshift(amKopf(w,1));}
+  const n=Math.round((e-a)/20),m=(a+e)/2;let innen='';for(let i=1;i<n;i++){const w=a+(e-a)*i/n;innen+='M'+P(amKopf(w,1))+'L'+P(amKopf(w,laenge(k,w)));}
+  return {d:'M'+aus.concat(inn).map(P).join('L')+'Z',innen,m:amKopf(m,laenge(k,m)/2)};
+}
+function strukturBild(k,form){                    // fertige Struktur, klein für die Übersicht der vier Formen
+  return '<svg viewBox="-20 -5 335 385" aria-hidden="true">'+['nacken','hinterkopf','oberkopf'].map(b=>{const s=stueck(k,b),c=FLAECHE[form][1];return '<path d="'+s.d+'" fill="'+c+'" stroke="'+c+'" stroke-width="1"/><path d="'+s.innen+'" stroke="#fff" stroke-width="3"/>';}).join('')+KOPFBILD+'</svg>';
+}
 const TIPP={                                       // Hinweis zur richtigen Form, ohne sie zu nennen
-  kompakt:'Hier wird nichts angehoben. Alle Enden treffen sich auf einer Linie.',
+  kompakt:'Hier wird nichts angehoben. Alle Enden treffen sich auf einer geraden Linie.',
   graduiert:'Hier wird nur leicht angehoben. Die Enden stufen sich eng übereinander und bauen Volumen auf.',
   gleich:'Hier folgt die Form der Kopfrundung. Jede Strähne wird senkrecht vom Kopf weg gehalten.',
   zunehmend:'Hier ist das Haar innen kurz und wird zu den Spitzen immer länger.'
@@ -371,21 +406,27 @@ const schmal=matchMedia('(max-width:700px)');
 function zumBild(immer){const o=$('.stage').getBoundingClientRect().top;if(schmal.matches&&(immer||o<0))scrollTo(0,scrollY+o);}   // Handy: Bild, Formen und Meldung stehen zusammen
 function uebZeichnen(){
   const U=UEBUNG[ueb],x=runde.stand[ueb],fest=fertig(x);
-  if(mitZeichnung){const h={zunehmend:520,butterfly:490,wolf:490}[U.k]||450;board.setAttribute('viewBox','0 0 510 '+h);board.setAttribute('aria-label','Schnittzeichnung '+U.titel+' im Profil');board.innerHTML='<image href="bilder/schnittzeichnung/'+U.k+'-profil.webp" width="510" height="'+h+'"/>';return;}
-  board.setAttribute('viewBox',schmal.matches?'-90 0 582 520':'0 0 402 520');board.setAttribute('aria-label','Frisur '+U.titel+' mit vier Bereichen');
-  const u=einheit(),fs=11.5*u;let h='<image href="'+bildPfad('trend/'+U.k+'/nachher-side')+'" width="402" height="520"/>',schild='';
-  REIHE.forEach(b=>{
-    const [d,mx,my]=BEREICHE[U.k][b],a=x.wahl[b],an=!fest&&b===bereich,ok=geprueft||fest?a===U.form[b]:null,c=a?FLAECHE[a][1]:'#fff';
-    h+='<g data-bereich="'+b+'"'+(fest?'':' tabindex="0" role="button"')+' aria-label="'+NAME[b]+(a?': '+FLAECHE[a][0]:': noch leer')+(an?', ausgewählt':'')+'"><path d="'+d+'" fill="'+(a?FLAECHE[a][3]:'#fff')+'" fill-opacity="'+(a?.5:an?.3:.12)+'"/>'
-      +(an?'<path d="'+d+'" fill="none" stroke="#fff" stroke-width="'+r1(6.5*u)+'" stroke-linejoin="round"/>':'')
-      +'<path class="rand" d="'+d+'" fill="none" stroke="'+(an?'#896C32':c)+'" stroke-width="'+r1((an?3.2:2)*u)+'" stroke-linejoin="round"'+(a||an?'':' stroke-dasharray="'+r1(5*u)+' '+r1(4*u)+'"')+'/></g>';
-    const t=(ok===null||!a?'':ok?'✓ ':'✗ ')+NAME[b],w=t.length*fs*.62+(ok===null||!a?0:fs*.5)+(a?30*u:14*u),H=20*u,eng=u>.9,   // kleines Bild: Schilder hinten nach links, Seiten nach rechts, damit sie sich nicht überdecken
-      sx=eng&&b==='seiten'?mx-22:eng&&b!=='oberkopf'?mx+44-w:mx-w/2,sy=my-H/2;
-    schild+='<g pointer-events="none"><rect x="'+r1(sx)+'" y="'+r1(sy)+'" width="'+r1(w)+'" height="'+r1(H)+'" rx="'+r1(H/2)+'" fill="#fff" stroke="'+(an?'#896C32':ok===false&&a?'#C44030':ok?'#2E8540':'#E4DBC5')+'" stroke-width="'+r1(1.6*u)+'"/>'
-      +(a?symbol(ZEICHEN[a]).replace('<svg ','<svg x="'+r1(sx+4*u)+'" y="'+r1(sy+3*u)+'" width="'+r1(20*u)+'" height="'+r1(14*u)+'" '):'')
-      +'<text x="'+r1(sx+(a?25*u:w/2))+'" y="'+r1(my+fs*.36)+'"'+(a?'':' text-anchor="middle"')+' font-family="Poppins,system-ui" font-weight="600" font-size="'+r1(fs)+'" fill="#211D17">'+t+'</text></g>';
+  if(mitZeichnung){                               // Schnittzeichnung, die Formen liegen farbig darunter
+    const [o,h]={zunehmend:[-75,520],butterfly:[-50,490],wolf:[-50,490]}[U.k]||[-10,450];board.setAttribute('viewBox','-60 '+o+' 510 '+h);board.setAttribute('aria-label','Schnittzeichnung '+U.titel+' im Profil mit den Formen in Farbe');
+    board.innerHTML='<image href="bilder/schnittzeichnung/'+U.k+'-profil.webp" x="-60" y="'+o+'" width="510" height="'+h+'"/><g style="mix-blend-mode:multiply">'+REIHE.map(b=>'<path d="'+stueck(U.k,b).d+'" fill="'+FLAECHE[U.form[b]][3]+'" fill-opacity=".5"/>').join('')+'</g>';return;
+  }
+  board.setAttribute('viewBox','0 0 640 405');board.setAttribute('aria-label',U.titel+': links die Frisur, rechts die Struktur mit vier Bereichen');
+  const u=einheit(),fs=11.5*u,gross=u<1.75;
+  const flaechen=(teil,links)=>REIHE.map(b=>{
+    const s=teil(b),a=x.wahl[b],an=!fest&&b===bereich,c=a?FLAECHE[a][1]:links?'#fff':'#6B6455',v=links?u*1.2:u,strich=(f,w,mehr)=>'<path d="'+s.d+'" fill="none" stroke="'+f+'" stroke-width="'+r1(w*v)+'" stroke-linejoin="round"'+(mehr||'')+'/>';
+    return '<g data-bereich="'+b+'"'+(links?' aria-hidden="true"':(fest?'':' tabindex="0" role="button"')+' aria-label="'+NAME[b]+(a?': '+FLAECHE[a][0]:': noch leer')+(an?', ausgewählt':'')+'"')+'><path d="'+s.d+'" fill="'+(a?links?FLAECHE[a][3]:c:links?'#fff':an?'#F3EBD9':'#fff')+'" fill-opacity="'+(!links?a?.8:1:a?.5:an?.3:.12)+'"/>'
+      +(s.innen?'<path d="'+s.innen+'" fill="none" stroke="'+(a?'#fff':'#D9CDAE')+'" stroke-width="'+r1(1.3*u)+'"/>':'')+(an?strich('#fff',6):'')+strich(an?'#896C32':c,an?3:1.6,a||an?'':' stroke-dasharray="'+r1(5*v)+' '+r1(4*v)+'"').replace('<path ','<path class="rand" ')+'</g>';
   });
-  board.innerHTML=h+schild;
+  const st={};let schild='';REIHE.forEach(b=>{st[b]=stueck(U.k,b);});
+  // Das ausgewählte Stück zuletzt, damit sein Rand ganz zu sehen ist
+  const reihe=l=>{const i=fest?-1:REIHE.indexOf(bereich);return l.filter((_,j)=>j!==i).join('')+(i<0?'':l[i]);};
+  REIHE.forEach(b=>{                              // Namensschilder; am kleinen Handy nur für den gewählten Bereich, sonst ✓ oder ✗
+    const a=x.wahl[b],an=!fest&&b===bereich,ok=(geprueft||fest)&&a?a===U.form[b]:null,z=ok===null?'':ok?'✓':'✗',t=gross||an?(z?z+' ':'')+NAME[b]:z;if(!t)return;
+    const [mx,my]=gross||an?SCHILD[b]:st[b].m,grad=gross&&a?FLAECHE[a][4]:'',w=Math.max(20*u,t.length*fs*.62+12*u),H=(grad?33:20)*u,sx=Math.max(-46,Math.min(334-w,mx-w/2-(gross||b!=="hinterkopf"?0:30))),zeile=(q,y)=>'<text x="'+r1(sx+w/2)+'" y="'+r1(y+fs*.36)+'" text-anchor="middle" font-family="Poppins,system-ui" font-weight="600" font-size="'+r1(fs)+'" fill="#211D17">'+q+'</text>';
+    schild+='<g data-bereich="'+b+'" aria-hidden="true"><rect x="'+r1(sx)+'" y="'+r1(my-H/2)+'" width="'+r1(w)+'" height="'+r1(H)+'" rx="'+r1(10*u)+'" fill="#fff" stroke="'+(ok===false?'#C44030':ok?'#2E8540':an?'#896C32':'#E4DBC5')+'" stroke-width="'+r1(1.6*u)+'"/>'+(grad?zeile(t,my-6.5*u)+zeile(grad,my+7.5*u):zeile(t,my))+'</g>';
+  });
+  board.innerHTML='<svg x="0" y="0" width="253" height="405" viewBox="46 24 303 485" preserveAspectRatio="xMidYMid slice"><image href="'+bildPfad('trend/'+U.k+'/nachher-side')+'" width="402" height="520"/>'+reihe(flaechen(b=>({d:BEREICHE[U.k][b][0]}),true))+'</svg>'
+    +'<g transform="translate(302 24)">'+KOPFBILD+reihe(flaechen(b=>st[b]))+schild+'</g>';
 }
 function einsetzen(art,b){
   const x=runde.stand[ueb];if(fertig(x))return;
@@ -400,7 +441,7 @@ function uebFeld(){
   if(!an){$('#formWahl').hidden=true;return;}
   const u=UEBUNG[ueb],x=runde.stand[ueb],f=fertig(x),n=runde.stand.filter(fertig).length,ok=runde.stand.filter(y=>y.ok).length,alle=n===UEBUNG.length,voll=REIHE.every(b=>x.wahl[b]);
   $('#uebStufe').textContent='Schnitt '+(ueb+1)+' von '+UEBUNG.length+' · '+u.stufe;$('#uebTitel').textContent=u.titel;
-  $('#uebAufgabe').textContent='Aus welchen Formen besteht dieser Haarschnitt? Tippe einen Bereich an und setze die Form ein. Du kannst die Form auch mit dem Finger auf den Bereich ziehen.';
+  $('#uebAufgabe').textContent='Links siehst du die Frisur, rechts die Struktur: Der Fächer zeigt, wie lang das Haar an jeder Stelle ist. Setze in jeden Bereich die richtige Form ein, durch Antippen oder Hineinziehen. '+(u.stufe==='Grundform'?'Eine Grundform besteht überall aus derselben Form.':'Bei Trendfrisuren können die Bereiche verschieden sein.')+'';
   $('#uebListe').innerHTML=UEBUNG.map((q,i)=>{const y=runde.stand[i];return '<button class="chip" data-ueb="'+i+'" aria-pressed="'+(i===ueb)+'" aria-label="'+q.titel+(y.ok?', gelöst':y.gezeigt?', Lösung angesehen':'')+'">'+(i+1)+(y.ok?' ✓':y.gezeigt?' –':'')+'</button>';}).join('');
   $('#uebStand').textContent=alle?'Alle Schnitte gemacht: '+ok+' von '+UEBUNG.length+' selbst gelöst.':n?n+' von '+UEBUNG.length+' gemacht.':'';
   $('#uebNeu').hidden=!alle;
@@ -451,7 +492,7 @@ Object.keys(ZEICHEN).forEach(a=>{
   b.addEventListener('pointerup',los);b.addEventListener('pointercancel',los);
   b.onclick=()=>{if(gezogen){gezogen=false;return;}einsetzen(a);};$('#formen').appendChild(b);
 });
-$('#legende').innerHTML=Object.keys(ZEICHEN).map(a=>'<li>'+symbol(ZEICHEN[a])+'<span><b>'+FLAECHE[a][0]+'</b><br>'+FLAECHE[a][2]+'</span></li>').join('');
+$('#legende').innerHTML=Object.keys(ZEICHEN).map(a=>'<li>'+strukturBild(a,a)+'<span><b>'+FLAECHE[a][0]+'</b><br>'+FLAECHE[a][2]+'</span></li>').join('');
 
 $('#teilArt').addEventListener('click',e=>{const b=e.target.closest('[data-art]');if(!b)return;schritt();teile()[wahl].art=b.dataset.art;merken();alles();});
 let deckNeu=true;
