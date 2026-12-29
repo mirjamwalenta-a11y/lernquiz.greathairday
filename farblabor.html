@@ -302,6 +302,7 @@ body.nur-mischen #mischen{padding-top:8px}
 <script src="farb-nummern.js?v=20261115"></script>  <!-- Farb-Nummern eurer Farbkarte (Meisterin pflegt sie) -->  <!-- Farb-Zeiten laut Gebrauchsanweisung (Meisterin pflegt sie) -->
 <script src="quiz-verlauf.js?v=20261214a"></script>
 <script src="drei-minuten.js?v=20261228w"></script>  <!-- Lerntage in Serie: gemeinsame Regel (3 freie Tage pro Woche) -->
+<script src="farb-ablauf.js?v=20261229a"></script>  <!-- Ablauf als Film: Färben (Teil 8) und Strähnen (Teil 11) -->
 <script src="farbkartei.js?v=20261214a"></script>  <!-- Fotos der Farbkartei (supabase/20261214_farbkartei.sql) -->  <!-- Quiz-Ergebnis im Verlauf/Kompetenz des Lehrlings speichern -->
 <script src="https://mirjamwalenta-a11y.github.io/abwesenheiten-ghd/ghd-offline.js" data-schluessel="en_meisterin,m_eingeloggt"></script>  <!-- offline nutzbar: Service Worker, gemerkte Daten, Nachsync -->
 </head>
@@ -592,6 +593,10 @@ body.nur-mischen #mischen{padding-top:8px}
       <span class="rp-warum" id="atWarum"></span>
     </div>
     <div class="panel">
+      <h3 id="atFilmTitel">Ablauf</h3>
+      <div id="atFilm" style="display:grid;gap:12px"></div>
+    </div>
+    <div class="panel">
       <h3>Reihenfolge am Kopf</h3>
       <div class="rp-modus" style="margin:0"><button type="button" id="atFaerben" class="an" aria-pressed="true">Färben</button><button type="button" id="atBlond" aria-pressed="false">Blondieren</button></div>
       <div class="at-kopf" id="atKopf"></div>
@@ -723,6 +728,7 @@ body.nur-mischen #mischen{padding-top:8px}
     </div>
     <div class="panel">
       <h3 id="sdAblaufTitel">Ablauf</h3>
+      <div id="sdFilm" style="display:grid;gap:12px"></div>
       <div class="at-schritte" id="sdAblauf"></div>
     </div>
     <p class="muted rp-hinweis">Lernhilfe. Einwirkzeit, Oxidant und Aufheller immer laut Hersteller, bei Unsicherheit entscheidet die Meisterin.</p>
@@ -2873,7 +2879,7 @@ const DF_NEUTRAL={
 denkFall($('#dfNeutral'),DF_NEUTRAL);
 let atI=0,atBlond=false;
 function atZeige(){
-  rpKnoepfe('atFall',AT.map(x=>x.n),atI,i=>{atI=i;atZeige();});
+  rpKnoepfe('atFall',AT.map(x=>x.n),atI,i=>{atI=i;atZeige();atFilmZeige();});
   const f=AT[atI];
   $('#atStr').innerHTML=straehneSVG(Object.assign({mitText:true},f.str),'at'+atI);
   $('#atSchritte').innerHTML=f.s.map(x=>'<div><span class="rp-n">'+x[0]+'</span><span>'+x[1]+'</span></div>').join('');
@@ -2910,6 +2916,12 @@ function arBauen(){const F=FZ;AR=[
   tipp:'Beim Dunkler-Färben geht alles in einem Zug. Abgeteilt wird immer zuerst, und hinten wird begonnen.'}
 ];}
 arBauen();
+// Ablauf als Film zum gewählten Fall; Texte aus AR, damit Film und Spiel immer dasselbe sagen
+const AT_FILM=[['heller',0],['dunkler',2],['nach',1]];
+const atFilm=ghdFarbAblauf({box:$('#atFilm'),wahl:()=>AT_FILM[atI][0],name:()=>AT[atI].n,texte:()=>AR[AT_FILM[atI][1]].s,
+  minuten:()=>({gesamt:FZ.farbe,vorlauf:Math.min(FZ.vorlauf,FZ.farbe),laengen:Math.min(FZ.nachLaengen,FZ.farbe)})});
+function atFilmZeige(){$('#atFilmTitel').textContent='Ablauf: '+AT[atI].n;atFilm.neu();atFilm.texte();}
+atFilmZeige();
 let arI=0,arPos=0,arFehler=0,arErg=[],arP=0,arMix=[];
 function arNeu(){arI=0;arErg=[];arP=0;$('#arSpeicher').textContent='';arZeige();}
 function arZeige(){
@@ -3290,6 +3302,8 @@ function sdFolieText(){
   if(t==='face')return pass+'Rechts die Seitenansicht: Nur die schmale Konturpartie am vorderen Haaransatz (gestrichelt) wird abgeteilt. Darin wird entlang der Stirnkontur abgeteilt (rot, hier eine Abteilung). Die Folie sitzt genau in dieser Abteilung, die Strähne fällt am Gesicht entlang. Der restliche Kopf bleibt natur.';
   return pass+'Strähnen ca. '+d+' cm dick, '+n+' in einer Partie von ca. 10 cm: '+(anteil>=100?'fast alles':'ca. '+anteil+' %')+(t==='low'?' dunkler':' hell')+(sd.ansatz===1?', unterlegt (nicht vom Ansatz)':', vom Scheitel')+'. Rechts der Hinterkopf mit schrägen Abteilungen zur Mitte'+(t==='baby'?', Babylights auf den strichpunktierten Linien':'')+'. Die Folie sitzt genau in einer Abteilung (dick rot), hier eine gezeigt.';
 }
+// Ablauf als Film zur gewählten Technik (farb-ablauf.js); Texte aus SD_TECH
+const sdFilm=ghdFarbAblauf({box:$('#sdFilm'),wahl:()=>SD_TECH[sd.tech].k,name:()=>SD_TECH[sd.tech].n,texte:()=>SD_TECH[sd.tech].ablauf});
 function sdHinweise(){
   const T=SD_TECH[sd.tech], d=sd.ziel-sd.natur, z=PIG[sd.ziel-1], L=[];
   const zeile=(sym,txt)=>'<div><span class="rp-n'+(sym==='✓'?' gut':'')+'">'+sym+'</span><span>'+txt+'</span></div>';
@@ -3308,7 +3322,7 @@ function sdHinweise(){
   if(T.k==='balayage'&&sd.ansatz===0)L.push(zeile('!','Balayage lebt vom weichen Übergang. Stell „Am Ansatz“ auf <b>weich auslaufend</b>.'));
   if(sd.ansatz===0&&Math.abs(d)>=3&&T.k!=='balayage')L.push(zeile('i','Harte Ansatzlinie: Beim Nachwachsen fällt der Ansatz bald auf. Weich auslaufend wächst unauffälliger heraus.'));
   $('#sdInfo').innerHTML=L.join('');
-  $('#sdAblaufTitel').textContent='Ablauf: '+T.n;
+  $('#sdAblaufTitel').textContent='Ablauf: '+T.n;sdFilm.neu();
   $('#sdAblauf').innerHTML=T.ablauf.map((x,i)=>zeile(String(i+1),esc(x))).join('');
 }
 function sdZeige(){
@@ -4832,7 +4846,7 @@ fkLeeren(); fkListeLaden();
 function fzAnwenden(){
   ghdFarbZeitenEinsetzen();msPhasenZeichnen();
   if(!msUhr){msRest=FZ.farbe*60;msZeit();}
-  try{rpWegZeige();}catch(e){} atBauen();atZeige(); arBauen(); try{ozZeige();if(oxModus==='frei')oxZeige();mbZeige();hsZeige();}catch(e){} if(!arErg.length&&!arPos)arZeige();
+  try{rpWegZeige();}catch(e){} atBauen();atZeige(); arBauen();atFilmZeige(); try{ozZeige();if(oxModus==='frei')oxZeige();mbZeige();hsZeige();}catch(e){} if(!arErg.length&&!arPos)arZeige();
 }
 fzAnwenden(); ghdFarbZeitenLaden(fzAnwenden);
 if(window.ghdFarbNummernLaden) ghdFarbNummernLaden(()=>{try{aZeichne();kZeichne();}catch(e){}});
