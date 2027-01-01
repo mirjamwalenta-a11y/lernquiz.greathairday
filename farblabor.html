@@ -151,7 +151,7 @@ section.block > header{display:grid;gap:6px}
 .wahl-liste button.wrong{border-color:var(--bad);background:var(--bad-soft);color:var(--bad)}
 
 /* ── Spiel ── */
-#atFall button,#msMenge button,#msWo button,#msVerh button,#msWeiss button,#rpWeiss button,#rpGef button,#sdTechnik button,#sdBreite button,#sdAbstand button,#sdReflex button,#sdAnsatz button,#oxZiel button,#oxHaar button,#oxWahl button,#ozArt button,#ozZeit button,#omLook button,#omRefA button,#omRefM button,#omRefS button,#mbBoard button,#hsWahl button,#hsDStruktur button,#tbWeiss button,#tbZiel button,#tbHaar button,#tfProdukt button,#kaLies button,#alAmpel button,#feTh button,#feRef button,#rrNat button,#rrOx button,#rrMenge button,#mkArt button,#fkKopf button,#fkTechnik button,#fkAusgang button,#fkWeiss button,#fkOx button,#fkErgebnis button,#mkMenge button,#mkVerh button,#mkFolien button,#mkExtra button,#mkRest button,#mkProWoche button{font-family:Poppins,system-ui;font-size:13px}
+#atFall button,#msMenge button,#msWo button,#msVerh button,#msWeiss button,#rpWeiss button,#rpGef button,#sdTechnik button,#sbWahl button,#sdBreite button,#sdAbstand button,#sdReflex button,#sdAnsatz button,#oxZiel button,#oxHaar button,#oxWahl button,#ozArt button,#ozZeit button,#omLook button,#omRefA button,#omRefM button,#omRefS button,#mbBoard button,#hsWahl button,#hsDStruktur button,#tbWeiss button,#tbZiel button,#tbHaar button,#tfProdukt button,#kaLies button,#alAmpel button,#feTh button,#feRef button,#rrNat button,#rrOx button,#rrMenge button,#mkArt button,#fkKopf button,#fkTechnik button,#fkAusgang button,#fkWeiss button,#fkOx button,#fkErgebnis button,#mkMenge button,#mkVerh button,#mkFolien button,#mkExtra button,#mkRest button,#mkProWoche button{font-family:Poppins,system-ui;font-size:13px}
 .at-zwei{display:grid;grid-template-columns:150px 1fr;gap:12px;align-items:center}
 .at-zwei .fb-bild.gross{width:130px}
 .at-schritte{display:grid;gap:8px}
@@ -729,6 +729,13 @@ body.nur-mischen #mischen{padding-top:8px}
     <div class="panel">
       <h3 id="sdAblaufTitel">Ablauf</h3>
       <div class="at-schritte" id="sdAblauf"></div>
+    </div>
+    <div class="panel" id="sbPanel">
+      <h3>Strähnen in Bildern – Schritt für Schritt</h3>
+      <div class="wahl"><div class="knoepfe" id="sbWahl"></div></div>
+      <a id="sbLink" href="bilder/straehnen/anleitung-abteilen.webp" target="_blank" rel="noopener"><img id="sbBild" src="bilder/straehnen/anleitung-abteilen.webp" loading="lazy" width="1344" height="756" style="width:100%;height:auto;border-radius:12px;display:block" alt=""></a>
+      <p id="sbTipp"></p>
+      <p class="muted" style="font-size:12px">Zum Vergrößern antippen.</p>
     </div>
     <p class="muted rp-hinweis">Lernhilfe. Einwirkzeit, Oxidant und Aufheller immer laut Hersteller, bei Unsicherheit entscheidet die Meisterin.</p>
   </section>
@@ -3151,6 +3158,27 @@ function ksNaechste(){
   const w=$('#ksWeiter');w.hidden=false;w.textContent='Nochmal spielen ↻';w.onclick=ksNeu;
 }
 ksNeu();
+
+// ═════════ Teil 11: Strähnen in Bildern (Anleitungen der Meisterin) ═════════
+const SB=[
+  {k:'abteilen',n:'Abteilen',h:756,w:1344,t:'Strähnen abteilen, Grundaufteilung: 1. Oberkopf. 2. Seiten. 3. Hinterkopf mit Mittelscheitel bis zum Nacken und Querscheitel von Ohr zu Ohr. Im Nacken beginnen.',tipp:'Im Nacken beginnen und zum Oberkopf hinaufarbeiten.'},
+  {k:'faedeln',n:'Fädeln (Weben)',h:756,w:1344,t:'Strähnen fädeln (Weben): 1. Passé abteilen. 2. Zickzack fädeln mit dem Stielkamm. 3. Folie unterlegen.'},
+  {k:'sweet-meches-auflegen',n:'Sweet Mèches auflegen',h:756,w:1344,t:'Sweet Mèches auflegen: 1. Streifen unterlegen. 2. Farbe auftragen. 3. Zweiten Streifen auflegen.'},
+  {k:'sweet-meches-abziehen',n:'Sweet Mèches abziehen',h:864,w:1152,t:'Sweet Mèches abziehen und ausspülen: sanft nach unten abziehen und direkt mit warmem Wasser ausspülen.'},
+  {k:'balayage',n:'Balayage',h:756,w:1344,t:'Balayage, Freehand-Technik: 1. Abteilen. 2. V-Technik auftragen. 3. Übergang verblenden. 4. Spitzen sättigen. 5. Einwirken und Trennen. 6. Ausspülen und Glossing.'},
+  {k:'babylights',n:'Babylights',h:756,w:1344,t:'Babylights, ultrafeine Strähnchen: 1. Hauchdünnes Passé und Weben. 2. Folie und Blondierung. 3. Fertiges Ergebnis.'},
+  {k:'face-framing',n:'Face Framing',h:756,w:1344,t:'Face Framing, Money Piece: 1. Kontur abteilen. 2. Folie und Blondierung. 3. Fertiges Ergebnis.'},
+  {k:'airtouch',n:'Airtouch',h:756,w:1344,t:'Airtouch, Föhn-Technik: 1. Passé abteilen. 2. Kürzere Haare ausföhnen. 3. Folie unterlegen. 4. Blondierung auftragen. 5. Folie verschließen. 6. Ausspülen und Glossing.'},
+  {k:'glossing',n:'Glossing',h:756,w:1344,t:'Glossing am Waschbecken: 1. Handtuchtrocken drücken. 2. Glossing anmischen. 3. Vom Ansatz auftragen. 4. Durchkämmen und Verteilen. 5. Einwirken und Emulgieren. 6. Ausspülen und Versiegeln.'},
+  {k:'vergleich',n:'Vergleich',h:756,w:1344,t:'Strähnentechniken im Vergleich: 1. Airtouch. 2. Balayage. 3. Klassische Foliensträhnen.'}
+];
+function sbZeige(i){
+  const b=SB[i],p='bilder/straehnen/anleitung-'+b.k+'.webp',m=$('#sbBild');
+  rpKnoepfe('sbWahl',SB.map(x=>x.n),i,sbZeige);
+  m.width=b.w;m.height=b.h;m.alt=b.t;m.src=p;$('#sbLink').href=p;
+  $('#sbTipp').hidden=!b.tipp;$('#sbTipp').innerHTML=b.tipp?'<b>'+esc(b.tipp)+'</b>':'';
+}
+sbZeige(0);
 
 // ═════════ Teil 11: Strähnen-Designer ═════════
 // Kopf von vorne: je Seite SD_N Haarbänder zwischen Haaransatz (innen) und Außenkontur.

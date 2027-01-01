@@ -6,7 +6,7 @@
 // Neue Seiten/Dateien dieser App hier bei `vorab` ergänzen.
 self.GHD_OFFLINE = {
   app: 'lernquiz',
-  version: '2027-01-01f',
+  version: '2027-01-01g',
   start: './lerntool.html',
   vorab: [
     './',
@@ -124,6 +124,16 @@ self.GHD_OFFLINE = {
     './umformung.html',
     './farblabor.html',
     './bilder/auftragen/haarfarbe-schritt-fuer-schritt-3.webp',
+    './bilder/straehnen/anleitung-abteilen.webp',
+    './bilder/straehnen/anleitung-faedeln.webp',
+    './bilder/straehnen/anleitung-sweet-meches-auflegen.webp',
+    './bilder/straehnen/anleitung-sweet-meches-abziehen.webp',
+    './bilder/straehnen/anleitung-balayage.webp',
+    './bilder/straehnen/anleitung-babylights.webp',
+    './bilder/straehnen/anleitung-face-framing.webp',
+    './bilder/straehnen/anleitung-airtouch.webp',
+    './bilder/straehnen/anleitung-glossing.webp',
+    './bilder/straehnen/anleitung-vergleich.webp',
     './farbtyp.html',
     './makeup.html',
     './bilder/makeup/offen-augen.jpg',
