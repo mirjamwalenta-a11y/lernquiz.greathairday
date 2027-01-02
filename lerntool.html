@@ -351,6 +351,8 @@ body.mit-leiste .leiste{display:flex}
   <div id="woerni-sagt"></div>  <!-- „Wörni sagt“: Spruch des Tages (woernis-tipps.js) -->
   <div class="st-gruppe"><div class="st-grid">
     <button class="st-kachel st-breit" onclick="woerniOeffnen()"><div class="st-ic">💬</div><div><div class="st-t">Wörni fragen</div><div class="st-d">Frag Wörni, Kurz sortieren, Woran liegt's? – Wörni hilft dir weiter</div></div></button>
+    <!-- NotfallKompass (Mitarbeiterhandbuch). Bei Test-Zugängen ausgeblendet (notfallLinks) -->
+    <a class="st-kachel st-breit notfall-link" style="text-decoration:none" href="https://mirjamwalenta-a11y.github.io/Mitarbeiterhandbuch/notfallkompass.html"><div class="st-ic">🆘</div><div><div class="st-t">Notfall im Salon</div><div class="st-d">Was tun und wen anrufen? Der NotfallKompass</div></div></a>
   </div></div>
 
   <!-- Heute im Salon anwenden: aktiver Praxisimpuls der Meisterin (praxis_impulse, piZeichnen) -->
@@ -518,6 +520,7 @@ body.mit-leiste .leiste{display:flex}
   <div class="st-sub" style="margin-bottom:16px">Schnell etwas nachschauen: Begriffe, Rezepturen, Handbuch.</div>
   <div class="ww-platz" id="ww-b-nachschlagen"></div>  <!-- Wörni: womit fängst du an? (woerni-weg.js) -->
   <div class="st-grid">
+    <a class="st-kachel st-breit notfall-link" style="text-decoration:none" href="https://mirjamwalenta-a11y.github.io/Mitarbeiterhandbuch/notfallkompass.html"><div class="st-ic">🆘</div><div><div class="st-t">Notfall im Salon</div><div class="st-d">NotfallKompass: Was tun, wen anrufen, wo ist was?</div></div></a>
     <button class="st-kachel st-breit" onclick="window.location.href='verzeichnis.html'"><div class="st-ic">🔎</div><div><div class="st-t">A–Z-Verzeichnis</div><div class="st-d">Alle Bereiche alphabetisch, mit dem Weg dorthin</div></div></button>
     <button class="st-kachel st-breit" onclick="window.location.href='fachbegriffe.html?v=20261203c'"><div class="st-ic">📖</div><div><div class="st-t">Fachbegriffe</div><div class="st-d">Einfach erklärt, in 7 Sprachen</div></div></button>
     <button class="st-kachel st-breit" onclick="window.location.href='fachwissen-farbe.html?v=20261203c'"><div class="st-ic">📒</div><div><div class="st-t">Fachwissen Farbe</div><div class="st-d">Rezepturen, Mischverhältnisse, Einwirkzeiten aus dem Handbuch</div></div></button>
@@ -5317,6 +5320,16 @@ async function ehHinweis() {
   } catch (e) {}
 }
 
+// Notfall-Kacheln: Test-Zugänge (oft Lehrlinge anderer Salons) sehen sie nicht, im
+// Kompass steht unsere Adresse. Im Zweifel (offline, Fehler) bleiben sie sichtbar.
+async function notfallLinks() {
+  try {
+    var r = await sb2.from('lehrlinge').select('nur_test').eq('id', ST.lehrling.id).maybeSingle();
+    if (r.data && r.data.nur_test === true)
+      document.querySelectorAll('.notfall-link').forEach(function(a){ a.hidden = true; a.style.display = 'none'; });
+  } catch (e) {}
+}
+
 async function stLaden() {
   try {
     var s = await sb2.auth.getSession();
@@ -5334,6 +5347,7 @@ async function stLaden() {
     // die Hinweise zum Meisterin-Bereich (Rolle serverseitig über ist_meisterin)
     if (!ST.lehrling) { ST.meisterin = await istMeisterinServer(); return; }
     ehHinweis();
+    notfallLinks();
     if (!ST.ljGewaehlt && ['1','2','3'].indexOf(String(ST.lehrling.lehrjahr)) >= 0) LEHRJAHR = String(ST.lehrling.lehrjahr);
     var res = await Promise.all([
       sb2.from('kompetenz').select('*').eq('lehrling_id', ST.lehrling.id),
