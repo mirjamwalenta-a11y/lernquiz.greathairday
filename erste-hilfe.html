@@ -64,6 +64,13 @@ button:focus-visible,a:focus-visible,input:focus-visible{outline:2px solid var(-
 .q button.right{border-color:var(--accent);background:var(--accent-soft);font-weight:600}
 .q button.wrong{border-color:#C44030;background:#FDECEA;color:#C44030}
 .q .why{font-size:13px;color:var(--muted)}
+.mini{border-top:1px solid var(--line);padding:16px 18px;display:grid;gap:12px}
+.mini .q{padding:0;border:0}.lesen .mini h3{padding:0}
+.q button.nochmal{border-color:var(--accent);color:var(--accent-text);font-weight:600;justify-self:start}
+.weg{background:var(--surface);border:1px solid var(--accent);border-radius:8px;padding:14px 16px;display:grid;gap:10px;margin-top:6px}
+.balken{display:flex;gap:4px}.balken i{flex:1;height:8px;border-radius:4px;background:var(--surface-2)}.balken i.da{background:var(--accent)}
+.themen{flex-basis:100%;display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+#filmbox,#lesebox{scroll-margin-top:64px}
 .score{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
 .score .num{font:600 1.5rem var(--mono);color:var(--accent)}
 footer{padding-block:40px 36px;color:#6B6455;font-size:12px;text-align:center}
@@ -113,8 +120,9 @@ footer{padding-block:40px 36px;color:#6B6455;font-size:12px;text-align:center}
   <h1>Erste-Hilfe-Kurs</h1>
   <p>Kurze Lernfilme, danach 10 Fragen. Ab 8 richtigen Antworten hast du bestanden. Pflicht für alle, jeden Jänner aufs Neue.</p>
   <p id="stand" role="status"></p>
+  <div class="weg" id="weg"></div>
 </div></header>
-<nav class="tabs" aria-label="Abschnitte"><div class="wrap"><a href="#blick">Auf einen Blick</a><a href="#filme">Lernfilme</a><a href="#takt">Takt üben</a><a href="#quiz">Abschluss-Check</a></div></nav>
+<nav class="tabs" aria-label="Abschnitte"><div class="wrap"><a href="#blick">Auf einen Blick</a><a href="#filme">Lernfilme</a><a href="#takt">Takt üben</a><a href="#quiz">Quiz</a></div></nav>
 <main class="wrap">
 
 <section class="block" id="blick">
@@ -151,7 +159,8 @@ footer{padding-block:40px 36px;color:#6B6455;font-size:12px;text-align:center}
 </section>
 
 <section class="block" id="quiz">
-  <header><h2>Abschluss-Check</h2><p class="muted" id="quizInfo"></p></header>
+  <header><h2>Quiz: Hast du alles verstanden?</h2><p class="muted" id="quizInfo"></p></header>
+  <div class="panel" id="quizZu" hidden></div>
   <div class="quiz" id="fragen"></div>
   <div class="panel score" id="ergebnis" role="status" hidden></div>
 </section>
@@ -243,9 +252,10 @@ let art = merken('art') === 'lesen' ? 'lesen' : 'film';
 function leseZeigen() {
   document.querySelectorAll('[data-art]').forEach(b => b.setAttribute('aria-pressed', b.dataset.art === art));
   $('#filmbox').hidden = art === 'lesen'; $('#lesebox').hidden = art !== 'lesen';
-  if (art !== 'lesen') return;
+  if (art !== 'lesen') { miniZeigen(); return; }
   const f = FILME[film];
-  $('#lesebox').innerHTML = `<h3 tabindex="-1">${film + 1} · ${f.titel}</h3><ol>${f.szenen.map((s, i) => `<li><svg viewBox="0 0 640 360" aria-hidden="true">${s.bild(s.dauer * .7, .7)}</svg><p><b>${i + 1}.</b> ${s.text}</p></li>`).join('')}</ol><div class="steuer"><button class="btn" id="gelesen">${film < FILME.length - 1 ? 'Gelesen, weiter zu „' + FILME[film + 1].titel + '“' : 'Gelesen, zum Abschluss-Check'}</button></div>`;
+  $('#lesebox').innerHTML = `<h3 tabindex="-1">${film + 1} · ${f.titel}</h3><ol>${f.szenen.map((s, i) => `<li><svg viewBox="0 0 640 360" aria-hidden="true">${s.bild(s.dauer * .7, .7)}</svg><p><b>${i + 1}.</b> ${s.text}</p></li>`).join('')}</ol><div class="steuer"><button class="btn" id="gelesen">${film < FILME.length - 1 ? 'Gelesen, weiter zu „' + FILME[film + 1].titel + '“' : 'Gelesen, zum Quiz'}</button></div>`;
+  miniZeigen();
   $('#gelesen').onclick = () => {
     erledigt(f.id); quizBereit();
     if (film === FILME.length - 1) { folgen(); $('#quiz').scrollIntoView(); return; }
@@ -295,46 +305,111 @@ $('#taktLos').onclick = () => {
 };
 $('#taktbild').innerHTML = EH.taktbild(0, 'pause');
 
-// ── Abschluss-Check ── (erste Antwort ist die richtige, Anzeige gemischt)
+// ── Fragen ── [Frage, Antworten (die erste ist richtig, Anzeige gemischt), Warum, Film, Szene zum Nachschauen, Zeichen]
+// w = lebenswichtig: kommt immer dran und muss stimmen. p = wartet auf die ärztliche Kontrolle und wird
+// nirgends angezeigt (nach der Freigabe das p löschen).
 const FRAGEN = [
- ['Wie lange prüfst du höchstens, ob jemand normal atmet?', ['10 Sekunden', '1 Minute', '3 Minuten'], 'Jede Sekunde ohne Kreislauf schadet dem Gehirn.'],
- ['Die Person reagiert nicht und schnappt nur ab und zu nach Luft. Was ist das?', ['Keine normale Atmung: sofort drücken', 'Normale Atmung: Seitenlage', 'Schlaf: in Ruhe lassen'], 'Schnappatmung kommt oft am Anfang eines Herzstillstands vor.'],
- ['Wo drückst du bei der Herzdruckmassage?', ['In der Mitte der Brust', 'Links über dem Herzen', 'Am Oberbauch'], 'Das Herz wird zwischen Brustbein und Wirbelsäule zusammengedrückt.'],
- ['Wie schnell und wie tief drückst du?', ['100–120-mal pro Minute, 5–6 cm', '60-mal pro Minute, 2 cm', 'So schnell es geht, 10 cm'], 'Und nach jedem Druck ganz loslassen.'],
- ['Wie ist das Verhältnis von Drücken und Beatmen?', ['30 zu 2', '5 zu 1', '15 zu 5'], 'Ohne Beatmung: ohne Pause weiterdrücken.'],
- ['Woran erkennst du, dass die Beatmung wirkt?', ['Die Brust hebt sich', 'Der Bauch wird hart', 'Die Person hustet'], 'Hebt sie sich nicht: Kopf weiter nach hinten neigen, Nase zuhalten.'],
- ['Der Defi sagt „Schock wird abgegeben“. Was tust du?', ['Niemand berührt die Person', 'Ich halte die Person fest', 'Ich drücke weiter'], 'Nach dem Schock sofort weiterdrücken.'],
- ['Wann kommt jemand in die stabile Seitenlage?', ['Bewusstlos, aber normale Atmung', 'Bewusstlos ohne Atmung', 'Wach mit Brustschmerzen'], 'So bleiben die Atemwege frei.'],
- ['Eine Kundin hat sich verschluckt und kann nicht mehr husten. Was zuerst?', ['Vorbeugen, 5 Schläge zwischen die Schulterblätter', 'Wasser zu trinken geben', 'Hinlegen und Beine hoch'], 'Hilft das nicht: 5-mal Heimlich-Griff, dann abwechseln.'],
- ['Blondierung im Auge: Wie spülst du?', ['15 Minuten lauwarm, verletztes Auge unten', '1 Minute mit heißem Wasser', 'Gar nicht, nur abdecken'], 'Das Wasser darf nicht ins gesunde Auge rinnen.']
+ ['Wie lange prüfst du höchstens, ob jemand normal atmet?', ['10 Sekunden', '1 Minute', '3 Minuten'], 'Jede Sekunde ohne Kreislauf schadet dem Gehirn.', 'check', 4, 'w'],
+ ['Die Person reagiert nicht und schnappt nur ab und zu nach Luft. Was ist das?', ['Keine normale Atmung: sofort drücken', 'Normale Atmung: Seitenlage', 'Schlaf: in Ruhe lassen'], 'Schnappatmung kommt oft am Anfang eines Herzstillstands vor.', 'check', 5, 'w'],
+ ['Wo drückst du bei der Herzdruckmassage?', ['In der Mitte der Brust', 'Links über dem Herzen', 'Am Oberbauch'], 'Das Herz wird zwischen Brustbein und Wirbelsäule zusammengedrückt.', 'herz', 1, 'w'],
+ ['Wie schnell und wie tief drückst du?', ['100–120-mal pro Minute, 5–6 cm', '60-mal pro Minute, 2 cm', 'So schnell es geht, 10 cm'], 'Und nach jedem Druck ganz loslassen.', 'herz', 3, ''],
+ ['Wie ist das Verhältnis von Drücken und Beatmen?', ['30 zu 2', '5 zu 1', '15 zu 5'], 'Ohne Beatmung: ohne Pause weiterdrücken.', 'atem', 3, ''],
+ ['Woran erkennst du, dass die Beatmung wirkt?', ['Die Brust hebt sich', 'Der Bauch wird hart', 'Die Person hustet'], 'Hebt sie sich nicht: Kopf weiter nach hinten neigen, Nase zuhalten.', 'atem', 2, ''],
+ ['Der Defi sagt „Schock wird abgegeben“. Was tust du?', ['Niemand berührt die Person', 'Ich halte die Person fest', 'Ich drücke weiter'], 'Nach dem Schock sofort weiterdrücken.', 'defi', 2, ''],
+ ['Wann kommt jemand in die stabile Seitenlage?', ['Bewusstlos, aber normale Atmung', 'Bewusstlos ohne Atmung', 'Wach mit Brustschmerzen'], 'So bleiben die Atemwege frei.', 'seite', 0, ''],
+ ['Eine Kundin hat sich verschluckt und kann nicht mehr husten. Was zuerst?', ['Vorbeugen, 5 Schläge zwischen die Schulterblätter', 'Wasser zu trinken geben', 'Hinlegen und Beine hoch'], 'Hilft das nicht: 5-mal Heimlich-Griff, dann abwechseln.', 'luft', 1, ''],
+ ['Blondierung im Auge: Wie spülst du?', ['15 Minuten lauwarm, verletztes Auge unten', '1 Minute mit heißem Wasser', 'Gar nicht, nur abdecken'], 'Das Wasser darf nicht ins gesunde Auge rinnen.', 'auge', 2, ''],
+ ['Eine Kundin kippt beim Waschbecken um und reagiert nicht. Was tust du zuerst?', ['Laut um Hilfe rufen, dann die Atmung prüfen', 'Kaltes Wasser ins Gesicht spritzen', 'Aufsetzen und ein Glas Wasser geben'], 'Wer nicht reagiert, kann nicht schlucken. Entscheidend ist, ob die Person normal atmet.', 'check', 2, 'p'],
+ ['Mehrere Leute stehen herum. Wie holst du Hilfe?', ['Ich zeige auf eine Person: „Du, ruf 144 an!“', 'Ich rufe: „Kann bitte jemand anrufen?“', 'Ich warte, bis jemand von selbst anruft'], 'Wenn alle gemeint sind, fühlt sich oft niemand angesprochen.', 'check', 2, 'p'],
+ ['Du drückst seit zwei Minuten und wirst müde. Was tust du?', ['Abwechseln und sofort weiterdrücken', 'Kurz ausruhen und dann weitermachen', 'Nur noch beatmen'], 'Jede Pause unterbricht den Kreislauf. Darum alle zwei Minuten wechseln.', 'herz', 4, 'p'],
+ ['Du willst oder kannst nicht beatmen. Was tust du?', ['Ohne Pause weiterdrücken', 'Auf die Rettung warten', 'Die Person in die Seitenlage drehen'], 'Drücken ist das Wichtigste.', 'atem', 4, 'p'],
+ ['Wo kleben die Elektroden vom Defi?', ['Rechts unter dem Schlüsselbein und links seitlich unter der Achsel', 'Beide nebeneinander auf dem Bauch', 'Über dem T-Shirt auf der Brust'], 'Sie müssen auf nackter, trockener Haut kleben.', 'defi', 1, 'p'],
+ ['Die Person liegt in der stabilen Seitenlage. Was ist jetzt wichtig?', ['Jede Minute die Atmung kontrollieren', 'In Ruhe schlafen lassen', 'Etwas zu trinken geben'], 'Hört die Atmung auf, musst du sofort drücken.', 'seite', 4, 'p'],
+ ['Jemand schneidet sich mit der Schere, es blutet stark. Was zuerst?', ['Handschuhe an, fest auf die Wunde drücken, Arm hoch', 'Die Hand unter warmes Wasser halten', 'Ein Pflaster kleben und weiterarbeiten'], 'Fester Druck stoppt die Blutung am besten.', 'blut', 1, 'p'],
+ ['Der Druckverband blutet durch. Was tust du?', ['Einen zweiten Verband darüber, 144 rufen', 'Den Verband abnehmen und nachschauen', 'Den Arm nach unten hängen lassen'], 'Der erste Verband bleibt drauf, sonst beginnt es wieder stärker zu bluten.', 'blut', 3, 'p'],
+ ['Ein Gast hat sich verschluckt, kann aber kräftig husten. Was tust du?', ['Weiterhusten lassen und dabeibleiben', 'Sofort den Heimlich-Griff machen', 'Wasser zu trinken geben'], 'Husten ist stärker als jeder Handgriff. Erst wenn es nicht mehr geht, greifst du ein.', 'luft', 0, 'p'],
+ ['Farbe war im Auge. Nach dem Spülen brennt es kaum noch. Was jetzt?', ['Trotzdem ärztlich anschauen lassen, Packung mitnehmen', 'Weiterarbeiten, es ist ja besser', 'Das Auge reiben, bis es nicht mehr brennt'], 'Ein Schaden ist von außen nicht immer zu sehen.', 'auge', 3, 'p']
 ];
-let antworten = [];
+const AKTIV = FRAGEN.filter(f => !f[5].includes('p'));
 function mischen(a) { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
-let quizDa = false;
+function frageHtml(f, i) { return `<div class="q" data-i="${i}"><h3>${i + 1}. ${f[0]}</h3><div class="opts">${mischen(f[1].map((t, j) => [t, j])).map(([t, j]) => `<button data-j="${j}">${t}</button>`).join('')}</div><p class="why" role="status" hidden></p></div>`; }
+// Antwort auswerten und gleich erklären. Liefert [Nummer, richtig?] oder nichts, wenn schon beantwortet
+function antwort(e, liste) {
+  const b = e.target.closest('button[data-j]'), q = b && b.closest('.q'); if (!b || b.disabled) return;
+  const i = +q.dataset.i, ok = b.dataset.j === '0';
+  q.querySelectorAll('button').forEach(x => { x.disabled = true; if (x.dataset.j === '0') x.classList.add('right'); });
+  if (!ok) b.classList.add('wrong');
+  const w = q.querySelector('.why'); w.hidden = false; w.textContent = (ok ? 'Richtig. ' : 'Leider nein. ') + liste[i][2];
+  return [i, ok, q];
+}
+
+// Gleich nach jedem Film: Hast du es verstanden? (zählt nicht, nur zum Üben)
+const mini = document.createElement('div'); mini.className = 'mini'; mini.id = 'mini';
+let miniFilm = -1, miniListe = [];
+function miniZeigen() {
+  if (miniFilm !== film) {
+    miniFilm = film; miniListe = mischen(AKTIV.filter(f => f[3] === FILME[film].id)).slice(0, 2);
+    mini.innerHTML = '<h3>Hast du es verstanden?</h3><div class="quiz">' + miniListe.map(frageHtml).join('') + '</div>';
+  }
+  mini.hidden = !miniListe.length;
+  if (art === 'lesen') $('#lesebox .steuer').before(mini); else $('#filmbox').append(mini);
+}
+mini.onclick = e => {
+  const s = e.target.closest('[data-szene]'); if (s) { szeneAnsehen(+s.dataset.szene); return; }
+  const a = antwort(e, miniListe); if (!a || a[1]) return;
+  a[2].insertAdjacentHTML('beforeend', `<button class="nochmal" data-szene="${miniListe[a[0]][4]}">↻ Diese Szene noch einmal ansehen</button>`);
+};
+function szeneAnsehen(n) {
+  if (art === 'lesen') { $('#lesebox').querySelectorAll('li')[n].scrollIntoView({ block: 'center' }); return; }
+  laeuft = false; szeneZeigen(n); knopf(); $('#filmbox').scrollIntoView({ block: 'start' });
+}
+
+// Fortschritt ganz oben und beim Abschluss-Check: immer ein Knopf zum nächsten Schritt
+function wegZeigen() {
+  const da = FILME.filter(f => gesehen.includes(f.id)).length, n = FILME.findIndex(f => !gesehen.includes(f.id));
+  const knopfHtml = `<button class="btn" data-weiter="${n}">${n < 0 ? 'Zu den 10 Fragen' : (da ? 'Weiter mit' : 'Los mit') + ' Thema ' + (n + 1) + ': ' + FILME[n].titel}</button>`;
+  $('#weg').innerHTML = `<b>${n < 0 ? 'Alle 8 Themen erledigt. Jetzt kommen die 10 Fragen.' : da + ' von ' + FILME.length + ' Themen erledigt, danach kommen 10 Fragen'}</b><div class="balken" aria-hidden="true">${FILME.map((f, i) => `<i${gesehen.includes(f.id) ? ' class="da"' : ''}></i>`).join('')}</div><div>${knopfHtml}</div>`;
+  $('#quizZu').hidden = n < 0; $('#quizZu').innerHTML = n < 0 ? '' : `<p><b>🔒 Die Fragen öffnen sich nach dem letzten Thema.</b><br>${da} von ${FILME.length} sind erledigt. Es fehlen noch: ${FILME.filter(f => !gesehen.includes(f.id)).map(f => f.titel).join(', ')}.</p><div>${knopfHtml}</div>`;
+}
+document.addEventListener('click', e => {
+  const b = e.target.closest('[data-weiter]'); if (!b) return;
+  const n = +b.dataset.weiter; if (n < 0) { $('#quiz').scrollIntoView(); return; }
+  laeuft = false; filmWaehlen(n); $(art === 'lesen' ? '#lesebox' : '#filmbox').scrollIntoView({ block: 'start' });
+});
+
+// ── Abschluss-Check: 10 Fragen, gemischt. Lebenswichtige immer, aus jedem Thema mindestens eine ──
+let gezogen = [], antworten = [], quizDa = false;
+function ziehen() {
+  const g = AKTIV.filter(f => f[5].includes('w')), rest = mischen(AKTIV.filter(f => !g.includes(f)));
+  FILME.forEach(m => { if (!g.some(f => f[3] === m.id)) { const x = rest.find(f => f[3] === m.id); if (x) g.push(x); } });
+  rest.forEach(f => { if (g.length < 10 && !g.includes(f)) g.push(f); });
+  return mischen(g);
+}
 function quizBereit() {
-  const fehlen = FILME.filter(f => !gesehen.includes(f.id));
-  $('#quizInfo').textContent = fehlen.length ? 'Öffnet sich, wenn du alle Filme gesehen oder gelesen hast. Es fehlen noch: ' + fehlen.map(f => f.titel).join(', ') + '.' : '10 Fragen, eine Antwort ist richtig.';
-  if (!fehlen.length && !quizDa) { quizDa = true; quizZeigen(); }
+  wegZeigen();
+  const offen = FILME.every(f => gesehen.includes(f.id));
+  $('#quizInfo').textContent = '10 Fragen, eine Antwort ist richtig. Bestanden ab 8 richtigen. Die lebenswichtigen Fragen zu Atmung und Druckpunkt müssen stimmen.';
+  if (offen && !quizDa) { quizDa = true; quizZeigen(); }
 }
 function quizZeigen() {
-  antworten = []; $('#ergebnis').hidden = true;
-  $('#fragen').innerHTML = FRAGEN.map((f, i) => `<div class="q" data-i="${i}"><h3>${i + 1}. ${f[0]}</h3><div class="opts">${mischen(f[1].map((t, j) => [t, j])).map(([t, j]) => `<button data-j="${j}">${t}</button>`).join('')}</div><p class="why" hidden></p></div>`).join('');
+  gezogen = ziehen(); antworten = []; $('#ergebnis').hidden = true;
+  $('#fragen').innerHTML = gezogen.map(frageHtml).join('');
 }
 $('#fragen').onclick = e => {
-  const b = e.target.closest('button[data-j]'); if (!b) return;
-  const q = b.closest('.q'), i = +q.dataset.i; if (antworten[i] !== undefined) return;
-  antworten[i] = b.dataset.j === '0';
-  q.querySelectorAll('button').forEach(x => { x.disabled = true; if (x.dataset.j === '0') x.classList.add('right'); });
-  if (!antworten[i]) b.classList.add('wrong');
-  const w = q.querySelector('.why'); w.hidden = false; w.textContent = (antworten[i] ? 'Richtig. ' : 'Leider nein. ') + FRAGEN[i][2];
-  if (antworten.filter(x => x !== undefined).length === FRAGEN.length) fertig();
+  const a = antwort(e, gezogen); if (!a) return;
+  antworten[a[0]] = a[1];
+  if (antworten.filter(x => x !== undefined).length === gezogen.length) fertig();
 };
 async function fertig() {
-  const richtig = antworten.filter(Boolean).length, ok = richtig >= 8, el = $('#ergebnis');
+  const richtig = antworten.filter(Boolean).length, falsch = gezogen.filter((f, i) => !antworten[i]);
+  const lebenswichtig = falsch.some(f => f[5].includes('w')), ok = richtig >= 8 && !lebenswichtig, el = $('#ergebnis');
+  const themen = FILME.map((f, i) => [f, i]).filter(([f]) => falsch.some(x => x[3] === f.id));
   el.hidden = false;
-  el.innerHTML = `<span class="num">${richtig} / 10</span><span>${ok ? 'Bestanden.' : 'Noch nicht bestanden. Schau dir die Filme noch einmal an.'} <span id="gespeichert"></span></span><button class="btn ghost" id="nochmal">Nochmal</button>`;
+  el.innerHTML = `<span class="num">${richtig} / ${gezogen.length}</span><span>${ok ? 'Bestanden.' : richtig >= 8 ? 'Fast geschafft: Eine lebenswichtige Frage war falsch. Schau dir das Thema noch einmal an, dann probier es wieder.' : 'Noch nicht bestanden. Schau dir die Themen noch einmal an.'} <span id="gespeichert"></span></span>${themen.length ? `<div class="themen"><b>Zum Wiederholen:</b> ${themen.map(([f, i]) => `<button class="btn ghost" data-weiter="${i}">${f.titel}</button>`).join(' ')}</div>` : ''}<button class="btn" id="nochmal">${ok ? 'Nochmal üben' : 'Nochmal versuchen'}</button>`;
   $('#nochmal').onclick = () => { quizZeigen(); $('#quiz').scrollIntoView(); };
   el.scrollIntoView({ block: 'center' });
+  // Die Datenbank wertet ab 8 richtigen als bestanden: mit falscher lebenswichtiger Antwort darum nicht eintragen
+  if (richtig >= 8 && lebenswichtig) return;
   const g = $('#gespeichert');
   if (!(await angemeldet())) { g.textContent = 'Nicht eingetragen: Bitte zuerst im Lern-Tool oder im Handbuch anmelden.'; return; }
   const { error } = await sb.from('notfall_schulung').insert({ kurs: 'erstehilfe', richtig });
