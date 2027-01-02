@@ -1,0 +1,304 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="robots" content="noindex, nofollow">  <!-- nicht in Suchmaschinen: erreichbar nur über den Link -->
+<script src="https://mirjamwalenta-a11y.github.io/abwesenheiten-ghd/ghd-sitzung.js"></script>  <!-- automatisch abmelden nach 15 min ohne Bedienung; Antippen hier zählt für alle Lern-Seiten -->
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="theme-color" content="#1c1917">
+<title>Erste-Hilfe-Kurs · A Great Hair Day</title>
+<link rel="stylesheet" href="fonts/poppins.css?v=20261112">  <!-- Schrift selbst gehostet, kein Google -->
+<!--
+  Erste-Hilfe-Kurs, Pflicht für Lehrlinge und Team (Wunsch der Inhaberin 2027-01-02).
+  Aussehen wie werkzeugkunde.html. Filme: erste-hilfe-filme.js (gezeichnet, kein Video-Server).
+  Ergebnis: Tabelle notfall_schulung, kurs = 'erstehilfe'
+  (Mitarbeiterhandbuch, supabase/migrations/20270102120000_notfallkompass.sql).
+  Wer wem etwas eintragen darf, regelt die Datenbank. Übersicht für die Inhaberin:
+  NotfallKompass im Mitarbeiterhandbuch. Ersetzt keinen anerkannten Erste-Hilfe-Kurs.
+-->
+<style>
+:root{
+  --bg:#F8F4EA; --surface:#FFFFFF; --surface-2:#F0E9D8; --ink:#211D17; --muted:#6B6455; --line:#E4DBC5;
+  --accent:#896C32;--accent-text:#806530; --accent-soft:#F3EBD9; --accent-ink:#FFFFFF; --warn:#B8336A; --warn-soft:#FBEFF4;
+  --mono:ui-monospace,"SFMono-Regular",Menlo,Consolas,monospace;
+  color-scheme:light;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+@media (prefers-reduced-motion: reduce){html{scroll-behavior:auto}*{animation:none!important;transition:none!important}}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.55 Poppins,system-ui,-apple-system,"Segoe UI",sans-serif;-webkit-font-smoothing:antialiased}
+[hidden]{display:none!important}
+.wrap{max-width:1120px;margin:0 auto;padding-inline:16px}
+h1,h2,h3{line-height:1.15;text-wrap:balance;margin:0}
+h1{font-size:clamp(1.7rem,4.5vw,2.4rem);font-weight:600}
+h2{font-size:clamp(1.3rem,3vw,1.7rem);font-weight:600}
+h3{font-size:1.08rem;font-weight:600}
+p{margin:0;max-width:65ch}
+.tag{font-size:10px;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;color:var(--accent-text)}
+.muted{color:var(--muted)}
+header.top{padding-block:20px 18px;display:grid;gap:8px}
+.back-link{justify-self:start;color:var(--muted);font-size:13px;text-decoration:none}
+.back-link:hover{color:var(--accent)}
+header.top p{color:var(--muted)}
+nav.tabs{position:sticky;top:env(safe-area-inset-top,0px);z-index:10;background:rgba(248,244,234,.94);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+nav.tabs .wrap{display:flex;gap:4px;overflow-x:auto;padding-block:8px;scrollbar-width:none}
+nav.tabs a{flex:none;color:var(--ink);text-decoration:none;font-weight:600;font-size:13px;padding:7px 11px;border-radius:6px}
+nav.tabs a:hover{background:var(--accent-soft);color:var(--accent)}
+section.block{padding-block:36px 4px;display:grid;gap:16px;scroll-margin-top:56px}
+section.block > header{display:grid;gap:6px}
+.panel{background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:18px;display:grid;gap:12px}
+button:focus-visible,a:focus-visible,input:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.tip{background:var(--accent-soft);border:1px solid var(--accent);border-radius:8px;padding:10px 12px;font-size:14px}
+.btn{appearance:none;border:1px solid var(--accent);background:var(--accent);color:#fff;font:600 14px Poppins,system-ui;padding:10px 16px;border-radius:6px;cursor:pointer}
+.btn.ghost{background:transparent;color:var(--accent-text)}
+.fb{margin:0;font-size:14px}
+.fb.ok{color:var(--accent);font-weight:600}
+.fb.no{color:#C44030}
+.quiz{display:grid;gap:12px}
+.q{background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:16px;display:grid;gap:10px}
+.q h3{font-size:15px}
+.q .opts{display:grid;gap:6px}
+.q button{appearance:none;text-align:left;border:1.5px solid var(--line);background:#fff;color:var(--ink);font:14px Poppins,system-ui;padding:10px 13px;border-radius:8px;cursor:pointer}
+.q button:hover:not(:disabled){border-color:var(--accent)}
+.q button:disabled{cursor:default}
+.q button.right{border-color:var(--accent);background:var(--accent-soft);font-weight:600}
+.q button.wrong{border-color:#C44030;background:#FDECEA;color:#C44030}
+.q .why{font-size:13px;color:var(--muted)}
+.score{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+.score .num{font:600 1.5rem var(--mono);color:var(--accent)}
+footer{padding-block:40px 36px;color:#6B6455;font-size:12px;text-align:center}
+
+.folgen{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px}
+.folge{appearance:none;background:var(--surface);border:1.5px solid var(--line);border-radius:8px;padding:10px 12px;text-align:left;cursor:pointer;font:600 13px Poppins,system-ui;color:var(--ink);display:grid;gap:2px;align-content:start}
+.folge small{font-weight:400;color:var(--muted);font-size:12px}
+.folge b{font-size:12px;color:var(--accent-text)}
+.folge:hover,.folge[aria-pressed="true"]{border-color:var(--accent)}
+.folge[aria-pressed="true"]{background:var(--accent-soft)}
+.film{background:var(--surface);border:1px solid var(--line);border-radius:8px;overflow:hidden}
+.film svg{display:block;width:100%;height:auto;max-height:62vh;background:var(--accent-soft)}
+.film .text{padding:14px 18px;font-size:17px;line-height:1.5;min-height:6.2em;max-width:none}
+.film .steuer{display:flex;flex-wrap:wrap;gap:8px;padding:0 18px 16px;align-items:center}
+.film .spur{display:flex;gap:4px;padding:0 18px}
+.film .spur i{flex:1;height:6px;border-radius:3px;background:var(--surface-2);overflow:hidden}
+.film .spur i::after{content:"";display:block;height:100%;width:var(--w,0%);background:var(--accent)}
+.zaehl{font:600 2.4rem var(--mono);color:var(--accent);min-height:1.3em}
+.btn:disabled{opacity:.5;cursor:default}
+</style>
+<link rel="stylesheet" href="lern-stil.css?v=20261203b">  <!-- gemeinsames Aussehen der Lern-Seiten -->
+<script src="lib/supabase-2.120.0.js"></script>
+<script src="https://mirjamwalenta-a11y.github.io/abwesenheiten-ghd/ghd-offline.js" data-schluessel="en_meisterin,m_eingeloggt"></script>  <!-- offline nutzbar: Service Worker, gemerkte Daten, Nachsync -->
+<link rel="apple-touch-icon" href="https://mirjamwalenta-a11y.github.io/abwesenheiten-ghd/icon-512.png">
+</head>
+<body>
+<header class="top"><div class="wrap" style="display:grid;gap:8px">
+  <a class="back-link" href="lerntool.html">← Zurück zum Lern-Tool</a>
+  <div class="tag">Pflicht für alle im Salon</div>
+  <h1>Erste-Hilfe-Kurs</h1>
+  <p>Kurze Lernfilme, danach 10 Fragen. Ab 8 richtigen Antworten hast du bestanden. Einmal im Jahr auffrischen.</p>
+  <p id="stand" role="status"></p>
+</div></header>
+<nav class="tabs" aria-label="Abschnitte"><div class="wrap"><a href="#filme">Lernfilme</a><a href="#takt">Takt üben</a><a href="#quiz">Abschluss-Check</a></div></nav>
+<main class="wrap">
+
+<section class="block" id="filme">
+  <header><h2>Lernfilme</h2><p class="muted">Schau alle an. Mit Ton wird der Text vorgelesen.</p></header>
+  <div class="folgen" id="folgen"></div>
+  <div class="film">
+    <svg id="buehne" viewBox="0 0 640 360" role="img" aria-label="Lernfilm"></svg>
+    <p class="text" id="untertitel" aria-live="polite"></p>
+    <div class="spur" id="spur" aria-hidden="true"></div>
+    <div class="steuer" style="padding-top:14px">
+      <button class="btn" id="los">▶ Abspielen</button>
+      <button class="btn ghost" id="vor" aria-label="Eine Szene zurück">← Szene</button>
+      <button class="btn ghost" id="nach" aria-label="Eine Szene weiter">Szene →</button>
+      <button class="btn ghost" id="ton" aria-pressed="true">Ton an</button>
+    </div>
+  </div>
+</section>
+
+<section class="block" id="takt">
+  <header><h2>Takt üben</h2><p class="muted">Hände auf ein festes Polster, Arme gestreckt. Drück bei jedem Ton. Nach 30-mal Drücken kommen 2 Beatmungen.</p></header>
+  <div class="film">
+    <svg id="taktbild" viewBox="0 0 640 360" role="img" aria-label="Herzdruckmassage im Takt"></svg>
+    <div class="steuer" style="padding-top:14px"><button class="btn" id="taktLos">Takt starten</button><span class="zaehl" id="taktZahl" aria-hidden="true"></span><span class="muted" id="taktText"></span></div>
+  </div>
+  <p class="wichtig tip">Nie an einem gesunden Menschen drücken. Im Ernstfall zuerst 144 rufen, dann drücken.</p>
+</section>
+
+<section class="block" id="quiz">
+  <header><h2>Abschluss-Check</h2><p class="muted" id="quizInfo"></p></header>
+  <div class="quiz" id="fragen"></div>
+  <div class="panel score" id="ergebnis" role="status" hidden></div>
+</section>
+
+</main>
+<footer class="wrap">Nach dem Erste-Hilfe-Handbuch der Stadt Wien. Der Kurs ist eine interne Übung und ersetzt keinen anerkannten Erste-Hilfe-Kurs.</footer>
+<script src="erste-hilfe-filme.js?v=20270102a"></script>
+<script>
+(function () {
+'use strict';
+const $ = s => document.querySelector(s);
+const EH = window.GHD_ERSTE_HILFE, FILME = EH.filme;
+const MERK = 'ghd_erstehilfe_gesehen';
+let gesehen = []; try { gesehen = JSON.parse(localStorage.getItem(MERK) || '[]'); } catch (e) {}
+if (!Array.isArray(gesehen)) gesehen = [];
+
+// ── Ton: Takt-Piepser ──
+let ac = null;
+function tonStart() { try { ac = ac || new (window.AudioContext || window.webkitAudioContext)(); ac.resume(); } catch (e) {} }
+function piep(hoch) {
+  if (!ac) return;
+  const o = ac.createOscillator(), g = ac.createGain(), t = ac.currentTime;
+  o.frequency.value = hoch ? 990 : 660; g.gain.setValueAtTime(.18, t); g.gain.exponentialRampToValueAtTime(.001, t + .09);
+  o.connect(g).connect(ac.destination); o.start(t); o.stop(t + .1);
+}
+
+// ── Filmspieler ──
+const synth = 'speechSynthesis' in window ? window.speechSynthesis : null;
+let film = Math.max(0, FILME.findIndex(f => !gesehen.includes(f.id))), szene = 0, zeit = 0, laeuft = false, letzter = 0, schlag = -1, mitTon = true, spricht = false, rede = 0, geschaut = new Set();
+function sprechen() {
+  if (!synth) return;
+  rede++; synth.cancel(); spricht = false;
+  if (!mitTon || !laeuft) return;
+  const u = new SpeechSynthesisUtterance(FILME[film].szenen[szene].text), nr = rede;
+  const de = synth.getVoices().filter(v => /^de/i.test(v.lang));
+  u.lang = 'de-AT'; u.rate = .95; const v = de.find(x => /AT/i.test(x.lang)) || de[0]; if (v) u.voice = v;
+  u.onstart = () => { if (nr === rede) spricht = true; };
+  u.onend = u.onerror = () => { if (nr === rede) spricht = false; };
+  synth.speak(u);
+}
+function malen() {
+  const s = FILME[film].szenen[szene];
+  $('#buehne').innerHTML = s.bild(zeit, Math.min(1, zeit / s.dauer));
+  $('#spur').querySelectorAll('i').forEach((e, i) => e.style.setProperty('--w', (i < szene ? 100 : i > szene ? 0 : Math.min(100, zeit / s.dauer * 100)) + '%'));
+}
+function szeneZeigen(n) { szene = n; zeit = 0; schlag = -1; $('#untertitel').textContent = FILME[film].szenen[n].text; $('#vor').disabled = n === 0; $('#nach').disabled = n === FILME[film].szenen.length - 1; malen(); sprechen(); }
+function knopf() { const fertig = !laeuft && zeit > 0 && szene === FILME[film].szenen.length - 1 && zeit >= FILME[film].szenen[szene].dauer; $('#los').textContent = laeuft ? '❚❚ Pause' : fertig ? (film < FILME.length - 1 ? '▶ Nächster Film' : '↻ Nochmal') : '▶ Abspielen'; return fertig; }
+function filmWaehlen(n) { film = n; geschaut = new Set(); $('#spur').innerHTML = FILME[n].szenen.map(() => '<i></i>').join(''); $('#buehne').setAttribute('aria-label', 'Lernfilm: ' + FILME[n].titel); szeneZeigen(0); folgen(); knopf(); }
+function folgen() {
+  $('#folgen').innerHTML = FILME.map((f, i) => `<button class="folge" data-i="${i}" aria-pressed="${i === film}"><span>${i + 1} · ${f.titel}</span><small>${f.kurz}</small>${gesehen.includes(f.id) ? '<b>✓ gesehen</b>' : ''}</button>`).join('');
+}
+$('#folgen').onclick = e => { const b = e.target.closest('.folge'); if (b) { laeuft = false; filmWaehlen(+b.dataset.i); } };
+function tick(jetzt) {
+  if (!laeuft) return;
+  const d = Math.min(.1, (jetzt - letzter) / 1000); letzter = jetzt; zeit += d;
+  const f = FILME[film], s = f.szenen[szene];
+  if (s.takt && mitTon && !spricht) { const n = Math.floor(zeit * EH.takt / 60 + .5); if (n !== schlag) { schlag = n; piep(false); } }
+  malen();
+  // Weiter, wenn die Zeit um ist und fertig vorgelesen wurde (höchstens 15 s länger)
+  if (zeit >= s.dauer && (!spricht || zeit > s.dauer + 15)) {
+    geschaut.add(szene);
+    if (szene < f.szenen.length - 1) szeneZeigen(szene + 1);
+    else {
+      laeuft = false;
+      if (geschaut.size === f.szenen.length && !gesehen.includes(f.id)) { gesehen.push(f.id); try { localStorage.setItem(MERK, JSON.stringify(gesehen)); } catch (e) {} }
+      folgen(); knopf(); quizBereit(); return;
+    }
+  }
+  requestAnimationFrame(tick);
+}
+function starten() { taktStop(); laeuft = true; letzter = performance.now(); tonStart(); sprechen(); knopf(); requestAnimationFrame(tick); }
+$('#los').onclick = () => {
+  if (laeuft) { laeuft = false; sprechen(); knopf(); return; }
+  if (knopf()) filmWaehlen(film < FILME.length - 1 ? film + 1 : film);
+  starten();
+};
+$('#vor').onclick = () => { szeneZeigen(szene - 1); knopf(); };
+$('#nach').onclick = () => { szeneZeigen(szene + 1); knopf(); };
+$('#ton').onclick = () => { mitTon = !mitTon; $('#ton').textContent = mitTon ? 'Ton an' : 'Ton aus'; $('#ton').setAttribute('aria-pressed', mitTon); sprechen(); };
+addEventListener('pagehide', () => { if (synth) synth.cancel(); });
+document.addEventListener('visibilitychange', () => { if (document.hidden) { if (laeuft) { laeuft = false; sprechen(); knopf(); } } });
+
+// ── Takt üben: 30 × drücken, 2 × beatmen ──
+const PRO = 60 / EH.takt, DRUECKEN = 30 * PRO, ATEM = 4.8;
+let taktAn = false, taktT0 = 0, taktN = -1;
+function taktStop() { taktAn = false; $('#taktLos').textContent = 'Takt starten'; $('#taktZahl').textContent = ''; $('#taktText').textContent = ''; }
+function taktTick(jetzt) {
+  if (!taktAn) return;
+  const t = ((jetzt - taktT0) / 1000) % (DRUECKEN + ATEM);
+  if (t < DRUECKEN) {
+    const n = Math.min(29, Math.floor(t / PRO));
+    if (n !== taktN) { taktN = n; piep(n >= 27); $('#taktZahl').textContent = n + 1; $('#taktText').textContent = 'drücken'; }
+    $('#taktbild').innerHTML = EH.taktbild(t + PRO / 2, 'druck');
+  } else {
+    const a = t - DRUECKEN, n = 100 + Math.min(1, Math.floor(a / 2.4));
+    if (n !== taktN) { taktN = n; $('#taktZahl').textContent = n - 99; $('#taktText').textContent = 'beatmen'; }
+    $('#taktbild').innerHTML = EH.taktbild(a, 'atem');
+  }
+  requestAnimationFrame(taktTick);
+}
+$('#taktLos').onclick = () => {
+  if (taktAn) { taktStop(); return; }
+  if (laeuft) { laeuft = false; sprechen(); knopf(); }
+  tonStart(); taktAn = true; taktN = -1; taktT0 = performance.now(); $('#taktLos').textContent = 'Stopp'; requestAnimationFrame(taktTick);
+};
+$('#taktbild').innerHTML = EH.taktbild(0, 'pause');
+
+// ── Abschluss-Check ── (erste Antwort ist die richtige, Anzeige gemischt)
+const FRAGEN = [
+ ['Wie lange prüfst du höchstens, ob jemand normal atmet?', ['10 Sekunden', '1 Minute', '3 Minuten'], 'Jede Sekunde ohne Kreislauf schadet dem Gehirn.'],
+ ['Die Person reagiert nicht und schnappt nur ab und zu nach Luft. Was ist das?', ['Keine normale Atmung: sofort drücken', 'Normale Atmung: Seitenlage', 'Schlaf: in Ruhe lassen'], 'Schnappatmung kommt oft am Anfang eines Herzstillstands vor.'],
+ ['Wo drückst du bei der Herzdruckmassage?', ['In der Mitte der Brust', 'Links über dem Herzen', 'Am Oberbauch'], 'Das Herz wird zwischen Brustbein und Wirbelsäule zusammengedrückt.'],
+ ['Wie schnell und wie tief drückst du?', ['100–120-mal pro Minute, 5–6 cm', '60-mal pro Minute, 2 cm', 'So schnell es geht, 10 cm'], 'Und nach jedem Druck ganz loslassen.'],
+ ['Wie ist das Verhältnis von Drücken und Beatmen?', ['30 zu 2', '5 zu 1', '15 zu 5'], 'Ohne Beatmung: ohne Pause weiterdrücken.'],
+ ['Woran erkennst du, dass die Beatmung wirkt?', ['Die Brust hebt sich', 'Der Bauch wird hart', 'Die Person hustet'], 'Hebt sie sich nicht: Kopf weiter nach hinten neigen, Nase zuhalten.'],
+ ['Der Defi sagt „Schock wird abgegeben“. Was tust du?', ['Niemand berührt die Person', 'Ich halte die Person fest', 'Ich drücke weiter'], 'Nach dem Schock sofort weiterdrücken.'],
+ ['Wann kommt jemand in die stabile Seitenlage?', ['Bewusstlos, aber normale Atmung', 'Bewusstlos ohne Atmung', 'Wach mit Brustschmerzen'], 'So bleiben die Atemwege frei.'],
+ ['Eine Kundin hat sich verschluckt und kann nicht mehr husten. Was zuerst?', ['Vorbeugen, 5 Schläge zwischen die Schulterblätter', 'Wasser zu trinken geben', 'Hinlegen und Beine hoch'], 'Hilft das nicht: 5-mal Heimlich-Griff, dann abwechseln.'],
+ ['Blondierung im Auge: Wie spülst du?', ['15 Minuten lauwarm, verletztes Auge unten', '1 Minute mit heißem Wasser', 'Gar nicht, nur abdecken'], 'Das Wasser darf nicht ins gesunde Auge rinnen.']
+];
+let antworten = [];
+function mischen(a) { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
+let quizDa = false;
+function quizBereit() {
+  const fehlen = FILME.filter(f => !gesehen.includes(f.id));
+  $('#quizInfo').textContent = fehlen.length ? 'Öffnet sich, wenn du alle Filme gesehen hast. Es fehlen noch: ' + fehlen.map(f => f.titel).join(', ') + '.' : '10 Fragen, eine Antwort ist richtig.';
+  if (!fehlen.length && !quizDa) { quizDa = true; quizZeigen(); }
+}
+function quizZeigen() {
+  antworten = []; $('#ergebnis').hidden = true;
+  $('#fragen').innerHTML = FRAGEN.map((f, i) => `<div class="q" data-i="${i}"><h3>${i + 1}. ${f[0]}</h3><div class="opts">${mischen(f[1].map((t, j) => [t, j])).map(([t, j]) => `<button data-j="${j}">${t}</button>`).join('')}</div><p class="why" hidden></p></div>`).join('');
+}
+$('#fragen').onclick = e => {
+  const b = e.target.closest('button[data-j]'); if (!b) return;
+  const q = b.closest('.q'), i = +q.dataset.i; if (antworten[i] !== undefined) return;
+  antworten[i] = b.dataset.j === '0';
+  q.querySelectorAll('button').forEach(x => { x.disabled = true; if (x.dataset.j === '0') x.classList.add('right'); });
+  if (!antworten[i]) b.classList.add('wrong');
+  const w = q.querySelector('.why'); w.hidden = false; w.textContent = (antworten[i] ? 'Richtig. ' : 'Leider nein. ') + FRAGEN[i][2];
+  if (antworten.filter(x => x !== undefined).length === FRAGEN.length) fertig();
+};
+async function fertig() {
+  const richtig = antworten.filter(Boolean).length, ok = richtig >= 8, el = $('#ergebnis');
+  el.hidden = false;
+  el.innerHTML = `<span class="num">${richtig} / 10</span><span>${ok ? 'Bestanden.' : 'Noch nicht bestanden. Schau dir die Filme noch einmal an.'} <span id="gespeichert"></span></span><button class="btn ghost" id="nochmal">Nochmal</button>`;
+  $('#nochmal').onclick = () => { quizZeigen(); $('#quiz').scrollIntoView(); };
+  el.scrollIntoView({ block: 'center' });
+  const g = $('#gespeichert');
+  if (!(await angemeldet())) { g.textContent = 'Nicht eingetragen: Bitte zuerst im Lern-Tool oder im Handbuch anmelden.'; return; }
+  const { error } = await sb.from('notfall_schulung').insert({ kurs: 'erstehilfe', richtig });
+  g.textContent = error ? 'Nicht eingetragen: keine Verbindung oder keine Berechtigung. Bitte später wiederholen.' : 'Eingetragen.';
+  if (!error) standLaden();
+}
+
+// ── Stand aus der Datenbank ──
+const SB_URL = 'https://wrxlaltgtgkdomklgrlj.supabase.co';
+const SB_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6IndyeGxhbHRndGdrZG9ta2xncmxqIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODQyNDYwMzYsImV4cCI6MjA5OTgyMjAzNn0.Bw8ch-EJb_cLYTwxHdpjUJWgoCjje3Jc32pB0yiBS8g'; // öffentlicher anon-Schlüssel
+const sb = window.supabase ? (window.__ghdSb = window.__ghdSb || window.supabase.createClient(SB_URL, SB_KEY)) : null;
+async function angemeldet() { if (!sb) return false; try { return !!(await sb.auth.getSession()).data.session; } catch (e) { return false; } }
+async function standLaden() {
+  const el = $('#stand');
+  if (!(await angemeldet())) { el.textContent = 'Du bist nicht angemeldet: Üben geht, das Ergebnis wird aber nicht eingetragen.'; return; }
+  const r = await sb.from('notfall_schulung').select('erledigt_am').eq('kurs', 'erstehilfe').eq('bestanden', true).order('erledigt_am', { ascending: false }).limit(1);
+  if (r.error) { el.textContent = ''; return; }
+  const d = r.data[0] && new Date(r.data[0].erledigt_am);
+  el.textContent = !d ? 'Dein Stand: noch offen.' : (Date.now() - d < 365 * 864e5 ? 'Dein Stand: bestanden am ' : 'Bitte auffrischen, zuletzt bestanden am ') + d.toLocaleDateString('de-AT') + '.';
+}
+filmWaehlen(film); quizBereit(); standLaden().catch(() => {});
+})();
+</script>
+<script src="lern-leiste.js?v=20261208a" data-aktiv="praxis" defer></script>  <!-- Leiste unten: Heute, Üben, Praxis, Fortschritt -->
+<script src="rechtliches-fuss.js?v=20261203b" defer></script>  <!-- Links: Impressum, Datenschutz, Nutzungsbedingungen -->
+<script src="lernzeit.js?v=20261130a" data-bereich="erste-hilfe" defer></script>  <!-- Lernzeit (zählt als „sonstiges“, bis der Bereich in lernzeit_melden() steht) -->
+</body>
+</html>
