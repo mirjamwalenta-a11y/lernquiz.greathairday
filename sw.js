@@ -6,7 +6,7 @@
 // Neue Seiten/Dateien dieser App hier bei `vorab` ergänzen.
 self.GHD_OFFLINE = {
   app: 'lernquiz',
-  version: '2027-01-02d',
+  version: '2027-01-02e',
   start: './lerntool.html',
   vorab: [
     './',
@@ -212,7 +212,9 @@ self.GHD_OFFLINE = {
     './bilder/mirjam-erklaert.webp',
     './bilder/erste-hilfe/ansprechen.webp',
     './bilder/erste-hilfe/atmung.webp',
+    './bilder/erste-hilfe/auge-abdecken.webp',
     './bilder/erste-hilfe/defi-abstand.webp',
+    './bilder/erste-hilfe/defi-ein.webp',
     './bilder/erste-hilfe/defi-kleben.webp',
     './bilder/erste-hilfe/dreissig-zwei.webp',
     './bilder/erste-hilfe/druckpunkt.webp',
@@ -224,6 +226,7 @@ self.GHD_OFFLINE = {
     './bilder/erste-hilfe/schlagen.webp',
     './bilder/erste-hilfe/seite-arm.webp',
     './bilder/erste-hilfe/seite-atmung.webp',
+    './bilder/erste-hilfe/seite-drehen.webp',
     './bilder/erste-hilfe/seite-kopf.webp',
     './bilder/erste-hilfe/sicher.webp',
     './bilder/erste-hilfe/tief.webp',
