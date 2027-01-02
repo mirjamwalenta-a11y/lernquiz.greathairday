@@ -81,6 +81,12 @@ footer{padding-block:40px 36px;color:#6B6455;font-size:12px;text-align:center}
 .film .spur{display:flex;gap:4px;padding:0 18px}
 .film .spur i{flex:1;height:6px;border-radius:3px;background:var(--surface-2);overflow:hidden}
 .film .spur i::after{content:"";display:block;height:100%;width:var(--w,0%);background:var(--accent)}
+.gastgeber{display:flex;align-items:center;gap:12px}
+.gastgeber img{width:min(38vw,170px);height:auto;flex:none}
+.blick,.blick section{display:grid;gap:12px}
+.blick .folge{padding:0;overflow:hidden}
+.blick .folge svg{display:block;width:100%;height:auto}
+.blick .folge span{padding:6px 10px 10px}
 .zaehl{font:600 2.4rem var(--mono);color:var(--accent);min-height:1.3em}
 .btn:disabled{opacity:.5;cursor:default}
 </style>
@@ -97,8 +103,14 @@ footer{padding-block:40px 36px;color:#6B6455;font-size:12px;text-align:center}
   <p>Kurze Lernfilme, danach 10 Fragen. Ab 8 richtigen Antworten hast du bestanden. Einmal im Jahr auffrischen.</p>
   <p id="stand" role="status"></p>
 </div></header>
-<nav class="tabs" aria-label="Abschnitte"><div class="wrap"><a href="#filme">Lernfilme</a><a href="#takt">Takt üben</a><a href="#quiz">Abschluss-Check</a></div></nav>
+<nav class="tabs" aria-label="Abschnitte"><div class="wrap"><a href="#blick">Auf einen Blick</a><a href="#filme">Lernfilme</a><a href="#takt">Takt üben</a><a href="#quiz">Abschluss-Check</a></div></nav>
 <main class="wrap">
+
+<section class="block" id="blick">
+  <div class="gastgeber"><img src="bilder/mirjam-erklaert.webp" width="396" height="434" alt="Mirjam erklärt"><p class="tip"><b>Erste Hilfe kann jeder!</b><br>Schritt für Schritt Leben retten. Wörni zeigt dir, wie es geht.</p></div>
+  <header><h2>Auf einen Blick</h2><p class="muted">Tipp auf ein Bild, dann öffnet sich der Film dazu.</p></header>
+  <div id="blickbilder" class="blick"></div>
+</section>
 
 <section class="block" id="filme">
   <header><h2>Lernfilme</h2><p class="muted">Schau alle an. Mit Ton wird der Text vorgelesen.</p></header>
@@ -133,7 +145,7 @@ footer{padding-block:40px 36px;color:#6B6455;font-size:12px;text-align:center}
 
 </main>
 <footer class="wrap">Nach dem Erste-Hilfe-Handbuch der Stadt Wien. Der Kurs ist eine interne Übung und ersetzt keinen anerkannten Erste-Hilfe-Kurs.</footer>
-<script src="erste-hilfe-filme.js?v=20270102a"></script>
+<script src="erste-hilfe-filme.js?v=20270102b"></script>
 <script>
 (function () {
 'use strict';
@@ -208,6 +220,16 @@ $('#nach').onclick = () => { szeneZeigen(szene + 1); knopf(); };
 $('#ton').onclick = () => { mitTon = !mitTon; $('#ton').textContent = mitTon ? 'Ton an' : 'Ton aus'; $('#ton').setAttribute('aria-pressed', mitTon); sprechen(); };
 addEventListener('pagehide', () => { if (synth) synth.cancel(); });
 document.addEventListener('visibilitychange', () => { if (document.hidden) { if (laeuft) { laeuft = false; sprechen(); knopf(); } } });
+
+// ── Auf einen Blick: Standbilder aus den Filmen ── [Film, Szene, Sekunde, Text]
+const BLICK = [
+ ['1. Notfallcheck & Notruf', [['check', 0, 2, 'Bin ich sicher?'], ['check', 1, 2, 'Laut ansprechen'], ['check', 2, 3, '144 rufen lassen'], ['check', 4, 5, 'Atmung prüfen, 10 Sekunden']]],
+ ['2. Stabile Seitenlage', [['seite', 0, 7, 'Arm ausstrecken'], ['seite', 1, 7, 'Hand zum Knie'], ['seite', 2, 6, 'Zu dir drehen'], ['seite', 3, 7, 'Kopf nach hinten, Atmung kontrollieren']]],
+ ['3. Wiederbelebung & Defi', [['herz', 1, 6, 'Druckpunkt: Mitte der Brust'], ['herz', 2, 4, '5–6 cm tief drücken'], ['atem', 3, 4, '30 × drücken, 2 × beatmen'], ['defi', 1, 8, 'Elektroden aufkleben'], ['defi', 2, 3, 'Nicht berühren!']]],
+ ['4. Starke Blutung & Verschlucken', [['blut', 0, 3, 'Handschuhe an'], ['blut', 1, 6, 'Fest drücken, hochhalten'], ['blut', 2, 9, 'Druckverband anlegen'], ['luft', 1, 5, '5 × zwischen die Schulterblätter schlagen'], ['luft', 2, 5, '5 × ziehen (Heimlich-Handgriff)']]]
+];
+$('#blickbilder').innerHTML = BLICK.map(([titel, bilder]) => `<section><h3>${titel}</h3><div class="folgen">${bilder.map(([id, n, t, text]) => { const i = FILME.findIndex(f => f.id === id), s = FILME[i].szenen[n]; return `<button class="folge" data-i="${i}"><svg viewBox="0 0 640 360" aria-hidden="true">${s.bild(t, t / s.dauer)}</svg><span>${text}</span></button>`; }).join('')}</div></section>`).join('');
+$('#blickbilder').onclick = e => { const b = e.target.closest('.folge'); if (!b) return; laeuft = false; filmWaehlen(+b.dataset.i); $('#filme').scrollIntoView(); };
 
 // ── Takt üben: 30 × drücken, 2 × beatmen ──
 const PRO = 60 / EH.takt, DRUECKEN = 30 * PRO, ATEM = 4.8;
