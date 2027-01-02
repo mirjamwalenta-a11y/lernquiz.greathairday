@@ -367,7 +367,13 @@ body.mit-leiste .leiste{display:flex}
   </div>
 
   <!-- Hinweise: es erscheint immer nur der erste sichtbare (CSS .st-wh ~ .st-wh).
-       Vorrang: Offener Lernfall → Farb-Fall der Meisterin → Rückmeldung zu einer Erklärung → Lernfall-Einwilligung → 3 Minuten am Tag (bis heute erledigt) → Challenge der Woche (bis diese Woche gespielt) → Wiederholen → Meinung zur App -->
+       Vorrang: Erste-Hilfe-Kurs (Pflicht, einmal im Jahr) → Offener Lernfall → Farb-Fall der Meisterin → Rückmeldung zu einer Erklärung → Lernfall-Einwilligung → 3 Minuten am Tag (bis heute erledigt) → Challenge der Woche (bis diese Woche gespielt) → Wiederholen → Meinung zur App -->
+  <a class="st-wh" id="st-eh" hidden href="https://mirjamwalenta-a11y.github.io/lernquiz.greathairday/erste-hilfe.html?v=20270102f">
+    <span class="st-wh-ic">⛑</span>
+    <span class="st-wh-text"><b>Erste-Hilfe-Kurs (Pflicht)</b><small>Kurze Filme: Herzmassage, Beatmung, Seitenlage – dann 10 Fragen</small></span>
+    <span class="st-wh-los">Los →</span>
+  </a>
+
   <a class="st-wh" id="st-rf" hidden href="#lernfall" onclick="rfOeffnen();return false;">
     <span class="st-wh-ic">📝</span>
     <span class="st-wh-text"><b id="st-rf-titel">Offener Lernfall</b><small id="st-rf-text"></small></span>
@@ -1197,6 +1203,18 @@ body.mit-leiste .leiste{display:flex}
     <div id="pt-meilen" hidden></div>
     <button class="btn-primary" id="pt-neu" onclick="ptFormOeffnen()" style="margin-top:10px">+ Geübt – eintragen</button>
     <button class="btn-ghost" id="pt-vergleich" onclick="PraxisFotos.vergleich(sb2, ST.lehrling.id)" style="width:100%;margin-top:8px" hidden>📷 Vorher – Nachher</button>
+  </div>
+  <!-- Pflicht für alle (Wunsch der Inhaberin 2027-01-02), deshalb vor den Praxis-Modulen -->
+  <div class="st-gruppe">
+  <div class="label">Pflicht für alle</div>
+  <button class="nav-card pm-modul" onclick="window.location.href='https://mirjamwalenta-a11y.github.io/lernquiz.greathairday/erste-hilfe.html?v=20270102f'">
+    <div class="nav-icon" style="margin:0">⛑</div>
+    <div>
+      <div class="pm-lj">1. – 3. Lehrjahr</div>
+      <div class="nav-title">Erste-Hilfe-Kurs</div>
+      <div class="nav-desc">Lernfilme: Herzmassage, Beatmung, Defi, Seitenlage, Blutung, Auge spülen</div>
+    </div>
+  </button>
   </div>
   <!-- Sortiert nach Haar · Visagistik · Pflege, innerhalb jeder Gruppe alphabetisch (Wunsch der Inhaberin 2026-11-21). Jedes Modul steht nur einmal hier. -->
   <div class="st-gruppe" id="pm-g-pflege-haar">
@@ -5288,6 +5306,17 @@ function stZeichnen() {
   stats.style.display = 'grid';
 }
 
+// Erste-Hilfe-Kurs: Hinweis, bis er bestanden ist, danach wieder nach einem Jahr
+// (Tabelle notfall_schulung, Mitarbeiterhandbuch 20270102120000_notfallkompass.sql;
+// ohne Migration oder ohne Netz kein Hinweis).
+async function ehHinweis() {
+  try {
+    var r = await sb2.from('notfall_schulung').select('id').eq('kurs', 'erstehilfe').eq('bestanden', true)
+      .gte('erledigt_am', new Date(Date.now() - 365 * 86400000).toISOString()).limit(1);
+    document.getElementById('st-eh').hidden = !!r.error || r.data.length > 0;
+  } catch (e) {}
+}
+
 async function stLaden() {
   try {
     var s = await sb2.auth.getSession();
@@ -5304,6 +5333,7 @@ async function stLaden() {
     // Meisterin: kein eigener Lernstand – statt „Im Lernquiz einloggen“ führen
     // die Hinweise zum Meisterin-Bereich (Rolle serverseitig über ist_meisterin)
     if (!ST.lehrling) { ST.meisterin = await istMeisterinServer(); return; }
+    ehHinweis();
     if (!ST.ljGewaehlt && ['1','2','3'].indexOf(String(ST.lehrling.lehrjahr)) >= 0) LEHRJAHR = String(ST.lehrling.lehrjahr);
     var res = await Promise.all([
       sb2.from('kompetenz').select('*').eq('lehrling_id', ST.lehrling.id),
