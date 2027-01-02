@@ -111,7 +111,7 @@ footer{padding-block:40px 36px;color:#6B6455;font-size:12px;text-align:center}
   <a class="back-link" href="lerntool.html">← Zurück zum Lern-Tool</a>
   <div class="tag">Pflicht für alle im Salon</div>
   <h1>Erste-Hilfe-Kurs</h1>
-  <p>Kurze Lernfilme, danach 10 Fragen. Ab 8 richtigen Antworten hast du bestanden. Einmal im Jahr auffrischen.</p>
+  <p>Kurze Lernfilme, danach 10 Fragen. Ab 8 richtigen Antworten hast du bestanden. Pflicht für alle, jeden Jänner aufs Neue.</p>
   <p id="stand" role="status"></p>
 </div></header>
 <nav class="tabs" aria-label="Abschnitte"><div class="wrap"><a href="#blick">Auf einen Blick</a><a href="#filme">Lernfilme</a><a href="#takt">Takt üben</a><a href="#quiz">Abschluss-Check</a></div></nav>
@@ -353,7 +353,7 @@ async function standLaden() {
   const r = await sb.from('notfall_schulung').select('erledigt_am').eq('kurs', 'erstehilfe').eq('bestanden', true).order('erledigt_am', { ascending: false }).limit(1);
   if (r.error) { el.textContent = ''; return; }
   const d = r.data[0] && new Date(r.data[0].erledigt_am);
-  el.textContent = !d ? 'Dein Stand: noch offen.' : (Date.now() - d < 365 * 864e5 ? 'Dein Stand: bestanden am ' : 'Bitte auffrischen, zuletzt bestanden am ') + d.toLocaleDateString('de-AT') + '.';
+  el.textContent = !d ? 'Dein Stand: noch offen.' : (d >= new Date(new Date().getFullYear(), 0, 1) ? 'Dein Stand: bestanden am ' : 'Bitte auffrischen, zuletzt bestanden am ') + d.toLocaleDateString('de-AT') + '.';
 }
 filmWaehlen(film); quizBereit(); standLaden().catch(() => {});
 })();

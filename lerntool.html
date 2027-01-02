@@ -348,6 +348,12 @@ body.mit-leiste .leiste{display:flex}
     ✂ Du bist als Meisterin eingeloggt — <button onclick="zeige('admin')" style="background:none;border:none;color:#896C32;font-size:13px;cursor:pointer;text-decoration:underline;font-family:Poppins,system-ui;padding:0">Admin-Bereich öffnen</button>
   </div>
 
+  <!-- Pflicht, steht darum ganz oben (ehHinweis) -->
+  <a class="st-wh" id="st-eh" hidden href="https://mirjamwalenta-a11y.github.io/lernquiz.greathairday/erste-hilfe.html?v=20270102i">
+    <span class="st-wh-ic">⛑</span>
+    <span class="st-wh-text"><b id="st-eh-titel">Erste-Hilfe-Kurs (Pflicht)</b><small id="st-eh-desc">Kurze Filme: Herzmassage, Beatmung, Seitenlage – dann 10 Fragen</small></span>
+    <span class="st-wh-los">Los →</span>
+  </a>
   <div id="woerni-sagt"></div>  <!-- „Wörni sagt“: Spruch des Tages (woernis-tipps.js) -->
   <div class="st-gruppe"><div class="st-grid">
     <button class="st-kachel st-breit" onclick="woerniOeffnen()"><div class="st-ic">💬</div><div><div class="st-t">Wörni fragen</div><div class="st-d">Frag Wörni, Kurz sortieren, Woran liegt's? – Wörni hilft dir weiter</div></div></button>
@@ -369,13 +375,7 @@ body.mit-leiste .leiste{display:flex}
   </div>
 
   <!-- Hinweise: es erscheint immer nur der erste sichtbare (CSS .st-wh ~ .st-wh).
-       Vorrang: Erste-Hilfe-Kurs (Pflicht, einmal im Jahr) → Offener Lernfall → Farb-Fall der Meisterin → Rückmeldung zu einer Erklärung → Lernfall-Einwilligung → 3 Minuten am Tag (bis heute erledigt) → Challenge der Woche (bis diese Woche gespielt) → Wiederholen → Meinung zur App -->
-  <a class="st-wh" id="st-eh" hidden href="https://mirjamwalenta-a11y.github.io/lernquiz.greathairday/erste-hilfe.html?v=20270102h">
-    <span class="st-wh-ic">⛑</span>
-    <span class="st-wh-text"><b>Erste-Hilfe-Kurs (Pflicht)</b><small>Kurze Filme: Herzmassage, Beatmung, Seitenlage – dann 10 Fragen</small></span>
-    <span class="st-wh-los">Los →</span>
-  </a>
-
+       Vorrang: Erste-Hilfe-Kurs (Pflicht, jeden Jänner) → Offener Lernfall → Farb-Fall der Meisterin → Rückmeldung zu einer Erklärung → Lernfall-Einwilligung → 3 Minuten am Tag (bis heute erledigt) → Challenge der Woche (bis diese Woche gespielt) → Wiederholen → Meinung zur App -->
   <a class="st-wh" id="st-rf" hidden href="#lernfall" onclick="rfOeffnen();return false;">
     <span class="st-wh-ic">📝</span>
     <span class="st-wh-text"><b id="st-rf-titel">Offener Lernfall</b><small id="st-rf-text"></small></span>
@@ -1210,7 +1210,7 @@ body.mit-leiste .leiste{display:flex}
   <!-- Pflicht für alle (Wunsch der Inhaberin 2027-01-02), deshalb vor den Praxis-Modulen -->
   <div class="st-gruppe">
   <div class="label">Pflicht für alle</div>
-  <button class="nav-card pm-modul" onclick="window.location.href='https://mirjamwalenta-a11y.github.io/lernquiz.greathairday/erste-hilfe.html?v=20270102h'">
+  <button class="nav-card pm-modul" onclick="window.location.href='https://mirjamwalenta-a11y.github.io/lernquiz.greathairday/erste-hilfe.html?v=20270102i'">
     <div class="nav-icon" style="margin:0">⛑</div>
     <div>
       <div class="pm-lj">1. – 3. Lehrjahr</div>
@@ -5309,14 +5309,32 @@ function stZeichnen() {
   stats.style.display = 'grid';
 }
 
-// Erste-Hilfe-Kurs: Hinweis, bis er bestanden ist, danach wieder nach einem Jahr
+// Pflicht für Lehrlinge: Erste-Hilfe-Kurs, dann Notfall-Check. Neue gleich am Anfang, danach alle jeden Jänner
 // (Tabelle notfall_schulung, Mitarbeiterhandbuch 20270102120000_notfallkompass.sql;
-// ohne Migration oder ohne Netz kein Hinweis).
+// ohne Migration oder ohne Netz kein Hinweis). Test-Zugänge ohne Notfall-Check: Er gilt nur für unseren Salon.
 async function ehHinweis() {
   try {
-    var r = await sb2.from('notfall_schulung').select('id').eq('kurs', 'erstehilfe').eq('bestanden', true)
-      .gte('erledigt_am', new Date(Date.now() - 365 * 86400000).toISOString()).limit(1);
-    document.getElementById('st-eh').hidden = !!r.error || r.data.length > 0;
+    var el = document.getElementById('st-eh');
+    var jahr = new Date().getFullYear(), ab = new Date(jahr, 0, 1);
+    var res = await Promise.all([
+      sb2.from('notfall_schulung').select('kurs,erledigt_am').eq('bestanden', true),
+      sb2.from('lehrlinge').select('nur_test').eq('id', ST.lehrling.id).maybeSingle()
+    ]);
+    var r = res[0], test = !res[1].data || res[1].data.nur_test === true;
+    if (r.error) { el.hidden = true; return; }
+    var hat = function(k){ return r.data.some(function(z){ return z.kurs === k && new Date(z.erledigt_am) >= ab; }); };
+    var neu = function(k){ return !r.data.some(function(z){ return z.kurs === k; }); };
+    var kurs = !hat('erstehilfe'), check = !kurs && !test && !hat('notfall');
+    el.hidden = !kurs && !check;
+    if (kurs) {
+      document.getElementById('st-eh-titel').textContent = neu('erstehilfe') ? 'Zuerst: Erste-Hilfe-Kurs (Pflicht)' : 'Erste-Hilfe-Kurs ' + jahr + ' (Pflicht)';
+      document.getElementById('st-eh-desc').textContent = neu('erstehilfe') ? 'Kurze Filme, dann 10 Fragen. Einmal am Anfang, danach jeden Jänner.' : 'Jeden Jänner auffrischen: kurze Filme, dann 10 Fragen.';
+      el.href = 'https://mirjamwalenta-a11y.github.io/lernquiz.greathairday/erste-hilfe.html?v=20270102i';
+    } else if (check) {
+      document.getElementById('st-eh-titel').textContent = neu('notfall') ? 'Jetzt noch: Notfall-Check (Pflicht)' : 'Notfall-Check ' + jahr + ' (Pflicht)';
+      document.getElementById('st-eh-desc').textContent = 'Schau dir im Salon alles an, dann 10 Fragen.';
+      el.href = 'https://mirjamwalenta-a11y.github.io/Mitarbeiterhandbuch/notfallkompass.html#schulung';
+    }
   } catch (e) {}
 }
 
@@ -5329,6 +5347,9 @@ async function notfallLinks() {
       document.querySelectorAll('.notfall-link').forEach(function(a){ a.hidden = true; a.style.display = 'none'; });
   } catch (e) {}
 }
+
+// Mit „Zurück“ vom Kurs gekommen: Stand neu holen
+window.addEventListener('pageshow', function(e){ if (e.persisted && ST.lehrling) ehHinweis(); });
 
 async function stLaden() {
   try {
