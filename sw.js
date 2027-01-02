@@ -6,7 +6,7 @@
 // Neue Seiten/Dateien dieser App hier bei `vorab` ergänzen.
 self.GHD_OFFLINE = {
   app: 'lernquiz',
-  version: '2027-01-02g',
+  version: '2027-01-02h',
   start: './lerntool.html',
   vorab: [
     './',
@@ -217,6 +217,8 @@ self.GHD_OFFLINE = {
     './bilder/erste-hilfe/defi-abstand.webp',
     './bilder/erste-hilfe/defi-ein.webp',
     './bilder/erste-hilfe/defi-kleben.webp',
+    './bilder/erste-hilfe/defi-weg.webp',
+    './bilder/erste-hilfe/defi-weiter.webp',
     './bilder/erste-hilfe/dreissig-zwei.webp',
     './bilder/erste-hilfe/druckpunkt.webp',
     './bilder/erste-hilfe/druecken.webp',

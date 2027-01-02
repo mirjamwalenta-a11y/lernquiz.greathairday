@@ -10,7 +10,7 @@
 <link rel="stylesheet" href="fonts/poppins.css?v=20261112">  <!-- Schrift selbst gehostet, kein Google -->
 <!--
   Erste-Hilfe-Kurs, Pflicht für Lehrlinge und Team (Wunsch der Inhaberin 2027-01-02).
-  Aussehen wie werkzeugkunde.html. Filme: erste-hilfe-filme.js (gezeichnet, kein Video-Server).
+  Aussehen wie werkzeugkunde.html. Filme: erste-hilfe-filme.js (bewegte Bilder, kein Video-Server), dazu alle Texte zum Lesen ohne Ton.
   Ergebnis: Tabelle notfall_schulung, kurs = 'erstehilfe'
   (Mitarbeiterhandbuch, supabase/migrations/20270102120000_notfallkompass.sql).
   Wer wem etwas eintragen darf, regelt die Datenbank. Übersicht für die Inhaberin:
@@ -81,6 +81,15 @@ footer{padding-block:40px 36px;color:#6B6455;font-size:12px;text-align:center}
 .film .spur{display:flex;gap:4px;padding:0 18px}
 .film .spur i{flex:1;height:6px;border-radius:3px;background:var(--surface-2);overflow:hidden}
 .film .spur i::after{content:"";display:block;height:100%;width:var(--w,0%);background:var(--accent)}
+.art{display:flex;flex-wrap:wrap;gap:8px}
+.art [aria-pressed="true"]{background:var(--accent);color:#fff}
+.lesen h3{padding:16px 18px 4px}
+.lesen ol{list-style:none;margin:0;padding:0 18px}
+.lesen li{display:grid;gap:12px;padding:14px 0;border-bottom:1px solid var(--line)}
+.lesen li svg{border-radius:8px}
+.lesen li p{font-size:17px;line-height:1.5}
+.lesen .steuer{padding-top:16px}
+@media(min-width:700px){.lesen li{grid-template-columns:300px 1fr;align-items:center}}
 .gastgeber{display:flex;align-items:center;gap:12px}
 .gastgeber img{width:min(38vw,170px);height:auto;flex:none}
 .blick,.blick section{display:grid;gap:12px}
@@ -115,9 +124,10 @@ footer{padding-block:40px 36px;color:#6B6455;font-size:12px;text-align:center}
 </section>
 
 <section class="block" id="filme">
-  <header><h2>Lernfilme</h2><p class="muted">Schau alle an. Mit Ton wird der Text vorgelesen.</p></header>
+  <header><h2>Lernfilme</h2><p class="muted">Schau alle an oder lies sie. Zum Lesen brauchst du keinen Ton, zum Beispiel in der U-Bahn.</p></header>
+  <div class="art" role="group" aria-label="Ansehen oder lesen"><button class="btn ghost" data-art="film">▶ Film ansehen</button><button class="btn ghost" data-art="lesen">Nur lesen, ohne Ton</button></div>
   <div class="folgen" id="folgen"></div>
-  <div class="film">
+  <div class="film" id="filmbox">
     <svg id="buehne" viewBox="0 0 640 360" role="img" aria-label="Lernfilm"></svg>
     <p class="text" id="untertitel" aria-live="polite"></p>
     <div class="spur" id="spur" aria-hidden="true"></div>
@@ -128,6 +138,7 @@ footer{padding-block:40px 36px;color:#6B6455;font-size:12px;text-align:center}
       <button class="btn ghost" id="ton" aria-pressed="true">Ton an</button>
     </div>
   </div>
+  <div class="film lesen" id="lesebox" hidden></div>
 </section>
 
 <section class="block" id="takt">
@@ -147,7 +158,7 @@ footer{padding-block:40px 36px;color:#6B6455;font-size:12px;text-align:center}
 
 </main>
 <footer class="wrap">Nach dem Erste-Hilfe-Handbuch der Stadt Wien. Der Kurs ist eine interne Übung und ersetzt keinen anerkannten Erste-Hilfe-Kurs.</footer>
-<script src="erste-hilfe-filme.js?v=20270102b"></script>
+<script src="erste-hilfe-filme.js?v=20270102h"></script>
 <script>
 (function () {
 'use strict';
@@ -169,7 +180,8 @@ function piep(hoch) {
 
 // ── Filmspieler ──
 const synth = 'speechSynthesis' in window ? window.speechSynthesis : null;
-let film = Math.max(0, FILME.findIndex(f => !gesehen.includes(f.id))), szene = 0, zeit = 0, laeuft = false, letzter = 0, schlag = -1, mitTon = true, spricht = false, rede = 0, geschaut = new Set();
+function merken(k, v) { try { if (v === undefined) return localStorage.getItem('ghd_erstehilfe_' + k); localStorage.setItem('ghd_erstehilfe_' + k, v); } catch (e) { return null; } }
+let film = Math.max(0, FILME.findIndex(f => !gesehen.includes(f.id))), szene = 0, zeit = 0, laeuft = false, letzter = 0, schlag = -1, mitTon = merken('ton') !== 'aus', spricht = false, rede = 0, geschaut = new Set();
 function sprechen() {
   if (!synth) return;
   rede++; synth.cancel(); spricht = false;
@@ -188,9 +200,9 @@ function malen() {
 }
 function szeneZeigen(n) { szene = n; zeit = 0; schlag = -1; $('#untertitel').textContent = FILME[film].szenen[n].text; $('#vor').disabled = n === 0; $('#nach').disabled = n === FILME[film].szenen.length - 1; malen(); sprechen(); }
 function knopf() { const fertig = !laeuft && zeit > 0 && szene === FILME[film].szenen.length - 1 && zeit >= FILME[film].szenen[szene].dauer; $('#los').textContent = laeuft ? '❚❚ Pause' : fertig ? (film < FILME.length - 1 ? '▶ Nächster Film' : '↻ Nochmal') : '▶ Abspielen'; return fertig; }
-function filmWaehlen(n) { film = n; geschaut = new Set(); $('#spur').innerHTML = FILME[n].szenen.map(() => '<i></i>').join(''); $('#buehne').setAttribute('aria-label', 'Lernfilm: ' + FILME[n].titel); szeneZeigen(0); folgen(); knopf(); }
+function filmWaehlen(n) { film = n; geschaut = new Set(); $('#spur').innerHTML = FILME[n].szenen.map(() => '<i></i>').join(''); $('#buehne').setAttribute('aria-label', 'Lernfilm: ' + FILME[n].titel); szeneZeigen(0); folgen(); knopf(); leseZeigen(); }
 function folgen() {
-  $('#folgen').innerHTML = FILME.map((f, i) => `<button class="folge" data-i="${i}" aria-pressed="${i === film}"><span>${i + 1} · ${f.titel}</span><small>${f.kurz}</small>${gesehen.includes(f.id) ? '<b>✓ gesehen</b>' : ''}</button>`).join('');
+  $('#folgen').innerHTML = FILME.map((f, i) => `<button class="folge" data-i="${i}" aria-pressed="${i === film}"><span>${i + 1} · ${f.titel}</span><small>${f.kurz}</small>${gesehen.includes(f.id) ? '<b>✓ erledigt</b>' : ''}</button>`).join('');
 }
 $('#folgen').onclick = e => { const b = e.target.closest('.folge'); if (b) { laeuft = false; filmWaehlen(+b.dataset.i); } };
 function tick(jetzt) {
@@ -200,12 +212,13 @@ function tick(jetzt) {
   if (s.takt && mitTon && !spricht) { const n = Math.floor(zeit * EH.takt / 60 + .5); if (n !== schlag) { schlag = n; piep(false); } }
   malen();
   // Weiter, wenn die Zeit um ist und fertig vorgelesen wurde (höchstens 15 s länger)
-  if (zeit >= s.dauer && (!spricht || zeit > s.dauer + 15)) {
+  // ohne Ton lange genug stehen lassen, dass man den Text lesen kann
+  if (zeit >= (mitTon && synth ? s.dauer : Math.max(s.dauer, 3 + s.text.length / 12)) && (!spricht || zeit > s.dauer + 15)) {
     geschaut.add(szene);
     if (szene < f.szenen.length - 1) szeneZeigen(szene + 1);
     else {
       laeuft = false;
-      if (geschaut.size === f.szenen.length && !gesehen.includes(f.id)) { gesehen.push(f.id); try { localStorage.setItem(MERK, JSON.stringify(gesehen)); } catch (e) {} }
+      if (geschaut.size === f.szenen.length) erledigt(f.id);
       folgen(); knopf(); quizBereit(); return;
     }
   }
@@ -219,9 +232,31 @@ $('#los').onclick = () => {
 };
 $('#vor').onclick = () => { szeneZeigen(szene - 1); knopf(); };
 $('#nach').onclick = () => { szeneZeigen(szene + 1); knopf(); };
-$('#ton').onclick = () => { mitTon = !mitTon; $('#ton').textContent = mitTon ? 'Ton an' : 'Ton aus'; $('#ton').setAttribute('aria-pressed', mitTon); sprechen(); };
+$('#ton').onclick = () => { mitTon = !mitTon; $('#ton').textContent = mitTon ? 'Ton an' : 'Ton aus'; $('#ton').setAttribute('aria-pressed', mitTon); merken('ton', mitTon ? 'an' : 'aus'); sprechen(); };
+if (!mitTon) { $('#ton').textContent = 'Ton aus'; $('#ton').setAttribute('aria-pressed', 'false'); }
 addEventListener('pagehide', () => { if (synth) synth.cancel(); });
 document.addEventListener('visibilitychange', () => { if (document.hidden) { if (laeuft) { laeuft = false; sprechen(); knopf(); } } });
+
+// ── Lesen statt ansehen: dieselben Bilder und Texte, kein Ton, eigenes Tempo ──
+function erledigt(id) { if (gesehen.includes(id)) return; gesehen.push(id); try { localStorage.setItem(MERK, JSON.stringify(gesehen)); } catch (e) {} }
+let art = merken('art') === 'lesen' ? 'lesen' : 'film';
+function leseZeigen() {
+  document.querySelectorAll('[data-art]').forEach(b => b.setAttribute('aria-pressed', b.dataset.art === art));
+  $('#filmbox').hidden = art === 'lesen'; $('#lesebox').hidden = art !== 'lesen';
+  if (art !== 'lesen') return;
+  const f = FILME[film];
+  $('#lesebox').innerHTML = `<h3 tabindex="-1">${film + 1} · ${f.titel}</h3><ol>${f.szenen.map((s, i) => `<li><svg viewBox="0 0 640 360" aria-hidden="true">${s.bild(s.dauer * .7, .7)}</svg><p><b>${i + 1}.</b> ${s.text}</p></li>`).join('')}</ol><div class="steuer"><button class="btn" id="gelesen">${film < FILME.length - 1 ? 'Gelesen, weiter zu „' + FILME[film + 1].titel + '“' : 'Gelesen, zum Abschluss-Check'}</button></div>`;
+  $('#gelesen').onclick = () => {
+    erledigt(f.id); quizBereit();
+    if (film === FILME.length - 1) { folgen(); $('#quiz').scrollIntoView(); return; }
+    filmWaehlen(film + 1); const h = $('#lesebox h3'); h.scrollIntoView({ block: 'center' }); h.focus({ preventScroll: true });
+  };
+}
+document.querySelector('.art').onclick = e => {
+  const b = e.target.closest('[data-art]'); if (!b) return;
+  if (laeuft) { laeuft = false; sprechen(); knopf(); }
+  art = b.dataset.art; merken('art', art); leseZeigen();
+};
 
 // ── Auf einen Blick ── [Film, Szene, Sekunde, Text, Bild aus der Vorlage, 1 = Querformat]. Ohne Bild: Standbild aus dem Film
 const BLICK = [
@@ -278,7 +313,7 @@ function mischen(a) { for (let i = a.length - 1; i > 0; i--) { const j = Math.fl
 let quizDa = false;
 function quizBereit() {
   const fehlen = FILME.filter(f => !gesehen.includes(f.id));
-  $('#quizInfo').textContent = fehlen.length ? 'Öffnet sich, wenn du alle Filme gesehen hast. Es fehlen noch: ' + fehlen.map(f => f.titel).join(', ') + '.' : '10 Fragen, eine Antwort ist richtig.';
+  $('#quizInfo').textContent = fehlen.length ? 'Öffnet sich, wenn du alle Filme gesehen oder gelesen hast. Es fehlen noch: ' + fehlen.map(f => f.titel).join(', ') + '.' : '10 Fragen, eine Antwort ist richtig.';
   if (!fehlen.length && !quizDa) { quizDa = true; quizZeigen(); }
 }
 function quizZeigen() {
