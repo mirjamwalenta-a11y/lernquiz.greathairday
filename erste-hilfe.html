@@ -85,7 +85,7 @@ footer{padding-block:40px 36px;color:#6B6455;font-size:12px;text-align:center}
 .gastgeber img{width:min(38vw,170px);height:auto;flex:none}
 .blick,.blick section{display:grid;gap:12px}
 .blick .folge{padding:0;overflow:hidden}
-.blick .folge svg{display:block;width:100%;height:auto}
+.blick .folge svg,.blick .folge img{display:block;width:100%;height:auto;aspect-ratio:1;background:var(--surface-2)}
 .blick .folge span{padding:6px 10px 10px}
 .zaehl{font:600 2.4rem var(--mono);color:var(--accent);min-height:1.3em}
 .btn:disabled{opacity:.5;cursor:default}
@@ -221,14 +221,14 @@ $('#ton').onclick = () => { mitTon = !mitTon; $('#ton').textContent = mitTon ? '
 addEventListener('pagehide', () => { if (synth) synth.cancel(); });
 document.addEventListener('visibilitychange', () => { if (document.hidden) { if (laeuft) { laeuft = false; sprechen(); knopf(); } } });
 
-// ── Auf einen Blick: Standbilder aus den Filmen ── [Film, Szene, Sekunde, Text]
+// ── Auf einen Blick ── [Film, Szene, Sekunde, Text, Bild aus der Vorlage]. Ohne Bild: Standbild aus dem Film
 const BLICK = [
- ['1. Notfallcheck & Notruf', [['check', 0, 2, 'Bin ich sicher?'], ['check', 1, 2, 'Laut ansprechen'], ['check', 2, 3, '144 rufen lassen'], ['check', 4, 5, 'Atmung prüfen, 10 Sekunden']]],
+ ['1. Notfallcheck & Notruf', [['check', 0, 2, 'Bin ich sicher?', 'sicher'], ['check', 1, 2, 'Laut ansprechen', 'ansprechen'], ['check', 2, 3, '144 rufen lassen', 'notruf'], ['check', 4, 5, 'Atmung prüfen, 10 Sekunden', 'atmung']]],
  ['2. Stabile Seitenlage', [['seite', 0, 7, 'Arm ausstrecken'], ['seite', 1, 7, 'Hand zum Knie'], ['seite', 2, 6, 'Zu dir drehen'], ['seite', 3, 7, 'Kopf nach hinten, Atmung kontrollieren']]],
- ['3. Wiederbelebung & Defi', [['herz', 1, 6, 'Druckpunkt: Mitte der Brust'], ['herz', 2, 4, '5–6 cm tief drücken'], ['atem', 3, 4, '30 × drücken, 2 × beatmen'], ['defi', 1, 8, 'Elektroden aufkleben'], ['defi', 2, 3, 'Nicht berühren!']]],
- ['4. Starke Blutung & Verschlucken', [['blut', 0, 3, 'Handschuhe an'], ['blut', 1, 6, 'Fest drücken, hochhalten'], ['blut', 2, 9, 'Druckverband anlegen'], ['luft', 1, 5, '5 × zwischen die Schulterblätter schlagen'], ['luft', 2, 5, '5 × ziehen (Heimlich-Handgriff)']]]
+ ['3. Wiederbelebung & Defi', [['herz', 1, 6, 'Druckpunkt: Mitte der Brust', 'druckpunkt'], ['herz', 2, 4, '5–6 cm tief drücken', 'tief'], ['atem', 3, 4, '30 × drücken, 2 × beatmen', 'dreissig-zwei'], ['defi', 1, 8, 'Elektroden aufkleben'], ['defi', 2, 3, 'Nicht berühren!']]],
+ ['4. Starke Blutung & Verschlucken', [['blut', 0, 3, 'Handschuhe an', 'handschuhe'], ['blut', 1, 6, 'Fest drücken, hochhalten'], ['blut', 2, 9, 'Druckverband anlegen', 'verband'], ['luft', 1, 5, '5 × zwischen die Schulterblätter schlagen', 'schlagen'], ['luft', 2, 5, '5 × ziehen (Heimlich-Handgriff)', 'ziehen']]]
 ];
-$('#blickbilder').innerHTML = BLICK.map(([titel, bilder]) => `<section><h3>${titel}</h3><div class="folgen">${bilder.map(([id, n, t, text]) => { const i = FILME.findIndex(f => f.id === id), s = FILME[i].szenen[n]; return `<button class="folge" data-i="${i}"><svg viewBox="0 0 640 360" aria-hidden="true">${s.bild(t, t / s.dauer)}</svg><span>${text}</span></button>`; }).join('')}</div></section>`).join('');
+$('#blickbilder').innerHTML = BLICK.map(([titel, bilder]) => `<section><h3>${titel}</h3><div class="folgen">${bilder.map(([id, n, t, text, bild]) => { const i = FILME.findIndex(f => f.id === id), s = FILME[i].szenen[n]; return `<button class="folge" data-i="${i}">${bild ? `<img src="bilder/erste-hilfe/${bild}.webp" width="400" height="400" alt="" loading="lazy">` : `<svg viewBox="0 0 640 360" aria-hidden="true">${s.bild(t, t / s.dauer)}</svg>`}<span>${text}</span></button>`; }).join('')}</div></section>`).join('');
 $('#blickbilder').onclick = e => { const b = e.target.closest('.folge'); if (!b) return; laeuft = false; filmWaehlen(+b.dataset.i); $('#filme').scrollIntoView(); };
 
 // ── Takt üben: 30 × drücken, 2 × beatmen ──

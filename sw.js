@@ -6,7 +6,7 @@
 // Neue Seiten/Dateien dieser App hier bei `vorab` ergänzen.
 self.GHD_OFFLINE = {
   app: 'lernquiz',
-  version: '2027-01-02b',
+  version: '2027-01-02c',
   start: './lerntool.html',
   vorab: [
     './',
@@ -210,6 +210,17 @@ self.GHD_OFFLINE = {
     './woernis-tipps-pruefen.js',
     './woerni-texte-daten.js',
     './bilder/mirjam-erklaert.webp',
+    './bilder/erste-hilfe/sicher.webp',
+    './bilder/erste-hilfe/ansprechen.webp',
+    './bilder/erste-hilfe/notruf.webp',
+    './bilder/erste-hilfe/atmung.webp',
+    './bilder/erste-hilfe/druckpunkt.webp',
+    './bilder/erste-hilfe/tief.webp',
+    './bilder/erste-hilfe/dreissig-zwei.webp',
+    './bilder/erste-hilfe/handschuhe.webp',
+    './bilder/erste-hilfe/verband.webp',
+    './bilder/erste-hilfe/schlagen.webp',
+    './bilder/erste-hilfe/ziehen.webp',
     './bilder/woerni/nachdenklich.jpg',
     './bilder/woerni/motivierend.jpg',
     './bilder/woerni/lobend.jpg',
